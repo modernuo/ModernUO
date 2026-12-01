@@ -29,6 +29,9 @@
         romainmarcoux     ~130k fresh attacker IPs bitwire's snapshot lags on (high-churn feed).
         sentinel-turris   ~800 unique honeypot probers (Turris greylist) not in bitwire.
         firehol-level1    hijacked/reputation NETBLOCKS (spamhaus DROP-style) -- bogon-filtered.
+        netapi            ~40k honeypot attackers of the last 48h (SSH/RDP/database brute force, web
+                          exploits), ~1/4 of them in none of the feeds above; refreshed hourly.
+                          CC BY 4.0, attribution: https://netapi.com/compromised-ips/
 
     The only category deliberately held back is commercial VPN exit endpoints, which could block a legit
     player -- and those are barely present here anyway (bitwire is ~5% of VPN-tunnel lists). If you ever want
@@ -853,6 +856,7 @@ $AllFeeds = @(
     [pscustomobject]@{ Name = 'romainmarcoux';  Urls = $rmShards }
     [pscustomobject]@{ Name = 'sentinel-turris';Urls = @('https://view.sentinel.turris.cz/greylist-data/greylist-latest.csv') }
     [pscustomobject]@{ Name = 'firehol-level1'; Urls = @('https://raw.githubusercontent.com/firehol/blocklist-ipsets/master/firehol_level1.netset') }
+    [pscustomobject]@{ Name = 'netapi';         Urls = @('https://netapi.com/api2/netapi-compromised-ips.txt') }
 )
 
 # Anonymizer / relay lists subtracted only when -ExcludeAnonymizers is set (Tor exits, open proxies, VPN tunnels).
