@@ -61,6 +61,20 @@ namespace Server.Commands
 
             for (var i = 0; i < files.Length; ++i)
             {
+                // Files prefixed _pre6000-/ _post6000- hold content that only fits one map era;
+                // the loader picks the set matching the shard's map data. Era-neutral files carry
+                // no prefix and always load.
+                var name = MemoryExtensions.AsSpan(Path.GetFileName(files[i]));
+                if (TileMatrix.Pre6000ClientSupport && name.StartsWithOrdinal("_post6000-"))
+                {
+                    continue;
+                }
+
+                if (!TileMatrix.Pre6000ClientSupport && name.StartsWithOrdinal("_pre6000-"))
+                {
+                    continue;
+                }
+
                 var list = DecorationList.ReadAll(files[i]);
 
                 for (var j = 0; j < list.Count; ++j)
