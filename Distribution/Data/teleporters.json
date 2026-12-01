@@ -6838,5 +6838,15 @@
     "src": { "map": "TerMur", "loc": [7153, 756, 25] },
     "dst": { "map": "TerMur", "loc": [511, 585, 9] },
     "back": false
+  },
+  {
+    "src": { "map": "Trammel", "loc": [6984, 338, 0] },
+    "dst": { "map": "Trammel", "loc": [535, 992, 0] },
+    "back": true
+  },
+  {
+    "src": { "map": "Felucca", "loc": [6984, 338, 0] },
+    "dst": { "map": "Felucca", "loc": [535, 992, 0] },
+    "back": true
   }
 ]
