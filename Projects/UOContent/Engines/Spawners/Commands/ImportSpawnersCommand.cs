@@ -228,6 +228,16 @@ public static class ImportSpawnersCommand
             return;
         }
 
+        // Stacked spawners from one file (Nerun data) can share a location: each dto replaces the
+        // spawner for its own Guid below, so only purge same-type stragglers whose Guid is not
+        // claimed by this batch. Deleting them outright eats a stacked spawner that is later in
+        // the dto order.
+        var fileGuids = new HashSet<Guid>();
+        for (var i = 0; i < dtos.Count; i++)
+        {
+            fileGuids.Add(dtos[i].Guid);
+        }
+
         using var queue = PooledRefQueue<Item>.Create();
         for (var i = 0; i < dtos.Count; i++)
         {
@@ -256,10 +266,11 @@ public static class ImportSpawnersCommand
 
             var type = spawner.GetType();
 
-            // Delete all existing spawners of the same concrete type at this location.
+            // Delete existing spawners of the same concrete type at this location, except ones
+            // this same import claims (replaced by Guid below) - see the fileGuids note above.
             foreach (var existing in map.GetItemsAt<BaseSpawner>(location))
             {
-                if (existing.GetType() == type && existing != spawner)
+                if (existing.GetType() == type && existing != spawner && !fileGuids.Contains(existing.Guid))
                 {
                     queue.Enqueue(existing);
                     allSpawners.Remove(existing.Guid);
