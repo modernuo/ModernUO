@@ -142,4 +142,49 @@ public class ImportCleanupTests : IDisposable
             placedSpawner?.Delete();
         }
     }
+
+    [Fact]
+    public void Import_StackedInOneFile_KeepsEverySpawner()
+    {
+        var first = new Guid("44444444-4444-4444-4444-444444444444");
+        var second = new Guid("55555555-5555-5555-5555-555555555555");
+        var path = _dir.WriteFile("test-stacked.json", """
+            [
+              {
+                "$type": "Spawner",
+                "guid": "44444444-4444-4444-4444-444444444444",
+                "location": [320, 320, 0],
+                "map": "Felucca",
+                "count": 1,
+                "spawnBounds": { "x1": 315, "y1": 315, "x2": 325, "y2": 325 },
+                "entries": []
+              },
+              {
+                "$type": "Spawner",
+                "guid": "55555555-5555-5555-5555-555555555555",
+                "location": [320, 320, 0],
+                "map": "Felucca",
+                "count": 1,
+                "spawnBounds": { "x1": 315, "y1": 315, "x2": 325, "y2": 325 },
+                "entries": []
+              }
+            ]
+            """);
+
+        var all = new Dictionary<Guid, ISpawner>();
+        try
+        {
+            ImportSpawnersCommand.ImportFile(new FileInfo(path), all);
+
+            Assert.True(all.TryGetValue(first, out var firstSpawner) && !((BaseSpawner)firstSpawner).Deleted);
+            Assert.True(all.TryGetValue(second, out var secondSpawner) && !((BaseSpawner)secondSpawner).Deleted);
+        }
+        finally
+        {
+            foreach (var spawner in all.Values)
+            {
+                ((BaseSpawner)spawner).Delete();
+            }
+        }
+    }
 }
