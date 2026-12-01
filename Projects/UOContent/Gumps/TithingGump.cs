@@ -13,6 +13,9 @@ public class TithingGump : StaticGump<TithingGump>
 
     public TithingGump(Mobile from) : base(160, 40) => _from = from;
 
+    // The label row differs by client version, so one cached layout cannot serve every client.
+    protected override bool Cached => false;
+
     protected override void BuildLayout(ref StaticGumpBuilder builder)
     {
         builder.AddPage();
@@ -22,12 +25,20 @@ public class TithingGump : StaticGump<TithingGump>
         // May your wealth bring blessings to those in need, if tithed upon this most sacred site.
         builder.AddHtmlLocalized(95, 100, 120, 100, 1060198, 0);
 
-        builder.AddHtmlLocalized(57, 274, 50, 20, 3000311); // Gold:
-        // AddLabel(57, 274, 0, "Gold:");
-        builder.AddLabelPlaceholder(87, 274, 53, "goldOffer");
+        var version = _from.NetState?.Version;
+        if (version >= ClientVersion.Version6000)
+        {
+            builder.AddHtmlLocalized(57, 274, 50, 20, 3000311); // Gold:
+            builder.AddHtmlLocalized(137, 274, 50, 20, 1079251); // Tithe:
+        }
+        else
+        {
+            // Clilocs before 6.0 lack 1079251, which the client renders as "Error".
+            builder.AddLabel(57, 274, 0, "Gold:");
+            builder.AddLabel(137, 274, 0, "Tithe:");
+        }
 
-        builder.AddHtmlLocalized(137, 274, 50, 20, 1079251); // Tithe:
-        // AddLabel(137, 274, 0, "Tithe:");
+        builder.AddLabelPlaceholder(87, 274, 53, "goldOffer");
         builder.AddLabelPlaceholder(172, 274, 53, "titheOffer");
 
         builder.AddButton(105, 230, 5220, 5220, 2);
