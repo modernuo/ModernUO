@@ -9,7 +9,8 @@ Begin
 	Type			Profession
 	Skill			Bushido			50
 	Skill			Swordsmanship		50
-	Skill			Wrestling		0					
+	Skill			Anatomy			30
+	Skill			Healing			30
 	Stat			Str			40
 	Stat			Dex			30
 	Stat			Int			10
@@ -26,7 +27,8 @@ Begin
 	Type			Profession
 	Skill			Ninjitsu		50
 	Skill			Hiding			50
-	Skill			Wrestling		0					
+	Skill			Fencing			30
+	Skill			Stealth			30
 	Stat			Str			40
 	Stat			Dex			30
 	Stat			Int			10
@@ -41,9 +43,10 @@ Begin
 	TopLevel		true
 	Gump			5587
 	Type			Profession
-	Skill			Chivalry		50
-	Skill			Tactics 		50
-	Skill			Wrestling		0					
+	Skill			Chivalry		51
+	Skill			Swordsmanship		49
+	Skill			Focus			30
+	Skill			Tactics			30
 	Stat			Str			45
 	Stat			Dex			20
 	Stat			Int			15
@@ -59,8 +62,10 @@ Begin
 	Gump			5557
 	Type			Profession
 	Skill			Necromancy		50
-	Skill			Swordsmanship 		30
-	Skill			Tactics 		20
+	Skill			Focus			30
+	Skill			SpiritSpeak		30
+	Skill			Swordsmanship		30
+	Skill			Tactics			20
 	Stat			Str			25
 	Stat			Dex			20
 	Stat			Int			35
@@ -75,9 +80,10 @@ Begin
 	TopLevel		true
 	Gump			5577
 	Type			Profession
-	Skill			Tactics			50
+	Skill			Anatomy			30
 	Skill			Healing			45
-	Skill			Swordsmanship		5
+	Skill			Swordsmanship		35
+	Skill			Tactics			50
 	Stat			Str			35
 	Stat			Dex			35
 	Stat			Int			10
@@ -92,9 +98,10 @@ Begin
 	TopLevel		true
 	Gump			5569
 	Type			Profession
+	Skill			EvalInt			30
+	Skill			Wrestling		30
 	Skill			Magery			50
 	Skill			Meditation		50
-	Skill			Wrestling		0					
 	Stat			Str			25
 	Stat			Dex			10
 	Stat			Int			45
@@ -109,9 +116,10 @@ Begin
 	TopLevel		true
 	Gump			5555
 	Type			Profession
+	Skill			Mining			30
+	Skill			ArmsLore		30
 	Skill			Blacksmith		50
-	Skill			Tinkering		45
-	Skill			Mining			5
+	Skill			Tinkering		50
 	Stat			Str			60
 	Stat			Dex			10
 	Stat			Int			10
