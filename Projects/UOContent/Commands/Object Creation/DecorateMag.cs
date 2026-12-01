@@ -26,6 +26,15 @@ namespace Server.Commands
         [Description("Generates world decoration for Magincia after it was ruined.")]
         private static void DecorateMag_OnCommand(CommandEventArgs e)
         {
+            // The ruined-city decoration set only fits the post-rebuild map era: pre6000 map data
+            // (Pre6000ClientSupport) has no ruined Magincia district there.
+            if (TileMatrix.Pre6000ClientSupport)
+            {
+                m_Mobile = e.Mobile;
+                m_Mobile.SendMessage("DecorateMag: skipped, pre6000 map data has no ruined Magincia.");
+                return;
+            }
+
             m_Mobile = e.Mobile;
             m_Count = 0;
 
