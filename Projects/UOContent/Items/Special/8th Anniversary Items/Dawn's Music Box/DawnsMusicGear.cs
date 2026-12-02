@@ -82,7 +82,7 @@ public partial class DawnsMusicGear : Item
                 return;
             }
 
-            if (!box.Tracks.Contains(_gear.Music))
+            if (box.Tracks.Contains(_gear.Music))
             {
                 from.SendLocalizedMessage(1071962); // This song track is already in the musicbox.
                 return;
