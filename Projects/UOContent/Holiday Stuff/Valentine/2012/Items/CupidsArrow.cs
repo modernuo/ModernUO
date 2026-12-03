@@ -45,7 +45,7 @@ namespace Server.Items
             }
 
             from.SendLocalizedMessage(1152318); // You may not use this item out of season.
-            return true;
+            return false;
         }
 
         public override void OnSingleClick(Mobile from)

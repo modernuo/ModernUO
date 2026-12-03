@@ -717,6 +717,37 @@ public static class AutoArchive
     }
 
     /// <summary>
+    /// Queues a prune on the archive worker. Returns false if an archive operation is already running.
+    /// </summary>
+    public static bool ForcePrune()
+    {
+        if (Interlocked.CompareExchange(ref _isArchiving, 1, 0) == 1)
+        {
+            return false;
+        }
+
+        ThreadPool.QueueUserWorkItem(
+            _ =>
+            {
+                try
+                {
+                    PruneBackups();
+                }
+                catch (Exception ex)
+                {
+                    logger.Error(ex, "Forced archive prune failed");
+                }
+                finally
+                {
+                    _isArchiving = 0;
+                }
+            }
+        );
+
+        return true;
+    }
+
+    /// <summary>
     /// Advances a schedule marker past the current time to prevent redundant catchup cycles
     /// after a long-running archive operation.
     /// </summary>
