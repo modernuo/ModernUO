@@ -1748,48 +1748,60 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
         return LineOfSight(eye, target);
     }
 
+    /// <summary>
+    ///     Picks a random spot that fits, at least <paramref name="minRange" /> and at most
+    ///     <paramref name="maxRange" /> tiles from <paramref name="loc" /> (Chebyshev distance, as <c>InRange</c>).
+    ///     Returns <paramref name="loc" /> when none of <paramref name="retryCount" /> tries fit.
+    /// </summary>
     public Point3D GetRandomNearbyLocation(
         Point3D loc, int maxRange = 2, int minRange = 0, int retryCount = 10,
         int height = 16, bool checkBlocksFit = false,
         bool checkMobiles = false
     )
     {
-        var j = 0;
-        var range = maxRange - minRange;
-        var locs = range <= 10 ? new bool[range + 1, range + 1] : null;
+        maxRange = Math.Max(maxRange, 0);
+        minRange = Math.Clamp(minRange, 0, maxRange);
 
-        do
+        var side = maxRange * 2 + 1;
+        var cells = side * side;
+        var tried = maxRange <= 10 ? stackalloc bool[cells] : Span<bool>.Empty;
+        tried.Clear();
+
+        for (var attempt = 0; attempt < retryCount; attempt++)
         {
-            var xRand = Utility.Random(range);
-            var yRand = Utility.Random(range);
-
-            if (locs?[xRand, yRand] != true)
+            int cell, dx, dy;
+            do
             {
-                var x = loc.X + xRand + minRange;
-                var y = loc.Y + yRand + minRange;
+                cell = Utility.Random(cells);
+                dy = cell / side - maxRange;
+                dx = cell % side - maxRange;
+            } while (Math.Max(Math.Abs(dx), Math.Abs(dy)) < minRange);
 
-                if (CanFit(x, y, loc.Z, height, checkBlocksFit, checkMobiles))
+            if (!tried.IsEmpty)
+            {
+                if (tried[cell])
                 {
-                    loc = new Point3D(x, y, loc.Z);
-                    break;
+                    continue;
                 }
 
-                var z = GetAverageZ(x, y);
-
-                if (CanFit(x, y, z, height, checkBlocksFit, checkMobiles))
-                {
-                    loc = new Point3D(x, y, z);
-                    break;
-                }
-
-                if (locs != null)
-                {
-                    locs[xRand, yRand] = true;
-                }
+                tried[cell] = true;
             }
 
-            j++;
-        } while (j < retryCount);
+            var x = loc.X + dx;
+            var y = loc.Y + dy;
+
+            if (CanFit(x, y, loc.Z, height, checkBlocksFit, checkMobiles))
+            {
+                return new Point3D(x, y, loc.Z);
+            }
+
+            var z = GetAverageZ(x, y);
+
+            if (CanFit(x, y, z, height, checkBlocksFit, checkMobiles))
+            {
+                return new Point3D(x, y, z);
+            }
+        }
 
         return loc;
     }
