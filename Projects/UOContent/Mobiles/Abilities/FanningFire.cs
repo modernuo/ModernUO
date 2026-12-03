@@ -1,4 +1,5 @@
 ﻿using System;
+using Server.Items;
 
 namespace Server.Mobiles;
 
@@ -16,6 +17,14 @@ public class FanningFire : MonsterAbilitySingleTargetDoT
     }
 
     public sealed override double ChanceToTrigger { get; }
+
+    // Matches the 10s debuff, which does not stack
+    public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(10.0);
+    public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(10.0);
+
+    public override bool CanUseActionOn(BaseCreature source, Mobile target) =>
+        target.Alive && target.Map == source.Map && source.InRange(target, (source.Weapon as BaseWeapon)?.MaxRange ?? 1) &&
+        source.CanBeHarmful(target) && source.InLOS(target);
 
     public int FireResistMod { get; }
 

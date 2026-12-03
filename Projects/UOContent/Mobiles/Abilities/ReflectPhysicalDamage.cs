@@ -2,14 +2,8 @@
 
 public class ReflectPhysicalDamage : MonsterAbility
 {
-    // This is handled manually in AOS.Damage()
-    public override MonsterAbilityTrigger AbilityTrigger => MonsterAbilityTrigger.CombatAction;
-
+    // Passive: AOS.Damage adds PercentReflected when the creature owning this ability takes physical damage.
     public override MonsterAbilityType AbilityType => MonsterAbilityType.ReflectPhysicalDamage;
 
     public virtual int PercentReflected => 10;
-
-    public override void Trigger(MonsterAbilityTrigger trigger, BaseCreature source, Mobile target)
-    {
-    }
 }
