@@ -487,9 +487,10 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 break;
             }
 
+            // Every idx starts with its version, so an empty one is a truncated save.
             if (fi.Length == 0)
             {
-                continue;
+                throw new Exception($"{path} is empty; the save is truncated.");
             }
 
             InternalDeserializeIndexes(path, typesDb, _entities[index] = []);
@@ -663,6 +664,11 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
         {
             InternalDeserialize(dataPath, 0, typesDb);
         }
+        else if (HasSerializedEntities(0))
+        {
+            // Loading on would leave every indexed entity empty, and the next save would overwrite the real data.
+            throw new Exception($"{dataPath} is empty but its index lists serialized entities; the save is truncated.");
+        }
 
         _entities.Clear();
         _entities.TrimExcess();
@@ -757,6 +763,24 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 _toDelete.Add(t);
             }
         }
+    }
+
+    private bool HasSerializedEntities(int index)
+    {
+        if (_entities == null || !_entities.TryGetValue(index, out var entries))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < entries.Count; i++)
+        {
+            if (entries[i].Length > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void TryDeserializeMultithread(string savePath, Dictionary<ulong, string> typesDb)
