@@ -239,21 +239,22 @@ public abstract partial class BaseChampion : BaseCreature
         {
             // TODO: Confirm SE change or AoS one too?
             var rights = GetLootingRights(DamageEntries, HitsMax);
-            var toGive = new List<Mobile>();
+            Mobile toGive = null;
+            var found = 0;
 
             for (var i = rights.Count - 1; i >= 0; --i)
             {
                 var ds = rights[i];
 
-                if (ds.m_HasRight)
+                if (ds.m_HasRight && Utility.Random(++found) == 0)
                 {
-                    toGive.Add(ds.m_Mobile);
+                    toGive = ds.m_Mobile;
                 }
             }
 
-            if (toGive.Count > 0)
+            if (toGive != null)
             {
-                toGive.RandomElement().AddToBackpack(new ChampionSkull(SkullType));
+                toGive.AddToBackpack(new ChampionSkull(SkullType));
             }
             else
             {
