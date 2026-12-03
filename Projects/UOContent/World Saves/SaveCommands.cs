@@ -16,7 +16,14 @@ public static class SaveCommands
     }
 
     [Usage("PruneArchives"), Description("Prunes archives folder.")]
-    private static void PruneArchives_OnCommand(CommandEventArgs e) => AutoArchive.PruneBackups();
+    private static void PruneArchives_OnCommand(CommandEventArgs e)
+    {
+        e.Mobile.SendMessage(
+            AutoArchive.ForcePrune()
+                ? "Pruning archives..."
+                : "Cannot prune archives while an archive operation is in progress."
+        );
+    }
 
     [Usage("Save"), Description("Saves the world.")]
     private static void Save_OnCommand(CommandEventArgs e) => AutoSave.Save();
@@ -75,24 +82,8 @@ public static class SaveCommands
             );
         }
 
-        var operations = ArchiveJournal.Operations;
-        var pending = 0;
-        var failed = 0;
-        for (var i = 0; i < operations.Count; i++)
-        {
-            var op = operations[i];
-            if (op.State is ArchiveOperationState.Started or ArchiveOperationState.Archived
-                or ArchiveOperationState.Distributed)
-            {
-                pending++;
-            }
-            else if (op.State == ArchiveOperationState.Failed)
-            {
-                failed++;
-            }
-        }
-
-        mobile.SendMessage($"Journal entries: {operations.Count} ({pending} pending, {failed} failed)");
+        var journal = ArchiveJournal.Summary;
+        mobile.SendMessage($"Journal entries: {journal.Total} ({journal.Pending} pending, {journal.Failed} failed)");
     }
 
     [Usage("ArchiveNow"), Description("Forces an immediate archive rollup regardless of schedule.")]

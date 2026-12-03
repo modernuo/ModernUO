@@ -1,14 +1,10 @@
 using ModernUO.Serialization;
-using System;
-using System.Collections.Generic;
 
 namespace Server.Mobiles
 {
     [SerializationGenerator(0, false)]
     public partial class Swoop : Eagle
     {
-        private static readonly Dictionary<Mobile, ExpireTimer> m_Table = new();
-
         [Constructible]
         public Swoop()
         {
@@ -92,63 +88,8 @@ namespace Server.Mobiles
             AddLoot(LootPack.UltraRich, 2);
         }
 
-        // TODO: Put this attack shared with Hiryu and Lesser Hiryu in one place
-        public override void OnGaveMeleeAttack(Mobile defender, int damage)
-        {
-            base.OnGaveMeleeAttack(defender, damage);
+        private static readonly MonsterAbility[] _abilities = [MonsterAbilities.GraspingClaw];
 
-            if (Utility.RandomDouble() < 0.9)
-            {
-                return;
-            }
-
-            if (m_Table.Remove(defender, out var timer))
-            {
-                timer.DoExpire();
-                defender.SendLocalizedMessage(1070837); // The creature lands another blow in your weakened state.
-            }
-            else
-            {
-                // The blow from the creature's claws has made you more susceptible to physical attacks.
-                defender.SendLocalizedMessage(1070836);
-            }
-
-            var effect = -(defender.PhysicalResistance * 15 / 100);
-
-            var mod = new ResistanceMod(ResistanceType.Physical, "PhysicalResistGraspingClaw", effect);
-
-            defender.FixedEffect(0x37B9, 10, 5);
-            defender.AddResistanceMod(mod);
-
-            timer = new ExpireTimer(defender, mod, TimeSpan.FromSeconds(5.0));
-            timer.Start();
-            m_Table[defender] = timer;
-        }
-
-        private class ExpireTimer : Timer
-        {
-            private readonly Mobile m_Mobile;
-            private readonly ResistanceMod m_Mod;
-
-            public ExpireTimer(Mobile m, ResistanceMod mod, TimeSpan delay)
-                : base(delay)
-            {
-                m_Mobile = m;
-                m_Mod = mod;
-            }
-
-            public void DoExpire()
-            {
-                m_Mobile.RemoveResistanceMod(m_Mod);
-                Stop();
-            }
-
-            protected override void OnTick()
-            {
-                m_Mobile.SendLocalizedMessage(1070838); // Your resistance to physical attacks has returned.
-                DoExpire();
-                m_Table.Remove(m_Mobile);
-            }
-        }
+        public override MonsterAbility[] GetMonsterAbilities() => _abilities;
     }
 }
