@@ -468,6 +468,17 @@ Measured on .NET 11 (pick 1 of N filtered candidates, nothing allocates):
 | `PooledRefList` + `list[Utility.Random(list.Count)]` | 11 ns | 35 ns | 334 ns |
 | `PooledRefQueue.PeekRandom` | 10 ns | 54 ns | 478 ns |
 
+Between roughly 8 and 64 candidates, a `PooledRefList` presized past the candidate count is up to ~15 ns
+faster than the reservoir. The `Random(++n) == 0` branch is taken with probability 1/n, so the first few
+candidates mispredict (about ln N + 0.6 times). An `Add` is also cheaper than an RNG call. Past ~100
+candidates the reservoir is ahead again: its mispredictions taper off, while the list pays per-element
+writes, clearing on `Dispose`, and, beyond the default capacity of 32, a rent-copy-return on every
+doubling (about 20 ns each). That 15 ns is noise next to the spatial query and per-candidate checks
+(`InLOS`, `CanBeHarmful`) that produce the candidates, so default to the reservoir. Don't make the
+replacement branchless (`chosen = Random(++n) == 0 ? m : chosen`): it removes the early
+mispredictions but is slower from about 32 candidates up, because the branch becomes predictable while the
+conditional move still lengthens the dependency chain.
+
 Keep a buffer instead when:
 - you draw from the same set repeatedly;
 - the action on the picked element must wait until a spatial-query enumeration ends (`Dispel`, `Delete`,
