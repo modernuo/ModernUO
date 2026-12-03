@@ -1637,6 +1637,99 @@ namespace Server.Mobiles
             }
         }
 
+        // Out-of-reach action rolls happen at most once per swing delay.
+        private long _nextOutOfReachActionTime = Core.TickCount;
+
+        /// <summary>
+        ///     Whether this creature's combat actions replace a spell cast (casters) rather than a weapon swing.
+        /// </summary>
+        public bool CombatActionsUseCastClock => AIObject is MageAI;
+
+        /// <summary>
+        ///     Picks one ready <see cref="MonsterAbilityTrigger.CombatAction" /> ability that can be used on
+        ///     <paramref name="target" /> and uses it. An ability is a candidate when it is off cooldown, its chance
+        ///     roll passes, and the target is valid for it. Returns true when an action was used.
+        /// </summary>
+        public bool TryUseCombatAction(Mobile target)
+        {
+            const MonsterAbilityTrigger trigger = MonsterAbilityTrigger.CombatAction;
+
+            if (target == null || (_activeTriggers & trigger) != 0)
+            {
+                return false;
+            }
+
+            var abilities = GetMonsterAbilities();
+
+            if (abilities == null)
+            {
+                return false;
+            }
+
+            MonsterAbility chosen = null;
+            var candidates = 0;
+
+            for (var i = 0; i < abilities.Length; i++)
+            {
+                var ability = abilities[i];
+                if (CanUseAbility(ability) && ability.CanTrigger(this, trigger) && ability.CanUseActionOn(this, target))
+                {
+                    // Uniform pick among candidates without collecting them
+                    if (Utility.Random(++candidates) == 0)
+                    {
+                        chosen = ability;
+                    }
+                }
+            }
+
+            if (chosen == null)
+            {
+                return false;
+            }
+
+            _activeTriggers |= trigger;
+            try
+            {
+                chosen.Trigger(trigger, this, target);
+            }
+            finally
+            {
+                _activeTriggers &= ~trigger;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Lets a melee creature use a combat action on a target its weapon cannot reach, on the same clock as its
+        ///     swings. In reach, <see cref="BaseWeapon.OnSwing" /> makes the choice instead.
+        /// </summary>
+        public bool TryUseCombatActionOutOfReach(Mobile target)
+        {
+            if (target == null || CombatActionsUseCastClock || Weapon is not BaseWeapon weapon)
+            {
+                return false;
+            }
+
+            var now = Core.TickCount;
+
+            if (now - NextCombatTime < 0 || now - _nextOutOfReachActionTime < 0 || InRange(target, weapon.MaxRange))
+            {
+                return false;
+            }
+
+            var delay = (long)weapon.GetDelay(this).TotalMilliseconds;
+            _nextOutOfReachActionTime = now + delay;
+
+            if (!TryUseCombatAction(target))
+            {
+                return false;
+            }
+
+            NextCombatTime = now + delay;
+            return true;
+        }
+
         public virtual void TriggerAbilityMove(MonsterAbilityTrigger trigger, Mobile defender, Direction d)
         {
             var abilities = GetMonsterAbilities();

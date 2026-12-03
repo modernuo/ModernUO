@@ -60,7 +60,7 @@ public class MeleeAI : BaseAI
             Mobile.Direction = Mobile.GetDirectionTo(combatant);
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(combatant))
         {
             DebugSay("I used my abilities!");
         }

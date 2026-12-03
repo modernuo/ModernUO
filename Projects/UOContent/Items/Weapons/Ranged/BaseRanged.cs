@@ -69,12 +69,15 @@ namespace Server.Items
                 if (canSwing && attacker.HarmfulCheck(defender))
                 {
                     attacker.DisruptiveAction();
-                    attacker.NetState.SendSwing(attacker.Serial, defender.Serial);
 
-                    if (attacker is BaseCreature bc && bc.TriggerAbility(MonsterAbilityTrigger.CombatAction, defender))
+                    // A creature may use a combat action (breath, etc.) in place of this shot
+                    if (attacker is BaseCreature { CombatActionsUseCastClock: false } actor &&
+                        actor.TryUseCombatAction(defender))
                     {
                         return GetDelay(attacker);
                     }
+
+                    attacker.NetState?.SendSwing(attacker.Serial, defender.Serial);
 
                     if (OnFired(attacker, defender))
                     {

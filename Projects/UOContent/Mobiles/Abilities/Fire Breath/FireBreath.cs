@@ -7,7 +7,7 @@ public class FireBreath : MonsterAbility
 {
     public override MonsterAbilityTrigger AbilityTrigger => MonsterAbilityTrigger.CombatAction;
     public override MonsterAbilityType AbilityType => MonsterAbilityType.FireBreath;
-    public override double ChanceToTrigger => 0.5;
+    public override double ChanceToTrigger => 0.1;
 
     // Min/max seconds until next breath
     public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(30.0);
@@ -46,6 +46,8 @@ public class FireBreath : MonsterAbility
     public virtual int BreathEffectSound => 0x227;
 
     public override bool CanTrigger(BaseCreature source, MonsterAbilityTrigger trigger) => !source.Summoned && base.CanTrigger(source, trigger);
+
+    public override bool CanUseActionOn(BaseCreature source, Mobile target) => CanFireBreathTarget(source, target);
 
     public override void Trigger(MonsterAbilityTrigger trigger, BaseCreature source, Mobile target)
     {
