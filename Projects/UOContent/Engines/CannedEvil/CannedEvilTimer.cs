@@ -15,7 +15,6 @@
 
 using System;
 using System.Collections.Generic;
-using Server.Collections;
 using Server.Misc;
 
 namespace Server.Engines.CannedEvil
@@ -72,7 +71,8 @@ namespace Server.Engines.CannedEvil
                 return;
             }
 
-            using var queue = rotate ? PooledRefQueue<Item>.Create() : default;
+            ChampionSpawn toActivate = null;
+            var found = 0;
 
             foreach (var spawn in spawns)
             {
@@ -85,13 +85,16 @@ namespace Server.Engines.CannedEvil
                     spawn.Active = false;
                     spawn.ReadyToActivate = false;
 
-                    queue.Enqueue(spawn);
+                    if (Utility.Random(++found) == 0)
+                    {
+                        toActivate = spawn;
+                    }
                 }
             }
 
-            if (rotate && queue.Count > 0)
+            if (toActivate != null)
             {
-                ((ChampionSpawn)queue.PeekRandom()).ReadyToActivate = true;
+                toActivate.ReadyToActivate = true;
             }
         }
 

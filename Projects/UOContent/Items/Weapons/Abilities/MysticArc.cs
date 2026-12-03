@@ -1,5 +1,4 @@
 using System;
-using Server.Collections;
 
 namespace Server.Items;
 
@@ -25,7 +24,8 @@ public class MysticArc : WeaponAbility
             return;
         }
 
-        using var queue = PooledRefQueue<Mobile>.Create();
+        Mobile target = null;
+        var found = 0;
         foreach (var m in attacker.GetMobilesInRange(weapon.MaxRange))
         {
             if (m == defender)
@@ -38,10 +38,11 @@ public class MysticArc : WeaponAbility
                 continue;
             }
 
-            queue.Enqueue(m);
+            if (Utility.Random(++found) == 0)
+            {
+                target = m;
+            }
         }
-
-        var target = queue.Count > 0 ? queue.PeekRandom() : null;
 
         AOS.Damage(defender, attacker, Damage, 0, 0, 0, 0, 0, 100);
 
