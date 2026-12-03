@@ -9,6 +9,8 @@ public class GraspingClaw : MonsterAbilitySingleTargetDoT
     public override double ChanceToTrigger => 0.10;
     public override TimeSpan MinDelay => TimeSpan.FromSeconds(5.0);
     public override TimeSpan MaxDelay => TimeSpan.FromSeconds(5.0);
+    public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(5.0);
+    public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(5.0);
 
     private const string Name = "GraspingClaw";
 

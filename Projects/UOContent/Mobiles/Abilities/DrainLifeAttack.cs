@@ -9,6 +9,8 @@ public class DrainLifeAttack : MonsterAbilitySingleTargetDoT
 
     public override TimeSpan MinDelay => TimeSpan.FromSeconds(1.0);
     public override TimeSpan MaxDelay => TimeSpan.FromSeconds(1.0);
+    public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(5.0);
+    public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(5.0);
 
     protected override int GetCount(BaseCreature source, Mobile defender) => 5;
 
