@@ -94,6 +94,7 @@ public override void OnAfterDelete()
 **Bad**: `var list = new List<Mobile>();` in frequently-called methods
 **Good**: `using var list = PooledRefList<Mobile>.Create();`
 **Why**: PooledRefList uses pooled arrays, zero GC pressure. It's a ref struct (stack-allocated).
+**Also**: Fixed-size buffers of references use an `[InlineArray(n)]` struct + `Span<T>` view (`stackalloc` only takes unmanaged types). A list built only to draw random elements from should be reservoir sampling instead (`Utility.Random(++found) == 0`); `<=` in a cumulative weighted pick is a bias bug (use `<`). → `dev-docs/code-standards.md` § Choosing a Scratch Buffer, § Picking Random Elements
 
 ### 9. Serialization Class Requirements
 **Check**: Classes with `[SerializationGenerator]` MUST be `partial`.

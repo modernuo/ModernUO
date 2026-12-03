@@ -397,6 +397,87 @@ list.Add(mobile);
 
 Reference: `Projects/Server/Collections/PooledRefList.cs`
 
+### Choosing a Scratch Buffer
+
+| Need | Use |
+|---|---|
+| Small fixed-size buffer of unmanaged values (`int`, `byte`, `bool`, structs without references) | `Span<T> buf = stackalloc T[n];` |
+| Small fixed-size buffer of references (`Mobile`, `Item`, `string`, ...) | `[InlineArray(n)]` struct + `Span<T>` view |
+| One or two values | Plain locals (`Mobile first = null, second = null;`) |
+| Size unknown, data-dependent, or large | `PooledRefList<T>` / `PooledRefQueue<T>` / `STArrayPool<T>.Shared.Rent` |
+
+`stackalloc` only accepts unmanaged element types: `stackalloc Mobile[16]` is error CS0208, because the GC
+cannot track references in raw stack memory. An `[InlineArray]` is an ordinary struct whose single field the
+runtime repeats `n` times, so as a local it lives on the stack **and** the GC knows where every reference is:
+
+```csharp
+[InlineArray(RecipientCount)]
+private struct Recipients
+{
+    private Mobile _element0; // name is irrelevant; the attribute sets the length
+}
+
+var slots = new Recipients();       // the storage: zero-initialized, so every slot is null
+Span<Mobile> recipients = slots;    // a view over that storage
+recipients[0] = mobile;
+recipients[..count].Shuffle();
+```
+
+- It takes two lines because the span points *into* the variable: converting a temporary
+  (`Span<Mobile> s = new Recipients();`) is error CS9164. Keep the struct in a named local.
+- The span cannot escape the method (returning it is error CS8352), the same guarantee as `stackalloc`.
+- Methods using an inline-array local still inline. A constant-size `stackalloc` inlines too on .NET 11,
+  but emits more code (stack-guard cookie plus zeroing): 226 bytes vs 152 for the same method measured.
+  For a single 8-byte scratch value, a `Span` over a local is simplest:
+  `long v = 0; BuiltInRng.NextBytes(MemoryMarshal.AsBytes(new Span<long>(ref v)));`
+- Keep it small: it is zeroed on every call, and a large one wastes stack. Past a few dozen
+  elements, or when the size depends on data, rent from a pool instead.
+
+Reference: `BaseChampion.PowerScrollRecipients`, `EventLoopProfiler.PhaseTimes`
+
+### Picking Random Elements
+
+Don't build a list just to draw from it. Pick while iterating with reservoir sampling:
+
+```csharp
+// One of N: each candidate replaces the pick with probability 1/found, which is uniform.
+Mobile target = null;
+var found = 0;
+foreach (var m in map.GetMobilesInRange(location, range))
+{
+    if (IsValid(m) && Utility.Random(++found) == 0)
+    {
+        target = m;
+    }
+}
+
+// k of N (Algorithm R): fill k slots, then the n-th candidate replaces a random slot with probability k/n.
+var slot = found < k ? found : Utility.Random(found + 1);
+found++;
+if (slot < k)
+{
+    slots[slot] = m;
+}
+```
+
+Measured on .NET 11 (pick 1 of N filtered candidates, nothing allocates):
+
+| Method | N = 1 | N = 8 | N = 128 |
+|---|---|---|---|
+| Reservoir | 1.6 ns | 49 ns | 261 ns |
+| `PooledRefList` + `list[Utility.Random(list.Count)]` | 11 ns | 35 ns | 334 ns |
+| `PooledRefQueue.PeekRandom` | 10 ns | 54 ns | 478 ns |
+
+Keep a buffer instead when:
+- you draw from the same set repeatedly;
+- the action on the picked element must wait until a spatial-query enumeration ends (`Dispel`, `Delete`,
+  moving mobiles);
+- the validity check is expensive and you can stop at the first valid element. Shuffle-then-scan
+  checks fewer candidates than a reservoir, which must check every one.
+
+Weighted picks over a cumulative table use `roll < weight` with `roll = Utility.Random(total)`, never `<=`:
+`<=` gives the first entry one extra roll and starves the last.
+
 ### Spatial Queries
 Never iterate `World.Mobiles` or `World.Items` directly. Use map-based spatial queries:
 
@@ -542,8 +623,9 @@ finally
 
 ### Avoid Allocations in Hot Paths
 - Use `PooledRefList<T>` instead of `new List<T>()`
-- Use `stackalloc` for small fixed-size buffers
+- Use `stackalloc` for small fixed-size buffers of unmanaged values, `[InlineArray]` for small fixed-size buffers of references → [Choosing a Scratch Buffer](#choosing-a-scratch-buffer)
 - Use `STArrayPool<T>` for larger buffers
+- Pick random elements while iterating (reservoir sampling), not by building a list → [Picking Random Elements](#picking-random-elements)
 - Use `ValueStringBuilder` with `stackalloc` for string building (never `System.Text.StringBuilder`) → `dev-docs/string-handling.md`
 
 ---
