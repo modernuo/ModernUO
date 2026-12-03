@@ -199,7 +199,8 @@ namespace Server
             if (from is { Deleted: false, Alive: true })
             {
                 var reflectPhys = AosAttributes.GetValue(m, AosAttribute.ReflectPhysical);
-                if ((m as BaseCreature)?.GetAbility(MonsterAbilityType.ReflectPhysicalDamage) is ReflectPhysicalDamage reflectPhysAbility)
+                if ((m as BaseCreature)?.GetAbility(MonsterAbilityType.ReflectPhysicalDamage) is ReflectPhysicalDamage reflectPhysAbility &&
+                    reflectPhysAbility.ChanceToTrigger > Utility.RandomDouble())
                 {
                     reflectPhys += reflectPhysAbility.PercentReflected;
                     from.SendLocalizedMessage(1070844); // The creature repels the attack back at you.

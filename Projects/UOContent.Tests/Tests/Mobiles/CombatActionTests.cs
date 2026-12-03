@@ -37,6 +37,11 @@ public class CombatActionTests : IDisposable
         }
     }
 
+    private sealed class AlwaysReflect : ReflectPhysicalDamage
+    {
+        public override double ChanceToTrigger => 1.0;
+    }
+
     private sealed class Actor : BaseCreature
     {
         private readonly MonsterAbility[] _abilities;
@@ -130,7 +135,7 @@ public class CombatActionTests : IDisposable
     [Fact]
     public void ReflectPhysicalDamageReflectsOntoTheAttacker()
     {
-        var reflector = Place(new Actor(AIType.AI_Melee, MonsterAbilities.ReflectPhysicalDamage), 1500);
+        var reflector = Place(new Actor(AIType.AI_Melee, new AlwaysReflect()), 1500);
         var other = Place(new Actor(AIType.AI_Melee), 1501);
         reflector.SetHits(1000);
         other.SetHits(1000);
