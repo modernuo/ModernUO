@@ -176,8 +176,8 @@ public class PMEntry
 
 public class PMList
 {
-    private static PMList? _trammelPre6000;
-    private static PMList? _trammelCurrent;
+    private static PMList _trammelPre6000;
+    private static PMList _trammelCurrent;
 
     // New Haven only exists on post-6.0.0 map data (pre6000 Trammel reads map0.mul, which has old
     // Haven — the same region CharacterCreation uses for its OldHavenStartingCities), and its
