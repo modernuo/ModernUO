@@ -67,6 +67,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private IClientEncryption _encryption;
     private bool _flushQueued;
     private bool _disconnectQueued; // Queued for disconnect processing (after flush)
+    private bool _throttleQueued; // In _throttled or _throttledPending; one entry per connection
     private long[] _packetThrottles;
     private long[] _packetCounts;
     internal string _disconnectReason = string.Empty;
@@ -1126,13 +1127,18 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 }
                 else if (_parserState is ParserState.Throttled)
                 {
-                    if (!throttled)
+                    if (!_throttleQueued)
                     {
-                        _throttled.Enqueue(this);
-                    }
-                    else
-                    {
-                        _throttledPending.Enqueue(this);
+                        _throttleQueued = true;
+
+                        if (!throttled)
+                        {
+                            _throttled.Enqueue(this);
+                        }
+                        else
+                        {
+                            _throttledPending.Enqueue(this);
+                        }
                     }
 
                     break;

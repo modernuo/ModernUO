@@ -750,6 +750,8 @@ public partial class NetState
         while (_throttled.Count > 0)
         {
             var ns = _throttled.Dequeue();
+            ns._throttleQueued = false;
+
             if (ns.Running)
             {
                 ns.HandleReceive(true);
