@@ -437,21 +437,28 @@ public class AdvancedSearchLoopPhaseTests
         {
             var phase = NewPhase(from, gump, new AdvancedSearchFilter(), [], deferred, []);
 
-            // The drain hands the sort to the thread pool; its completion waits in the loop's queue.
+            // Stands in for an unrelated post, such as a Gen2 trim, that reaches the loop before the sort.
+            loop.Post(static () => { });
+
+            // The drain hands the sort to the thread pool; its completion is posted to the loop.
             Assert.False(phase.RunSlice(long.MaxValue));
-            var deadline = DateTime.UtcNow.AddSeconds(20);
-            while (loop.IsEmpty)
-            {
-                Assert.True(DateTime.UtcNow < deadline, "the sort never posted back to the loop");
-                System.Threading.Thread.Yield();
-            }
+            Assert.True(phase.IsSorting);
 
             // Until the loop runs that completion, slices do nothing.
             Assert.False(phase.RunSlice(long.MaxValue));
             Assert.False(phase.RunSlice(long.MaxValue));
+            Assert.True(phase.IsSorting);
             Assert.Null(gump.SearchResults);
 
-            loop.ExecuteTasks();
+            // A non-empty queue does not mean the completion arrived: other posts, such as STArrayPool's
+            // Gen2 trim, can reach the loop first.
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (phase.IsSorting)
+            {
+                Assert.True(DateTime.UtcNow < deadline, "the sort never posted back to the loop");
+                loop.ExecuteTasks();
+                System.Threading.Thread.Yield();
+            }
 
             var slices = 0;
             while (!phase.RunSlice(long.MaxValue))
