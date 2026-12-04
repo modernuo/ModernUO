@@ -2164,9 +2164,12 @@ namespace Server.Multis
 
         public override void OnResponse(NetState sender, in RelayInfo info)
         {
-            if (info.ButtonID == 1)
+            var from = sender.Mobile;
+
+            // The gump outlives the design session; only the current designer of this house may commit.
+            if (info.ButtonID == 1 && DesignContext.Find(from)?.Foundation == m_Foundation)
             {
-                m_Foundation.EndConfirmCommit(sender.Mobile);
+                m_Foundation.EndConfirmCommit(from);
             }
         }
     }

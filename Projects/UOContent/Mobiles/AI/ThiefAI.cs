@@ -104,7 +104,7 @@ public class ThiefAI : BaseAI
             return true;
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, Mobile.Combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(Mobile.Combatant))
         {
             this.DebugSayFormatted($"I used my abilities on {Mobile.Combatant.Name}!");
         }

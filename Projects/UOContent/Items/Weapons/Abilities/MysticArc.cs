@@ -1,5 +1,4 @@
 using System;
-using Server.Collections;
 
 namespace Server.Items;
 
@@ -7,9 +6,7 @@ namespace Server.Items;
 // Chaos energy will burst from the projectile at each target. This will only hit targets that are in combat with the user.
 public class MysticArc : WeaponAbility
 {
-    private readonly int Damage = 15;
-    private Mobile _target;
-    private Mobile _mobile;
+    private const int Damage = 15;
 
     public override int BaseMana => 20;
 
@@ -27,7 +24,8 @@ public class MysticArc : WeaponAbility
             return;
         }
 
-        using var queue = PooledRefQueue<Mobile>.Create();
+        Mobile target = null;
+        var found = 0;
         foreach (var m in attacker.GetMobilesInRange(weapon.MaxRange))
         {
             if (m == defender)
@@ -40,48 +38,45 @@ public class MysticArc : WeaponAbility
                 continue;
             }
 
-            queue.Enqueue(m);
-        }
-
-        if (queue.Count > 0)
-        {
-            _target = queue.PeekRandom();
+            if (Utility.Random(++found) == 0)
+            {
+                target = m;
+            }
         }
 
         AOS.Damage(defender, attacker, Damage, 0, 0, 0, 0, 0, 100);
 
-        if (_target != null)
+        if (target != null)
         {
-            defender?.MovingEffect(_target, weapon.ItemID, 18, 1, false, false);
+            defender?.MovingEffect(target, weapon.ItemID, 18, 1, false, false);
 
-            Timer.DelayCall(TimeSpan.FromSeconds(0.3), ThrowAgain);
-            _mobile = attacker;
+            Timer.DelayCall(TimeSpan.FromSeconds(0.3), () => ThrowAgain(attacker, target));
         }
 
         ClearCurrentAbility(attacker);
     }
 
-    public void ThrowAgain()
+    private static void ThrowAgain(Mobile attacker, Mobile target)
     {
-        if (_target == null || _mobile == null)
+        if (attacker.Deleted || target.Deleted || !target.Alive)
         {
             return;
         }
 
-        if (_mobile.Weapon is not BaseThrown weapon)
+        if (attacker.Weapon is not BaseThrown weapon)
         {
             return;
         }
 
-        if (GetCurrentAbility(_mobile) is MysticArc)
+        if (GetCurrentAbility(attacker) is MysticArc)
         {
-            ClearCurrentAbility(_mobile);
+            ClearCurrentAbility(attacker);
         }
 
-        if (weapon.CheckHit(_mobile, _target))
+        if (weapon.CheckHit(attacker, target))
         {
-            weapon.OnHit(_mobile, _target, 0.0);
-            AOS.Damage(_target, _mobile, Damage, 0, 0, 0, 0, 100);
+            weapon.OnHit(attacker, target, 0.0);
+            AOS.Damage(target, attacker, Damage, 0, 0, 0, 0, 100);
         }
     }
 }

@@ -101,6 +101,8 @@ public sealed class AdvancedSearchLoopPhase
         }
     }
 
+    internal bool IsSorting => _stage == Stage.Sort;
+
     /// <summary>
     /// Runs one slice; true once published and released. Each stage after the drains starts a fresh
     /// slice, since the previous one may have spent its budget.

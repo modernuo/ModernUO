@@ -1,4 +1,3 @@
-using Server.Collections;
 
 namespace Server.Spells.Bushido
 {
@@ -21,16 +20,17 @@ namespace Server.Spells.Bushido
 
             var weapon = attacker.Weapon;
 
-            using var queue = PooledRefQueue<Mobile>.Create();
+            Mobile target = null;
+            var found = 0;
             foreach (var m in attacker.GetMobilesInRange(weapon.MaxRange))
             {
-                if (m != defender && m.Combatant == attacker)
+                if (m != defender && m.Combatant == attacker && Utility.Random(++found) == 0)
                 {
-                    queue.Enqueue(m);
+                    target = m;
                 }
             }
 
-            if (queue.Count <= 0)
+            if (target == null)
             {
                 attacker.SendLocalizedMessage(1063123); // There are no valid targets to attack!
                 return;
@@ -40,8 +40,6 @@ namespace Server.Spells.Bushido
             {
                 return;
             }
-
-            var target = queue.PeekRandom();
 
             var damageBonus = attacker.Skills.Bushido.Value / 100.0;
 

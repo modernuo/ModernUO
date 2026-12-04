@@ -169,7 +169,8 @@ namespace Server.Mobiles
 
         public virtual bool Validate(Mobile from)
         {
-            if (Parent == null)
+            // Runs again when the summon completes, so the item must still be in this caster's pack.
+            if (!IsChildOf(from.Backpack))
             {
                 from.SayTo(from, 1010095); // This must be on your person to use.
                 return false;

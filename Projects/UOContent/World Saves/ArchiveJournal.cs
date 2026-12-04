@@ -53,6 +53,8 @@ public class ArchiveJournalData
     public List<ArchiveJournalEntry> Operations { get; set; } = [];
 }
 
+public sealed record ArchiveJournalSummary(int Total, int Pending, int Failed);
+
 public static class ArchiveJournal
 {
     private const int MaxJournalEntries = 100;
@@ -61,14 +63,46 @@ public static class ArchiveJournal
 
     private static string _journalPath;
     private static ArchiveJournalData _data = new();
+    private static volatile ArchiveJournalSummary _summary = new(0, 0, 0);
 
+    /// <summary>
+    /// Live journal, owned by the archive worker. Off the worker, read <see cref="Summary"/> instead.
+    /// </summary>
     public static IReadOnlyList<ArchiveJournalEntry> Operations => _data.Operations;
+
+    /// <summary>
+    /// Snapshot of the journal counts, republished on every journal write. Safe to read from any thread.
+    /// </summary>
+    public static ArchiveJournalSummary Summary => _summary;
 
     public static void Configure(string archivePath)
     {
         _journalPath = Path.Combine(archivePath, ".archive-journal.json");
         _data = new ArchiveJournalData();
         Load();
+        PublishSummary();
+    }
+
+    private static void PublishSummary()
+    {
+        var operations = _data.Operations;
+        var pending = 0;
+        var failed = 0;
+        for (var i = 0; i < operations.Count; i++)
+        {
+            var state = operations[i].State;
+            if (state is ArchiveOperationState.Started or ArchiveOperationState.Archived
+                or ArchiveOperationState.Distributed)
+            {
+                pending++;
+            }
+            else if (state == ArchiveOperationState.Failed)
+            {
+                failed++;
+            }
+        }
+
+        _summary = new ArchiveJournalSummary(operations.Count, pending, failed);
     }
 
     private static void Load()
@@ -89,17 +123,14 @@ public static class ArchiveJournal
 
     private static void Save()
     {
+        PublishSummary();
+
         try
         {
             var tempPath = _journalPath + ".tmp";
             JsonConfig.Serialize(tempPath, _data);
 
-            if (File.Exists(_journalPath))
-            {
-                File.Delete(_journalPath);
-            }
-
-            File.Move(tempPath, _journalPath);
+            File.Move(tempPath, _journalPath, overwrite: true);
         }
         catch (Exception ex)
         {

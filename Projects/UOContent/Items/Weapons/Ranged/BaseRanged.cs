@@ -20,6 +20,9 @@ namespace Server.Items
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private int _velocity;
 
+        // The weapon whose shot Lower Ammo Cost spared; read and cleared by the OnHit or OnMiss that resolves it.
+        private static BaseRanged _sparedShot;
+
         public BaseRanged(int itemID) : base(itemID)
         {
         }
@@ -66,12 +69,15 @@ namespace Server.Items
                 if (canSwing && attacker.HarmfulCheck(defender))
                 {
                     attacker.DisruptiveAction();
-                    attacker.NetState.SendSwing(attacker.Serial, defender.Serial);
 
-                    if (attacker is BaseCreature bc && bc.TriggerAbility(MonsterAbilityTrigger.CombatAction, defender))
+                    // A creature may use a combat action (breath, etc.) in place of this shot
+                    if (attacker is BaseCreature { CombatActionsUseCastClock: false } actor &&
+                        actor.TryUseCombatAction(defender))
                     {
                         return GetDelay(attacker);
                     }
+
+                    attacker.NetState?.SendSwing(attacker.Serial, defender.Serial);
 
                     if (OnFired(attacker, defender))
                     {
@@ -104,7 +110,10 @@ namespace Server.Items
 
         public override void OnHit(Mobile attacker, Mobile defender, double damageBonus = 1)
         {
-            if (attacker.Player && !defender.Player && (defender.Body.IsAnimal || defender.Body.IsMonster) &&
+            var spared = _sparedShot == this;
+            _sparedShot = null;
+
+            if (!spared && attacker.Player && !defender.Player && (defender.Body.IsAnimal || defender.Body.IsMonster) &&
                 Utility.RandomDouble() < 0.4 && Ammo is { } ammo && !defender.AddToBackpack(ammo))
             {
                 ammo.Delete();
@@ -135,7 +144,10 @@ namespace Server.Items
 
         public override void OnMiss(Mobile attacker, Mobile defender)
         {
-            if (attacker.Player && Utility.RandomDouble() < 0.4)
+            var spared = _sparedShot == this;
+            _sparedShot = null;
+
+            if (!spared && attacker.Player && Utility.RandomDouble() < 0.4)
             {
                 if (Core.SE)
                 {
@@ -163,6 +175,8 @@ namespace Server.Items
 
         public virtual bool OnFired(Mobile attacker, Mobile defender)
         {
+            _sparedShot = null;
+
             if (attacker.Player)
             {
                 var quiver = attacker.FindItemOnLayer<BaseQuiver>(Layer.Cloak);
@@ -184,6 +198,10 @@ namespace Server.Items
                 {
                     // lower ammo cost should not work when we have no ammo at all
                     return false;
+                }
+                else
+                {
+                    _sparedShot = this;
                 }
             }
 
