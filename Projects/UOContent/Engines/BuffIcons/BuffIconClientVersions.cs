@@ -15,12 +15,12 @@ public static class BuffIconClientVersions
     // Icons before Sleep shipped with the buff bar itself.
     private static readonly (BuffIcon First, BuffIcon Last, ClientVersion Version)[] _ranges =
     [
-        (BuffIcon.Sleep, BuffIcon.Fly, new ClientVersion(7, 0, 1, 1)),
-        (BuffIcon.Inspire, BuffIcon.DespairTarget, new ClientVersion(7, 0, 8, 2)),
-        (BuffIcon.FishPie, BuffIcon.FishPie, new ClientVersion(7, 0, 10, 3)),
-        (BuffIcon.HitLowerAttack, BuffIcon.Feint, new ClientVersion(7, 0, 18, 0)),
-        (BuffIcon.TalonStrike, BuffIcon.TalonStrike, new ClientVersion(7, 0, 10, 3)),
-        (BuffIcon.PsychicAttack, BuffIcon.ConsecrateWeapon, new ClientVersion(7, 0, 18, 0)),
+        (BuffIcon.Sleep, BuffIcon.Fly, new ClientVersion(7, 0, 0, 0)),
+        (BuffIcon.Inspire, BuffIcon.DespairTarget, new ClientVersion(7, 0, 7, 0)),
+        (BuffIcon.FishPie, BuffIcon.FishPie, new ClientVersion(7, 0, 9, 0)),
+        (BuffIcon.HitLowerAttack, BuffIcon.Feint, new ClientVersion(7, 0, 16, 0)),
+        (BuffIcon.TalonStrike, BuffIcon.TalonStrike, new ClientVersion(7, 0, 9, 0)),
+        (BuffIcon.PsychicAttack, BuffIcon.ConsecrateWeapon, new ClientVersion(7, 0, 16, 0)),
         (BuffIcon.GrapesOfWrath, BuffIcon.CityTradeDeal, new ClientVersion(7, 0, 29, 97)), // Publish 80
         (BuffIcon.HumilityDebuff, BuffIcon.FistsOfFury, new ClientVersion(7, 0, 45, 82)),
         (BuffIcon.BarrabHemolymphConcentrate, BuffIcon.SakkhraProphylaxis, new ClientVersion(7, 0, 49, 62)),
