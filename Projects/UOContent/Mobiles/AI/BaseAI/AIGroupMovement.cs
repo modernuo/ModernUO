@@ -29,7 +29,7 @@ public abstract partial class BaseAI
     // naming the same target; the periodic prune and OnAfterDelete are what remove it.
     private const int ReservationLifetime = 1000;
 
-    private static readonly Dictionary<BaseCreature, Reservation> _reservations = new();
+    private static readonly Dictionary<BaseCreature, Reservation> _reservations = [];
     private static long _nextReservationPrune = Core.TickCount;
 
     internal static void ReleaseReservation(BaseCreature creature) => _reservations.Remove(creature);
