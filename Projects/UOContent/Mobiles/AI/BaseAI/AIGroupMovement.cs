@@ -22,18 +22,59 @@ namespace Server.Mobiles;
 
 public abstract partial class BaseAI
 {
-    private static readonly Dictionary<BaseCreature, Point3D> _reservedPositions = new();
-    private static long _lastGroupUpdateTime;
+    private readonly record struct Reservation(Point3D Position, Mobile Target, long Tick);
 
-    private static void CleanupReservedPositions()
+    // Sparse: only creatures in group movement within the last ReservationLifetime hold an entry, so
+    // the table lives here rather than as fields on every BaseAI. An entry counts only while fresh and
+    // naming the same target; the periodic prune and OnAfterDelete are what remove it.
+    private const int ReservationLifetime = 1000;
+
+    private static readonly Dictionary<BaseCreature, Reservation> _reservations = [];
+    private static long _nextReservationPrune = Core.TickCount;
+
+    internal static void ReleaseReservation(BaseCreature creature) => _reservations.Remove(creature);
+
+    private static void PruneReservations()
     {
-        foreach (var (m, p) in _reservedPositions)
+        var now = Core.TickCount;
+
+        if (now - _nextReservationPrune < 0)
         {
-            if (m?.Deleted != false || m.GetDistanceToSqrt(p) < 1)
+            return;
+        }
+
+        _nextReservationPrune = now + ReservationLifetime;
+
+        foreach (var (creature, reservation) in _reservations)
+        {
+            if (creature.Deleted || now - reservation.Tick >= ReservationLifetime)
             {
-                _reservedPositions.Remove(m);
+                _reservations.Remove(creature);
             }
         }
+    }
+
+    private static PooledRefList<Point3D> GetAllyReservations(scoped ref PooledRefList<BaseCreature> allies, Mobile target)
+    {
+        var reserved = PooledRefList<Point3D>.Create();
+
+        if (_reservations.Count == 0)
+        {
+            return reserved;
+        }
+
+        var now = Core.TickCount;
+
+        for (var i = 0; i < allies.Count; i++)
+        {
+            if (_reservations.TryGetValue(allies[i], out var reservation) && reservation.Target == target &&
+                now - reservation.Tick < ReservationLifetime)
+            {
+                reserved.Add(reservation.Position);
+            }
+        }
+
+        return reserved;
     }
 
     /// <summary>
@@ -65,24 +106,21 @@ public abstract partial class BaseAI
 
     public static bool MoveToWithGroup(BaseAI ai, Mobile target, int range)
     {
-        if (Core.TickCount - _lastGroupUpdateTime > 1000)
-        {
-            CleanupReservedPositions();
-            _lastGroupUpdateTime = Core.TickCount;
-        }
+        PruneReservations();
 
         var mobile = ai.Mobile;
         var allies = ai.GetNearbyAllies(target);
-        var optimalPosition = ai.CalculateOptimalPosition(target, ref allies, range);
+        var reserved = GetAllyReservations(ref allies, target);
+        var optimalPosition = ai.CalculateOptimalPosition(target, ref allies, ref reserved, range);
         try
         {
             if (optimalPosition == Point3D.Zero)
             {
-
+                _reservations.Remove(mobile);
                 return ai.MoveToWithCollisionAvoidance(target, range);
             }
 
-            _reservedPositions[mobile] = optimalPosition;
+            _reservations[mobile] = new Reservation(optimalPosition, target, Core.TickCount);
 
             var direction = mobile.GetDirectionTo(optimalPosition);
 
@@ -103,6 +141,7 @@ public abstract partial class BaseAI
         }
         finally
         {
+            reserved.Dispose();
             allies.Dispose();
         }
     }
@@ -123,7 +162,9 @@ public abstract partial class BaseAI
         return allies;
     }
 
-    private Point3D CalculateOptimalPosition(Mobile target, ref PooledRefList<BaseCreature> allies, int range)
+    private Point3D CalculateOptimalPosition(
+        Mobile target, ref PooledRefList<BaseCreature> allies, ref PooledRefList<Point3D> reserved, int range
+    )
     {
         var targetLoc = target.Location;
         var bestPosition = Point3D.Zero;
@@ -147,7 +188,7 @@ public abstract partial class BaseAI
                     continue;
                 }
 
-                var score = ScorePosition(testLoc, distance, target, ref allies);
+                var score = ScorePosition(testLoc, distance, target, ref allies, ref reserved);
 
                 if (score > bestScore)
                 {
@@ -165,7 +206,10 @@ public abstract partial class BaseAI
         return bestPosition;
     }
 
-    private double ScorePosition(Point3D position, double currentDistance, Mobile target, ref PooledRefList<BaseCreature> allies)
+    private double ScorePosition(
+        Point3D position, double currentDistance, Mobile target, ref PooledRefList<BaseCreature> allies,
+        ref PooledRefList<Point3D> reserved
+    )
     {
         var score = -(currentDistance * 2);
 
@@ -184,9 +228,9 @@ public abstract partial class BaseAI
             }
         }
 
-        foreach (var (m, p) in _reservedPositions)
+        for (var i = 0; i < reserved.Count; i++)
         {
-            if (m != Mobile && p.GetDistanceToSqrt(position) < 2)
+            if (reserved[i].GetDistanceToSqrt(position) < 2)
             {
                 score -= 30;
             }
