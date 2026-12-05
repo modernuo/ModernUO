@@ -21,7 +21,8 @@ public static class BuffIconClientVersions
         (BuffIcon.HitLowerAttack, BuffIcon.Feint, new ClientVersion(7, 0, 16, 0)),
         (BuffIcon.TalonStrike, BuffIcon.TalonStrike, new ClientVersion(7, 0, 9, 0)),
         (BuffIcon.PsychicAttack, BuffIcon.ConsecrateWeapon, new ClientVersion(7, 0, 16, 0)),
-        (BuffIcon.GrapesOfWrath, BuffIcon.CityTradeDeal, new ClientVersion(7, 0, 29, 97)), // Publish 80
+        (BuffIcon.GrapesOfWrath, BuffIcon.WraithForm, new ClientVersion(7, 0, 29, 2)), // Publish 80
+        (BuffIcon.CityTradeDeal, BuffIcon.CityTradeDeal, new ClientVersion(7, 0, 29, 97)),
         (BuffIcon.HumilityDebuff, BuffIcon.FistsOfFury, new ClientVersion(7, 0, 45, 82)),
         (BuffIcon.BarrabHemolymphConcentrate, BuffIcon.SakkhraProphylaxis, new ClientVersion(7, 0, 49, 62)),
         (BuffIcon.Sparks, BuffIcon.SwarmImmune, new ClientVersion(7, 0, 55, 27)),
