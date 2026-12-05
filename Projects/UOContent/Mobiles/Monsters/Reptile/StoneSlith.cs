@@ -62,8 +62,7 @@ public partial class StoneSlith : BaseCreature
 
     public override void OnDeath(Container c)
     {
-        // A released pet is uncontrolled but still owned. Delete clears Controlled, so read it before base.OnDeath.
-        var wild = !Controlled && Owners.Count == 0;
+        var wild = IsWild;
 
         base.OnDeath(c);
 

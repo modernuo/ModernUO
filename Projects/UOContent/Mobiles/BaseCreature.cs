@@ -1402,6 +1402,14 @@ namespace Server.Mobiles
         [CommandProperty(AccessLevel.GameMaster)]
         public Spawner MySpawner => Spawner as Spawner;
 
+        /// <summary>
+        /// Never tamed: not controlled and no owner history, so a released pet is not wild. Gate wild-only
+        /// rewards on this, and in <see cref="OnDeath"/> read it before <c>base.OnDeath</c>, because the
+        /// delete that follows death clears <see cref="Controlled"/>.
+        /// </summary>
+        [CommandProperty(AccessLevel.GameMaster)]
+        public bool IsWild => !Controlled && Owners.Count == 0;
+
         [CommandProperty(AccessLevel.GameMaster)]
         public Mobile LastOwner
         {
