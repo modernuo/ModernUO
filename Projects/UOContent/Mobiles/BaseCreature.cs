@@ -2868,6 +2868,7 @@ namespace Server.Mobiles
             UnsummonTimer.StopTimer(this);
             StaminaSystem.RemoveEntry(this as IHasSteps);
             LoyaltyTimer.Untrack(this);
+            BaseAI.ReleaseReservation(this);
 
             base.OnAfterDelete();
         }

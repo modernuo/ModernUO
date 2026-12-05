@@ -14,6 +14,7 @@
  ************************************************************************/
 
 using System;
+using System.Collections.Generic;
 using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
 using Server.Factions;
@@ -45,7 +46,6 @@ public abstract partial class BaseAI
     private long _guardStopTick;
     private long _investigateStopTick;
     private bool _investigating;
-    private bool _returnHomeQueued;
 
     public PathFollower Path { get; protected set; }
     public AITimer AITimer { get; }
@@ -1160,12 +1160,14 @@ public abstract partial class BaseAI
             AITimer.Stop();
         }
 
-        if (!_returnHomeQueued && ShouldReturnToHome(Mobile.Spawner))
+        if (ShouldReturnToHome(Mobile.Spawner) && _returningHome.Add(this))
         {
-            _returnHomeQueued = true;
             Timer.StartTimer(ReturnToHome);
         }
     }
+
+    // Sparse: few creatures are ever between Deactivate and their return, so no per-AI flag.
+    private static readonly HashSet<BaseAI> _returningHome = [];
 
     private bool ShouldReturnToHome(ISpawner spawner) =>
         spawner?.ReturnOnDeactivate == true && !Mobile.Controlled &&
@@ -1173,7 +1175,7 @@ public abstract partial class BaseAI
 
     private void ReturnToHome()
     {
-        _returnHomeQueued = false;
+        _returningHome.Remove(this);
 
         if (Mobile.Deleted || Mobile.Spawner is not Spawner spawner)
         {
