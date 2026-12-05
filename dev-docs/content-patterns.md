@@ -587,6 +587,33 @@ public override void GenerateLoot()
 
 Packs auto-select era-appropriate loot (Pre-AOS, AOS, SE variants).
 
+### Wild-Only Loot on Tamable Creatures
+
+A drop meant only for a wild creature (a rare claw, a hide, a carve reward) must be gated on
+`IsWild`, and in `OnDeath` that must be read **before** `base.OnDeath(c)`:
+
+```csharp
+public override void OnDeath(Container c)
+{
+    var wild = IsWild;
+
+    base.OnDeath(c);
+
+    if (wild && Utility.RandomDouble() <= 0.005)
+    {
+        c.DropItem(new RaptorClaw());
+    }
+}
+```
+
+- **Not `!Controlled`.** A player can release a pet at low health and then kill it: it is
+  uncontrolled but was owned. `IsWild` is `!Controlled && OwnerCount == 0`. Both halves matter:
+  a creature made `Controlled` without taming (a GM `[props`) has no `Owners`.
+- **Not after `base.OnDeath`.** For a creature, `Mobile.OnDeath` deletes it, and the delete clears
+  `Controlled`, so any control check after the base call always reads "uncontrolled".
+- **Limit:** a world save tidies deleted characters out of `Owners`, so a pet whose only owner was
+  deleted reads as wild again. Do not use `IsWild` alone to guard anything exploit-sensitive.
+
 ### Specific Items
 ```csharp
 PackItem(new Arrow(Utility.RandomMinMax(20, 40)));

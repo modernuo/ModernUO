@@ -41,7 +41,7 @@ namespace Server.SkillHandlers
             bc is DarkWolfFamiliar { Deleted: false } && creature is DireWolf or GreyWolf or TimberWolf or WhiteWolf;
 
         public static bool MustBeSubdued(BaseCreature bc) =>
-            bc.Owners.Count <= 0 && bc.SubdueBeforeTame && bc.Hits > bc.HitsMax / 10;
+            bc.OwnerCount == 0 && bc.SubdueBeforeTame && bc.Hits > bc.HitsMax / 10;
 
         public static void ScaleStats(BaseCreature bc, double scalar)
         {
@@ -167,7 +167,7 @@ namespace Server.SkillHandlers
                     return;
                 }
 
-                if (creature.Owners.Count >= BaseCreature.MaxOwners && !creature.Owners.Contains(from))
+                if (creature.OwnerCount >= BaseCreature.MaxOwners && !creature.IsPreviousOwner(from))
                 {
                     // This animal has had too many owners and is too upset for you to tame.
                     creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 1005615, from.NetState);
@@ -278,7 +278,8 @@ namespace Server.SkillHandlers
                     m_Count++;
 
                     var de = m_Creature.FindMostRecentDamageEntry(false);
-                    var alreadyOwned = m_Creature.Owners.Contains(m_Tamer);
+                    var alreadyOwned = m_Creature.IsPreviousOwner(m_Tamer);
+                    var ownerCount = m_Creature.OwnerCount;
 
                     if (!m_Tamer.InRange(m_Creature, Core.AOS ? 7 : 6))
                     {
@@ -320,7 +321,7 @@ namespace Server.SkillHandlers
                         m_Creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 502804, m_Tamer.NetState);
                         Stop();
                     }
-                    else if (m_Creature.Owners.Count >= BaseCreature.MaxOwners && !m_Creature.Owners.Contains(m_Tamer))
+                    else if (!alreadyOwned && ownerCount >= BaseCreature.MaxOwners)
                     {
                         m_BeingTamed.Remove(m_Creature);
                         m_Tamer.NextSkillTime = Core.TickCount;
@@ -393,7 +394,7 @@ namespace Server.SkillHandlers
                             m_Tamer.CheckTargetSkill(SkillName.AnimalLore, m_Creature, 0.0, 120.0);
                         }
 
-                        var minSkill = m_Creature.MinTameSkill + m_Creature.Owners.Count * 6.0;
+                        var minSkill = m_Creature.MinTameSkill + ownerCount * 6.0;
 
                         if (minSkill > -24.9 && CheckMastery(m_Tamer, m_Creature))
                         {
@@ -405,7 +406,7 @@ namespace Server.SkillHandlers
                         if (CheckMastery(m_Tamer, m_Creature) || alreadyOwned ||
                             m_Tamer.CheckTargetSkill(SkillName.AnimalTaming, m_Creature, minSkill - 25.0, minSkill + 25.0))
                         {
-                            if (m_Creature.Owners.Count == 0) // First tame
+                            if (ownerCount == 0) // First tame
                             {
                                 if (m_Creature is GreaterDragon)
                                 {
@@ -437,7 +438,7 @@ namespace Server.SkillHandlers
                             {
                                 // It seems to accept you as master.
                                 m_Creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 502799, m_Tamer.NetState);
-                                m_Creature.Owners.Add(m_Tamer);
+                                m_Creature.AddOwner(m_Tamer);
                             }
 
                             m_Creature.SetControlMaster(m_Tamer);

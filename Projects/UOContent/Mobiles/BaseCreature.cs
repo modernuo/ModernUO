@@ -670,9 +670,10 @@ namespace Server.Mobiles
 
         private bool ShouldSerializeEnergyDamage() => _energyDamage != 0;
 
+        // Null until first tamed: most creatures never are, so they carry no list.
         [Tidy]
         [SerializableField(41, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeOwners), nameof(OwnersDefaultValue))]
+        [SaveFlag(nameof(ShouldSerializeOwners))]
         private List<Mobile> _owners;
 
         private bool ShouldSerializeOwners()
@@ -681,7 +682,20 @@ namespace Server.Mobiles
             return _owners?.Count > 0;
         }
 
-        private List<Mobile> OwnersDefaultValue() => new();
+        public int OwnerCount => _owners?.Count ?? 0;
+
+        public bool IsPreviousOwner(Mobile m) => _owners?.Contains(m) == true;
+
+        public void AddOwner(Mobile m)
+        {
+            if (IsPreviousOwner(m))
+            {
+                return;
+            }
+
+            Owners ??= [];
+            AddToOwners(m);
+        }
 
         [SerializableField(42)]
         [SaveFlag(nameof(ShouldSerializeIsDeadPet))]
@@ -846,8 +860,6 @@ namespace Server.Mobiles
             _controlOrder = OrderType.None;
 
             _tamable = false;
-
-            Owners = new List<Mobile>();
 
             NextReacquireTime = Core.TickCount + (int)ReacquireDelay.TotalMilliseconds;
 
@@ -1402,17 +1414,20 @@ namespace Server.Mobiles
         [CommandProperty(AccessLevel.GameMaster)]
         public Spawner MySpawner => Spawner as Spawner;
 
+        /// <summary>
+        /// Never tamed: not controlled and no owner history, so a released pet is not wild. Gate wild-only
+        /// rewards on this, and in <see cref="OnDeath"/> read it before <c>base.OnDeath</c>, because the
+        /// delete that follows death clears <see cref="Controlled"/>.
+        /// </summary>
+        [CommandProperty(AccessLevel.GameMaster)]
+        public bool IsWild => !Controlled && OwnerCount == 0;
+
         [CommandProperty(AccessLevel.GameMaster)]
         public Mobile LastOwner
         {
             get
             {
-                if (Owners == null || Owners.Count == 0)
-                {
-                    return null;
-                }
-
-                return Owners[^1];
+                return _owners is { Count: > 0 } owners ? owners[^1] : null;
             }
         }
 
@@ -2368,7 +2383,7 @@ namespace Server.Mobiles
             _coldDamage = content.ColdDamage ?? 0;
             _poisonDamage = content.PoisonDamage ?? 0;
             _energyDamage = content.EnergyDamage ?? 0;
-            _owners = content.Owners ?? OwnersDefaultValue();
+            _owners = content.Owners;
             _isDeadPet = content.IsDeadPet;
             _isBonded = content.IsBonded;
             _bondingBegin = content.BondingBegin ?? DateTime.MinValue;
@@ -2522,11 +2537,8 @@ namespace Server.Mobiles
 
             if (version >= 8)
             {
-                _owners = reader.ReadEntityList<Mobile>();
-            }
-            else
-            {
-                _owners = new List<Mobile>();
+                var owners = reader.ReadEntityList<Mobile>();
+                _owners = owners.Count > 0 ? owners : null;
             }
 
             if (version >= 10)

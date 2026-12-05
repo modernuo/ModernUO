@@ -237,8 +237,18 @@ previous version of the line. Narrative references context that does not exist t
 
 **See**: `dev-docs/code-standards.md` § Comments.
 
+### 22. Wild-Only Loot Reads IsWild Before base.OnDeath
+**Check**: In `BaseCreature` subclasses, flag a `Controlled`, `ControlMaster`, `Owners` or `IsWild`
+read that comes after `base.OnDeath(c)`, and flag wild-only drops gated on `!Controlled` alone.
+**Bad**: `base.OnDeath(c); if (!Controlled && ...) c.DropItem(...);`
+**Good**: `var wild = IsWild; base.OnDeath(c); if (wild && ...) c.DropItem(...);`
+**Why**: the delete that follows a creature's death clears `Controlled`, so a check after the base
+call is always true; and a released pet is uncontrolled but was owned, which only `Owners` shows.
+
+**See**: `dev-docs/content-patterns.md` § "Wild-Only Loot on Tamable Creatures".
+
 ## Severity Levels
-- **ERROR**: Rules 3, 9, 10, 13, 19, 20 (will cause bugs, build failures, or client-side leaks)
+- **ERROR**: Rules 3, 9, 10, 13, 19, 20, 22 (will cause bugs, build failures, or client-side leaks)
 - **WARNING**: Rules 1 (Tier 3 LINQ), 2, 4, 5, 6, 7, 8, 12, 14, 15, 17, 21 (performance/convention issues; 21 is a PR-finalization sweep)
 - **INFO**: Rules 1 (Tier 2 LINQ on warm paths — note it but don't flag as violation), 16 (switch patterns — suggest but don't flag)
 - **ASK**: Rule 11 (need user input)
