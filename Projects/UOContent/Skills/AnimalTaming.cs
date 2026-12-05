@@ -279,6 +279,7 @@ namespace Server.SkillHandlers
 
                     var de = m_Creature.FindMostRecentDamageEntry(false);
                     var alreadyOwned = m_Creature.IsPreviousOwner(m_Tamer);
+                    var ownerCount = m_Creature.OwnerCount;
 
                     if (!m_Tamer.InRange(m_Creature, Core.AOS ? 7 : 6))
                     {
@@ -320,7 +321,7 @@ namespace Server.SkillHandlers
                         m_Creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 502804, m_Tamer.NetState);
                         Stop();
                     }
-                    else if (m_Creature.OwnerCount >= BaseCreature.MaxOwners && !m_Creature.IsPreviousOwner(m_Tamer))
+                    else if (!alreadyOwned && ownerCount >= BaseCreature.MaxOwners)
                     {
                         m_BeingTamed.Remove(m_Creature);
                         m_Tamer.NextSkillTime = Core.TickCount;
@@ -393,7 +394,7 @@ namespace Server.SkillHandlers
                             m_Tamer.CheckTargetSkill(SkillName.AnimalLore, m_Creature, 0.0, 120.0);
                         }
 
-                        var minSkill = m_Creature.MinTameSkill + m_Creature.OwnerCount * 6.0;
+                        var minSkill = m_Creature.MinTameSkill + ownerCount * 6.0;
 
                         if (minSkill > -24.9 && CheckMastery(m_Tamer, m_Creature))
                         {
@@ -405,7 +406,7 @@ namespace Server.SkillHandlers
                         if (CheckMastery(m_Tamer, m_Creature) || alreadyOwned ||
                             m_Tamer.CheckTargetSkill(SkillName.AnimalTaming, m_Creature, minSkill - 25.0, minSkill + 25.0))
                         {
-                            if (m_Creature.OwnerCount == 0) // First tame
+                            if (ownerCount == 0) // First tame
                             {
                                 if (m_Creature is GreaterDragon)
                                 {
