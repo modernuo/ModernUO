@@ -14,7 +14,6 @@
  ************************************************************************/
 
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Server.Collections;
 
@@ -22,18 +21,24 @@ namespace Server.Mobiles;
 
 public abstract partial class BaseAI
 {
-    private static readonly Dictionary<BaseCreature, Point3D> _reservedPositions = new();
-    private static long _lastGroupUpdateTime;
+    // A reservation is owned by the creature that made it and lapses on its own: it counts only
+    // while it is fresh and names the same target, so nothing has to release it.
+    private const int ReservationLifetime = 1000;
 
-    private static void CleanupReservedPositions()
+    private Point3D _reservedPosition;
+    private Mobile _reservedFor;
+    private long _reservedAt;
+
+    private bool TryGetReservation(Mobile target, out Point3D position)
     {
-        foreach (var (m, p) in _reservedPositions)
+        if (_reservedFor == target && Core.TickCount - _reservedAt < ReservationLifetime)
         {
-            if (m?.Deleted != false || m.GetDistanceToSqrt(p) < 1)
-            {
-                _reservedPositions.Remove(m);
-            }
+            position = _reservedPosition;
+            return true;
         }
+
+        position = default;
+        return false;
     }
 
     /// <summary>
@@ -65,12 +70,6 @@ public abstract partial class BaseAI
 
     public static bool MoveToWithGroup(BaseAI ai, Mobile target, int range)
     {
-        if (Core.TickCount - _lastGroupUpdateTime > 1000)
-        {
-            CleanupReservedPositions();
-            _lastGroupUpdateTime = Core.TickCount;
-        }
-
         var mobile = ai.Mobile;
         var allies = ai.GetNearbyAllies(target);
         var optimalPosition = ai.CalculateOptimalPosition(target, ref allies, range);
@@ -78,11 +77,13 @@ public abstract partial class BaseAI
         {
             if (optimalPosition == Point3D.Zero)
             {
-
+                ai._reservedFor = null;
                 return ai.MoveToWithCollisionAvoidance(target, range);
             }
 
-            _reservedPositions[mobile] = optimalPosition;
+            ai._reservedPosition = optimalPosition;
+            ai._reservedFor = target;
+            ai._reservedAt = Core.TickCount;
 
             var direction = mobile.GetDirectionTo(optimalPosition);
 
@@ -182,11 +183,9 @@ public abstract partial class BaseAI
             {
                 score -= 20;
             }
-        }
 
-        foreach (var (m, p) in _reservedPositions)
-        {
-            if (m != Mobile && p.GetDistanceToSqrt(position) < 2)
+            if (ally.AIObject?.TryGetReservation(target, out var reserved) == true &&
+                reserved.GetDistanceToSqrt(position) < 2)
             {
                 score -= 30;
             }

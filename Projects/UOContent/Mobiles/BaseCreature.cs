@@ -444,6 +444,7 @@ namespace Server.Mobiles
         {
             Delta(MobileDelta.Noto);
             InvalidateProperties();
+            LoyaltyTimer.Track(this);
         }
 
         // Follower bookkeeping brackets the assignment, so Master is hand-written.
@@ -734,12 +735,14 @@ namespace Server.Mobiles
             return _friends?.Count > 0;
         }
 
-        [SerializableField(49)]
+        [SerializableField(49, fieldChanged: nameof(OnRemoveIfUntamedChange))]
         [SaveFlag(nameof(ShouldSerializeRemoveIfUntamed))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private bool _removeIfUntamed;
 
         private bool ShouldSerializeRemoveIfUntamed() => _removeIfUntamed;
+
+        private void OnRemoveIfUntamedChange(bool oldValue, bool newValue) => LoyaltyTimer.Track(this);
 
         [EncodedInt]
         [SerializableField(50)]
@@ -2647,6 +2650,8 @@ namespace Server.Mobiles
 
             CheckStatTimers();
 
+            LoyaltyTimer.Track(this);
+
             ChangeAIType(_currentAI);
 
             AddFollowers();
@@ -2862,6 +2867,7 @@ namespace Server.Mobiles
 
             UnsummonTimer.StopTimer(this);
             StaminaSystem.RemoveEntry(this as IHasSteps);
+            LoyaltyTimer.Untrack(this);
 
             base.OnAfterDelete();
         }
@@ -6127,6 +6133,10 @@ namespace Server.Mobiles
     {
         private static readonly TimeSpan InternalDelay = TimeSpan.FromMinutes(5.0);
 
+        // Every creature the hourly sweep can act on: controlled, flagged RemoveIfUntamed, or a wild
+        // house squatter still counting RemoveStep. A superset; the sweep prunes what no longer qualifies.
+        private static readonly HashSet<BaseCreature> _tracked = [];
+
         private DateTime m_NextHourlyCheck;
 
         public LoyaltyTimer() : base(InternalDelay, InternalDelay) =>
@@ -6137,6 +6147,16 @@ namespace Server.Mobiles
             new LoyaltyTimer().Start();
         }
 
+        public static void Track(BaseCreature c)
+        {
+            if (!c.Deleted && (c.Controlled || c.RemoveIfUntamed || c.RemoveStep > 0))
+            {
+                _tracked.Add(c);
+            }
+        }
+
+        public static void Untrack(BaseCreature c) => _tracked.Remove(c);
+
         protected override void OnTick()
         {
             if (Core.Now < m_NextHourlyCheck)
@@ -6146,14 +6166,39 @@ namespace Server.Mobiles
 
             m_NextHourlyCheck = Core.Now + TimeSpan.FromHours(1.0);
 
+            // Wild squatters register nothing themselves, so they are found through the houses.
+            var houses = BaseHouse.AllHouses;
+            for (var i = 0; i < houses.Count; i++)
+            {
+                var region = houses[i].Region;
+
+                if (region == null)
+                {
+                    continue;
+                }
+
+                using var mobiles = region.GetMobilesPooled();
+
+                for (var j = 0; j < mobiles.Count; j++)
+                {
+                    if (mobiles[j] is BaseCreature { Controlled: false, IsStabled: false } squatter)
+                    {
+                        _tracked.Add(squatter);
+                    }
+                }
+            }
+
             using var toRelease = PooledRefQueue<BaseCreature>.Create();
 
             using var toRemove = PooledRefQueue<Mobile>.Create();
 
-            foreach (var m in World.Mobiles.Values)
+            using var toUntrack = PooledRefQueue<BaseCreature>.Create();
+
+            foreach (var c in _tracked)
             {
-                if (m is not BaseCreature c)
+                if (c.Deleted)
                 {
+                    toUntrack.Enqueue(c);
                     continue;
                 }
 
@@ -6220,6 +6265,16 @@ namespace Server.Mobiles
                 {
                     c.RemoveStep = 0;
                 }
+
+                if (!c.Controlled && !c.RemoveIfUntamed && c.RemoveStep == 0 && !c.IsDeadPet)
+                {
+                    toUntrack.Enqueue(c);
+                }
+            }
+
+            while (toUntrack.Count > 0)
+            {
+                _tracked.Remove(toUntrack.Dequeue());
             }
 
             while (toRelease.Count > 0)

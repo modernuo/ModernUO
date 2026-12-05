@@ -45,6 +45,7 @@ public abstract partial class BaseAI
     private long _guardStopTick;
     private long _investigateStopTick;
     private bool _investigating;
+    private bool _returnHomeQueued;
 
     public PathFollower Path { get; protected set; }
     public AITimer AITimer { get; }
@@ -95,15 +96,15 @@ public abstract partial class BaseAI
             return;
         }
 
-        if (from.Target == null)
-        {
-            SendOrderMessage(from, order);
-            from.Target = new AIControlMobileTarget(this, order);
-        }
-        else if (from.Target is AIControlMobileTarget t && t.Order == order)
+        // An all-pets command joins the cursor its first pet raised; any other cursor is replaced.
+        if (from.Target is AIControlMobileTarget t && t.Order == order)
         {
             t.AddAI(this);
+            return;
         }
+
+        SendOrderMessage(from, order);
+        from.Target = new AIControlMobileTarget(this, order);
     }
 
     private static void SendOrderMessage(Mobile from, OrderType order)
@@ -943,23 +944,15 @@ public abstract partial class BaseAI
             return false;
         }
 
-        if (Mobile.ControlTarget?.Deleted == false &&
-            Mobile.ControlTarget?.Hidden != true &&
-            Mobile.ControlTarget?.Alive == true &&
-            Mobile.ControlTarget?.IsDeadBondedPet != true &&
-            Mobile.InRange(Mobile.ControlTarget, Mobile.RangePerception * 2))
+        // Ending the order on a lost target belongs to DoOrderAttack, which resumes the standing order.
+        if (IsInvalidControlTarget(Mobile.ControlTarget))
         {
-            Mobile.FocusMob = Mobile.ControlTarget;
-            return true;
+            Mobile.FocusMob = null;
+            return false;
         }
 
-        if (Mobile.ControlTarget != null && Mobile.ControlTarget != Mobile.ControlMaster)
-        {
-            Mobile.ControlTarget = null;
-        }
-
-        Mobile.FocusMob = null;
-        return false;
+        Mobile.FocusMob = Mobile.ControlTarget;
+        return true;
     }
 
     private bool HandleConstantFocus()
@@ -1167,8 +1160,9 @@ public abstract partial class BaseAI
             AITimer.Stop();
         }
 
-        if (ShouldReturnToHome(Mobile.Spawner))
+        if (!_returnHomeQueued && ShouldReturnToHome(Mobile.Spawner))
         {
+            _returnHomeQueued = true;
             Timer.StartTimer(ReturnToHome);
         }
     }
@@ -1179,19 +1173,27 @@ public abstract partial class BaseAI
 
     private void ReturnToHome()
     {
-        if (Mobile.Spawner is not Spawner spawner)
+        _returnHomeQueued = false;
+
+        if (Mobile.Deleted || Mobile.Spawner is not Spawner spawner)
         {
             return;
         }
 
         var loc = spawner.GetSpawnPosition(Mobile, spawner.Map);
 
-        if (loc != Point3D.Zero)
+        if (loc == Point3D.Zero || spawner.Map == null || spawner.Map == Map.Internal)
         {
-            Mobile.MoveToWorld(loc, spawner.Map);
+            return;
         }
 
-        Activate();
+        Mobile.MoveToWorld(loc, spawner.Map);
+
+        // Waking in a sleeping sector would stop straight back into Deactivate; OnSectorActivate wakes it later.
+        if (!Mobile.PlayerRangeSensitive || Mobile.Map.GetSector(Mobile.Location).Active)
+        {
+            Activate();
+        }
     }
 
     public virtual void Activate()
