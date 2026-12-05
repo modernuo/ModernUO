@@ -66,9 +66,12 @@ public partial class Raptor : BaseCreature
 
     public override void OnDeath(Container c)
     {
+        // A released pet is uncontrolled but still owned. Delete clears Controlled, so read it before base.OnDeath.
+        var wild = !Controlled && Owners.Count == 0;
+
         base.OnDeath(c);
 
-        if (!Controlled && Utility.RandomDouble() <= 0.005)
+        if (wild && Utility.RandomDouble() <= 0.005)
         {
             c.DropItem(new RaptorClaw());
         }
