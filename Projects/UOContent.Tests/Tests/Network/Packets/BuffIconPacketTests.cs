@@ -41,4 +41,23 @@ public class BuffIconPacketTests
         var result = ns.SendBuffer.GetReadSpan();
         AssertThat.Equal(result, expected);
     }
+
+    [Theory]
+    [InlineData("5.0.2a", BuffIcon.NightSight, false)]
+    [InlineData("5.0.2b", BuffIcon.NightSight, true)]
+    [InlineData("7.0.28.0", BuffIcon.GrapesOfWrath, false)]
+    [InlineData("7.0.28.0", BuffIcon.LichForm, false)]
+    [InlineData("7.0.28.0", BuffIcon.Rampage, false)]
+    [InlineData("7.0.28.0", BuffIcon.ConsecrateWeapon, true)]
+    [InlineData("7.0.29.0", BuffIcon.LichForm, true)]
+    [InlineData("7.0.29.0", BuffIcon.WraithForm, true)]
+    [InlineData("67.0.29.0", BuffIcon.LichForm, true)]
+    [InlineData("67.0.28.0", BuffIcon.LichForm, false)]
+    public void TestCanSendBuffIcon(string version, BuffIcon icon, bool expected)
+    {
+        using var ns = PacketTestUtilities.CreateTestNetState();
+        ns.Version = new ClientVersion(version);
+
+        Assert.Equal(expected, ns.CanSendBuffIcon(icon));
+    }
 }

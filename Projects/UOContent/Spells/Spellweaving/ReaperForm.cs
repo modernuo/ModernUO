@@ -1,5 +1,6 @@
 using System;
 using ModernUO.CodeGeneratedEvents;
+using Server.Engines.BuffIcons;
 using Server.Mobiles;
 using Server.Network;
 
@@ -45,11 +46,25 @@ namespace Server.Spells.Spellweaving
             m.PlaySound(0x1BA);
 
             m.NetState.SendSpeedControl(SpeedControlSetting.Walk);
+
+            // Publish 80 icon; the client gate is in BuffIconClientVersions.
+            if (Core.HS)
+            {
+                (m as PlayerMobile)?.AddBuff(
+                    new BuffInfo(
+                        BuffIcon.ReaperForm,
+                        1071034,
+                        1153781,
+                        args: $"{SwingSpeedBonus}\t{SpellDamageBonus}\t{PhysResistOffset}\t{ColdResistOffset}\t{PoisResistOffset}\t{NrgyResistOffset}\t{-FireResistOffset}"
+                    )
+                );
+            }
         }
 
         public override void RemoveEffect(Mobile m)
         {
             m.NetState.SendSpeedControl(SpeedControlSetting.Disable);
+            (m as PlayerMobile)?.RemoveBuff(BuffIcon.ReaperForm);
         }
     }
 }
