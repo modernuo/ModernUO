@@ -741,8 +741,10 @@ public abstract partial class BaseAI
         return true;
     }
 
+    // The one validity policy for a commanded target, shared with acquisition (HandleControlled).
     private bool IsInvalidControlTarget(Mobile target) => target?.Deleted != false || target.Map != Mobile.Map
-        || !target.Alive || target.IsDeadBondedPet || target.Hidden;
+        || !target.Alive || target.IsDeadBondedPet || target.Hidden
+        || !Mobile.InRange(target, Mobile.RangePerception * 2);
 
     private void HandleInvalidControlTarget()
     {
