@@ -22,6 +22,14 @@ namespace Server.Items
 {
     public static class BookPackets
     {
+        // EA clients let a player type 8 lines per page through 7.0.76.4 and 10 from 7.0.76.46; ClassicUO types 10.
+        // Never raise this toward the client's page buffer: 20 line slots (21 from 7.0.76.46) with no bounds check
+        // on receive, and the client's reflow pushes one more line onto the next page, also unchecked.
+        public const int MaxLinesPerPage = 10;
+
+        // The client keeps 79 characters per line.
+        public const int MaxLineLength = 80;
+
         public static unsafe void Configure()
         {
             IncomingPackets.Register(0xD4, 0, true, &HeaderChange);
@@ -96,10 +104,14 @@ namespace Server.Items
 
             int pageCount = reader.ReadUInt16();
 
-            if (pageCount > book.PagesCount)
+            if (pageCount == 0 || pageCount > book.PagesCount)
             {
                 return;
             }
+
+            // Validate the whole packet before applying anything so a rejected packet leaves the book untouched.
+            var indices = new int[pageCount];
+            var pages = new string[pageCount][];
 
             for (var i = 0; i < pageCount; ++i)
             {
@@ -110,11 +122,9 @@ namespace Server.Items
                     return;
                 }
 
-                --index;
-
                 int lineCount = reader.ReadUInt16();
 
-                if (lineCount > 8)
+                if (lineCount > MaxLinesPerPage)
                 {
                     return;
                 }
@@ -123,14 +133,22 @@ namespace Server.Items
 
                 for (var j = 0; j < lineCount; ++j)
                 {
-                    if ((lines[j] = reader.ReadUTF8Safe()).Length >= 80)
+                    if ((lines[j] = reader.ReadUTF8Safe()).Length >= MaxLineLength)
                     {
                         return;
                     }
                 }
 
-                book.Pages[index].Lines = lines;
+                indices[i] = index - 1;
+                pages[i] = lines;
             }
+
+            for (var i = 0; i < pageCount; ++i)
+            {
+                book.Pages[indices[i]].Lines = pages[i];
+            }
+
+            book.MarkDirty();
         }
 
         public static void SendBookContent(this NetState ns, BaseBook book)
@@ -150,7 +168,6 @@ namespace Server.Items
             {
                 var page = book.Pages[i];
                 length += 4;
-                // max is 8
                 for (var j = 0; j < page.Lines.Length; j++)
                 {
                     length += TextEncoding.UTF8.GetByteCount(page.Lines[j]) + 1;

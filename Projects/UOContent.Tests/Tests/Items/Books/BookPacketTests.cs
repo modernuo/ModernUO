@@ -1,3 +1,4 @@
+using System.Buffers;
 using Server;
 using Server.Items;
 using Server.Network;
@@ -89,5 +90,91 @@ public class BookPacketTests
 
         var result = ns.SendBuffer.GetReadSpan();
         AssertThat.Equal(result, expected);
+    }
+
+    [Fact]
+    public void ContentChange_AcceptsMaxLinesPerPage()
+    {
+        var (m, book) = CreateWritableBook();
+
+        try
+        {
+            var lines = new string[BookPackets.MaxLinesPerPage];
+            for (var i = 0; i < lines.Length; i++)
+            {
+                lines[i] = $"Line {i + 1}";
+            }
+
+            SendContentChange(m, book, (1, lines));
+
+            Assert.Equal(lines, book.Pages[0].Lines);
+        }
+        finally
+        {
+            book.Delete();
+        }
+    }
+
+    [Fact]
+    public void ContentChange_RejectedPacketLeavesEarlierPagesUntouched()
+    {
+        var (m, book) = CreateWritableBook();
+
+        try
+        {
+            book.Pages[0].Lines = ["Original"];
+
+            var tooMany = new string[BookPackets.MaxLinesPerPage + 1];
+            for (var i = 0; i < tooMany.Length; i++)
+            {
+                tooMany[i] = "x";
+            }
+
+            SendContentChange(m, book, (1, ["Replaced"]), (2, tooMany));
+
+            Assert.Equal(["Original"], book.Pages[0].Lines);
+            Assert.Empty(book.Pages[1].Lines);
+        }
+        finally
+        {
+            book.Delete();
+        }
+    }
+
+    private static (Mobile, BaseBook) CreateWritableBook()
+    {
+        var location = new Point3D(1000, 1000, 0);
+
+        var m = new Mobile((Serial)0x1);
+        m.DefaultMobileInit();
+        m.Location = location;
+
+        var book = new TestBook(0xFF2, 3);
+        book.MoveToWorld(location, Map.Felucca);
+
+        return (m, book);
+    }
+
+    private static void SendContentChange(Mobile m, BaseBook book, params (int Page, string[] Lines)[] pages)
+    {
+        var writer = new SpanWriter(stackalloc byte[512]);
+        writer.Write(book.Serial);
+        writer.Write((ushort)pages.Length);
+
+        for (var i = 0; i < pages.Length; i++)
+        {
+            writer.Write((ushort)pages[i].Page);
+            writer.Write((ushort)pages[i].Lines.Length);
+
+            for (var j = 0; j < pages[i].Lines.Length; j++)
+            {
+                writer.WriteUTF8Null(pages[i].Lines[j]);
+            }
+        }
+
+        using var ns = PacketTestUtilities.CreateTestNetState();
+        ns.Mobile = m;
+
+        BookPackets.ContentChange(ns, new SpanReader(writer.Span));
     }
 }
