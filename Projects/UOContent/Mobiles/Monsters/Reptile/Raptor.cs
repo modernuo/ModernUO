@@ -66,9 +66,11 @@ public partial class Raptor : BaseCreature
 
     public override void OnDeath(Container c)
     {
+        var wild = IsWild;
+
         base.OnDeath(c);
 
-        if (!Controlled && Utility.RandomDouble() <= 0.005)
+        if (wild && Utility.RandomDouble() <= 0.005)
         {
             c.DropItem(new RaptorClaw());
         }
