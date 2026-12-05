@@ -607,7 +607,7 @@ public override void OnDeath(Container c)
 ```
 
 - **Not `!Controlled`.** A player can release a pet at low health and then kill it: it is
-  uncontrolled but was owned. `IsWild` is `!Controlled && Owners.Count == 0`. Both halves matter:
+  uncontrolled but was owned. `IsWild` is `!Controlled && OwnerCount == 0`. Both halves matter:
   a creature made `Controlled` without taming (a GM `[props`) has no `Owners`.
 - **Not after `base.OnDeath`.** For a creature, `Mobile.OnDeath` deletes it, and the delete clears
   `Controlled`, so any control check after the base call always reads "uncontrolled".

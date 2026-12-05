@@ -162,7 +162,7 @@ ControlSlots = 1;      // 1-5, how many pet slots it uses
 MinTameSkill = 35.1;   // Required Animal Taming skill
 ```
 
-**Wild-only loot**: gate it on `IsWild` (`!Controlled && Owners.Count == 0`), never `!Controlled`
+**Wild-only loot**: gate it on `IsWild` (`!Controlled && OwnerCount == 0`), never `!Controlled`
 alone — a released pet is uncontrolled but was owned. In `OnDeath`, read it **before**
 `base.OnDeath(c)` (`var wild = IsWild;`): the delete that follows death clears `Controlled`, so a
 check after the base call is always true. See `dev-docs/content-patterns.md` § "Wild-Only Loot on

@@ -64,8 +64,7 @@ public class BaseCreatureSerializationTests : IDisposable
         Assert.Equal(100, copy.PhysicalDamage);
         Assert.Equal(BaseCreature.MaxLoyalty, copy.Loyalty);
         Assert.Equal(1, copy.ControlSlots);
-        Assert.NotNull(copy.Owners);
-        Assert.Empty(copy.Owners);
+        Assert.Null(copy.Owners);
     }
 
     [Fact]
@@ -87,7 +86,7 @@ public class BaseCreatureSerializationTests : IDisposable
         bc.Tamable = true;
         bc.MinTameSkill = 47.1;
         bc.SetControlMaster(master);
-        bc.Owners.Add(master);
+        bc.AddOwner(master);
         bc.ControlOrder = OrderType.Guard;
         bc.SetDamage(11, 17);
         bc.SetSpeed(0.2, 0.4); // hand-tuned: no longer matches the stub table
@@ -465,6 +464,6 @@ public class BaseCreatureSerializationTests : IDisposable
         Assert.Equal(FightMode.Closest, copy.FightMode);
         Assert.Equal(0.3, copy.ActiveSpeed);
         Assert.Equal(0.6, copy.PassiveSpeed);
-        Assert.NotNull(copy.Owners);
+        Assert.Null(copy.Owners);
     }
 }
