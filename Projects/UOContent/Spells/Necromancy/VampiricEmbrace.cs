@@ -68,19 +68,15 @@ public class VampiricEmbraceSpell : TransformationSpell
         );
         Effects.PlaySound(m.Location, m.Map, 0x4B1);
 
-        // Publish 80 icon; the client gate is in BuffIconClientVersions.
-        if (Core.HS)
-        {
-            // 20% life drain in SpellHelper, +15 SR and +3 MR in RegenRates
-            (m as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.VampiricEmbrace,
-                    1028812,
-                    1153768,
-                    args: $"{20}\t{15}\t{3}\t{-FireResistOffset}"
-                )
-            );
-        }
+        // 20% life drain in SpellHelper, +15 SR and +3 MR in RegenRates
+        (m as PlayerMobile)?.AddBuff(
+            new BuffInfo(
+                BuffIcon.VampiricEmbrace,
+                1028812,
+                1153768,
+                args: $"{20}\t{15}\t{3}\t{-FireResistOffset}"
+            )
+        );
     }
 
     public override void RemoveEffect(Mobile m)

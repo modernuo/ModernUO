@@ -39,18 +39,14 @@ public class LichFormSpell : TransformationSpell
         m.PlaySound(0x19C);
         m.FixedParticles(0x3709, 1, 30, 9904, 1108, 6, EffectLayer.RightFoot);
 
-        // Publish 80 icon; the client gate is in BuffIconClientVersions.
-        if (Core.HS)
-        {
-            (m as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.LichForm,
-                    1060515,
-                    1153767,
-                    args: $"{5}\t{13}\t{-FireResistOffset}\t{PoisResistOffset}\t{ColdResistOffset}"
-                )
-            );
-        }
+        (m as PlayerMobile)?.AddBuff(
+            new BuffInfo(
+                BuffIcon.LichForm,
+                1060515,
+                1153767,
+                args: $"{5}\t{13}\t{-FireResistOffset}\t{PoisResistOffset}\t{ColdResistOffset}"
+            )
+        );
     }
 
     public override void RemoveEffect(Mobile m)

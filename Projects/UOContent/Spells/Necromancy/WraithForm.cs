@@ -58,18 +58,14 @@ public class WraithFormSpell : TransformationSpell
         m.PlaySound(0x17F);
         m.FixedParticles(0x374A, 1, 15, 9902, 1108, 4, EffectLayer.Waist);
 
-        // Publish 80 icon; the client gate is in BuffIconClientVersions.
-        if (Core.HS)
-        {
-            (m as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.WraithForm,
-                    1060524,
-                    1153829,
-                    args: $"{PhysResistOffset}\t{-NrgyResistOffset}\t{-FireResistOffset}\t{GetManaLeech(m)}"
-                )
-            );
-        }
+        (m as PlayerMobile)?.AddBuff(
+            new BuffInfo(
+                BuffIcon.WraithForm,
+                1060524,
+                1153829,
+                args: $"{PhysResistOffset}\t{-NrgyResistOffset}\t{-FireResistOffset}\t{GetManaLeech(m)}"
+            )
+        );
     }
 
     public override void RemoveEffect(Mobile m)

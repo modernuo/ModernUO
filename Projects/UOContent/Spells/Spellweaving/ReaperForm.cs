@@ -47,18 +47,14 @@ namespace Server.Spells.Spellweaving
 
             m.NetState.SendSpeedControl(SpeedControlSetting.Walk);
 
-            // Publish 80 icon; the client gate is in BuffIconClientVersions.
-            if (Core.HS)
-            {
-                (m as PlayerMobile)?.AddBuff(
-                    new BuffInfo(
-                        BuffIcon.ReaperForm,
-                        1071034,
-                        1153781,
-                        args: $"{SwingSpeedBonus}\t{SpellDamageBonus}\t{PhysResistOffset}\t{ColdResistOffset}\t{PoisResistOffset}\t{NrgyResistOffset}\t{-FireResistOffset}"
-                    )
-                );
-            }
+            (m as PlayerMobile)?.AddBuff(
+                new BuffInfo(
+                    BuffIcon.ReaperForm,
+                    1071034,
+                    1153781,
+                    args: $"{SwingSpeedBonus}\t{SpellDamageBonus}\t{PhysResistOffset}\t{ColdResistOffset}\t{PoisResistOffset}\t{NrgyResistOffset}\t{-FireResistOffset}"
+                )
+            );
         }
 
         public override void RemoveEffect(Mobile m)

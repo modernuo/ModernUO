@@ -34,12 +34,8 @@ public class HorrificBeastSpell : TransformationSpell
         m.Delta(MobileDelta.WeaponDamage);
         m.CheckStatTimers();
 
-        // Publish 80 icon; the client gate is in BuffIconClientVersions.
-        if (Core.HS)
-        {
-            // +20 HPR in RegenRates, +25% damage in BaseWeapon
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.HorrificBeast, 1060514, 1153763, args: $"{20}\t{25}"));
-        }
+        // +20 HPR in RegenRates, +25% damage in BaseWeapon
+        (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.HorrificBeast, 1060514, 1153763, args: $"{20}\t{25}"));
     }
 
     public override void RemoveEffect(Mobile m)

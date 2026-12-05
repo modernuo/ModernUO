@@ -68,23 +68,16 @@ public class Confidence : SamuraiSpell
 
         _table[m] = timerToken;
 
-        if (Core.HS)
-        {
-            var bushido = m.Skills.Bushido.Fixed;
-            (m as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.Confidence,
-                    1060596,
-                    1153809,
-                    TimeSpan.FromSeconds(30),
-                    $"{bushido / 120}\t{bushido / 50}\t{"100"}"
-                )
-            );
-        }
-        else
-        {
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Confidence, 1060596, TimeSpan.FromSeconds(30)));
-        }
+        var bushido = m.Skills.Bushido.Fixed;
+        (m as PlayerMobile)?.AddBuff(
+            new BuffInfo(
+                BuffIcon.Confidence,
+                1060596,
+                1153809,
+                TimeSpan.FromSeconds(30),
+                $"{bushido / 120}\t{bushido / 50}\t{"100"}"
+            )
+        );
     }
 
     private static bool StopConfidenceTimer(Mobile m)
