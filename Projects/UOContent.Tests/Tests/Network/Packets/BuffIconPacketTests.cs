@@ -42,6 +42,13 @@ public class BuffIconPacketTests
         AssertThat.Equal(result, expected);
     }
 
+    [Fact]
+    public void TestBuffIconVersionRangesDoNotOverlap()
+    {
+        // Building the lookup throws when two ranges claim the same icon.
+        Assert.Null(Record.Exception(() => BuffIconClientVersions.GetMinimumVersion(BuffIcon.Sleep)));
+    }
+
     [Theory]
     [InlineData("5.0.2a", BuffIcon.NightSight, false)]
     [InlineData("5.0.2b", BuffIcon.NightSight, true)]
@@ -58,6 +65,8 @@ public class BuffIconPacketTests
     [InlineData("7.0.29.97", BuffIcon.Rampage, false)]
     [InlineData("7.0.45.82", BuffIcon.Rampage, true)]
     [InlineData("7.0.73.12", BuffIcon.UnknownDebuff, true)]
+    [InlineData("7.0.72.0", (BuffIcon)0x4B0, false)]
+    [InlineData("7.0.73.12", (BuffIcon)0x4B0, true)]
     [InlineData("67.0.29.97", BuffIcon.LichForm, true)]
     [InlineData("67.0.20.0", BuffIcon.LichForm, false)]
     public void TestCanSendBuffIcon(string version, BuffIcon icon, bool expected)

@@ -32,29 +32,16 @@ public class ClientVersion : IComparable<ClientVersion>, IComparer<ClientVersion
     public static readonly ClientVersion Version60142 = new("6.0.14.2");
     public static readonly ClientVersion Version60142KR = new("66.55.53"); // KR 2.59.0.2
     public static readonly ClientVersion Version7000 = new("7.0.0.0");
-    public static readonly ClientVersion Version7011 = new("7.0.1.1"); // Buff icons Sleep through Fly
-    public static readonly ClientVersion Version7082 = new("7.0.8.2"); // Buff icons Inspire through DespairTarget
     public static readonly ClientVersion Version7090 = new("7.0.9.0");
-    public static readonly ClientVersion Version70103 = new("7.0.10.3"); // Buff icons FishPie and TalonStrike
     public static readonly ClientVersion Version70120 = new("7.0.12.0"); // Plant localization change
     public static readonly ClientVersion Version70130 = new("7.0.13.0");
     public static readonly ClientVersion Version70160 = new("7.0.16.0");
-    public static readonly ClientVersion Version70180 = new("7.0.18.0"); // Buff icons HitLowerAttack through ConsecrateWeapon
-    public static readonly ClientVersion Version702997 = new("7.0.29.97"); // Buff icons GrapesOfWrath through CityTradeDeal (Publish 80)
     public static readonly ClientVersion Version70300 = new("7.0.30.0");
     public static readonly ClientVersion Version70331 = new("7.0.33.1");
     public static readonly ClientVersion Version704565 = new("7.0.45.65");
-    public static readonly ClientVersion Version704582 = new("7.0.45.82"); // Buff icons HumilityDebuff through FistsOfFury
-    public static readonly ClientVersion Version704962 = new("7.0.49.62"); // Buff icons BarrabHemolymphConcentrate through SakkhraProphylaxis
     public static readonly ClientVersion Version70500 = new("7.0.50.0");
-    public static readonly ClientVersion Version705527 = new("7.0.55.27"); // Buff icons Sparks through SwarmImmune
-    public static readonly ClientVersion Version706047 = new("7.0.60.47"); // Buff icon BoneBreakerImmune
     public static readonly ClientVersion Version70610 = new("7.0.61.0");
-    public static readonly ClientVersion Version70611 = new("7.0.61.1"); // Buff icons UnknownGoblin and UnknownRedDrop
-    public static readonly ClientVersion Version70641 = new("7.0.64.1"); // Buff icon UnknownStar
     public static readonly ClientVersion Version70654 = new("7.0.65.4"); // Insufficient mana change
-    public static readonly ClientVersion Version70681 = new("7.0.68.1"); // Buff icons FeintDebuff and CaddelliteInfused
-    public static readonly ClientVersion Version707312 = new("7.0.73.12"); // Buff icons PotionGloriousFortune and later
 
     public ClientVersion(int maj, int min, int rev, int pat, ClientType type = ClientType.Classic)
     {
