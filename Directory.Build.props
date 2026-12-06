@@ -77,8 +77,8 @@
         <DefineConstants>$(DefineConstants);DEBUG_ARRAYPOOL_THREADS</DefineConstants>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Serilog" Version="4.4.0" />
-        <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
+        <PackageReference Include="Serilog" Version="4.4.2" />
+        <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
         <PackageReference Include="Nerdbank.GitVersioning" Condition="!Exists('packages.config')">
             <Version>3.10.94</Version>
