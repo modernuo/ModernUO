@@ -17,11 +17,12 @@ public static class BuffIconClientVersions
     [
         (BuffIcon.Sleep, BuffIcon.Fly, new ClientVersion(7, 0, 0, 0)),
         (BuffIcon.Inspire, BuffIcon.DespairTarget, new ClientVersion(7, 0, 7, 0)),
+        (BuffIcon.Unknown425, BuffIcon.Unknown425, new ClientVersion(7, 0, 8, 2)),
         (BuffIcon.FishPie, BuffIcon.FishPie, new ClientVersion(7, 0, 9, 0)),
         (BuffIcon.HitLowerAttack, BuffIcon.Feint, new ClientVersion(7, 0, 16, 0)),
         (BuffIcon.TalonStrike, BuffIcon.TalonStrike, new ClientVersion(7, 0, 9, 0)),
         (BuffIcon.PsychicAttack, BuffIcon.ConsecrateWeapon, new ClientVersion(7, 0, 16, 0)),
-        (BuffIcon.GrapesOfWrath, BuffIcon.WraithForm, new ClientVersion(7, 0, 29, 2)), // Publish 80
+        (BuffIcon.GrapesOfWrath, BuffIcon.Unknown465, new ClientVersion(7, 0, 29, 2)), // Publish 80
         (BuffIcon.CityTradeDeal, BuffIcon.CityTradeDeal, new ClientVersion(7, 0, 29, 97)),
         (BuffIcon.HumilityDebuff, BuffIcon.FistsOfFury, new ClientVersion(7, 0, 45, 82)),
         (BuffIcon.BarrabHemolymphConcentrate, BuffIcon.SakkhraProphylaxis, new ClientVersion(7, 0, 49, 62)),
@@ -31,6 +32,14 @@ public static class BuffIconClientVersions
         (BuffIcon.FeintDebuff, BuffIcon.FeintDebuff, new ClientVersion(7, 0, 64, 1)),
         (BuffIcon.CaddelliteInfused, BuffIcon.PotionGloriousFortune, new ClientVersion(7, 0, 68, 1)),
         (BuffIcon.MysticalPolymorphTotem, BuffIcon.UnknownDebuff, new ClientVersion(7, 0, 73, 12)),
+        (BuffIcon.ChaliceOfPilfering, BuffIcon.ChaliceOfPilfering, new ClientVersion(7, 0, 94, 2)),
+        (BuffIcon.BattleLust, BuffIcon.BattleLust, new ClientVersion(7, 0, 97, 23)),
+        (BuffIcon.Unknown4A8, BuffIcon.Unknown4AA, new ClientVersion(7, 0, 98, 3)),
+        (BuffIcon.Unknown4AB, BuffIcon.Unknown4AC, new ClientVersion(7, 0, 104, 0)),
+        (BuffIcon.Unknown4AD, BuffIcon.Unknown4AD, new ClientVersion(7, 0, 104, 36)),
+        (BuffIcon.HonorableExecutionDebuff, BuffIcon.HonorableExecutionDebuff, new ClientVersion(7, 0, 114, 40)),
+        (BuffIcon.LuckStatue, BuffIcon.LuckAccessory, new ClientVersion(7, 0, 116, 40)),
+        (BuffIcon.Unknown4B1, BuffIcon.Unknown4B1, new ClientVersion(7, 0, 117, 0)),
     ];
 
     private const BuffIcon FirstIcon = BuffIcon.DismountPrevention;

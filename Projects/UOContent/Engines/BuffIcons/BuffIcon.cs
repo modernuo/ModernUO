@@ -61,6 +61,7 @@ public enum BuffIcon : short
     Perseverance,
     TribulationTarget,
     DespairTarget,
+    Unknown425, // Same art as ArcaneEmpowerment
     FishPie = 0x426,
     HitLowerAttack,
     HitLowerDefense,
@@ -124,6 +125,7 @@ public enum BuffIcon : short
     SplinteringEffect,
     SwingSpeedDebuff,
     WraithForm,
+    Unknown465, // Same art as HonorableExecution
     CityTradeDeal = 0x466,
     HumilityDebuff = 0x467,
     Spirituality,
@@ -189,4 +191,16 @@ public enum BuffIcon : short
     PotionGloriousFortune,
     MysticalPolymorphTotem,
     UnknownDebuff,
+    ChaliceOfPilfering,
+    BattleLust,
+    Unknown4A8,
+    Unknown4A9, // Same art as Webbing
+    Unknown4AA,
+    Unknown4AB, // Same art as SkillUseDelay
+    Unknown4AC, // Same art as PotionGloriousFortune
+    Unknown4AD,
+    HonorableExecutionDebuff,
+    LuckStatue,
+    LuckAccessory,
+    Unknown4B1, // Same art as Intuition
 }
