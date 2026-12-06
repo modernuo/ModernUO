@@ -182,10 +182,9 @@ public static partial class CharacterCreation
             case "samurai":
             case "ninja":
                 {
-                    var tokunoAccessible =
-                        (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                        (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                        availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
+                    const ClientFlags malasAndTokuno = ClientFlags.Malas | ClientFlags.Tokuno;
+                    var tokunoAccessible = (flags & malasAndTokuno) == malasAndTokuno &&
+                                           availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
 
                     if (tokunoAccessible)
                     {
