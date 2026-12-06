@@ -9,10 +9,10 @@ namespace Server.Engines.BuffIcons;
 /// </summary>
 public static class BuffIconClientVersions
 {
-    // Each version is the first archived classic client whose binary maps the icons to their gumps; the archived
-    // build before it does not. A build between the two may already have them, so these err on the strict side.
-    // IDs were not released in order (TalonStrike predates HitLowerAttack), so every range is explicit.
-    // Icons before Sleep shipped with the buff bar itself.
+    // Each version is the first archived classic client whose icon table (built in code at startup) holds the
+    // icons; the archived build before it does not. A build between the two may already have them, so these err on
+    // the strict side. IDs were not released in order (TalonStrike predates HitLowerAttack), so every range is
+    // explicit. Icons before Sleep shipped with the buff bar itself.
     private static readonly (BuffIcon First, BuffIcon Last, ClientVersion Version)[] _ranges =
     [
         (BuffIcon.Sleep, BuffIcon.Fly, new ClientVersion(7, 0, 0, 0)),
@@ -25,12 +25,12 @@ public static class BuffIconClientVersions
         (BuffIcon.CityTradeDeal, BuffIcon.CityTradeDeal, new ClientVersion(7, 0, 29, 97)),
         (BuffIcon.HumilityDebuff, BuffIcon.FistsOfFury, new ClientVersion(7, 0, 45, 82)),
         (BuffIcon.BarrabHemolymphConcentrate, BuffIcon.SakkhraProphylaxis, new ClientVersion(7, 0, 49, 62)),
-        (BuffIcon.Sparks, BuffIcon.SwarmImmune, new ClientVersion(7, 0, 55, 27)),
-        (BuffIcon.BoneBreakerImmune, BuffIcon.BoneBreakerImmune, new ClientVersion(7, 0, 60, 47)),
-        (BuffIcon.UnknownGoblin, BuffIcon.UnknownRedDrop, new ClientVersion(7, 0, 61, 1)),
-        (BuffIcon.UnknownStar, BuffIcon.UnknownStar, new ClientVersion(7, 0, 64, 1)),
-        (BuffIcon.FeintDebuff, BuffIcon.CaddelliteInfused, new ClientVersion(7, 0, 68, 1)),
-        (BuffIcon.PotionGloriousFortune, BuffIcon.UnknownDebuff, new ClientVersion(7, 0, 73, 12)),
+        (BuffIcon.Sparks, BuffIcon.BoneBreakerImmune, new ClientVersion(7, 0, 55, 27)),
+        (BuffIcon.UnknownGoblin, BuffIcon.UnknownGoblin, new ClientVersion(7, 0, 60, 47)),
+        (BuffIcon.UnknownRedDrop, BuffIcon.UnknownStar, new ClientVersion(7, 0, 61, 1)),
+        (BuffIcon.FeintDebuff, BuffIcon.FeintDebuff, new ClientVersion(7, 0, 64, 1)),
+        (BuffIcon.CaddelliteInfused, BuffIcon.PotionGloriousFortune, new ClientVersion(7, 0, 68, 1)),
+        (BuffIcon.MysticalPolymorphTotem, BuffIcon.UnknownDebuff, new ClientVersion(7, 0, 73, 12)),
     ];
 
     private const BuffIcon FirstIcon = BuffIcon.DismountPrevention;

@@ -53,7 +53,7 @@ public enum BuffIcon : short
     StoneForm,
     SpellPlague,
     Berserk,
-    MassSleep,
+    MassSleep, // No classic client draws it: its slot in the client's icon table is never set
     Fly,
     Inspire,
     Invigorate,
