@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Server;
 using Server.Engines.BuffIcons;
 using Server.Items;
@@ -57,5 +58,22 @@ public class BuffArgsTests : IDisposable
         _ns.SendBuffer.CommitRead(_ns.SendBuffer.ReadableBytes);
         _player.RemoveBuff(BuffIcon.LichForm);
         Assert.Equal(shown, _ns.SendBuffer.ReadableBytes > 0);
+    }
+
+    private static string Build(
+        PlayerMobile player, BuffIcon icon,
+        [InterpolatedStringHandlerArgument("player", "icon")] ref BuffArgsInterpolatedStringHandler args
+    ) => args.ToStringAndClear();
+
+    [Fact]
+    public void TestClilocArgumentFormat()
+    {
+        _ns.Version = new ClientVersion("7.0.29.2");
+        var number = 1075655;
+        var zero = 0;
+        var amount = 6;
+        var ratio = 1.5;
+
+        Assert.Equal("#1075655\t#0\t6\t2", Build(_player, BuffIcon.LichForm, $"{number:#}\t{zero:#}\t{amount}\t{ratio:#}"));
     }
 }

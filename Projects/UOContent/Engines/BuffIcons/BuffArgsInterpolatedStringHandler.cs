@@ -28,7 +28,19 @@ public ref struct BuffArgsInterpolatedStringHandler
 
     public void AppendFormatted<T>(T value) => _handler.AppendFormatted(value);
 
-    public void AppendFormatted<T>(T value, string format) => _handler.AppendFormatted(value, format);
+    public void AppendFormatted<T>(T value, string format)
+    {
+        // '#' marks an integer argument as a cliloc ("#<value>"), as in property lists. Integers only: on a
+        // float/double/decimal '#' stays the standard numeric format.
+        if (format == "#" && value is int or uint or long or ulong or short or ushort or byte or sbyte)
+        {
+            _handler.AppendLiteral("#");
+            _handler.AppendFormatted(value);
+            return;
+        }
+
+        _handler.AppendFormatted(value, format);
+    }
 
     public void AppendFormatted<T>(T value, int alignment) => _handler.AppendFormatted(value, alignment);
 
