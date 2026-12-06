@@ -198,7 +198,7 @@ public enum BuffIcon : short
     NerveStrike, // Debuff, Publish 116
     Unknown4AB, // Same art as SkillUseDelay
     Unknown4AC, // Same art as PotionGloriousFortune
-    Unknown4AD,
+    ParalyzeImmune,
     HonorableExecutionDebuff,
     LuckStatue,
     LuckAccessory,

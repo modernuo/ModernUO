@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Server.Engines.BuffIcons;
+using Server.Mobiles;
 
 namespace Server.Items
 {
@@ -98,6 +100,9 @@ namespace Server.Items
             EndImmunity(m);
             Timer.StartTimer(duration, () => EndImmunity(m), out var timerToken);
             _table[m] = timerToken;
+
+            //TODO Placeholder clilocs; OSI's text for this icon is unknown
+            (m as PlayerMobile)?.AddBuff(BuffIcon.ParalyzeImmune, 1075827, 1070813, duration, retainThroughDeath: true);
         }
 
         public static void EndImmunity(Mobile m)
@@ -105,6 +110,7 @@ namespace Server.Items
             if (_table.Remove(m, out var timerToken))
             {
                 timerToken.Cancel();
+                (m as PlayerMobile)?.RemoveBuff(BuffIcon.ParalyzeImmune);
             }
         }
     }

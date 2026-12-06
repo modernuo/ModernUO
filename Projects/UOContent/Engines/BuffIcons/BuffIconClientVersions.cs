@@ -36,7 +36,7 @@ public static class BuffIconClientVersions
         (BuffIcon.BattleLust, BuffIcon.BattleLust, new ClientVersion(7, 0, 97, 23)),
         (BuffIcon.StaminaProtection, BuffIcon.NerveStrike, new ClientVersion(7, 0, 98, 3)),
         (BuffIcon.Unknown4AB, BuffIcon.Unknown4AC, new ClientVersion(7, 0, 104, 0)),
-        (BuffIcon.Unknown4AD, BuffIcon.Unknown4AD, new ClientVersion(7, 0, 104, 36)),
+        (BuffIcon.ParalyzeImmune, BuffIcon.ParalyzeImmune, new ClientVersion(7, 0, 104, 36)),
         (BuffIcon.HonorableExecutionDebuff, BuffIcon.HonorableExecutionDebuff, new ClientVersion(7, 0, 114, 40)),
         (BuffIcon.LuckStatue, BuffIcon.LuckAccessory, new ClientVersion(7, 0, 116, 40)),
         (BuffIcon.Unknown4B1, BuffIcon.Unknown4B1, new ClientVersion(7, 0, 117, 0)),
