@@ -34,7 +34,7 @@ public static class BuffIconClientVersions
         (BuffIcon.MysticalPolymorphTotem, BuffIcon.UnknownDebuff, new ClientVersion(7, 0, 73, 12)),
         (BuffIcon.ChaliceOfPilfering, BuffIcon.ChaliceOfPilfering, new ClientVersion(7, 0, 94, 2)),
         (BuffIcon.BattleLust, BuffIcon.BattleLust, new ClientVersion(7, 0, 97, 23)),
-        (BuffIcon.Unknown4A8, BuffIcon.NerveStrike, new ClientVersion(7, 0, 98, 3)),
+        (BuffIcon.StaminaProtection, BuffIcon.NerveStrike, new ClientVersion(7, 0, 98, 3)),
         (BuffIcon.Unknown4AB, BuffIcon.Unknown4AC, new ClientVersion(7, 0, 104, 0)),
         (BuffIcon.Unknown4AD, BuffIcon.Unknown4AD, new ClientVersion(7, 0, 104, 36)),
         (BuffIcon.HonorableExecutionDebuff, BuffIcon.HonorableExecutionDebuff, new ClientVersion(7, 0, 114, 40)),

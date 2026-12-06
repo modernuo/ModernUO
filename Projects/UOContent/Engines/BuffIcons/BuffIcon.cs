@@ -193,7 +193,7 @@ public enum BuffIcon : short
     UnknownDebuff,
     ChaliceOfPilfering,
     BattleLust,
-    Unknown4A8, // Protection's art until 7.0.104.36, its own after
+    StaminaProtection, // 1159733 / 1159734 "~1_VAL~% Armor Stamina Protection"
     Unknown4A9, // Same art as Webbing
     NerveStrike, // Debuff, Publish 116
     Unknown4AB, // Same art as SkillUseDelay
