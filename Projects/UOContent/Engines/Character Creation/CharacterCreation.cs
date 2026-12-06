@@ -252,7 +252,8 @@ public static partial class CharacterCreation
             }
 
             SetStats(newChar, state, profession?.Stats ?? args.Stats);
-            SetSkills(newChar, GetStartingSkills(args, profession, out var isEraTemplate), isEraTemplate);
+            var skills = GetStartingSkills(args, profession, out var isEraTemplate);
+            SetSkills(newChar, skills, isEraTemplate, !HasProfessionKit(profession));
             GiveProfessionItems(newChar, profession, args.ShirtHue, args.PantsHue);
 
             if (race.ValidateHair(newChar, args.HairID))
@@ -404,7 +405,7 @@ public static partial class CharacterCreation
         return isEraTemplate || total is 100 or 120;
     }
 
-    private static void SetSkills(Mobile m, (SkillName, byte)[] skills, bool isEraTemplate)
+    private static void SetSkills(Mobile m, (SkillName, byte)[] skills, bool isEraTemplate, bool addSkillItems)
     {
         if (!ValidateSkills(m.Race.RaceFlag, skills, isEraTemplate))
         {
@@ -424,10 +425,19 @@ public static partial class CharacterCreation
             if (skill != null)
             {
                 skill.BaseFixedPoint = value * 10;
-                m.AddSkillItems(name);
+
+                if (addSkillItems)
+                {
+                    m.AddSkillItems(name);
+                }
             }
         }
     }
+
+    // These professions get a complete kit from GiveProfessionItems; skill items would duplicate its books,
+    // reagents, weapons, and clothing.
+    private static bool HasProfessionKit(ProfessionInfo profession) =>
+        profession?.Name.ToLowerInvariant() is "necromancer" or "paladin" or "samurai" or "ninja";
 
     private static void GiveProfessionItems(Mobile m, ProfessionInfo profession, int shirtHue, int pantsHue)
     {
