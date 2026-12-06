@@ -358,7 +358,7 @@ public static partial class CharacterCreation
     }
 
     // Era templates are server data: they may exceed the client's 50 per skill and 100/120 total.
-    private static bool ValidateSkills(int raceFlag, (SkillName, byte)[] skills, bool isEraTemplate)
+    private static bool ValidateSkills((SkillName, byte)[] skills, bool isEraTemplate)
     {
         var total = 0;
 
@@ -369,23 +369,6 @@ public static partial class CharacterCreation
             if (!isEraTemplate && (value > 50 || !_allowedStartingSkills.Contains(name)))
             {
                 return false;
-            }
-
-            /**
-             * Note: Change to Alchemy @ 0 skill if something invalid is chosen.
-             * To avoid this, modify the client to only show the skills allowed by your shard.
-             */
-            switch (name)
-            {
-                case SkillName.Necromancy or SkillName.Chivalry or SkillName.Focus when !Core.AOS:
-                case SkillName.Ninjitsu or SkillName.Bushido when !Core.SE:
-                case SkillName.Throwing or SkillName.Imbuing when !Core.SA:
-                case SkillName.Archery when raceFlag == Race.AllowGargoylesOnly:
-                case SkillName.Throwing when raceFlag != Race.AllowGargoylesOnly:
-                    {
-                        skills[i] = default;
-                        break;
-                    }
             }
 
             total += value;
@@ -405,17 +388,33 @@ public static partial class CharacterCreation
         return isEraTemplate || total is 100 or 120;
     }
 
+    private static bool IsStartingSkillAllowed(int raceFlag, SkillName name) =>
+        name switch
+        {
+            SkillName.Necromancy or SkillName.Chivalry or SkillName.Focus => Core.AOS,
+            SkillName.Ninjitsu or SkillName.Bushido                        => Core.SE,
+            SkillName.Imbuing                                              => Core.SA,
+            SkillName.Throwing                                             => Core.SA && raceFlag == Race.AllowGargoylesOnly,
+            SkillName.Archery                                              => raceFlag != Race.AllowGargoylesOnly,
+            _                                                              => true
+        };
+
     private static void SetSkills(Mobile m, (SkillName, byte)[] skills, bool isEraTemplate, bool addSkillItems)
     {
-        if (!ValidateSkills(m.Race.RaceFlag, skills, isEraTemplate))
+        if (!ValidateSkills(skills, isEraTemplate))
         {
             return;
         }
 
+        var raceFlag = m.Race.RaceFlag;
+
         for (var i = 0; i < skills.Length; ++i)
         {
             var (name, value) = skills[i];
-            if (value <= 0)
+
+            // Skipped rather than rejected: the client may offer skills the shard's era or race lacks.
+            // Read only: prof.txt and era template arrays are shared.
+            if (value <= 0 || !IsStartingSkillAllowed(raceFlag, name))
             {
                 continue;
             }

@@ -1,4 +1,3 @@
-using System;
 using Server.Accounting;
 using Server.Maps;
 using Server.Network;
@@ -96,8 +95,7 @@ public static partial class CharacterCreation
             if (id > 0 && id < templates.Length)
             {
                 isEraTemplate = true;
-                // ValidateSkills clears era-disallowed entries in place.
-                return templates[id].AsSpan().ToArray();
+                return templates[id];
             }
         }
 
