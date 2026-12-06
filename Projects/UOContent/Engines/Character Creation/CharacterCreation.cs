@@ -252,7 +252,8 @@ public static partial class CharacterCreation
             }
 
             SetStats(newChar, state, profession?.Stats ?? args.Stats);
-            SetSkills(newChar, profession?.Skills ?? args.Skills);
+            var skills = GetStartingSkills(args, profession, out var isEraTemplate);
+            SetSkills(newChar, skills, isEraTemplate, !HasProfessionKit(profession));
             GiveProfessionItems(newChar, profession, args.ShirtHue, args.PantsHue);
 
             if (race.ValidateHair(newChar, args.HairID))
@@ -318,85 +319,12 @@ public static partial class CharacterCreation
             }
         }
 
-        if (Core.SA)
+        if (EraStartLocations)
         {
-            return args.City;
+            return GetEraStartLocation(args);
         }
 
-        var flags = args.State?.Flags ?? ClientFlags.None;
-        if (ProfessionInfo.GetProfession(args.Profession, out var profession))
-        {
-            switch (profession.Name.ToLowerInvariant())
-            {
-                case "necromancer":
-                    {
-                        if ((flags & ClientFlags.Malas) != 0 && availableMaps.Includes(MapSelectionFlags.Malas))
-                        {
-                            return new CityInfo("Umbra", "Mardoth's Tower", 2114, 1301, -50, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Age-Of-Shadows* game
-                         * installation and cannot be transported to Malas.
-                         * You will not be able to take your new player quest in Malas
-                         * without an AOS client.  You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1062205));
-                        return GetStartingCities()[0];
-                    }
-                case "paladin":
-                    {
-                        return GetStartingCities()[0];
-                    }
-                case "samurai":
-                    {
-                        var haotisAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (haotisAndTokunoAccessible)
-                        {
-                            return new CityInfo("Samurai DE", "Haoti's Grounds", 368, 780, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-                case "ninja":
-                    {
-                        var enimosAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (enimosAndTokunoAccessible)
-                        {
-                            return new CityInfo("Ninja DE", "Enimo's Residence", 414, 823, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-            }
-        }
-
-        return args.City;
+        return args.City ?? GetStartingCities()[0];
     }
 
     private static void SetStats(Mobile m, NetState state, byte[] stats)
@@ -429,7 +357,8 @@ public static partial class CharacterCreation
         m.Name = name;
     }
 
-    private static bool ValidateSkills(int raceFlag, (SkillName, byte)[] skills)
+    // Era templates are server data: they may exceed the client's 50 per skill and 100/120 total.
+    private static bool ValidateSkills((SkillName, byte)[] skills, bool isEraTemplate)
     {
         var total = 0;
 
@@ -437,26 +366,9 @@ public static partial class CharacterCreation
         {
             var (name, value) = skills[i];
 
-            if (value > 50 || !_allowedStartingSkills.Contains(name))
+            if (!isEraTemplate && (value > 50 || !_allowedStartingSkills.Contains(name)))
             {
                 return false;
-            }
-
-            /**
-             * Note: Change to Alchemy @ 0 skill if something invalid is chosen.
-             * To avoid this, modify the client to only show the skills allowed by your shard.
-             */
-            switch (name)
-            {
-                case SkillName.Necromancy or SkillName.Chivalry or SkillName.Focus when !Core.AOS:
-                case SkillName.Ninjitsu or SkillName.Bushido when !Core.SE:
-                case SkillName.Throwing or SkillName.Imbuing when !Core.SA:
-                case SkillName.Archery when raceFlag == Race.AllowGargoylesOnly:
-                case SkillName.Throwing when raceFlag != Race.AllowGargoylesOnly:
-                    {
-                        skills[i] = default;
-                        break;
-                    }
             }
 
             total += value;
@@ -473,20 +385,36 @@ public static partial class CharacterCreation
             }
         }
 
-        return total is 100 or 120;
+        return isEraTemplate || total is 100 or 120;
     }
 
-    private static void SetSkills(Mobile m, (SkillName, byte)[] skills)
+    private static bool IsStartingSkillAllowed(int raceFlag, SkillName name) =>
+        name switch
+        {
+            SkillName.Necromancy or SkillName.Chivalry or SkillName.Focus => Core.AOS,
+            SkillName.Ninjitsu or SkillName.Bushido                        => Core.SE,
+            SkillName.Imbuing                                              => Core.SA,
+            SkillName.Throwing                                             => Core.SA && raceFlag == Race.AllowGargoylesOnly,
+            SkillName.Archery                                              => raceFlag != Race.AllowGargoylesOnly,
+            _                                                              => true
+        };
+
+    private static void SetSkills(Mobile m, (SkillName, byte)[] skills, bool isEraTemplate, bool addSkillItems)
     {
-        if (!ValidateSkills(m.Race.RaceFlag, skills))
+        if (!ValidateSkills(skills, isEraTemplate))
         {
             return;
         }
 
+        var raceFlag = m.Race.RaceFlag;
+
         for (var i = 0; i < skills.Length; ++i)
         {
             var (name, value) = skills[i];
-            if (value <= 0)
+
+            // Skipped rather than rejected: the client may offer skills the shard's era or race lacks.
+            // Read only: prof.txt and era template arrays are shared.
+            if (value <= 0 || !IsStartingSkillAllowed(raceFlag, name))
             {
                 continue;
             }
@@ -496,10 +424,19 @@ public static partial class CharacterCreation
             if (skill != null)
             {
                 skill.BaseFixedPoint = value * 10;
-                m.AddSkillItems(name);
+
+                if (addSkillItems)
+                {
+                    m.AddSkillItems(name);
+                }
             }
         }
     }
+
+    // These professions get a complete kit from GiveProfessionItems; skill items would duplicate its books,
+    // reagents, weapons, and clothing.
+    private static bool HasProfessionKit(ProfessionInfo profession) =>
+        profession?.Name.ToLowerInvariant() is "necromancer" or "paladin" or "samurai" or "ninja";
 
     private static void GiveProfessionItems(Mobile m, ProfessionInfo profession, int shirtHue, int pantsHue)
     {
