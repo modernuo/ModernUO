@@ -81,7 +81,7 @@ namespace Server.SkillHandlers
 
                 m.SendLocalizedMessage(501851); // You enter a meditative trance.
                 m.Meditating = true;
-                (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.ActiveMeditation, 1075657));
+                (m as PlayerMobile)?.AddBuff(BuffIcon.ActiveMeditation, 1075657);
 
                 if (m.Player || m.Body.IsHuman)
                 {

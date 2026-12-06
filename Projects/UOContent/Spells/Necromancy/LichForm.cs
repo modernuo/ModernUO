@@ -40,12 +40,10 @@ public class LichFormSpell : TransformationSpell
         m.FixedParticles(0x3709, 1, 30, 9904, 1108, 6, EffectLayer.RightFoot);
 
         (m as PlayerMobile)?.AddBuff(
-            new BuffInfo(
-                BuffIcon.LichForm,
-                1060515,
-                1153767,
-                args: $"{5}\t{13}\t{-FireResistOffset}\t{PoisResistOffset}\t{ColdResistOffset}"
-            )
+            BuffIcon.LichForm,
+            1060515,
+            1153767,
+            $"{5}\t{13}\t{-FireResistOffset}\t{PoisResistOffset}\t{ColdResistOffset}"
         );
     }
 

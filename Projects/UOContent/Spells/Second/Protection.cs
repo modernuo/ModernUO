@@ -147,8 +147,7 @@ namespace Server.Spells.Second
                 target.AddResistanceMod(physMod);
                 target.AddSkillMod(resistMod);
 
-                var args = $"{physLoss}\t{resistLoss}";
-                (target as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Protection, 1075814, 1075815, args: args));
+                (target as PlayerMobile)?.AddBuff(BuffIcon.Protection, 1075814, 1075815, $"{physLoss}\t{resistLoss}");
             }
         }
 

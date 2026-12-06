@@ -151,7 +151,6 @@ namespace Server.Mobiles
         private HashSet<Mobile> _allFollowers;
         private int m_BeardModID = -1, m_BeardModHue;
 
-        // TODO: Pool BuffInfo objects
         private Dictionary<BuffIcon, BuffInfo> m_BuffTable;
 
         private DuelPlayer m_DuelPlayer;
@@ -365,7 +364,7 @@ namespace Server.Mobiles
 
                 if (value)
                 {
-                    AddBuff(new BuffInfo(BuffIcon.Paralyze, 1075827)); // Paralyze/You are frozen and can not move
+                    AddBuff(BuffIcon.Paralyze, 1075827); // Paralyze/You are frozen and can not move
                 }
                 else
                 {
@@ -1644,7 +1643,7 @@ namespace Server.Mobiles
             else // if (!InvisibilitySpell.HasTimer( this ))
             {
                 // Hidden/Stealthing & You Are Hidden
-                AddBuff(new BuffInfo(BuffIcon.HidingAndOrStealth, 1075655));
+                AddBuff(BuffIcon.HidingAndOrStealth, 1075655);
             }
         }
 
@@ -3137,7 +3136,7 @@ namespace Server.Mobiles
 
             if (Hidden) // Hiding is the only buff where it has an effect that's serialized.
             {
-                AddBuff(new BuffInfo(BuffIcon.HidingAndOrStealth, 1075655));
+                AddBuff(BuffIcon.HidingAndOrStealth, 1075655);
             }
         }
 
@@ -4301,13 +4300,59 @@ namespace Server.Mobiles
             }
         }
 
+        /// <summary>
+        /// Whether this player's client is sent the buff icon. Buffs it can't show are never stored, so a
+        /// relog onto a newer client shows only buffs applied after the relog.
+        /// </summary>
+        public bool CanShowBuff(BuffIcon icon) => BuffInfo.Enabled && NetState.CanSendBuffIcon(icon);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, TimeSpan duration = default, bool retainThroughDeath = false
+        ) => AddBuff(icon, titleCliloc, titleCliloc + 1, duration, retainThroughDeath);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, int secondaryCliloc, TimeSpan duration = default,
+            bool retainThroughDeath = false
+        )
+        {
+            if (CanShowBuff(icon))
+            {
+                AddBuffInfo(new BuffInfo(icon, titleCliloc, secondaryCliloc, duration, null, retainThroughDeath));
+            }
+        }
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc,
+            [InterpolatedStringHandlerArgument("", "icon")] ref BuffArgsInterpolatedStringHandler args,
+            TimeSpan duration = default, bool retainThroughDeath = false
+        ) => AddBuff(icon, titleCliloc, titleCliloc + 1, ref args, duration, retainThroughDeath);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, int secondaryCliloc,
+            [InterpolatedStringHandlerArgument("", "icon")] ref BuffArgsInterpolatedStringHandler args,
+            TimeSpan duration = default, bool retainThroughDeath = false
+        )
+        {
+            if (args.ShouldAppend)
+            {
+                AddBuffInfo(
+                    new BuffInfo(
+                        icon, titleCliloc, secondaryCliloc, duration, args.ToStringAndClear(), retainThroughDeath
+                    )
+                );
+            }
+        }
+
         public void AddBuff(BuffInfo b)
         {
-            if (!BuffInfo.Enabled || b == null)
+            if (b != null && CanShowBuff(b.ID))
             {
-                return;
+                AddBuffInfo(b);
             }
+        }
 
+        private void AddBuffInfo(BuffInfo b)
+        {
             RemoveBuff(b.ID); // Check, stop old timer, & subsequently remove the old one.
             b.StartTimer(this);
 

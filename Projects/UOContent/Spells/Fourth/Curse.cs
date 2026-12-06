@@ -80,9 +80,14 @@ namespace Server.Spells.Fourth
             m.PlaySound(0x1E1);
 
             var percentage = (int)(SpellHelper.GetOffsetScalar(caster, m, true) * 100);
-            var args = $"{percentage}\t{percentage}\t{percentage}\t{10}\t{10}\t{10}\t{10}";
 
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Curse, 1075835, 1075836, duration, args));
+            (m as PlayerMobile)?.AddBuff(
+                BuffIcon.Curse,
+                1075835,
+                1075836,
+                $"{percentage}\t{percentage}\t{percentage}\t{10}\t{10}\t{10}\t{10}",
+                duration
+            );
             return true;
         }
 

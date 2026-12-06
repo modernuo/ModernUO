@@ -68,9 +68,7 @@ namespace Server.Spells.Spellweaving
 
                 _table[m] = t;
 
-                (m as PlayerMobile)?.AddBuff(
-                    new BuffInfo(BuffIcon.GiftOfLife, 1031615, 1075807, duration, retainThroughDeath: true)
-                );
+                (m as PlayerMobile)?.AddBuff(BuffIcon.GiftOfLife, 1031615, 1075807, duration, retainThroughDeath: true);
             }
         }
 

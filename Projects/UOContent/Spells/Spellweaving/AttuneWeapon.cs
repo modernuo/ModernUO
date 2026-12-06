@@ -64,9 +64,7 @@ namespace Server.Spells.Spellweaving
 
                 Caster.BeginAction<AttuneWeaponSpell>();
 
-                (Caster as PlayerMobile)?.AddBuff(
-                    new BuffInfo(BuffIcon.AttuneWeapon, 1075798, duration, damageAbsorb.ToString())
-                );
+                (Caster as PlayerMobile)?.AddBuff(BuffIcon.AttuneWeapon, 1075798, $"{damageAbsorb}", duration);
             }
 
             FinishSequence();

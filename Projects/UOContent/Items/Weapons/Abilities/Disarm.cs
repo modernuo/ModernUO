@@ -71,7 +71,7 @@ namespace Server.Items
 
                 pack.DropItem(toDisarm);
 
-                (defender as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.NoRearm, 1075637, BlockEquipDuration));
+                (defender as PlayerMobile)?.AddBuff(BuffIcon.NoRearm, 1075637, BlockEquipDuration);
 
                 BaseWeapon.BlockEquip(defender, BlockEquipDuration);
             }

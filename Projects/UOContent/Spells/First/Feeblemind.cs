@@ -43,7 +43,7 @@ namespace Server.Spells.First
 
                 var percentage = (int)(SpellHelper.GetOffsetScalar(Caster, m, true) * 100);
 
-                (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.FeebleMind, 1075833, length, percentage.ToString()));
+                (m as PlayerMobile)?.AddBuff(BuffIcon.FeebleMind, 1075833, $"{percentage}", length);
 
                 HarmfulSpell(m);
             }

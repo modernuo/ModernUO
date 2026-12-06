@@ -72,7 +72,7 @@ public class PainSpikeSpell : NecromancerSpell, ITargetingSpell<Mobile>
                 buffTime = timer.Next - Core.Now;
             }
 
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.PainSpike, 1075667, buffTime, Convert.ToString((int)damage)));
+            (m as PlayerMobile)?.AddBuff(BuffIcon.PainSpike, 1075667, $"{(int)damage}", buffTime);
 
             // TODO: Find a better way to do this
             StaminaSystem.DFA = DFAlgorithm.PainSpike;

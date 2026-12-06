@@ -62,13 +62,11 @@ namespace Server.Spells.Spellweaving
                     Caster.BeginAction<GiftOfRenewalSpell>();
 
                     (m as PlayerMobile)?.AddBuff(
-                        new BuffInfo(
-                            BuffIcon.GiftOfRenewal,
-                            1031602,
-                            1075797,
-                            TimeSpan.FromSeconds(duration),
-                            hitsPerRound.ToString()
-                        )
+                        BuffIcon.GiftOfRenewal,
+                        1031602,
+                        1075797,
+                        $"{hitsPerRound}",
+                        TimeSpan.FromSeconds(duration)
                     );
                 }
             }
