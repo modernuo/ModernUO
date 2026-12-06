@@ -4,7 +4,7 @@ using Server.Network;
 namespace Server.Engines.BuffIcons;
 
 /// <summary>
-/// The oldest client that can draw each buff icon. The buff bar arrived in 5.0.2b, but most icon IDs
+/// The oldest client that can draw each buff icon. The buff bar arrived in 5.0.2, but most icon IDs
 /// shipped in later clients, which only know the IDs that existed when they were built.
 /// </summary>
 public static class BuffIconClientVersions

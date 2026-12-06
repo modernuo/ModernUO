@@ -50,8 +50,8 @@ public class BuffIconPacketTests
     }
 
     [Theory]
-    [InlineData("5.0.2a", BuffIcon.NightSight, false)]
-    [InlineData("5.0.2b", BuffIcon.NightSight, true)]
+    [InlineData("5.0.1j", BuffIcon.NightSight, false)]
+    [InlineData("5.0.2", BuffIcon.NightSight, true)]
     [InlineData("6.0.14.3", BuffIcon.Fly, false)]
     [InlineData("7.0.0.0", BuffIcon.Fly, true)]
     [InlineData("7.0.8.2", BuffIcon.TalonStrike, false)]
