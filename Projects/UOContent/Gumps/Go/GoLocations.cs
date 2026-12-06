@@ -55,7 +55,7 @@ public static class GoLocations
         // Pre6000 map shards get their own location set: locations whose point only exists on the
         // post-6.0.0 map rework (e.g. New Haven) do not apply there. Shared locations must be
         // kept in both files in sync.
-        if (TileMatrix.Pre6000ClientSupport && File.Exists(Path.Combine($"Data/Locations/{fileName}-pre6000.json")))
+        if (TileMatrix.Pre6000MapData && File.Exists(Path.Combine($"Data/Locations/{fileName}-pre6000.json")))
         {
             fileName += "-pre6000";
         }

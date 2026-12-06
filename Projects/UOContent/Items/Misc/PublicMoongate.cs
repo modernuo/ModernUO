@@ -180,11 +180,10 @@ public class PMList
     private static PMList? _trammelCurrent;
 
     // New Haven only exists on post-6.0.0 map data (pre6000 Trammel reads map0.mul, which has old
-    // Haven — the same region CharacterCreation uses for its OldHavenStartingCities), and its
-    // 1078098 cliloc is newer than pre-KR clients carry: those clilocs stop at 1078076 and render
-    // the missing id as "Error".
+    // Haven), and its 1078098 cliloc is newer than pre-KR clients carry: those clilocs stop at
+    // 1078076 and render the missing id as "Error".
     public static PMList Trammel =>
-        TileMatrix.Pre6000ClientSupport ? Pre6000Trammel : CurrentTrammel;
+        TileMatrix.Pre6000MapData ? Pre6000Trammel : CurrentTrammel;
 
     // Served to pre-NewHaven clients even on modern map shards; public so MoongateGump can
     // substitute it for the Trammel list.
@@ -418,7 +417,7 @@ public class MoongateGump : DynamicGump
         var lists = filteredBySelectedMaps.ToArray();
         var tabOrder = filteredBySelectedMaps.ToArray();
 
-        if (!mobile.NetState!.NewHaven && !TileMatrix.Pre6000ClientSupport)
+        if (mobile.NetState?.NewHaven != true && !TileMatrix.Pre6000MapData)
         {
             for (var i = 0; i < lists.Length; ++i)
             {

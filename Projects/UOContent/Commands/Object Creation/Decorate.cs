@@ -65,12 +65,12 @@ namespace Server.Commands
                 // the loader picks the set matching the shard's map data. Era-neutral files carry
                 // no prefix and always load.
                 var name = MemoryExtensions.AsSpan(Path.GetFileName(files[i]));
-                if (TileMatrix.Pre6000ClientSupport && name.StartsWithOrdinal("_post6000-"))
+                if (TileMatrix.Pre6000MapData && name.StartsWithOrdinal("_post6000-"))
                 {
                     continue;
                 }
 
-                if (!TileMatrix.Pre6000ClientSupport && name.StartsWithOrdinal("_pre6000-"))
+                if (!TileMatrix.Pre6000MapData && name.StartsWithOrdinal("_pre6000-"))
                 {
                     continue;
                 }

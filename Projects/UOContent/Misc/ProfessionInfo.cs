@@ -49,17 +49,15 @@ public class ProfessionInfo
 
     static ProfessionInfo()
     {
-        // Character-creation presets must come from the per-era file in the server's own Data
-        // folder. Core.FindDataFile only searches the configured client data directories, and
-        // stale prof.txt copies (a server-side file) sometimes ship inside client packs — a
-        // stray one there resolves first, loads without error, and silently replaces the
-        // era-correct presets with the wrong skill/stat rows. Keep the client-dir search only
-        // as a last resort for installs that ship no per-era file.
-        var eraFolder = ExpansionInfo.GetEraFolder(Path.Combine(Core.BaseDirectory, "Data/Professions"));
-
-        var file = eraFolder != null && File.Exists(Path.Combine(eraFolder, "prof.txt"))
-            ? Path.Combine(eraFolder, "prof.txt")
-            : Core.FindDataFile("prof.txt", false);
+        // The prof.txt shipped in the client data directories is the customization point for
+        // custom shards and wins if present; the per-era file in Data/Professions is the
+        // fallback for installs whose client pack has no prof.txt.
+        var file = Core.FindDataFile("prof.txt", false);
+        if (!File.Exists(file))
+        {
+            var parent = Path.Combine(Core.BaseDirectory, "Data/Professions");
+            file = Path.Combine(ExpansionInfo.GetEraFolder(parent), "prof.txt");
+        }
 
         if (File.Exists(file))
         {

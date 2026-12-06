@@ -84,8 +84,8 @@ public static class PathCacheCommands
     /// Both halves run here rather than in Configure: the fingerprint hashes the map files, so
     /// opening a .swb forces the lazy <see cref="Map.Tiles"/> property. In Configure that would
     /// build every TileMatrix ahead of <c>TileMatrixLoader</c>, possibly before
-    /// <c>TileMatrix.Configure()</c> settles <c>Pre6000ClientSupport</c> — both sit at the default
-    /// call priority and the phase sort is unstable.
+    /// <c>TileMatrix.Configure()</c> settles <c>Pre6000ClientSupport</c>/<c>Pre6000MapData</c> — both
+    /// sit at the default call priority and the phase sort is unstable.
     ///
     /// A reader only opens once its fingerprint validates, so an open reader is proof of a good
     /// bake and the map is skipped without fingerprinting it again.

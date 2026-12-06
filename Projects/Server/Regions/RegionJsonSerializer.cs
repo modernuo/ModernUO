@@ -98,7 +98,7 @@ public static class RegionJsonSerializer
         // Pre6000 map shards get their own region set: regions whose area only exists on the
         // post-6.0.0 map rework (e.g. the New Haven family) do not apply there. The shared
         // regions must be kept in both files in sync.
-        var file = TileMatrix.Pre6000ClientSupport ? "Data/regions-pre6000.json" : "Data/regions.json";
+        var file = TileMatrix.Pre6000MapData ? "Data/regions-pre6000.json" : "Data/regions.json";
 
         var path = Path.Join(Core.BaseDirectory, file);
 

@@ -95,13 +95,6 @@ public static partial class CharacterCreation
         new("Haven", "Buckler's Hideaway", 3667, 2625, 0, Map.Trammel)
     ];
 
-    public static readonly CityInfo[] OldHavenStartingCities =
-    [
-        new("Haven", "The Bountiful Harvest Inn", 3677, 2625, 0, Map.Trammel),
-        new("Britain", "Sweet Dreams Inn", 1075074, 1496, 1628, 10, Map.Trammel),
-        new("Magincia", "The Great Horns Tavern", 1075077, 3734, 2222, 20, Map.Trammel),
-    ];
-
     public static readonly CityInfo[] FeluccaStartingCities =
     [
         new("Yew", "The Empath Abbey", 1075072, 633, 858, 0, Map.Felucca),
@@ -145,14 +138,14 @@ public static partial class CharacterCreation
 
     private static CityInfo[] ConstructAvailableStartingCities()
     {
-        var pre6000ClientSupport = TileMatrix.Pre6000ClientSupport;
+        var pre6000MapData = TileMatrix.Pre6000MapData;
         var availableMaps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
         var trammelAvailable = availableMaps.Includes(MapSelectionFlags.Trammel);
         var terMerAvailable = availableMaps.Includes(MapSelectionFlags.TerMur);
 
         if (trammelAvailable)
         {
-            if (pre6000ClientSupport)
+            if (pre6000MapData)
             {
                 if (Core.AOS)
                 {
