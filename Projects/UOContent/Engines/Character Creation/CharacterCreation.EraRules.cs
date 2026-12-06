@@ -177,7 +177,7 @@ public static partial class CharacterCreation
                 }
             case "paladin":
                 {
-                    return GetStartingCities()[0];
+                    return new CityInfo("Haven", "Uzeraan's Mansion", 3578, 2589, 0, Map.Trammel);
                 }
             case "samurai":
             case "ninja":
