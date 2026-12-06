@@ -252,7 +252,7 @@ public static partial class CharacterCreation
             }
 
             SetStats(newChar, state, profession?.Stats ?? args.Stats);
-            SetSkills(newChar, profession?.Skills ?? args.Skills);
+            SetSkills(newChar, GetStartingSkills(args, profession, out var isEraTemplate), isEraTemplate);
             GiveProfessionItems(newChar, profession, args.ShirtHue, args.PantsHue);
 
             if (race.ValidateHair(newChar, args.HairID))
@@ -318,85 +318,12 @@ public static partial class CharacterCreation
             }
         }
 
-        if (Core.SA)
+        if (EraStartLocations)
         {
-            return args.City;
+            return GetEraStartLocation(args);
         }
 
-        var flags = args.State?.Flags ?? ClientFlags.None;
-        if (ProfessionInfo.GetProfession(args.Profession, out var profession))
-        {
-            switch (profession.Name.ToLowerInvariant())
-            {
-                case "necromancer":
-                    {
-                        if ((flags & ClientFlags.Malas) != 0 && availableMaps.Includes(MapSelectionFlags.Malas))
-                        {
-                            return new CityInfo("Umbra", "Mardoth's Tower", 2114, 1301, -50, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Age-Of-Shadows* game
-                         * installation and cannot be transported to Malas.
-                         * You will not be able to take your new player quest in Malas
-                         * without an AOS client.  You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1062205));
-                        return GetStartingCities()[0];
-                    }
-                case "paladin":
-                    {
-                        return GetStartingCities()[0];
-                    }
-                case "samurai":
-                    {
-                        var haotisAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (haotisAndTokunoAccessible)
-                        {
-                            return new CityInfo("Samurai DE", "Haoti's Grounds", 368, 780, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-                case "ninja":
-                    {
-                        var enimosAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (enimosAndTokunoAccessible)
-                        {
-                            return new CityInfo("Ninja DE", "Enimo's Residence", 414, 823, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-            }
-        }
-
-        return args.City;
+        return args.City ?? GetStartingCities()[0];
     }
 
     private static void SetStats(Mobile m, NetState state, byte[] stats)
@@ -429,7 +356,8 @@ public static partial class CharacterCreation
         m.Name = name;
     }
 
-    private static bool ValidateSkills(int raceFlag, (SkillName, byte)[] skills)
+    // Era templates are server data: they may exceed the client's 50 per skill and 100/120 total.
+    private static bool ValidateSkills(int raceFlag, (SkillName, byte)[] skills, bool isEraTemplate)
     {
         var total = 0;
 
@@ -437,7 +365,7 @@ public static partial class CharacterCreation
         {
             var (name, value) = skills[i];
 
-            if (value > 50 || !_allowedStartingSkills.Contains(name))
+            if (!isEraTemplate && (value > 50 || !_allowedStartingSkills.Contains(name)))
             {
                 return false;
             }
@@ -473,12 +401,12 @@ public static partial class CharacterCreation
             }
         }
 
-        return total is 100 or 120;
+        return isEraTemplate || total is 100 or 120;
     }
 
-    private static void SetSkills(Mobile m, (SkillName, byte)[] skills)
+    private static void SetSkills(Mobile m, (SkillName, byte)[] skills, bool isEraTemplate)
     {
-        if (!ValidateSkills(m.Race.RaceFlag, skills))
+        if (!ValidateSkills(m.Race.RaceFlag, skills, isEraTemplate))
         {
             return;
         }

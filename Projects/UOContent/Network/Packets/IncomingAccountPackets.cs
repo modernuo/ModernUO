@@ -154,7 +154,7 @@ public static class IncomingAccountPackets
         var info = state.CityInfo;
         var a = state.Account;
 
-        if (info == null || a == null || cityIndex >= info.Length)
+        if (info == null || a == null || info.Length == 0)
         {
             state.Disconnect("Invalid city selected during character creation.");
             return;
@@ -182,7 +182,8 @@ public static class IncomingAccountPackets
             female,
             hue,
             stats,
-            info[cityIndex],
+            // For a preset profession, clients up to 7.0.0.4 pick a random slot of 9, which can be past a shorter list.
+            cityIndex < info.Length ? info[cityIndex] : null,
             skills,
             shirtHue,
             pantsHue,
