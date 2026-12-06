@@ -45,7 +45,7 @@ public class BuffInfo
 
     public static void Configure()
     {
-        Enabled = ServerConfiguration.GetOrUpdateSetting("buffIcons.enable", true);
+        Enabled = ServerConfiguration.GetOrUpdateSetting("buffIcons.enable", Core.ML);
     }
 
     public void StartTimer(PlayerMobile m)
