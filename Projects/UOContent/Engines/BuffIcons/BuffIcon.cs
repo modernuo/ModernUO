@@ -193,7 +193,7 @@ public enum BuffIcon : short
     UnknownDebuff,
     ChaliceOfPilfering,
     BattleLust,
-    Unknown4A8,
+    Unknown4A8, // Protection's art until 7.0.104.36, its own after
     Unknown4A9, // Same art as Webbing
     Unknown4AA,
     Unknown4AB, // Same art as SkillUseDelay
