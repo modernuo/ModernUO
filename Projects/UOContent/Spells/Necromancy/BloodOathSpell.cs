@@ -117,8 +117,8 @@ public class BloodOathSpell : NecromancerSpell, ITargetingSpell<Mobile>
         _table[target] = timer;
         timer.Start();
 
-        (caster as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.BloodOathCaster, 1075659, duration, target.Name));
-        (target as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.BloodOathCurse, 1075661, duration, caster.Name));
+        (caster as PlayerMobile)?.AddBuff(BuffIcon.BloodOathCaster, 1075659, $"{target.Name}", duration);
+        (target as PlayerMobile)?.AddBuff(BuffIcon.BloodOathCurse, 1075661, $"{caster.Name}", duration);
     }
 
     public static bool RemoveCurse(Mobile m)

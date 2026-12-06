@@ -73,7 +73,7 @@ namespace Server.Spells.Spellweaving
             // Cannot cast this spell for another 5 minutes(300sec) after effect removed.
             Caster.BeginAction<EtherealVoyageSpell>();
 
-            (Caster as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.EtherealVoyage, 1031613, 1075805, duration));
+            (Caster as PlayerMobile)?.AddBuff(BuffIcon.EtherealVoyage, 1031613, 1075805, duration);
         }
 
         public override void RemoveEffect(Mobile m)

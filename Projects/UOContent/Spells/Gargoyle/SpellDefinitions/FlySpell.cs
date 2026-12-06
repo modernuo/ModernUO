@@ -60,7 +60,7 @@ namespace Server.Spells
             Caster.Animate(60, 10, 1, true, false, 0);
             Caster.SendLocalizedMessage(1112567); // You are flying.
             Caster.Flying = true;
-            (Caster as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Fly, 1112567));
+            (Caster as PlayerMobile)?.AddBuff(BuffIcon.Fly, 1112567);
             FinishSequence();
         }
     }

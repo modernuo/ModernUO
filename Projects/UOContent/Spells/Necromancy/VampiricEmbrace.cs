@@ -70,12 +70,10 @@ public class VampiricEmbraceSpell : TransformationSpell
 
         // 20% life drain in SpellHelper, +15 SR and +3 MR in RegenRates
         (m as PlayerMobile)?.AddBuff(
-            new BuffInfo(
-                BuffIcon.VampiricEmbrace,
-                1028812,
-                1153768,
-                args: $"{20}\t{15}\t{3}\t{-FireResistOffset}"
-            )
+            BuffIcon.VampiricEmbrace,
+            1028812,
+            1153768,
+            $"{20}\t{15}\t{3}\t{-FireResistOffset}"
         );
     }
 

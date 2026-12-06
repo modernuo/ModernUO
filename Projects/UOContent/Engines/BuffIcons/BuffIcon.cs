@@ -53,7 +53,7 @@ public enum BuffIcon : short
     StoneForm,
     SpellPlague,
     Berserk,
-    MassSleep,
+    MassSleep, // No classic client draws it: its slot in the client's icon table is never set
     Fly,
     Inspire,
     Invigorate,
@@ -61,6 +61,7 @@ public enum BuffIcon : short
     Perseverance,
     TribulationTarget,
     DespairTarget,
+    Unknown425, // Same art as ArcaneEmpowerment
     FishPie = 0x426,
     HitLowerAttack,
     HitLowerDefense,
@@ -124,6 +125,7 @@ public enum BuffIcon : short
     SplinteringEffect,
     SwingSpeedDebuff,
     WraithForm,
+    Unknown465, // Same art as HonorableExecution
     CityTradeDeal = 0x466,
     HumilityDebuff = 0x467,
     Spirituality,
@@ -189,4 +191,16 @@ public enum BuffIcon : short
     PotionGloriousFortune,
     MysticalPolymorphTotem,
     UnknownDebuff,
+    ChaliceOfPilfering,
+    BattleLust,
+    StaminaProtection, // 1159733 / 1159734 "~1_VAL~% Armor Stamina Protection"
+    Unknown4A9, // Same art as Webbing
+    NerveStrike, // Debuff, Publish 116
+    Unknown4AB, // Same art as SkillUseDelay
+    Unknown4AC, // Same art as PotionGloriousFortune
+    ParalyzeImmune,
+    HonorableExecutionDebuff,
+    LuckStatue,
+    LuckAccessory,
+    Unknown4B1, // Same art as Intuition
 }

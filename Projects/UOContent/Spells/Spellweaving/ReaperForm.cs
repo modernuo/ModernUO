@@ -48,12 +48,10 @@ namespace Server.Spells.Spellweaving
             m.NetState.SendSpeedControl(SpeedControlSetting.Walk);
 
             (m as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.ReaperForm,
-                    1071034,
-                    1153781,
-                    args: $"{SwingSpeedBonus}\t{SpellDamageBonus}\t{PhysResistOffset}\t{ColdResistOffset}\t{PoisResistOffset}\t{NrgyResistOffset}\t{-FireResistOffset}"
-                )
+                BuffIcon.ReaperForm,
+                1071034,
+                1153781,
+                $"{SwingSpeedBonus}\t{SpellDamageBonus}\t{PhysResistOffset}\t{ColdResistOffset}\t{PoisResistOffset}\t{NrgyResistOffset}\t{-FireResistOffset}"
             );
         }
 

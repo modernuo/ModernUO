@@ -18,14 +18,14 @@ public sealed class AddBuffPacket : Packet
     }
 
     public AddBuffPacket(
-        Serial mob, BuffIcon iconID, int titleCliloc, int secondaryCliloc, TextDefinition args,
+        Serial mob, BuffIcon iconID, int titleCliloc, int secondaryCliloc, string args,
         TimeSpan length
     )
         : base(0xDF)
     {
         var hasArgs = args != null;
 
-        EnsureCapacity(hasArgs ? 48 + args.ToString().Length * 2 : 44);
+        EnsureCapacity(hasArgs ? 48 + args.Length * 2 : 44);
         Stream.Write(mob);
 
         Stream.Write((short)iconID); // ID

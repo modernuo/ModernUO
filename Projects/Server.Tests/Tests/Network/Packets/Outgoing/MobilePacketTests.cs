@@ -145,7 +145,7 @@ public class MobilePacketTests
 
     [Theory]
     [InlineData(ProtocolChanges.Version70610)]
-    [InlineData(ProtocolChanges.Version502b)]
+    [InlineData(ProtocolChanges.Version502)]
     public void TestMobileStatus(ProtocolChanges changes)
     {
         var beholder = CreateMobileWithStats(0x1, "Random Mobile 1");
@@ -160,7 +160,7 @@ public class MobilePacketTests
 
     [Theory]
     [InlineData(ProtocolChanges.Version70610, "7.0.61.0", ClientFlags.TerMur, Expansion.HS, 6)]
-    [InlineData(ProtocolChanges.Version502b, "5.0.2b", ClientFlags.Malas, Expansion.ML, 5)]
+    [InlineData(ProtocolChanges.Version502, "5.0.2b", ClientFlags.Malas, Expansion.ML, 5)]
     public void TestMobileStatusExtendedSelf(
         ProtocolChanges changes,
         string version,

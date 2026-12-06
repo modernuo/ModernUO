@@ -45,13 +45,11 @@ public class HonorableExecution : SamuraiMove
             timer = new HonorableExecutionTimer(TimeSpan.FromSeconds(20.0), attacker, swingBonus: swingBonus);
 
             (attacker as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.HonorableExecution,
-                    1060595,
-                    1153807,
-                    TimeSpan.FromSeconds(20.0),
-                    $"{swingBonus}"
-                )
+                BuffIcon.HonorableExecution,
+                1060595,
+                1153807,
+                $"{swingBonus}",
+                TimeSpan.FromSeconds(20.0)
             );
         }
         else
@@ -72,13 +70,11 @@ public class HonorableExecution : SamuraiMove
             timer = new HonorableExecutionTimer(TimeSpan.FromSeconds(7.0), attacker, penalty: true);
 
             (attacker as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.HonorableExecution,
-                    1060595,
-                    1153808,
-                    TimeSpan.FromSeconds(7.0),
-                    $"{resSpells}\t{40}\t{40}\t{40}\t{40}\t{40}"
-                )
+                BuffIcon.HonorableExecution,
+                1060595,
+                1153808,
+                $"{resSpells}\t{40}\t{40}\t{40}\t{40}\t{40}",
+                TimeSpan.FromSeconds(7.0)
             );
         }
 

@@ -41,12 +41,10 @@ namespace Server.Items
             }
 
             (defender as PlayerMobile)?.AddBuff(
-                new BuffInfo(
-                    BuffIcon.PsychicAttack,
-                    1151296,
-                    1151297,
-                    args: $"{timer.SpellDamageMalus}\t{timer.ManaCostMalus}"
-                )
+                BuffIcon.PsychicAttack,
+                1151296,
+                1151297,
+                $"{timer.SpellDamageMalus}\t{timer.ManaCostMalus}"
             );
         }
 

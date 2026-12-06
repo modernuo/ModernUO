@@ -82,7 +82,7 @@ public class CorpseSkinSpell : NecromancerSpell, ITargetingSpell<Mobile>
             timer = new ExpireTimer(m, mods, duration);
             timer.Start();
 
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.CorpseSkin, 1075663, duration));
+            (m as PlayerMobile)?.AddBuff(BuffIcon.CorpseSkin, 1075663, duration);
 
             _table[m] = timer;
 

@@ -59,12 +59,10 @@ public class WraithFormSpell : TransformationSpell
         m.FixedParticles(0x374A, 1, 15, 9902, 1108, 4, EffectLayer.Waist);
 
         (m as PlayerMobile)?.AddBuff(
-            new BuffInfo(
-                BuffIcon.WraithForm,
-                1060524,
-                1153829,
-                args: $"{PhysResistOffset}\t{-NrgyResistOffset}\t{-FireResistOffset}\t{GetManaLeech(m)}"
-            )
+            BuffIcon.WraithForm,
+            1060524,
+            1153829,
+            $"{PhysResistOffset}\t{-NrgyResistOffset}\t{-FireResistOffset}\t{GetManaLeech(m)}"
         );
     }
 
