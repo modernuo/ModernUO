@@ -4244,7 +4244,7 @@ namespace Server.Mobiles
 
         public void SendAddBuffPacket(BuffInfo buffInfo)
         {
-            if (buffInfo == null || NetState?.BuffIcon != true)
+            if (buffInfo == null || !NetState.CanSendBuffIcon(buffInfo.ID))
             {
                 return;
             }
@@ -4326,7 +4326,7 @@ namespace Server.Mobiles
 
             buffInfo.StopTimer();
 
-            if (NetState?.BuffIcon == true)
+            if (NetState.CanSendBuffIcon(b))
             {
                 NetState.SendRemoveBuffPacket(Serial, b);
             }

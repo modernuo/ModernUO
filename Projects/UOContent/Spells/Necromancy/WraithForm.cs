@@ -1,4 +1,5 @@
 using System;
+using Server.Engines.BuffIcons;
 using Server.Mobiles;
 
 namespace Server.Spells.Necromancy;
@@ -34,8 +35,7 @@ public class WraithFormSpell : TransformationSpell
 
     public static void DoWraithLeech(Mobile wraith, Mobile defender, int damageGiven)
     {
-        var wraithLeech = 5 + (int)(15 * wraith.Skills.SpiritSpeak.Value / 100); // Wraith form gives 5-20% mana leech
-        var manaLeech = Math.Min(defender.Mana, AOS.Scale(damageGiven, wraithLeech));
+        var manaLeech = Math.Min(defender.Mana, AOS.Scale(damageGiven, GetManaLeech(wraith)));
 
         if (manaLeech != 0)
         {
@@ -44,6 +44,9 @@ public class WraithFormSpell : TransformationSpell
             wraith.PlaySound(0x44D);
         }
     }
+
+    // 5-20% mana leech
+    public static int GetManaLeech(Mobile wraith) => 5 + (int)(15 * wraith.Skills.SpiritSpeak.Value / 100);
 
     public override void DoEffect(Mobile m)
     {
@@ -54,13 +57,29 @@ public class WraithFormSpell : TransformationSpell
 
         m.PlaySound(0x17F);
         m.FixedParticles(0x374A, 1, 15, 9902, 1108, 4, EffectLayer.Waist);
+
+        (m as PlayerMobile)?.AddBuff(
+            new BuffInfo(
+                BuffIcon.WraithForm,
+                1060524,
+                1153829,
+                args: $"{PhysResistOffset}\t{-NrgyResistOffset}\t{-FireResistOffset}\t{GetManaLeech(m)}"
+            )
+        );
     }
 
     public override void RemoveEffect(Mobile m)
     {
-        if (m is PlayerMobile { AccessLevel: AccessLevel.Player } mobile)
+        if (m is not PlayerMobile pm)
         {
-            mobile.IgnoreMobiles = false;
+            return;
         }
+
+        if (pm.AccessLevel == AccessLevel.Player)
+        {
+            pm.IgnoreMobiles = false;
+        }
+
+        pm.RemoveBuff(BuffIcon.WraithForm);
     }
 }

@@ -41,4 +41,41 @@ public class BuffIconPacketTests
         var result = ns.SendBuffer.GetReadSpan();
         AssertThat.Equal(result, expected);
     }
+
+    [Fact]
+    public void TestBuffIconVersionRangesDoNotOverlap()
+    {
+        // Building the lookup throws when two ranges claim the same icon.
+        Assert.Null(Record.Exception(() => BuffIconClientVersions.GetMinimumVersion(BuffIcon.Sleep)));
+    }
+
+    [Theory]
+    [InlineData("5.0.2a", BuffIcon.NightSight, false)]
+    [InlineData("5.0.2b", BuffIcon.NightSight, true)]
+    [InlineData("6.0.14.3", BuffIcon.Fly, false)]
+    [InlineData("7.0.0.0", BuffIcon.Fly, true)]
+    [InlineData("7.0.8.2", BuffIcon.TalonStrike, false)]
+    [InlineData("7.0.9.0", BuffIcon.TalonStrike, true)]
+    [InlineData("7.0.9.0", BuffIcon.HitLowerAttack, false)]
+    [InlineData("7.0.15.1", BuffIcon.ConsecrateWeapon, false)]
+    [InlineData("7.0.16.0", BuffIcon.ConsecrateWeapon, true)]
+    [InlineData("7.0.20.0", BuffIcon.GrapesOfWrath, false)]
+    [InlineData("7.0.29.1", BuffIcon.LichForm, false)]
+    [InlineData("7.0.29.2", BuffIcon.LichForm, true)]
+    [InlineData("7.0.29.2", BuffIcon.CityTradeDeal, false)]
+    [InlineData("7.0.29.97", BuffIcon.CityTradeDeal, true)]
+    [InlineData("7.0.29.97", BuffIcon.Rampage, false)]
+    [InlineData("7.0.45.82", BuffIcon.Rampage, true)]
+    [InlineData("7.0.73.12", BuffIcon.UnknownDebuff, true)]
+    [InlineData("7.0.72.0", (BuffIcon)0x4B0, false)]
+    [InlineData("7.0.73.12", (BuffIcon)0x4B0, true)]
+    [InlineData("67.0.29.2", BuffIcon.LichForm, true)]
+    [InlineData("67.0.20.0", BuffIcon.LichForm, false)]
+    public void TestCanSendBuffIcon(string version, BuffIcon icon, bool expected)
+    {
+        using var ns = PacketTestUtilities.CreateTestNetState();
+        ns.Version = new ClientVersion(version);
+
+        Assert.Equal(expected, ns.CanSendBuffIcon(icon));
+    }
 }
