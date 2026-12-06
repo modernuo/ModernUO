@@ -34,29 +34,45 @@ public static partial class CharacterCreation
     // OSI Mugen shard manual (160 points each, the client's prof.txt stats).
     private static readonly (SkillName, byte)[][] _pre44Templates =
     [
+        // Advanced: the player's own skills
         null,
+        // Warrior
         [(SkillName.Anatomy, 30), (SkillName.Healing, 45), (SkillName.Swords, 35), (SkillName.Tactics, 50)],
+        // Mage
         [(SkillName.EvalInt, 30), (SkillName.Wrestling, 30), (SkillName.Magery, 50), (SkillName.Meditation, 50)],
+        // Blacksmith
         [(SkillName.Mining, 30), (SkillName.ArmsLore, 30), (SkillName.Blacksmith, 50), (SkillName.Tinkering, 50)],
+        // Necromancer
         [
             (SkillName.Necromancy, 50), (SkillName.Focus, 30), (SkillName.SpiritSpeak, 30),
             (SkillName.Swords, 30), (SkillName.Tactics, 20)
         ],
+        // Paladin
         [(SkillName.Chivalry, 51), (SkillName.Swords, 49), (SkillName.Focus, 30), (SkillName.Tactics, 30)],
+        // Samurai
         [(SkillName.Bushido, 50), (SkillName.Swords, 50), (SkillName.Anatomy, 30), (SkillName.Healing, 30)],
+        // Ninja
         [(SkillName.Ninjitsu, 50), (SkillName.Hiding, 50), (SkillName.Fencing, 30), (SkillName.Stealth, 30)]
     ];
 
     // Publish 44: "All starting profession templates will have 4 skills that start at 30 skill points."
     private static readonly (SkillName, byte)[][] _publish44Templates =
     [
+        // Advanced: the player's own skills
         null,
+        // Warrior
         [(SkillName.Tactics, 30), (SkillName.Healing, 30), (SkillName.Swords, 30), (SkillName.Anatomy, 30)],
+        // Mage
         [(SkillName.Magery, 30), (SkillName.Meditation, 30), (SkillName.EvalInt, 30), (SkillName.Wrestling, 30)],
+        // Blacksmith
         [(SkillName.Blacksmith, 30), (SkillName.Tinkering, 30), (SkillName.Mining, 30), (SkillName.Tailoring, 30)],
+        // Necromancer
         [(SkillName.Necromancy, 30), (SkillName.SpiritSpeak, 30), (SkillName.Swords, 30), (SkillName.Meditation, 30)],
+        // Paladin
         [(SkillName.Chivalry, 30), (SkillName.Tactics, 30), (SkillName.Focus, 30), (SkillName.Swords, 30)],
+        // Samurai
         [(SkillName.Bushido, 30), (SkillName.Swords, 30), (SkillName.Focus, 30), (SkillName.Parry, 30)],
+        // Ninja
         [(SkillName.Ninjitsu, 30), (SkillName.Hiding, 30), (SkillName.Fencing, 30), (SkillName.Stealth, 30)]
     ];
 
