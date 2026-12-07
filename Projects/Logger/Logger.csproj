@@ -8,7 +8,9 @@
         <Configurations>Debug;Release;Analyze</Configurations>
     </PropertyGroup>
     <ItemGroup>
-      <PackageReference Update="Serilog" Version="4.4.0" />
+      <PackageReference Update="Serilog" Version="4.4.2" />
+      <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+      <PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
     </ItemGroup>
     <Target Name="CleanPub" AfterTargets="Clean">
         <Message Text="Logger: Removing distribution assemblies..."/>

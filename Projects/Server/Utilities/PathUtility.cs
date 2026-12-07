@@ -16,7 +16,6 @@
 using System;
 using System.IO;
 using System.Security.Cryptography;
-using Server.Text;
 
 namespace Server;
 
@@ -63,7 +62,9 @@ public static class PathUtility
         // Thread-safe: world saves call this off the loop, where the shared game RNG must not be touched.
         Span<byte> bytes = stackalloc byte[8];
         RandomNumberGenerator.Fill(bytes);
-        return EnsureDirectory(Path.Combine(basePath, string.Concat(prefix, bytes.ToHexString())));
+        Span<char> hex = stackalloc char[16];
+        Convert.TryToHexString(bytes, hex, out _);
+        return EnsureDirectory(Path.Combine(basePath, string.Concat(prefix.AsSpan(), hex)));
     }
 
     public static bool IsEmptyDirectory(string path)

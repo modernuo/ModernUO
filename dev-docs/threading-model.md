@@ -179,6 +179,7 @@ version of this -- it is a correctness bug.
 |---|---|---|
 | `Accounting/Security/PasswordWorker.cs` | Password verification and hashing | `docs/handoffs/2026-08-07-off-loop-argon2-hashing.md` -- 8.9 ms/login on-loop at Argon2, measured 3.5--8.9 ms saved |
 | `Engines/Advanced Search/AdvancedSearchGump.cs` | Parallel entity search | Workers evaluate only IL-proven read-only getters and fixed field reads; region lookups, house/keyring enumeration and impure getters finish on the loop in `advancedSearch.loopBudgetMs` slices (default 2 ms); saves disabled for the search's duration. The classifier and worker-read memos are `ConcurrentDictionary` on purpose: the workers call them concurrently and they hold reflection metadata only, no game state |
+| `Logger/FileLog.cs` | Packet-log file writes and hex dump formatting | With `PacketLogging` on, opening, appending and closing the log on the loop measured 157--285 µs per 16-byte packet and 0.98 ms per 64 KB packet; enqueueing is 0.6--4.5 µs (about 21 µs after the loop idles). The loop copies the packet into a rented buffer; `FileLogFormatter` streams the dump into the file and returns the buffer, so an entry allocates about 1 KB at any packet size. The queue drops at 1000 entries rather than blocking, files roll at 16 MB × 4, and `FileLog.CanWrite` holds writes during `PendingSave`/`Saving` |
 
 Adding to this table needs the same bar: a measurement, and all five rules below.
 

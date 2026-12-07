@@ -14,6 +14,7 @@
  *************************************************************************/
 
 using System;
+using System.Buffers;
 using System.Security.Cryptography;
 using Server.Text;
 
@@ -48,20 +49,36 @@ public class HashAlgorithmPasswordProtection : IPasswordProtection
 
     public string EncryptPassword(string plainPassword)
     {
+        Span<byte> digest = stackalloc byte[MaxDigestLength];
+        var written = Hash(plainPassword, digest);
+        return Convert.ToHexString(digest[..written]);
+    }
+
+    public bool ValidatePassword(string encryptedPassword, string plainPassword)
+    {
+        Span<byte> stored = stackalloc byte[MaxDigestLength];
+        Span<byte> digest = stackalloc byte[MaxDigestLength];
+        var written = Hash(plainPassword, digest);
+
+        var encrypted = encryptedPassword.AsSpan();
+        if (encrypted.Length != written * 2 ||
+            Convert.FromHexString(encrypted, stored, out _, out _) != OperationStatus.Done)
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(digest[..written], stored[..written]);
+    }
+
+    private int Hash(string plainPassword, Span<byte> digest)
+    {
         var bytes = plainPassword.AsSpan(0, Math.Min(256, plainPassword.Length)).GetBytesAscii();
 
-        Span<byte> digest = stackalloc byte[MaxDigestLength];
-
-        var written = _kind switch
+        return _kind switch
         {
             Kind.MD5  => MD5.HashData(bytes, digest),
             Kind.SHA1 => SHA1.HashData(bytes, digest),
             _         => SHA512.HashData(bytes, digest)
         };
-
-        return digest[..written].ToHexString();
     }
-
-    public bool ValidatePassword(string encryptedPassword, string plainPassword) =>
-        EncryptPassword(plainPassword) == encryptedPassword;
 }

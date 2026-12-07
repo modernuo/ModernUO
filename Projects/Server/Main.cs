@@ -754,6 +754,8 @@ public static class Core
                 EventSink.InvokeShutdown();
             }
 
+            FileLog.CloseAndFlush();
+
             // Nothing compresses after the shutdown subscribers. Off the loop the loop may still be
             // compressing, so the instance is left for the process exit to reclaim.
             if (Thread.CurrentThread == Thread)

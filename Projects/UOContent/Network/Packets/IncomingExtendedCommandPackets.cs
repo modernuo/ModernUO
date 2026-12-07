@@ -103,7 +103,7 @@ public static partial class IncomingExtendedCommandPackets
 
         if (ph == null)
         {
-            state.Trace(reader.Buffer);
+            state.LogDebug($"Unknown 0xBF subcommand 0x{packetId:X4}");
             return;
         }
 
@@ -146,7 +146,8 @@ public static partial class IncomingExtendedCommandPackets
             return;
         }
 
-        switch (reader.ReadByte())
+        var subCommand = reader.ReadByte();
+        switch (subCommand)
         {
             case 0x01:
                 {
@@ -185,7 +186,7 @@ public static partial class IncomingExtendedCommandPackets
                 }
             default:
                 {
-                    state.Trace(reader.Buffer);
+                    state.LogDebug($"Unknown party subcommand 0x{subCommand:X2}");
                     break;
                 }
         }
