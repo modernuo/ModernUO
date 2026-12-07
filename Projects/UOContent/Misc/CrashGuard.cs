@@ -100,9 +100,9 @@ namespace Server.Misc
 
                 logger.Information("Backup {Status}", "done");
             }
-            catch
+            catch (Exception ex)
             {
-                logger.Error("Backup {Status}", "failed");
+                logger.Error(ex, "Backup {Status}", "failed");
             }
         }
 
@@ -148,9 +148,9 @@ namespace Server.Misc
 
                 SendEmail(filePath);
             }
-            catch
+            catch (Exception ex)
             {
-                logger.Error("Crash report generation failed");
+                logger.Error(ex, "Crash report generation failed");
             }
         }
 

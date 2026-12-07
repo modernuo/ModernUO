@@ -348,7 +348,7 @@ public static class AccountHandler
         if (!CanCreate(state.Address))
         {
             logger.Information(
-                $"Login: {{NetState}} Account '{{Username}}' not created, ip already has {{AccountCount}} account{(MaxAccountsPerIP == 1 ? "" : "s")}.",
+                "Login: {NetState} Account '{Username}' not created, ip already has {AccountCount} account(s).",
                 state,
                 username,
                 MaxAccountsPerIP

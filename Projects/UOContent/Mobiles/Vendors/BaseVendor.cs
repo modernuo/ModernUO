@@ -1238,7 +1238,7 @@ namespace Server.Mobiles
                     bii.ItemID,
                     totalCostLong,
                     bii.Price,
-                    bii.Amount
+                    amount
                 );
                 return false;
             }

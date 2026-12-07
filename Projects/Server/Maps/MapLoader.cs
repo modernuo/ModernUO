@@ -70,7 +70,7 @@ public static class MapLoader
             }
             catch (Exception ex)
             {
-                logger.Debug(ex, "Failed to load map definition {MapDefName} ({MapDefId})", def.Name, def.Id);
+                logger.Warning(ex, "Failed to load map definition {MapDefName} ({MapDefId})", def.Name, def.Id);
                 failures.Add($"\tInvalid map definition {def.Name} ({def.Id})");
             }
         }
@@ -80,7 +80,7 @@ public static class MapLoader
         if (failures.Count > 0)
         {
             logger.Warning(
-                $"Loading map definitions {{Status}} ({{Count}} maps, {{FailureCount}} failures) ({{Duration:F2}} seconds){Environment.NewLine}{{Failures}}",
+                "Loading map definitions {Status} ({Count} maps, {FailureCount} failures) ({Duration:F2} seconds)\n{Failures}",
                 "failed",
                 count,
                 failures.Count,

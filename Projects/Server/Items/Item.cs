@@ -745,11 +745,11 @@ public partial class Item : IHued, IComparable<Item>, ISpawnable, IObjectPropert
                 if (m_Amount <= 0)
                 {
                     logger.Error(
-                        new Exception("Item.Amount <= 0 error"),
-                        "Item {Type} ({Serial}) was changed to amount of {Amount}, but must be at least 1",
+                        "Item {Type} ({Serial}) was changed to amount of {Amount}, but must be at least 1\n{StackTrace}",
                         GetType(),
                         Serial,
-                        m_Amount
+                        m_Amount,
+                        new StackTrace()
                     );
                 }
 
@@ -771,8 +771,8 @@ public partial class Item : IHued, IComparable<Item>, ISpawnable, IObjectPropert
                     logger.Warning(
                         "{Serial}: Amount changed for non-stackable item '{Name}'. ({Amount})",
                         Serial,
-                        m_Amount,
-                        GetType().Name
+                        GetType().Name,
+                        m_Amount
                     );
                 }
             }
@@ -3602,7 +3602,7 @@ public partial class Item : IHued, IComparable<Item>, ISpawnable, IObjectPropert
             }
             catch (Exception ex)
             {
-                logger.Debug(ex, "Process Delta Queue for {Item} failed", item);
+                logger.Error(ex, "Process Delta Queue for {Item} failed", item);
             }
         }
 

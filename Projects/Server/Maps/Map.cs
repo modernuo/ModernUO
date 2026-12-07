@@ -131,7 +131,7 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
             if (this == Internal && m_Name != "Internal")
             {
                 logger.Warning(
-                    $"Internal map name was '{{Name}}'{Environment.NewLine}{{StackTrace}}",
+                    "Internal map name was '{Name}'\n{StackTrace}",
                     m_Name,
                     new StackTrace()
                 );
@@ -145,7 +145,7 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
             if (this == Internal && value != "Internal")
             {
                 logger.Warning(
-                    $"Attempted to set internal map name to '{{Value}}'{Environment.NewLine}{{StackTrace}}",
+                    "Attempted to set internal map name to '{Value}'\n{StackTrace}",
                     value,
                     new StackTrace()
                 );
@@ -905,7 +905,7 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
         }
         else
         {
-            logger.Warning("Warning: Invalid object ({Object}) in line of sight", o);
+            logger.Warning("Invalid object ({Object}) in line of sight", o);
             p = Point3D.Zero;
         }
 

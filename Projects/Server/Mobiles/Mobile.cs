@@ -7964,7 +7964,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
             }
             catch (Exception ex)
             {
-                logger.Debug(ex, "Process Delta Queue for {Mobile} failed", mob);
+                logger.Error(ex, "Process Delta Queue for {Mobile} failed", mob);
             }
         }
 

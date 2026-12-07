@@ -36,10 +36,14 @@ public partial class Timer
         var amountToGrow = _poolCapacity * 2;
         var amountToRefill = Math.Min(_maxPoolCapacity, amountToGrow);
 
-        var maximumHit = amountToGrow > amountToRefill ? " Maximum pool size has been reached." : "";
-        var warningMessage = $"Refilling timer pool with {{AmountRefill}}.{maximumHit}";
-
-        logger.Warning(warningMessage, amountToRefill);
+        if (amountToGrow > amountToRefill)
+        {
+            logger.Warning("Refilling timer pool with {AmountRefill}. Maximum pool size has been reached.", amountToRefill);
+        }
+        else
+        {
+            logger.Warning("Refilling timer pool with {AmountRefill}.", amountToRefill);
+        }
         RefillPoolAsync(amountToRefill);
     }
 

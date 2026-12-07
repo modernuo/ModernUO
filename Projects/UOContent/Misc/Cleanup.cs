@@ -141,7 +141,7 @@ namespace Server.Misc
             if (hairCleanup.Count > 0)
             {
                 logger.Information(
-                    "Cleanup: Detected {0} hair and facial hair items being worn, converting to their virtual counterparts..",
+                    "Cleanup: Detected {Count} hair and facial hair items being worn, converting to their virtual counterparts..",
                     hairCleanup.Count
                 );
 

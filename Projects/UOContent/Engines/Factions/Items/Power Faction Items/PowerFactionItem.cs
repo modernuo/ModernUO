@@ -70,7 +70,7 @@ public abstract partial class PowerFactionItem : Item
 
                     FileLog.Write(
                         "Logs/faction-power-items.log",
-                        "{Time}\t{Killer}\t{Victim}\t{Item}",
+                        "{Time:yyyy/MM/dd HH:mm:ss}\t{Killer}\t{Victim}\t{Item}",
                         Core.Now,
                         killer,
                         victim,
