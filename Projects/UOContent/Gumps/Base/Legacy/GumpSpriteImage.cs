@@ -14,7 +14,6 @@
  *************************************************************************/
 
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -45,7 +44,7 @@ public class GumpSpriteImage : GumpEntry
 
     public int SY { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
     {
         writer.WriteAscii($"{{ picinpic {X} {Y} {GumpID} {Width} {Height} {SX} {SY} }}");
     }

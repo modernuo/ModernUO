@@ -14,7 +14,6 @@
  *************************************************************************/
 
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -32,7 +31,7 @@ public class GumpTooltip : GumpEntry
 
     public string Args { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
     {
         if (string.IsNullOrEmpty(Args))
         {

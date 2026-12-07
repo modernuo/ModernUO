@@ -14,7 +14,6 @@
  *************************************************************************/
 
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -42,9 +41,9 @@ public class GumpLabelCropped : GumpEntry
 
     public string Text { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
     {
-        var textIndex = strings.Add(Text ?? "");
+        var textIndex = strings.Add(Text);
         writer.WriteAscii($"{{ croppedtext {X} {Y} {Width} {Height} {Hue} {textIndex} }}");
     }
 }

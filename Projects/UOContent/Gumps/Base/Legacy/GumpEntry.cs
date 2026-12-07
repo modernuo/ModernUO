@@ -1,5 +1,4 @@
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -23,5 +22,5 @@ public abstract class GumpEntry
         }
     }
 
-    public abstract void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches);
+    public abstract void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches);
 }

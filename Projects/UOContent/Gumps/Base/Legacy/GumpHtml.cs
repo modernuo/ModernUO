@@ -14,7 +14,6 @@
  *************************************************************************/
 
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -45,9 +44,9 @@ public class GumpHtml : GumpEntry
 
     public bool Scrollbar { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
     {
-        var textIndex = strings.Add(Text ?? "");
+        var textIndex = strings.Add(Text);
         var background = Background ? "1" : "0";
         var scrollbar = Scrollbar ? "1" : "0";
         writer.WriteAscii($"{{ htmlgump {X} {Y} {Width} {Height} {textIndex} {background} {scrollbar} }}");

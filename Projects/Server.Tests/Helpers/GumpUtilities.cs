@@ -49,15 +49,8 @@ public static class GumpUtilities
         return disp;
     }
 
-    public static int Intern(this List<string> strings, string value)
+    public static int Append(this List<string> strings, string value)
     {
-        var indexOf = strings.IndexOf(value);
-
-        if (indexOf >= 0)
-        {
-            return indexOf;
-        }
-
         strings.Add(value);
         return strings.Count - 1;
     }
@@ -241,7 +234,7 @@ public static class GumpUtilities
         disp.AppendLayout(g.Y);
         disp.AppendLayout(g.Width);
         disp.AppendLayout(g.Height);
-        disp.AppendLayout(strings.Intern(g.Text));
+        disp.AppendLayout(strings.Append(g.Text));
         disp.AppendLayout(g.Background);
         disp.AppendLayout(g.Scrollbar);
     }
@@ -372,7 +365,7 @@ public static class GumpUtilities
         disp.AppendLayout(g.X);
         disp.AppendLayout(g.Y);
         disp.AppendLayout(g.Hue);
-        disp.AppendLayout(strings.Intern(g.Text));
+        disp.AppendLayout(strings.Append(g.Text));
     }
 
     public static void AppendTo(this GumpLabelCropped g, IGumpWriter disp, List<string> strings)
@@ -383,7 +376,7 @@ public static class GumpUtilities
         disp.AppendLayout(g.Width);
         disp.AppendLayout(g.Height);
         disp.AppendLayout(g.Hue);
-        disp.AppendLayout(strings.Intern(g.Text));
+        disp.AppendLayout(strings.Append(g.Text));
     }
 
     public static void AppendTo(this GumpMasterGump g, IGumpWriter disp, List<string> strings)
@@ -432,7 +425,7 @@ public static class GumpUtilities
         disp.AppendLayout(g.Height);
         disp.AppendLayout(g.Hue);
         disp.AppendLayout(g.EntryID);
-        disp.AppendLayout(strings.Intern(g.InitialText));
+        disp.AppendLayout(strings.Append(g.InitialText));
 
         disp.TextEntries++;
     }
@@ -446,7 +439,7 @@ public static class GumpUtilities
         disp.AppendLayout(g.Height);
         disp.AppendLayout(g.Hue);
         disp.AppendLayout(g.EntryID);
-        disp.AppendLayout(strings.Intern(g.InitialText));
+        disp.AppendLayout(strings.Append(g.InitialText));
         disp.AppendLayout(g.Size);
 
         disp.TextEntries++;
