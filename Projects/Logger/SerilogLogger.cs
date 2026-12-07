@@ -26,6 +26,9 @@ public class SerilogLogger : ILogger
         this.serilogLogger = serilogLogger;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool IsEnabled(LogLevel level) => serilogLogger.IsEnabled((Serilog.Events.LogEventLevel)level);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Debug(string message, params object[] args) =>
         serilogLogger.Debug(message, args);
 

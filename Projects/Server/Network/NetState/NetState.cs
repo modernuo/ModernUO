@@ -444,11 +444,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LogInfo(string text)
-    {
-        logger.Information("Client: {NetState}: {Message}", this, text);
-    }
-
     public void AddMenu(IMenu menu)
     {
         Menus ??= [];
@@ -781,7 +776,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             incoming ? incomingStr : outgoingStr,
             buffer[0],
             buffer.Length,
-            new HexDump(buffer.ToArray())
+            new HexDump(buffer)
         );
     }
 
@@ -1314,23 +1309,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         LogInfo("Disconnecting due to inactivity...");
         Disconnect("Disconnecting due to inactivity.");
-    }
-
-    public void Trace(ReadOnlySpan<byte> buffer)
-    {
-        // We don't have data, so nothing to trace
-        if (buffer.Length == 0)
-        {
-            return;
-        }
-
-        FileLog.Write(
-            "unhandled-packets.log",
-            "Client: {NetState}: Unhandled packet 0x{PacketId:X2}{Dump}",
-            _toString,
-            buffer[0],
-            new HexDump(buffer.ToArray())
-        );
     }
 
     public static void TraceException(Exception ex)

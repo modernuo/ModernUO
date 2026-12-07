@@ -19,6 +19,9 @@ namespace Server.Logging;
 
 public interface ILogger
 {
+    /// <summary>Whether an entry at <paramref name="level"/> would be written; check it before costly formatting.</summary>
+    bool IsEnabled(LogLevel level);
+
     void Debug(string message, params object[] args);
     void Debug(Exception exception, string message, params object[] args);
 

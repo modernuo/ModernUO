@@ -15,77 +15,90 @@
 
 using System;
 using System.Buffers;
+using System.IO;
 
 namespace Server.Logging;
 
 /// <summary>
-/// A 16-bytes-per-row hex dump, rendered when the log sink writes it rather than when it is logged.
-/// Owns its bytes: pass a copy, since the caller's buffer is reused before the sink runs.
+/// A 16-bytes-per-row hex dump of a copy of the caller's bytes, written row by row when a log sink
+/// formats it. Under <see cref="FileLog"/> it streams straight into the file and its buffer returns
+/// to the pool once written; an event that is never written (dropped, or past the size cap) leaves
+/// its buffer to the GC.
 /// </summary>
 public sealed class HexDump
 {
     private const string Header0 = "        0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F";
     private const string Header1 = "       -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --";
+    private const string Hex = "0123456789ABCDEF";
 
-    private readonly byte[] _data;
+    private readonly int _length;
+    private byte[] _buffer;
 
-    public HexDump(byte[] data) => _data = data;
-
-    /// <summary>Starts with a newline so the dump begins on the line after its message.</summary>
-    public override string ToString()
+    // Rented on the caller's thread and returned on the sink's, so the thread-safe shared pool
+    public HexDump(ReadOnlySpan<byte> data)
     {
-        var data = _data.AsSpan();
-        var newLine = Environment.NewLine.AsSpan();
-        var rows = Math.Max((data.Length + 15) / 16, 1);
+        _length = data.Length;
+        _buffer = data.IsEmpty ? [] : ArrayPool<byte>.Shared.Rent(data.Length);
+        data.CopyTo(_buffer);
+    }
 
-        // Offsets past 0xFFFF widen beyond four digits; eight covers any int
-        var capacity = 3 * newLine.Length + Header0.Length + Header1.Length + rows * (8 + 3 + 48 + newLine.Length);
+    /// <summary>Writes the dump, starting with a newline so it begins on the line after its message.</summary>
+    public void WriteTo(TextWriter output)
+    {
+        var data = _buffer.AsSpan(0, _buffer == null ? 0 : _length);
 
-        // Runs on the sink thread, so the thread-safe shared pool rather than STArrayPool
-        var rented = ArrayPool<char>.Shared.Rent(capacity);
-        var buffer = rented.AsSpan();
-
-        var pos = Append(buffer, 0, newLine);
-        pos = Append(buffer, pos, Header0);
-        pos = Append(buffer, pos, newLine);
-        pos = Append(buffer, pos, Header1);
-        pos = Append(buffer, pos, newLine);
+        output.WriteLine();
+        output.WriteLine(Header0);
+        output.WriteLine(Header1);
 
         if (data.IsEmpty)
         {
-            pos = Append(buffer, pos, "0000   ");
-            pos = Append(buffer, pos, newLine);
+            output.WriteLine("0000   ");
+            return;
         }
 
+        // Offsets past 0xFFFF widen beyond four digits; eight covers any int
+        Span<char> row = stackalloc char[8 + 3 + 47];
         for (var i = 0; i < data.Length; i += 16)
         {
-            var row = data.Slice(i, Math.Min(data.Length - i, 16));
-            i.TryFormat(buffer[pos..], out var written, "X4");
-            pos += written;
-            pos = Append(buffer, pos, "   ");
+            var bytes = data.Slice(i, Math.Min(data.Length - i, 16));
+            i.TryFormat(row, out var pos, "X4");
+            row[pos++] = ' ';
+            row[pos++] = ' ';
+            row[pos++] = ' ';
 
-            for (var b = 0; b < row.Length; b++)
+            for (var b = 0; b < bytes.Length; b++)
             {
                 if (b > 0)
                 {
-                    buffer[pos++] = ' ';
+                    row[pos++] = ' ';
                 }
 
-                buffer[pos++] = "0123456789ABCDEF"[row[b] >> 4];
-                buffer[pos++] = "0123456789ABCDEF"[row[b] & 0xF];
+                row[pos++] = Hex[bytes[b] >> 4];
+                row[pos++] = Hex[bytes[b] & 0xF];
             }
 
-            pos = Append(buffer, pos, newLine);
+            output.Write(row[..pos]);
+            output.WriteLine();
         }
-
-        var result = new string(buffer[..pos]);
-        ArrayPool<char>.Shared.Return(rented);
-        return result;
     }
 
-    private static int Append(Span<char> buffer, int pos, ReadOnlySpan<char> text)
+    /// <summary>Returns the buffer to the pool; the dump writes nothing afterwards.</summary>
+    internal void Release()
     {
-        text.CopyTo(buffer[pos..]);
-        return pos + text.Length;
+        var buffer = _buffer;
+        _buffer = null;
+
+        if (buffer?.Length > 0)
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
+    }
+
+    public override string ToString()
+    {
+        using var writer = new StringWriter();
+        WriteTo(writer);
+        return writer.ToString();
     }
 }

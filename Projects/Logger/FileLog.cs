@@ -23,9 +23,9 @@ using Serilog.Events;
 namespace Server.Logging;
 
 /// <summary>
-/// Diagnostic logs written to their own files (packet dumps, unhandled packets). Callers on the game
-/// loop only build the event; the open/append/close and the rendering of any <see cref="HexDump"/>
-/// run on the async sink's worker thread. A full queue drops events rather than blocking the caller,
+/// Diagnostic logs written to their own files, such as per-connection packet logs. Callers on the game
+/// loop only build the event; the open/append/close and the formatting, including streaming any
+/// <see cref="HexDump"/>, run on the async sink's worker thread. A full queue drops events rather than blocking the caller,
 /// and files roll at a size cap, so a burst of logging cannot stall the loop or fill the disk.
 /// </summary>
 public static class FileLog
@@ -51,8 +51,8 @@ public static class FileLog
                     PathProperty,
                     "diagnostics.log",
                     static (path, wt) => wt.File(
+                        FileLogFormatter.Instance,
                         path,
-                        outputTemplate: "{Message:l}{NewLine}{NewLine}",
                         fileSizeLimitBytes: FileSizeLimit,
                         rollOnFileSizeLimit: true,
                         retainedFileCountLimit: RetainedFiles

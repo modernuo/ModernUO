@@ -79,7 +79,7 @@ namespace Server.Engines.Mahjong
             }
             else
             {
-                state.Trace(reader.Buffer);
+                state.LogDebug($"Unknown Mahjong command 0x{cmd:X2}");
             }
         }
 
