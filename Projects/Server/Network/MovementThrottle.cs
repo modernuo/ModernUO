@@ -41,7 +41,7 @@ public static class MovementThrottle
     private static int _maxChainGap = 2000;                // Gap (ms) that breaks a movement chain
     private static float _suspiciousRateThreshold = 1.05f; // 5% faster than expected
     private static float _definiteRateThreshold = 1.10f;   // 10% faster than expected
-    private static int _speedHackNotificationCooldown = 300000; // 5 minutes between notifications per player
+    private static int _speedHackNotificationCooldown = 300000; // 5 minutes per player; also limits queue-overflow logs
 
     // Client movement limits (UO protocol constants)
     // The client can have at most 5 unacknowledged movements pending.
@@ -464,15 +464,10 @@ public static class MovementThrottle
     /// </summary>
     private static void LogQueueOverflow(NetState ns)
     {
-        var now = Core.TickCount;
-
-        if (ns._overflowLogged && now - ns._lastOverflowLog < _speedHackNotificationCooldown)
+        if (!ns._overflowLogCooldown.TryEnter(_speedHackNotificationCooldown))
         {
             return;
         }
-
-        ns._overflowLogged = true;
-        ns._lastOverflowLog = now;
 
         var mobile = ns.Mobile;
         logger.Information(

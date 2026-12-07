@@ -83,8 +83,6 @@ public partial class NetState
     internal int _consecutiveHighRateSeconds;               // Sustained detection counter
     internal long _lastSpeedHackNotification;               // Rate-limit notifications (valid only when _speedHackNotified)
     internal bool _speedHackNotified;                       // False until the first notification is sent
-    internal long _lastOverflowLog;                         // Rate-limit overflow logs (valid only when _overflowLogged)
-    internal bool _overflowLogged;                          // False until the first overflow is logged
     internal int _lastGapDuration;                          // Duration of last gap > maxChainGap (for burst forgiveness)
 
     // Movement packet rate tracking (for speed hack detection)

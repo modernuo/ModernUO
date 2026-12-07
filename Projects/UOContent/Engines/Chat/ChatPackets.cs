@@ -24,6 +24,8 @@ namespace Server.Engines.Chat
     {
         private static readonly ILogger logger = LogFactory.GetLogger(typeof(ChatPackets));
 
+        private const long ErrorLogCooldown = 300000; // 5 minutes per connection
+
         public static unsafe void Configure()
         {
             IncomingPackets.Register(0xB5, 0x40, true, &OpenChatWindowRequest);
@@ -100,7 +102,10 @@ namespace Server.Engines.Chat
             }
             catch (Exception e)
             {
-                logger.Error(e, "Chat action from {NetState} failed", state);
+                if (state.ChatErrorLogCooldown.TryEnter(ErrorLogCooldown))
+                {
+                    logger.Error(e, "Chat action from {NetState} failed", state);
+                }
             }
         }
 
