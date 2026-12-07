@@ -54,10 +54,14 @@ public partial class Player : EthicsEntity
         _history = 5;
     }
 
+    // Pre-codegen layout: [encoded version][fields], with no EthicsEntity header.
+    internal void DeserializeLegacy(IGenericReader reader)
+    {
+        Deserialize(reader, reader.ReadEncodedInt());
+    }
+
     private void Deserialize(IGenericReader reader, int version)
     {
-        // Don't call the base Deserialize
-
         _mobile = reader.ReadEntity<Mobile>();
 
         _power = reader.ReadEncodedInt();
@@ -70,24 +74,12 @@ public partial class Player : EthicsEntity
     }
 
     [CommandProperty(AccessLevel.GameMaster)]
-    public bool IsShielded
-    {
-        get
-        {
-            if (_shield == DateTime.MinValue)
-            {
-                return false;
-            }
+    public bool IsShielded => _shield != DateTime.MinValue && Core.Now < _shield + TimeSpan.FromHours(1.0);
 
-            if (Core.Now < _shield + TimeSpan.FromHours(1.0))
-            {
-                return true;
-            }
-
-            FinishShield();
-            return false;
-        }
-    }
+    // PlayerMobile.EthicPlayer and Ethic.Players are not serialized. Deferred because eligibility
+    // reads faction state, which loads after the ethics.
+    [AfterDeserialization]
+    private void AfterDeserialization() => Timer.StartTimer(CheckAttach);
 
     public static Player Find(Mobile mob) => Find(mob, false);
 
@@ -114,7 +106,7 @@ public partial class Player : EthicsEntity
 
     public void CheckAttach()
     {
-        if (Ethic.IsEligible(Mobile))
+        if (!Deleted && Mobile?.Deleted == false && Ethic?.Deleted == false && Ethic.IsEligible(Mobile))
         {
             Attach();
         }
@@ -124,6 +116,11 @@ public partial class Player : EthicsEntity
     {
         if (Mobile is PlayerMobile mobile)
         {
+            if (mobile.EthicPlayer == this)
+            {
+                return;
+            }
+
             mobile.EthicPlayer = this;
         }
 
