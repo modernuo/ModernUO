@@ -315,9 +315,7 @@ public static class ImportSpawnersCommand
             // ignored
         }
 
-#if DEBUG
-        logger.Error(ex, message);
-#endif
+        logger.Error(ex, "{Message}", message);
     }
 
     private static void ImportPremiumSpawners(

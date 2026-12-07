@@ -1,7 +1,7 @@
 using System;
-using System.IO;
 using ModernUO.Serialization;
 using Server.Factions;
+using Server.Logging;
 using Server.Mobiles;
 using Server.Random;
 
@@ -68,15 +68,14 @@ public abstract partial class PowerFactionItem : Item
                         "You notice a strange item on the corpse, and decide to pick it up."
                     );
 
-                    try
-                    {
-                        using var op = new StreamWriter("faction-power-items.log", true);
-                        op.WriteLine($"{Core.Now}\t{killer}\t{victim}\t{obj}");
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                    FileLog.Write(
+                        "Logs/faction-power-items.log",
+                        "{Time}\t{Killer}\t{Victim}\t{Item}",
+                        Core.Now,
+                        killer,
+                        victim,
+                        obj
+                    );
                 }
 
                 break;

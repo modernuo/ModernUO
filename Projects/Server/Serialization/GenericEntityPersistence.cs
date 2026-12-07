@@ -897,7 +897,7 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                         if (entityEntry == entity)
                         {
                             logger.Error(
-                                $"Attempted to add '{{Entity}}' ({{Serial}}) but it already exists in the collection.{Environment.NewLine}{{StackTrace}}",
+                                "Attempted to add '{Entity}' ({Serial}) but it already exists in the collection.\n{StackTrace}",
                                 entity.GetType().FullName,
                                 entity.Serial,
                                 new StackTrace()
@@ -906,7 +906,7 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                         else
                         {
                             logger.Error(
-                                $"Attempted to add '{{Entity}}' ({{Serial}}) but found '{{ExistingEntity}}' ({{ExistingSerial}}).{Environment.NewLine}{{StackTrace}}",
+                                "Attempted to add '{Entity}' ({Serial}) but found '{ExistingEntity}' ({ExistingSerial}).\n{StackTrace}",
                                 entity.GetType().FullName,
                                 entity.Serial,
                                 entityEntry.GetType().FullName,
@@ -977,16 +977,21 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
     private static void AppendSafetyLog(string action, ISerializable entity)
     {
-        var message =
-            $"Warning: Attempted to {{Action}} {{Entity}} during world save.{Environment.NewLine}This action could cause inconsistent state.{Environment.NewLine}It is strongly advised that the offending scripts be corrected.";
+        var stackTrace = new StackTrace(2);
 
-        logger.Information(message, action, entity);
+        logger.Warning(
+            "Attempted to {Action} {Entity} during world save. This could cause inconsistent state; correct the offending script.\n{StackTrace}",
+            action,
+            entity,
+            stackTrace
+        );
 
+        // The console log is not durable, and this runs inside the save freeze where FileLog would wait
         try
         {
             using var op = new StreamWriter("world-save-errors.log", true);
-            op.WriteLine($"{DateTime.UtcNow}\t{message}");
-            op.WriteLine(new StackTrace(2).ToString());
+            op.WriteLine($"{DateTime.UtcNow}\tAttempted to {action} {entity} during world save.");
+            op.WriteLine(stackTrace.ToString());
             op.WriteLine();
         }
         catch
