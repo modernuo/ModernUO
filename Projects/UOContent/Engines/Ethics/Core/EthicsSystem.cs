@@ -48,11 +48,10 @@ public class EthicsPersistence : Item
     {
         base.Deserialize(reader);
 
-        var heroEthic = new HeroEthic();
-        heroEthic.Deserialize(reader);
+        reader.ReadInt(); // version
 
-        var evilEthic = new EvilEthic();
-        evilEthic.Deserialize(reader);
+        (Ethic.Hero ?? new HeroEthic()).DeserializeLegacy(reader);
+        (Ethic.Evil ?? new EvilEthic()).DeserializeLegacy(reader);
 
         Timer.DelayCall(Delete);
     }

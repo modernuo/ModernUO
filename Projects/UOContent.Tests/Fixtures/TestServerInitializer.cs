@@ -78,6 +78,7 @@ internal static class TestServerInitializer
             World.Configure();
             // Registers the Accounts entity persistence; without it no test can construct an Account.
             Server.Accounting.Accounts.Configure();
+            Server.Ethics.EthicsSystem.Configure();
             RaceDefinitions.Configure();
             Server.Movement.Movement.Configure();
             MovementImpl.Configure();

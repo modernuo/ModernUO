@@ -10,35 +10,38 @@ namespace Server.Ethics;
 [SerializationGenerator(1)]
 public abstract partial class Ethic : EthicsEntity
 {
-    public static Ethic Hero => Ethics[0];
-    public static Ethic Evil => Ethics[1];
+    private static readonly Ethic[] _ethics = new Ethic[2];
 
-    private static Ethic[] Ethics => [null, null];
+    public static Ethic Hero => _ethics[0];
+    public static Ethic Evil => _ethics[1];
 
     public static bool RegisterEthic(Ethic ethic)
     {
         if (ethic is HeroEthic && Hero == null)
         {
-            Ethics[0] = ethic;
+            _ethics[0] = ethic;
             return true;
         }
 
         if (ethic is EvilEthic && Evil == null)
         {
-            Ethics[1] = ethic;
+            _ethics[1] = ethic;
             return true;
         }
 
         return false;
     }
 
-    public Ethic() => Players = [];
+    protected Ethic()
+    {
+    }
 
     public static bool Enabled { get; private set; }
 
-    public virtual EthicDefinition Definition { get; }
+    public abstract EthicDefinition Definition { get; }
 
-    public List<Player> Players { get; protected set; }
+    // Not serialized: rebuilt by Player.Attach as players load.
+    public List<Player> Players { get; } = [];
 
     public static Ethic Find(Item item)
     {
@@ -143,6 +146,7 @@ public abstract partial class Ethic : EthicsEntity
     public static void Configure()
     {
         Enabled = ServerConfiguration.GetOrUpdateSetting("ethics.enable", false);
+        CommandSystem.Register("GenerateEthics", AccessLevel.Developer, GenerateEthics_OnCommand);
     }
 
     public static void Initialize()
@@ -150,6 +154,42 @@ public abstract partial class Ethic : EthicsEntity
         if (Enabled)
         {
             EventSink.Speech += EventSink_Speech;
+            EnsureEthics();
+        }
+    }
+
+    [Usage("GenerateEthics")]
+    [Aliases("EthicsGen", "GenEthics")]
+    [Description("Enables the ethics system and creates the hero and evil ethics.")]
+    public static void GenerateEthics_OnCommand(CommandEventArgs e)
+    {
+        Enable();
+        e.Mobile.SendMessage("Ethics are enabled.");
+    }
+
+    public static void Enable()
+    {
+        if (!Enabled)
+        {
+            Enabled = true;
+            ServerConfiguration.SetSetting("ethics.enable", true);
+            EventSink.Speech += EventSink_Speech;
+        }
+
+        EnsureEthics();
+    }
+
+    // The ethics are persisted entities, so only a fresh shard (or one that never enabled ethics) lacks them.
+    public static void EnsureEthics()
+    {
+        if (Hero == null)
+        {
+            new HeroEthic();
+        }
+
+        if (Evil == null)
+        {
+            new EvilEthic();
         }
     }
 
@@ -164,9 +204,9 @@ public abstract partial class Ethic : EthicsEntity
 
         if (pl == null)
         {
-            for (var i = 0; i < Ethics.Length; ++i)
+            for (var i = 0; i < _ethics.Length; ++i)
             {
-                var ethic = Ethics[i];
+                var ethic = _ethics[i];
 
                 if (ethic?.IsEligible(e.Mobile) != true)
                 {
@@ -264,6 +304,13 @@ public abstract partial class Ethic : EthicsEntity
 
     public abstract bool IsEligible(Mobile mob);
 
+    // Pre-codegen layout, reached only through the legacy EthicsPersistence item:
+    // [encoded version][encoded player count][players...]
+    internal void DeserializeLegacy(IGenericReader reader)
+    {
+        Deserialize(reader, reader.ReadEncodedInt());
+    }
+
     private void Deserialize(IGenericReader reader, int version)
     {
         var playerCount = reader.ReadEncodedInt();
@@ -271,7 +318,7 @@ public abstract partial class Ethic : EthicsEntity
         for (var i = 0; i < playerCount; ++i)
         {
             var pl = new Player(this, null);
-            pl.Deserialize(reader);
+            pl.DeserializeLegacy(reader);
 
             if (pl.Mobile != null)
             {

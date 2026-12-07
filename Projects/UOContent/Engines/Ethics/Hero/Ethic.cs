@@ -6,7 +6,7 @@ namespace Server.Ethics.Hero;
 [SerializationGenerator(0, false)]
 public sealed partial class HeroEthic : Ethic
 {
-    public override EthicDefinition Definition => new(
+    public override EthicDefinition Definition { get; } = new(
         0x482,
         "Hero",
         "(Hero)",
@@ -31,7 +31,10 @@ public sealed partial class HeroEthic : Ethic
         }
     }
 
-    public override bool IsEligible(Mobile mob) => !mob.Murderer && Faction.Find(mob) is TrueBritannians or CouncilOfMages;
+    // Static so callers can sort by allegiance without the ethic existing (ethics disabled).
+    public static bool CheckEligibility(Mobile mob) => !mob.Murderer && Faction.Find(mob) is TrueBritannians or CouncilOfMages;
+
+    public override bool IsEligible(Mobile mob) => CheckEligibility(mob);
 
     [AfterDeserialization]
     private void AfterDeserialization()
