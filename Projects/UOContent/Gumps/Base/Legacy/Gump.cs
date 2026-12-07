@@ -209,6 +209,7 @@ public class Gump : BaseGump
 
     public void Add(GumpEntry g)
     {
+        // Entries is public, so an entry can leave the list and keep this gump as its parent.
         if (g.Parent != this)
         {
             g.Parent = this;
@@ -223,7 +224,7 @@ public class Gump : BaseGump
     {
         if (g != null && Entries.Remove(g))
         {
-            g.Parent = null;
+            g.ClearParent();
         }
     }
 
@@ -258,7 +259,7 @@ public class Gump : BaseGump
 
         foreach (var entry in Entries)
         {
-            HasVisualElements |= IsVisualEntry(entry);
+            HasVisualElements |= entry.IsVisual;
             entry.AppendTo(ref layoutWriter, ref stringsWriter, ref _textEntries, ref _switches);
         }
 
@@ -290,9 +291,6 @@ public class Gump : BaseGump
         layoutWriter.Dispose();
         stringsWriter.Dispose();
     }
-
-    private static bool IsVisualEntry(GumpEntry entry) =>
-        entry is not (GumpAlphaRegion or GumpECHandleInput or GumpGroup or GumpItemProperty or GumpMasterGump or GumpPage or GumpTooltip);
 
     protected void Reset()
     {

@@ -23,7 +23,9 @@ public class GumpPage : GumpEntry
 
     public int Page { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override bool IsVisual => false;
+
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         if (Page == 0)
         {

@@ -35,7 +35,9 @@ public class GumpAlphaRegion : GumpEntry
 
     public int Height { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override bool IsVisual => false;
+
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         writer.WriteAscii($"{{ checkertrans {X} {Y} {Width} {Height} }}");
     }

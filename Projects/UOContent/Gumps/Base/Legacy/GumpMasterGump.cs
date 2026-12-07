@@ -23,7 +23,9 @@ public class GumpMasterGump : GumpEntry
 
     public int GumpID { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override bool IsVisual => false;
+
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         writer.WriteAscii($"{{ mastergump {GumpID} }}");
     }

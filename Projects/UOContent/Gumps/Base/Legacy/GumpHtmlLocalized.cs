@@ -64,8 +64,6 @@ public class GumpHtmlLocalized : GumpEntry
         bool background = false, bool scrollbar = false
     )
     {
-        // Are multiple arguments unsupported? And what about non ASCII arguments?
-
         X = x;
         Y = y;
         Width = width;
@@ -100,7 +98,7 @@ public class GumpHtmlLocalized : GumpEntry
     public GumpHtmlLocalizedType Type { get; set; }
 
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         switch (Type)
         {

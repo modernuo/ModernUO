@@ -41,7 +41,7 @@ public class GumpRadio : GumpEntry
 
     public int SwitchID { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         var initialState = InitialState ? "1" : "0";
         writer.WriteAscii($"{{ radio {X} {Y} {InactiveID} {ActiveID} {initialState} {SwitchID} }}");

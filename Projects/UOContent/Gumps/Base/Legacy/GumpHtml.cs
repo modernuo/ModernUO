@@ -44,7 +44,7 @@ public class GumpHtml : GumpEntry
 
     public bool Scrollbar { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         var textIndex = strings.Add(Text);
         var background = Background ? "1" : "0";

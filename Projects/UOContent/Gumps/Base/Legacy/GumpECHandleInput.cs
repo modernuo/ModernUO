@@ -19,7 +19,9 @@ namespace Server.Gumps;
 
 public class GumpECHandleInput : GumpEntry
 {
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override bool IsVisual => false;
+
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         writer.Write("{ echandleinput }"u8);
     }

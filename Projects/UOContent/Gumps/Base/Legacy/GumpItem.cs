@@ -35,8 +35,15 @@ public class GumpItem : GumpEntry
 
     public int Hue { get; set; }
 
-    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
-        writer.WriteAscii(Hue == 0 ? $"{{ tilepic {X} {Y} {ItemID} }}" : $"{{ tilepichue {X} {Y} {ItemID} {Hue} }}");
+        if (Hue == 0)
+        {
+            writer.WriteAscii($"{{ tilepic {X} {Y} {ItemID} }}");
+        }
+        else
+        {
+            writer.WriteAscii($"{{ tilepichue {X} {Y} {ItemID} {Hue} }}");
+        }
     }
 }
