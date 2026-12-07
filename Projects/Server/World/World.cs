@@ -130,6 +130,12 @@ public static class World
 
     internal static void SetSavePathForTest(string path) => SavePath = path;
 
+    internal static string TempSavePath
+    {
+        get => _tempSavePath;
+        set => _tempSavePath = value;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WaitForWriteCompletion() => _diskWriteHandle.WaitOne();
 
@@ -297,6 +303,7 @@ public static class World
         try
         {
             RecoverStagedSave();
+            DeleteAbandonedSnapshots();
 
             // Allocate the heaps for the GC
             foreach (var worker in _threadWorkers)
@@ -306,7 +313,7 @@ public static class World
 
             // Disk I/O, so it stays off the loop; a failure here lands in the catch below instead of
             // crashing the loop with the serialization threads already awake.
-            var snapshotPath = PathUtility.EnsureRandomPath(_tempSavePath);
+            var snapshotPath = PathUtility.EnsureRandomPath(_tempSavePath, SnapshotPrefix);
 
             WakeSerializationThreads();
 
@@ -450,24 +457,113 @@ public static class World
         Core.LoopContext.Post(FinishWorldSave);
     }
 
-    /// <summary>
-    /// A complete snapshot is staged here before the previous save is touched; a staged
-    /// directory is always a complete save newer than <see cref="SavePath" />.
-    /// </summary>
-    internal static string StagedSavePath => SavePath + ".next";
+    // The temp folder may be shared (autoArchive.tempArchivePath defaults to it too), so only
+    // directories carrying this prefix are ever swept.
+    private const string SnapshotPrefix = "snapshot-";
 
-    // Stage, let subscribers archive the previous save, then rename the staged save into place.
+    // Only safe before a new snapshot is created: no save is writing, so every snapshot left
+    // behind belongs to a save that failed or was interrupted and has been superseded.
+    internal static void DeleteAbandonedSnapshots()
+    {
+        if (!Directory.Exists(_tempSavePath))
+        {
+            return;
+        }
+
+        foreach (var dir in Directory.EnumerateDirectories(_tempSavePath, $"{SnapshotPrefix}*"))
+        {
+            logger.Warning("Deleting the abandoned world save snapshot {Path}", dir);
+            TryDeleteDirectory(dir);
+        }
+    }
+
+    /// <summary>
+    /// A snapshot is staged here before the previous save is touched. The staged directory is a
+    /// complete save newer than <see cref="SavePath" /> only while <see cref="StagedSaveCompletePath" />
+    /// exists; without it the directory is an interrupted transfer and is never published.
+    /// </summary>
+    internal static string StagedSavePath => StagedSavePathFor(SavePath);
+
+    private static string StagedSavePathFor(string savePath) => savePath + ".next";
+
+    /// <summary>
+    /// Written, durably, only after every staged file is on disk; deleted once Saves/ holds the
+    /// whole staged save. A sibling of the staged directory so it never travels into Saves/.
+    /// </summary>
+    internal static string StagedSaveCompletePath => StagedSavePath + ".complete";
+
+    /// <summary>
+    /// True when an interrupted publish left a complete save staged beside <paramref name="savePath" />.
+    /// <see cref="Load" /> publishes it, so it counts as save data.
+    /// </summary>
+    public static bool HasStagedSave(string savePath)
+    {
+        var staging = StagedSavePathFor(savePath);
+        return Directory.Exists(staging) && File.Exists(staging + ".complete");
+    }
+
+    /// <summary>
+    /// Sets aside any save staged beside <paramref name="savePath" /> so <see cref="Load" /> keeps a
+    /// save restored there by hand. Takes the path because it runs during Configure, which may
+    /// precede <see cref="Configure" />.
+    /// </summary>
+    public static void DiscardStagedSave(string savePath)
+    {
+        var staging = StagedSavePathFor(savePath);
+
+        if (Directory.Exists(staging))
+        {
+            SetAside(staging, "superseded");
+        }
+
+        var marker = staging + ".complete";
+
+        if (File.Exists(marker))
+        {
+            File.Delete(marker);
+        }
+    }
+
+    // Stage, let subscribers archive the previous save, then swap the staged save into place.
     private static void PublishSnapshot(string snapshotPath)
     {
         var staging = StagedSavePath;
 
         if (Directory.Exists(staging))
         {
-            SetAside(staging, "unpublished");
+            SetAside(staging, File.Exists(StagedSaveCompletePath) ? "unpublished" : "incomplete");
         }
 
-        MoveDirectory(snapshotPath, staging);
+        StageSnapshot(snapshotPath, staging);
         PublishStagedSave(archive: true);
+    }
+
+    private static void StageSnapshot(string snapshotPath, string staging)
+    {
+        // Nothing is staged, so a leftover marker must not vouch for the directory about to be written.
+        DeleteStagedSaveMarker();
+
+        var copied = false;
+
+        try
+        {
+            Directory.Move(snapshotPath, staging);
+        }
+        catch (Exception ex) when (IsRenameFailure(ex) && !Directory.Exists(staging))
+        {
+            // Another volume. Copy, so an interrupted transfer leaves the snapshot whole and the
+            // unmarked staging directory is set aside instead of published.
+            PathUtility.CopyDirectoryContents(snapshotPath, staging);
+            copied = true;
+        }
+
+        FlushFiles(staging);
+        WriteDurably(StagedSaveCompletePath);
+
+        if (copied)
+        {
+            TryDeleteDirectory(snapshotPath);
+        }
     }
 
     private static void PublishStagedSave(bool archive)
@@ -479,18 +575,85 @@ public static class World
             EventSink.InvokeWorldSavePostSnapshot(SavePath, staging);
         }
 
-        if (Directory.Exists(SavePath))
+        SetAsidePreviousSave();
+        PromoteStagedSave(staging);
+        Directory.SetLastWriteTimeUtc(SavePath, Core.Now);
+    }
+
+    // The staged save stays complete and marked until Saves/ holds all of it, so any failure
+    // or interruption here is finished by the next RecoverStagedSave.
+    private static void SetAsidePreviousSave()
+    {
+        if (!Directory.Exists(SavePath))
         {
-            SetAside(SavePath, "previous");
+            return;
         }
 
-        MoveDirectory(staging, SavePath);
-        Directory.SetLastWriteTimeUtc(SavePath, Core.Now);
+        // Archiving usually empties it already; a mount point survives as an empty directory.
+        if (PathUtility.IsEmptyDirectory(SavePath))
+        {
+            try
+            {
+                Directory.Delete(SavePath);
+            }
+            catch (Exception ex) when (IsRenameFailure(ex))
+            {
+                // A mount point; PromoteStagedSave fills it in place.
+            }
+
+            return;
+        }
+
+        var aside = AsidePath(SavePath, "previous");
+
+        try
+        {
+            Directory.Move(SavePath, aside);
+        }
+        catch (Exception ex) when (IsRenameFailure(ex) && !Directory.Exists(aside))
+        {
+            // A mount point can't be renamed, and on Windows neither can a directory with a file
+            // held open in it. Copy the save out whole before emptying it in place.
+            logger.Warning(ex, "Could not rename {Path}; copying it aside instead.", SavePath);
+            PathUtility.CopyDirectoryContents(SavePath, aside);
+            PathUtility.DeleteDirectoryContents(SavePath);
+        }
+
+        logger.Warning("Set aside {Path} as {Aside}; delete or archive it by hand.", SavePath, aside);
+    }
+
+    private static void PromoteStagedSave(string staging)
+    {
+        if (!Directory.Exists(SavePath))
+        {
+            try
+            {
+                Directory.Move(staging, SavePath);
+                DeleteStagedSaveMarker();
+                return;
+            }
+            catch (Exception ex) when (IsRenameFailure(ex) && !Directory.Exists(SavePath))
+            {
+                logger.Warning(ex, "Could not rename {Staging} into place; copying it instead.", staging);
+            }
+        }
+        else if (!PathUtility.IsEmptyDirectory(SavePath))
+        {
+            throw new IOException($"Cannot publish the staged world save: {SavePath} is not empty.");
+        }
+
+        // Copy, never move: until the marker is gone the staged save must stay whole, because
+        // a partly written Saves/ is set aside and the staged save published again.
+        PathUtility.CopyDirectoryContents(staging, SavePath);
+        FlushFiles(SavePath);
+        DeleteStagedSaveMarker();
+        TryDeleteDirectory(staging);
     }
 
     /// <summary>
     /// Finishes an interrupted publish. Runs at boot (before load) and before every save;
-    /// whatever is at Saves/ is set aside, never deleted.
+    /// whatever is at Saves/ is set aside, never deleted. A staged directory without its
+    /// completion marker is an interrupted transfer and is set aside instead.
     /// </summary>
     internal static void RecoverStagedSave()
     {
@@ -498,6 +661,19 @@ public static class World
 
         if (!Directory.Exists(staging))
         {
+            DeleteStagedSaveMarker();
+            return;
+        }
+
+        if (!File.Exists(StagedSaveCompletePath))
+        {
+            logger.Warning(
+                "A world save was staged at {Staging} but never finished staging; keeping {SavePath}.",
+                staging,
+                SavePath
+            );
+
+            SetAside(staging, "incomplete");
             return;
         }
 
@@ -509,28 +685,63 @@ public static class World
         PublishStagedSave(archive: false);
     }
 
+    // Only for directories this class creates beside Saves/, so the rename stays on one volume.
     private static void SetAside(string path, string reason)
     {
-        var aside = $"{path}.{reason}-{Core.Now:yyyy-MM-dd-HH-mm-ss-fff}";
-        MoveDirectory(path, aside);
+        var aside = AsidePath(path, reason);
+        Directory.Move(path, aside);
         logger.Warning("Set aside {Path} as {Aside}; delete or archive it by hand.", path, aside);
     }
 
-    // Atomic rename on one volume, file-by-file move otherwise.
-    private static void MoveDirectory(string source, string destination)
+    // Core.Now only advances with the loop, so a retry can land on the same timestamp.
+    private static string AsidePath(string path, string reason)
+    {
+        var aside = $"{path}.{reason}-{Core.Now:yyyy-MM-dd-HH-mm-ss-fff}";
+        var candidate = aside;
+
+        for (var i = 2; Directory.Exists(candidate) || File.Exists(candidate); i++)
+        {
+            candidate = $"{aside}-{i}";
+        }
+
+        return candidate;
+    }
+
+    private static bool IsRenameFailure(Exception ex) => ex is IOException or UnauthorizedAccessException;
+
+    private static void DeleteStagedSaveMarker()
+    {
+        if (File.Exists(StagedSaveCompletePath))
+        {
+            File.Delete(StagedSaveCompletePath);
+        }
+    }
+
+    // A file's cached writes reach the disk through any handle to it, not only the one that wrote them.
+    private static void FlushFiles(string path)
+    {
+        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        {
+            using var fs = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+            fs.Flush(true);
+        }
+    }
+
+    private static void WriteDurably(string path)
+    {
+        using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        fs.Flush(true);
+    }
+
+    private static void TryDeleteDirectory(string path)
     {
         try
         {
-            Directory.Move(source, destination);
+            Directory.Delete(path, true);
         }
-        catch (IOException)
+        catch (Exception ex)
         {
-            if (Directory.Exists(destination))
-            {
-                throw;
-            }
-
-            PathUtility.MoveDirectoryContents(source, destination);
+            logger.Warning(ex, "Could not delete {Path}; delete it by hand.", path);
         }
     }
 

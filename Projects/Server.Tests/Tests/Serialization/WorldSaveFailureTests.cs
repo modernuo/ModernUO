@@ -48,6 +48,7 @@ public class WorldSaveFailureTests : IDisposable
         File.WriteAllText(savePath, "not a directory");
         World.SetSavePathForTest(savePath);
         Directory.CreateDirectory(World.StagedSavePath);
+        File.WriteAllBytes(World.StagedSaveCompletePath, []);
 
         Assert.Equal(WorldState.Running, World.WorldState);
 

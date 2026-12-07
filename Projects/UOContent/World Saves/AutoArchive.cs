@@ -99,13 +99,24 @@ public static class AutoArchive
         ArchiveJournal.Configure(ArchivePath);
         ArchiveJournal.RecoverInterrupted();
 
-        // Restores an archive file placed in the Saves folder
-        RestoreFromArchive();
+        // No save is being written during Configure, so nothing else can be producing one.
+        DeleteIncompleteBackups(AutomaticBackupPath);
 
-        // If no valid save data exists, offer to restore from backups/archives
-        if (!HasValidSaveData())
+        var savePath = PathUtility.GetFullPath(ServerConfiguration.GetSetting("world.savePath", "Saves"));
+
+        // Restores an archive file placed in the Saves folder
+        var restored = RestoreFromArchive(savePath);
+
+        // A complete staged save is valid save data: World.Load publishes it.
+        if (!restored && !HasValidSaveData(savePath) && !World.HasStagedSave(savePath))
         {
-            PromptRestoreFromBackup();
+            restored = PromptRestoreFromBackup(savePath);
+        }
+
+        // World.Load would otherwise publish the previous run's staged save over the restored one.
+        if (restored)
+        {
+            World.DiscardStagedSave(savePath);
         }
 
         DateTimeOffset now = Core.Now;
@@ -123,34 +134,104 @@ public static class AutoArchive
         EventSink.WorldSavePostSnapshot += Backup;
     }
 
-    private const string BackupCompleteMarker = ".backup-complete";
+    internal const string BackupCompleteMarker = ".backup-complete";
 
     private static void Backup(WorldSavePostSnapshotEventArgs args)
     {
-        if (!Directory.Exists(args.OldSavePath))
+        if (BackUpSave(args.OldSavePath, AutomaticBackupPath) != null)
+        {
+            Archive?.Invoke();
+        }
+    }
+
+    // Runs before the world sets the old save aside, and only removes it from Saves/ once the
+    // backup is whole: an interruption leaves at most an unmarked backup, never a split save.
+    internal static string BackUpSave(string oldSavePath, string backupRoot)
+    {
+        // Saves are written one at a time, so any unmarked backup is an interrupted one.
+        DeleteIncompleteBackups(backupRoot);
+
+        if (!Directory.Exists(oldSavePath) || PathUtility.IsEmptyDirectory(oldSavePath))
+        {
+            return null;
+        }
+
+        Directory.CreateDirectory(backupRoot);
+        var backupPath = Path.Combine(backupRoot, Utility.GetTimeStamp());
+        var savedMarker = Path.Combine(oldSavePath, BackupCompleteMarker);
+        var copied = false;
+
+        // Marked before the rename, so a backup taken whole by rename is never seen unmarked
+        // and deleted as incomplete.
+        File.WriteAllBytes(savedMarker, []);
+
+        try
+        {
+            Directory.Move(oldSavePath, backupPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !Directory.Exists(backupPath))
+        {
+            // Saves/ is a mount point, on another volume, or (Windows) holds an open file. The copy
+            // must not carry the marker ahead of the files it vouches for.
+            File.Delete(savedMarker);
+            PathUtility.CopyDirectoryContents(oldSavePath, backupPath);
+            File.WriteAllBytes(Path.Combine(backupPath, BackupCompleteMarker), []);
+            copied = true;
+        }
+
+        if (copied)
+        {
+            try
+            {
+                PathUtility.DeleteDirectoryContents(oldSavePath);
+            }
+            catch (Exception ex)
+            {
+                // The world sets aside whatever is left; the backup is already whole.
+                logger.Warning(ex, "Could not empty {Path} after backing it up", oldSavePath);
+            }
+        }
+
+        logger.Information("Created backup at {Path}", backupPath);
+        return backupPath;
+    }
+
+    /// <summary>
+    /// Deletes backups left without their completion marker by an interrupted backup. Only safe
+    /// while no backup is being written.
+    /// </summary>
+    internal static void DeleteIncompleteBackups(string backupRoot)
+    {
+        if (!Directory.Exists(backupRoot))
         {
             return;
         }
 
-        Directory.CreateDirectory(AutomaticBackupPath);
-        var backupPath = Path.Combine(AutomaticBackupPath, Utility.GetTimeStamp());
-        PathUtility.MoveDirectoryContents(args.OldSavePath, backupPath);
+        foreach (var dir in Directory.EnumerateDirectories(backupRoot))
+        {
+            if (File.Exists(Path.Combine(dir, BackupCompleteMarker)) || !TryGetDate(Path.GetFileName(dir), out _))
+            {
+                continue;
+            }
 
-        // Write a marker file so Rollup knows this backup is complete and not mid-write.
-        // This prevents archiving a partially-moved directory if Rollup runs concurrently.
-        File.WriteAllBytes(Path.Combine(backupPath, BackupCompleteMarker), []);
+            logger.Warning("Deleting incomplete backup {Path}", dir);
 
-        logger.Information("Created backup at {Path}", backupPath);
-
-        Archive?.Invoke();
+            try
+            {
+                Directory.Delete(dir, true);
+            }
+            catch (Exception ex)
+            {
+                logger.Warning(ex, "Could not delete incomplete backup {Path}", dir);
+            }
+        }
     }
 
-    private static void RestoreFromArchive()
+    private static bool RestoreFromArchive(string savePath)
     {
-        var savePath = Path.Combine(Core.BaseDirectory, ServerConfiguration.GetSetting("world.savePath", "Saves"));
         if (!Directory.Exists(savePath))
         {
-            return;
+            return false;
         }
 
         foreach (var file in PathsByTimestampName(savePath, true))
@@ -158,9 +239,11 @@ public static class AutoArchive
             if (RestoreFromFile(file, savePath))
             {
                 File.Delete(file);
-                break;
+                return true;
             }
         }
+
+        return false;
     }
 
     private static bool RestoreFromFile(string file, string savePath)
@@ -194,9 +277,8 @@ public static class AutoArchive
     /// <summary>
     /// Checks if the Saves directory contains valid world save data.
     /// </summary>
-    private static bool HasValidSaveData()
+    private static bool HasValidSaveData(string savePath)
     {
-        var savePath = Path.Combine(Core.BaseDirectory, ServerConfiguration.GetSetting("world.savePath", "Saves"));
         if (!Directory.Exists(savePath))
         {
             return false;
@@ -226,8 +308,9 @@ public static class AutoArchive
     /// Presents an interactive console menu to restore from a backup directory or archive file.
     /// Only called during Configure() when no valid save data exists.
     /// At this point, Console.ReadLine() works directly (ConsoleInputHandler not yet initialized).
+    /// Returns true when a save was restored.
     /// </summary>
-    private static void PromptRestoreFromBackup()
+    private static bool PromptRestoreFromBackup(string savePath)
     {
         // Collect available restore points: backup directories and archive files
         var restorePoints = new SortedDictionary<DateTime, (string path, string label, bool isArchive)>(
@@ -278,7 +361,7 @@ public static class AutoArchive
 
         if (restorePoints.Count == 0)
         {
-            return;
+            return false;
         }
 
         // Build flat list from sorted dictionary
@@ -343,7 +426,7 @@ public static class AutoArchive
             if (string.IsNullOrWhiteSpace(input))
             {
                 Console.WriteLine("Starting with no world save data.");
-                return;
+                return false;
             }
 
             if (input.InsensitiveEquals("n") && page < totalPages - 1)
@@ -367,28 +450,20 @@ public static class AutoArchive
                 Utility.PopColor();
                 Console.WriteLine("...");
 
-                var savePath = Path.Combine(
-                    Core.BaseDirectory,
-                    ServerConfiguration.GetSetting("world.savePath", "Saves")
-                );
-
                 if (selected.isArchive)
                 {
-                    RestoreFromArchiveFile(selected.path, savePath);
-                }
-                else
-                {
-                    RestoreFromBackupDirectory(selected.path, savePath);
+                    return RestoreFromArchiveFile(selected.path, savePath);
                 }
 
-                return;
+                RestoreFromBackupDirectory(selected.path, savePath);
+                return true;
             }
 
             Console.WriteLine("Invalid selection. Try again.");
         }
     }
 
-    private static void RestoreFromArchiveFile(string archiveFile, string savePath)
+    private static bool RestoreFromArchiveFile(string archiveFile, string savePath)
     {
         var tempPath = PathUtility.EnsureRandomPath(_tempArchivePath);
         try
@@ -398,10 +473,10 @@ public static class AutoArchive
                 Utility.PushColor(ConsoleColor.Red);
                 Console.WriteLine($"Failed to extract {new FileInfo(archiveFile).Name}.");
                 Utility.PopColor();
-                return;
+                return false;
             }
 
-            PromptAndRestoreFromExtractedArchive(tempPath, savePath);
+            return PromptAndRestoreFromExtractedArchive(tempPath, savePath);
         }
         finally
         {
@@ -411,12 +486,16 @@ public static class AutoArchive
 
     private static void RestoreFromBackupDirectory(string backupDir, string savePath)
     {
+        // Emptied rather than deleted: Saves/ may be a mount point.
         if (Directory.Exists(savePath))
         {
-            Directory.Delete(savePath, true);
+            PathUtility.DeleteDirectoryContents(savePath);
+        }
+        else
+        {
+            Directory.CreateDirectory(savePath);
         }
 
-        Directory.CreateDirectory(savePath);
         PathUtility.CopyDirectoryContents(backupDir, savePath);
         logger.Information("Restored world save from backup {Directory}", new DirectoryInfo(backupDir).Name);
     }
@@ -516,12 +595,16 @@ public static class AutoArchive
             logger.Information("Restoring backup {Directory}", backups[choice - 1].name);
         }
 
+        // Emptied rather than deleted: Saves/ may be a mount point.
         if (Directory.Exists(savePath))
         {
-            Directory.Delete(savePath, true);
+            PathUtility.DeleteDirectoryContents(savePath);
+        }
+        else
+        {
+            Directory.CreateDirectory(savePath);
         }
 
-        Directory.CreateDirectory(savePath);
         PathUtility.MoveDirectoryContents(selectedPath, savePath);
         return true;
     }
