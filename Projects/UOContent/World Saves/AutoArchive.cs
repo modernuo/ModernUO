@@ -123,26 +123,58 @@ public static class AutoArchive
         EventSink.WorldSavePostSnapshot += Backup;
     }
 
-    private const string BackupCompleteMarker = ".backup-complete";
+    internal const string BackupCompleteMarker = ".backup-complete";
 
     private static void Backup(WorldSavePostSnapshotEventArgs args)
     {
-        if (!Directory.Exists(args.OldSavePath))
+        if (BackUpSave(args.OldSavePath, AutomaticBackupPath) != null)
         {
-            return;
+            Archive?.Invoke();
+        }
+    }
+
+    // Runs before the world sets the old save aside, and only removes it from Saves/ once the
+    // backup is whole: an interruption leaves at most an unmarked backup, never a split save.
+    internal static string BackUpSave(string oldSavePath, string backupRoot)
+    {
+        if (!Directory.Exists(oldSavePath) || PathUtility.IsEmptyDirectory(oldSavePath))
+        {
+            return null;
         }
 
-        Directory.CreateDirectory(AutomaticBackupPath);
-        var backupPath = Path.Combine(AutomaticBackupPath, Utility.GetTimeStamp());
-        PathUtility.MoveDirectoryContents(args.OldSavePath, backupPath);
+        Directory.CreateDirectory(backupRoot);
+        var backupPath = Path.Combine(backupRoot, Utility.GetTimeStamp());
+        var copied = false;
 
-        // Write a marker file so Rollup knows this backup is complete and not mid-write.
-        // This prevents archiving a partially-moved directory if Rollup runs concurrently.
+        try
+        {
+            Directory.Move(oldSavePath, backupPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !Directory.Exists(backupPath))
+        {
+            // Saves/ is a mount point, on another volume, or (Windows) holds an open file.
+            PathUtility.CopyDirectoryContents(oldSavePath, backupPath);
+            copied = true;
+        }
+
+        // Rollup and pruning skip a backup until this marker exists.
         File.WriteAllBytes(Path.Combine(backupPath, BackupCompleteMarker), []);
 
-        logger.Information("Created backup at {Path}", backupPath);
+        if (copied)
+        {
+            try
+            {
+                PathUtility.DeleteDirectoryContents(oldSavePath);
+            }
+            catch (Exception ex)
+            {
+                // The world sets aside whatever is left; the backup is already whole.
+                logger.Warning(ex, "Could not empty {Path} after backing it up", oldSavePath);
+            }
+        }
 
-        Archive?.Invoke();
+        logger.Information("Created backup at {Path}", backupPath);
+        return backupPath;
     }
 
     private static void RestoreFromArchive()
@@ -411,12 +443,16 @@ public static class AutoArchive
 
     private static void RestoreFromBackupDirectory(string backupDir, string savePath)
     {
+        // Emptied rather than deleted: Saves/ may be a mount point.
         if (Directory.Exists(savePath))
         {
-            Directory.Delete(savePath, true);
+            PathUtility.DeleteDirectoryContents(savePath);
+        }
+        else
+        {
+            Directory.CreateDirectory(savePath);
         }
 
-        Directory.CreateDirectory(savePath);
         PathUtility.CopyDirectoryContents(backupDir, savePath);
         logger.Information("Restored world save from backup {Directory}", new DirectoryInfo(backupDir).Name);
     }
@@ -516,12 +552,16 @@ public static class AutoArchive
             logger.Information("Restoring backup {Directory}", backups[choice - 1].name);
         }
 
+        // Emptied rather than deleted: Saves/ may be a mount point.
         if (Directory.Exists(savePath))
         {
-            Directory.Delete(savePath, true);
+            PathUtility.DeleteDirectoryContents(savePath);
+        }
+        else
+        {
+            Directory.CreateDirectory(savePath);
         }
 
-        Directory.CreateDirectory(savePath);
         PathUtility.MoveDirectoryContents(selectedPath, savePath);
         return true;
     }

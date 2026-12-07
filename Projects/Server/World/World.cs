@@ -130,6 +130,12 @@ public static class World
 
     internal static void SetSavePathForTest(string path) => SavePath = path;
 
+    internal static string TempSavePath
+    {
+        get => _tempSavePath;
+        set => _tempSavePath = value;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WaitForWriteCompletion() => _diskWriteHandle.WaitOne();
 
@@ -297,6 +303,7 @@ public static class World
         try
         {
             RecoverStagedSave();
+            DeleteAbandonedSnapshots();
 
             // Allocate the heaps for the GC
             foreach (var worker in _threadWorkers)
@@ -306,7 +313,7 @@ public static class World
 
             // Disk I/O, so it stays off the loop; a failure here lands in the catch below instead of
             // crashing the loop with the serialization threads already awake.
-            var snapshotPath = PathUtility.EnsureRandomPath(_tempSavePath);
+            var snapshotPath = PathUtility.EnsureRandomPath(_tempSavePath, SnapshotPrefix);
 
             WakeSerializationThreads();
 
@@ -450,6 +457,26 @@ public static class World
         Core.LoopContext.Post(FinishWorldSave);
     }
 
+    // The temp folder may be shared (autoArchive.tempArchivePath defaults to it too), so only
+    // directories carrying this prefix are ever swept.
+    private const string SnapshotPrefix = "snapshot-";
+
+    // Only safe before a new snapshot is created: no save is writing, so every snapshot left
+    // behind belongs to a save that failed or was interrupted and has been superseded.
+    internal static void DeleteAbandonedSnapshots()
+    {
+        if (!Directory.Exists(_tempSavePath))
+        {
+            return;
+        }
+
+        foreach (var dir in Directory.EnumerateDirectories(_tempSavePath, $"{SnapshotPrefix}*"))
+        {
+            logger.Warning("Deleting the abandoned world save snapshot {Path}", dir);
+            TryDeleteDirectory(dir);
+        }
+    }
+
     /// <summary>
     /// A snapshot is staged here before the previous save is touched. The staged directory is a
     /// complete save newer than <see cref="SavePath" /> only while <see cref="StagedSaveCompletePath" />
@@ -529,7 +556,7 @@ public static class World
         }
 
         // Archiving usually empties it already; a mount point survives as an empty directory.
-        if (IsEmptyDirectory(SavePath))
+        if (PathUtility.IsEmptyDirectory(SavePath))
         {
             try
             {
@@ -555,7 +582,7 @@ public static class World
             // held open in it. Copy the save out whole before emptying it in place.
             logger.Warning(ex, "Could not rename {Path}; copying it aside instead.", SavePath);
             PathUtility.CopyDirectoryContents(SavePath, aside);
-            DeleteDirectoryContents(SavePath);
+            PathUtility.DeleteDirectoryContents(SavePath);
         }
 
         logger.Warning("Set aside {Path} as {Aside}; delete or archive it by hand.", SavePath, aside);
@@ -576,7 +603,7 @@ public static class World
                 logger.Warning(ex, "Could not rename {Staging} into place; copying it instead.", staging);
             }
         }
-        else if (!IsEmptyDirectory(SavePath))
+        else if (!PathUtility.IsEmptyDirectory(SavePath))
         {
             throw new IOException($"Cannot publish the staged world save: {SavePath} is not empty.");
         }
@@ -648,12 +675,6 @@ public static class World
 
     private static bool IsRenameFailure(Exception ex) => ex is IOException or UnauthorizedAccessException;
 
-    private static bool IsEmptyDirectory(string path)
-    {
-        using var entries = Directory.EnumerateFileSystemEntries(path).GetEnumerator();
-        return !entries.MoveNext();
-    }
-
     private static void DeleteStagedSaveMarker()
     {
         if (File.Exists(StagedSaveCompletePath))
@@ -676,21 +697,6 @@ public static class World
     {
         using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
         fs.Flush(true);
-    }
-
-    private static void DeleteDirectoryContents(string path)
-    {
-        var dir = new DirectoryInfo(path);
-
-        foreach (var file in dir.EnumerateFiles())
-        {
-            file.Delete();
-        }
-
-        foreach (var subdir in dir.EnumerateDirectories())
-        {
-            subdir.Delete(true);
-        }
     }
 
     private static void TryDeleteDirectory(string path)

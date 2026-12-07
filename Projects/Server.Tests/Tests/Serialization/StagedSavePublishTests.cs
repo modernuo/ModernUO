@@ -13,17 +13,21 @@ public class StagedSavePublishTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"muo-staged-{Guid.NewGuid():N}");
     private readonly string _previousSavePath;
+    private readonly string _previousTempSavePath;
 
     public StagedSavePublishTests()
     {
         Directory.CreateDirectory(_root);
         _previousSavePath = World.SavePath;
+        _previousTempSavePath = World.TempSavePath;
         World.SetSavePathForTest(Path.Combine(_root, "Saves"));
+        World.TempSavePath = Path.Combine(_root, "temp");
     }
 
     public void Dispose()
     {
         World.SetSavePathForTest(_previousSavePath);
+        World.TempSavePath = _previousTempSavePath;
 
         try
         {
@@ -192,5 +196,18 @@ public class StagedSavePublishTests : IDisposable
         Assert.True(IsWholeSave(World.SavePath, "new"));
         Assert.False(Directory.Exists(World.StagedSavePath));
         Assert.Contains(Directory.GetDirectories(_root, "Saves.previous-*"), d => IsWholeSave(d, "old"));
+    }
+
+    [Fact]
+    public void AbandonedSnapshots_AreDeleted_AndOtherTempDirectoriesAreKept()
+    {
+        var temp = World.TempSavePath;
+        WriteSave(Path.Combine(temp, "snapshot-0123456789abcdef"), "abandoned");
+        WriteMarker(Path.Combine(temp, "0123456789abcdef"), "archive extraction");
+
+        World.DeleteAbandonedSnapshots();
+
+        Assert.False(Directory.Exists(Path.Combine(temp, "snapshot-0123456789abcdef")));
+        Assert.Equal("archive extraction", ReadMarker(Path.Combine(temp, "0123456789abcdef")));
     }
 }
