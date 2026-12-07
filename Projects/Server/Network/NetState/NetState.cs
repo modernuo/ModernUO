@@ -81,6 +81,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     internal ParserState _parserState = ParserState.AwaitingNextPacket;
     internal ProtocolState _protocolState = ProtocolState.AwaitingSeed;
     private bool _packetLogging;
+    private string _packetLogPath;
 
     // Before the login packet the first byte may be ciphertext, so matching an info packet id proves nothing
     private bool IsPostAuth =>
@@ -125,6 +126,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     public static void Configure()
     {
         _packetLoggingPath = ServerConfiguration.GetSetting("netstate.packetLoggingPath", Path.Combine(Core.BaseDirectory, "Packets"));
+
+        // PendingSave counts: the serialization threads are already awake by then
+        FileLog.CanWrite = static () => World.WorldState is WorldState.Running or WorldState.WritingSave;
 
         // Initialize IORingGroup and buffer pools
         ConfigureNetwork();
@@ -761,44 +765,24 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     private void StartPacketLog()
     {
-        try
-        {
-            var logDir = Path.Combine(_packetLoggingPath, _toString);
-            PathUtility.EnsureDirectory(logDir);
-            var logPath = Path.Combine(logDir, "packets.log");
-            using var op = new StreamWriter(logPath, true);
-
-            op.WriteLine(">>>>>>>>>> Logging started {0:yyyy/MM/dd HH:mm::ss} <<<<<<<<<<", Core.Now);
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
+        _packetLogPath ??= Path.Combine(_packetLoggingPath, _toString, "packets.log");
+        FileLog.Write(_packetLogPath, ">>>>>>>>>> Logging started {Time:yyyy/MM/dd HH:mm::ss} <<<<<<<<<<", Core.Now);
     }
 
     private void LogPacket(ReadOnlySpan<byte> buffer, bool incoming)
     {
-        try
-        {
-            var logDir = Path.Combine(_packetLoggingPath, _toString);
-            PathUtility.EnsureDirectory(logDir);
-            var logPath = Path.Combine(logDir, "packets.log");
+        const string incomingStr = "Client -> Server";
+        const string outgoingStr = "Server -> Client";
 
-            const string incomingStr = "Client -> Server";
-            const string outgoingStr = "Server -> Client";
-
-            using var sw = new StreamWriter(logPath, true);
-            sw.WriteLine($"{Core.Now:HH:mm:ss.ffff}: {(incoming ? incomingStr : outgoingStr)} 0x{buffer[0]:X2} (Length: {buffer.Length})");
-            sw.FormatBuffer(buffer);
-            sw.WriteLine();
-            sw.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
+        FileLog.Write(
+            _packetLogPath,
+            "{Time:HH:mm:ss.ffff}: {Direction} 0x{PacketId:X2} (Length: {Length}){Dump}",
+            Core.Now,
+            incoming ? incomingStr : outgoingStr,
+            buffer[0],
+            buffer.Length,
+            new HexDump(buffer.ToArray())
+        );
     }
 
     private void DecryptRecvBuffer(int bytesReceived)
@@ -1340,18 +1324,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        try
-        {
-            using var sw = new StreamWriter("unhandled-packets.log", true);
-            sw.WriteLine("Client: {0}: Unhandled packet 0x{1:X2}", this, buffer[0]);
-            sw.FormatBuffer(buffer);
-            sw.WriteLine();
-            sw.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
+        FileLog.Write(
+            "unhandled-packets.log",
+            "Client: {NetState}: Unhandled packet 0x{PacketId:X2}{Dump}",
+            _toString,
+            buffer[0],
+            new HexDump(buffer.ToArray())
+        );
     }
 
     public static void TraceException(Exception ex)

@@ -76,9 +76,9 @@ public class PasswordProtectionTest
     }
 
     /// <summary>
-    /// Literal digests of <see cref="plainPassword"/>, so the stored format cannot drift. These are
-    /// compared as strings against what is already in every account database -- a casing or encoding
-    /// change would lock out every SHA and MD5 account on the shard at once.
+    /// Literal digests of <see cref="plainPassword"/>, so the stored format cannot drift: these
+    /// strings are what every account database already holds, and an encoding change would lock out
+    /// every SHA and MD5 account on the shard at once.
     /// </summary>
     [Theory]
     [InlineData("MD5", "52284053181040AC90DBDE74A0E7FF5E")]
@@ -99,6 +99,32 @@ public class PasswordProtectionTest
 
         Assert.Equal(expected, protection.EncryptPassword(plainPassword));
         Assert.True(protection.ValidatePassword(expected, plainPassword));
+    }
+
+    // A stored value that is not this protector's exact hex encoding is a mismatch, not an exception
+    [Theory]
+    [InlineData("")]
+    [InlineData("52284053181040AC90DBDE74A0E7FF")]
+    [InlineData("52284053181040AC90DBDE74A0E7FF5E00")]
+    [InlineData("ZZ284053181040AC90DBDE74A0E7FF5E")]
+    public void HashAlgorithm_RejectsMalformedStoredValue(string stored)
+    {
+        Assert.False(HashAlgorithmPasswordProtection.MD5Instance.ValidatePassword(stored, plainPassword));
+    }
+
+    [Fact]
+    public void PBKDF2_RejectsMalformedStoredValue()
+    {
+        var protection = PBKDF2PasswordProtection.Instance;
+        var stored = protection.EncryptPassword(plainPassword);
+
+        Assert.False(protection.ValidatePassword("", plainPassword));
+        Assert.False(protection.ValidatePassword(stored[..^2], plainPassword));
+        Assert.False(protection.ValidatePassword(stored + "00", plainPassword));
+        Assert.False(protection.ValidatePassword("ZZ" + stored[2..], plainPassword));
+
+        // Iteration count is the leading little-endian ushort; zero would make Pbkdf2 throw
+        Assert.False(protection.ValidatePassword("0000" + stored[4..], plainPassword));
     }
 
     // The shipping default before this change, as a literal so it cannot drift with the configured
