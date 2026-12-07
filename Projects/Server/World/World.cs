@@ -482,13 +482,47 @@ public static class World
     /// complete save newer than <see cref="SavePath" /> only while <see cref="StagedSaveCompletePath" />
     /// exists; without it the directory is an interrupted transfer and is never published.
     /// </summary>
-    internal static string StagedSavePath => SavePath + ".next";
+    internal static string StagedSavePath => StagedSavePathFor(SavePath);
+
+    private static string StagedSavePathFor(string savePath) => savePath + ".next";
 
     /// <summary>
     /// Written, durably, only after every staged file is on disk; deleted once Saves/ holds the
     /// whole staged save. A sibling of the staged directory so it never travels into Saves/.
     /// </summary>
     internal static string StagedSaveCompletePath => StagedSavePath + ".complete";
+
+    /// <summary>
+    /// True when an interrupted publish left a complete save staged beside <paramref name="savePath" />.
+    /// <see cref="Load" /> publishes it, so it counts as save data.
+    /// </summary>
+    public static bool HasStagedSave(string savePath)
+    {
+        var staging = StagedSavePathFor(savePath);
+        return Directory.Exists(staging) && File.Exists(staging + ".complete");
+    }
+
+    /// <summary>
+    /// Sets aside any save staged beside <paramref name="savePath" /> so <see cref="Load" /> keeps a
+    /// save restored there by hand. Takes the path because it runs during Configure, which may
+    /// precede <see cref="Configure" />.
+    /// </summary>
+    public static void DiscardStagedSave(string savePath)
+    {
+        var staging = StagedSavePathFor(savePath);
+
+        if (Directory.Exists(staging))
+        {
+            SetAside(staging, "superseded");
+        }
+
+        var marker = staging + ".complete";
+
+        if (File.Exists(marker))
+        {
+            File.Delete(marker);
+        }
+    }
 
     // Stage, let subscribers archive the previous save, then swap the staged save into place.
     private static void PublishSnapshot(string snapshotPath)

@@ -210,4 +210,29 @@ public class StagedSavePublishTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(temp, "snapshot-0123456789abcdef")));
         Assert.Equal("archive extraction", ReadMarker(Path.Combine(temp, "0123456789abcdef")));
     }
+
+    [Fact]
+    public void DiscardedStagedSave_IsNotPublishedOverARestoredSave()
+    {
+        // The previous run staged a complete save but stopped before publishing it.
+        StageCompleteSave("staged");
+        WriteSave(World.SavePath, "restored");
+
+        Assert.True(World.HasStagedSave(World.SavePath));
+
+        World.DiscardStagedSave(World.SavePath);
+        World.RecoverStagedSave();
+
+        Assert.False(World.HasStagedSave(World.SavePath));
+        Assert.True(IsWholeSave(World.SavePath, "restored"));
+        Assert.Contains(Directory.GetDirectories(_root, "Saves.next.superseded-*"), d => IsWholeSave(d, "staged"));
+    }
+
+    [Fact]
+    public void UnmarkedStagedSave_IsNotSaveData()
+    {
+        WriteSave(World.StagedSavePath, "partial");
+
+        Assert.False(World.HasStagedSave(World.SavePath));
+    }
 }

@@ -85,4 +85,36 @@ public class AutoArchiveBackupTests : IDisposable
         Assert.Null(AutoArchive.BackUpSave(_savePath, _backupRoot));
         Assert.False(Directory.Exists(_backupRoot));
     }
+
+    [Fact]
+    public void IncompleteBackups_AreDeleted_AndCompleteOrUnrelatedDirectoriesAreKept()
+    {
+        var complete = Path.Combine(_backupRoot, "2026-01-01-00-00-00");
+        var incomplete = Path.Combine(_backupRoot, "2026-01-01-01-00-00");
+        var unrelated = Path.Combine(_backupRoot, "keep-me");
+
+        Directory.CreateDirectory(complete);
+        File.WriteAllBytes(Path.Combine(complete, AutoArchive.BackupCompleteMarker), []);
+        Directory.CreateDirectory(incomplete);
+        File.WriteAllText(Path.Combine(incomplete, "SerializedTypes.db"), "partial");
+        Directory.CreateDirectory(unrelated);
+
+        AutoArchive.DeleteIncompleteBackups(_backupRoot);
+
+        Assert.True(Directory.Exists(complete));
+        Assert.False(Directory.Exists(incomplete));
+        Assert.True(Directory.Exists(unrelated));
+    }
+
+    [Fact]
+    public void Backup_DeletesAnEarlierIncompleteBackup()
+    {
+        var incomplete = Path.Combine(_backupRoot, "2026-01-01-01-00-00");
+        Directory.CreateDirectory(incomplete);
+
+        var backupPath = AutoArchive.BackUpSave(_savePath, _backupRoot);
+
+        AssertWholeBackup(backupPath);
+        Assert.False(Directory.Exists(incomplete));
+    }
 }
