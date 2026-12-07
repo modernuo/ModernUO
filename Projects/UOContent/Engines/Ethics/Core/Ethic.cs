@@ -4,6 +4,7 @@ using Server.Ethics.Evil;
 using Server.Ethics.Hero;
 using Server.Items;
 using Server.Mobiles;
+using Server.Targeting;
 
 namespace Server.Ethics;
 
@@ -45,6 +46,11 @@ public abstract partial class Ethic : EthicsEntity
 
     public static Ethic Find(Item item)
     {
+        if (!Enabled)
+        {
+            return null;
+        }
+
         if ((item.SavedFlags & 0x100) != 0)
         {
             if (Hero == null)
@@ -147,6 +153,8 @@ public abstract partial class Ethic : EthicsEntity
     {
         Enabled = ServerConfiguration.GetOrUpdateSetting("ethics.enable", false);
         CommandSystem.Register("GenerateEthics", AccessLevel.Developer, GenerateEthics_OnCommand);
+        CommandSystem.Register("DisableEthics", AccessLevel.Developer, DisableEthics_OnCommand);
+        CommandSystem.Register("RemoveFromEthic", AccessLevel.Administrator, RemoveFromEthic_OnCommand);
     }
 
     public static void Initialize()
@@ -167,6 +175,34 @@ public abstract partial class Ethic : EthicsEntity
         e.Mobile.SendMessage("Ethics are enabled.");
     }
 
+    [Usage("DisableEthics")]
+    [Description("Disables the ethics system. Members, imbued items and powers are kept for when it is enabled again.")]
+    public static void DisableEthics_OnCommand(CommandEventArgs e)
+    {
+        Disable();
+        e.Mobile.SendMessage("Ethics are disabled.");
+    }
+
+    [Usage("RemoveFromEthic")]
+    [Description("Removes the targeted player from their ethic.")]
+    public static void RemoveFromEthic_OnCommand(CommandEventArgs e)
+    {
+        e.Mobile.SendMessage("Target the player to remove from their ethic.");
+        e.Mobile.BeginTarget(-1, false, TargetFlags.None, RemoveFromEthic_OnTarget);
+    }
+
+    private static void RemoveFromEthic_OnTarget(Mobile from, object targeted)
+    {
+        if (targeted is not Mobile mob || Player.FindMembership(mob) is not { } pl)
+        {
+            from.SendMessage("That is not a member of an ethic.");
+            return;
+        }
+
+        pl.Remove();
+        from.SendMessage($"{mob.Name} has been removed from their ethic.");
+    }
+
     public static void Enable()
     {
         if (!Enabled)
@@ -177,6 +213,32 @@ public abstract partial class Ethic : EthicsEntity
         }
 
         EnsureEthics();
+
+        foreach (var entity in EthicsSystem.Entities)
+        {
+            (entity as Player)?.CheckAttach();
+        }
+    }
+
+    public static void Disable()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        Enabled = false;
+        ServerConfiguration.SetSetting("ethics.enable", false);
+        EventSink.Speech -= EventSink_Speech;
+
+        for (var i = 0; i < _ethics.Length; i++)
+        {
+            var players = _ethics[i]?.Players;
+            for (var j = players?.Count - 1 ?? -1; j >= 0; j--)
+            {
+                players[j].Detach();
+            }
+        }
     }
 
     // The ethics are persisted entities, so only a fresh shard (or one that never enabled ethics) lacks them.

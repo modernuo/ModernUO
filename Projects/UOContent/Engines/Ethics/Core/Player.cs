@@ -85,6 +85,11 @@ public partial class Player : EthicsEntity
 
     public static Player Find(Mobile mob, bool inherit)
     {
+        if (!Ethic.Enabled)
+        {
+            return null;
+        }
+
         if ((inherit ? (mob as BaseCreature)?.GetMaster() ?? mob : mob) is not PlayerMobile pm)
         {
             return null;
@@ -106,10 +111,38 @@ public partial class Player : EthicsEntity
 
     public void CheckAttach()
     {
-        if (!Deleted && Mobile?.Deleted == false && Ethic?.Deleted == false && Ethic.IsEligible(Mobile))
+        if (Ethic.Enabled && !Deleted && Mobile?.Deleted == false && Ethic?.Deleted == false && Ethic.IsEligible(Mobile))
         {
             Attach();
         }
+    }
+
+    /// <summary>
+    /// The mobile's membership whether or not it is attached: detached while ethics are disabled
+    /// or while the mobile is ineligible.
+    /// </summary>
+    public static Player FindMembership(Mobile mob)
+    {
+        if (mob is PlayerMobile { EthicPlayer: { } attached })
+        {
+            return attached;
+        }
+
+        foreach (var entity in EthicsSystem.Entities)
+        {
+            if (entity is Player pl && pl.Mobile == mob)
+            {
+                return pl;
+            }
+        }
+
+        return null;
+    }
+
+    public void Remove()
+    {
+        Detach();
+        Delete();
     }
 
     public void Attach()
@@ -129,11 +162,11 @@ public partial class Player : EthicsEntity
 
     public void Detach()
     {
-        if (Mobile is PlayerMobile mobile)
+        if (Mobile is PlayerMobile mobile && mobile.EthicPlayer == this)
         {
             mobile.EthicPlayer = null;
         }
 
-        Ethic.Players.Remove(this);
+        Ethic?.Players.Remove(this);
     }
 }

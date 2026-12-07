@@ -4557,7 +4557,7 @@ namespace Server.Mobiles
 
         public virtual Allegiance GetEthicAllegiance(Mobile mob)
         {
-            if (mob == null || mob.Map != Faction.Facet || EthicAllegiance == null)
+            if (!Ethic.Enabled || mob == null || mob.Map != Faction.Facet || EthicAllegiance == null)
             {
                 return Allegiance.None;
             }

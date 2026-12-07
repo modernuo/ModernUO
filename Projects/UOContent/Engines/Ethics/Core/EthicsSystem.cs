@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server.Ethics.Evil;
 using Server.Ethics.Hero;
 
@@ -24,6 +25,8 @@ public class EthicsSystem : GenericEntityPersistence<EthicsEntity>
     public static void Remove(EthicsEntity entity) => _persistence.RemoveEntity(entity);
 
     public static T Find<T>(Serial serial) where T : EthicsEntity => _persistence.FindEntity<T>(serial);
+
+    public static Dictionary<Serial, EthicsEntity>.ValueCollection Entities => _persistence.EntitiesBySerial.Values;
 }
 
 [ManualDirtyChecking]
