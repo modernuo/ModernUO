@@ -1,11 +1,14 @@
 using System;
 using System.IO;
+using Server.Logging;
 using Server.Regions;
 
 namespace Server
 {
     public class TreasureRegion : BaseRegion
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(TreasureRegion));
+
         private const int Range = 5; // No house may be placed within 5 tiles of the treasure
 
         public TreasureRegion(int x, int y, Map map) : base(
@@ -48,12 +51,12 @@ namespace Server
                         }
                         catch (Exception e)
                         {
-                            Console.WriteLine("{0} {1} {2} {3}", i, x, y, e);
+                            logger.Error(e, "Failed to create treasure region {Index} at {X}, {Y}", i, x, y);
                         }
                     }
                     catch
                     {
-                        Console.WriteLine("Warning: Error in Line '{0}' of Data/treasure.cfg", line);
+                        logger.Warning("Error in line '{Line}' of Data/treasure.cfg", line);
                     }
                 }
             }

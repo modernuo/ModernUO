@@ -8,6 +8,7 @@ using Server.Engines.Quests.Haven;
 using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
 using Server.Items;
+using Server.Logging;
 using Server.Network;
 using MemoryExtensions = System.MemoryExtensions;
 
@@ -72,6 +73,8 @@ namespace Server.Commands
 
     public class DecorationList
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(DecorationList));
+
         private static readonly Type typeofStatic = typeof(Static);
         private static readonly Type typeofLocalizedStatic = typeof(LocalizedStatic);
         private static readonly Type typeofBaseDoor = typeof(BaseDoor);
@@ -1237,9 +1240,7 @@ namespace Server.Commands
                     }
                     catch (TypeInitializationException e)
                     {
-                        Console.WriteLine(
-                            $"{nameof(Generate)}() failed to load type: {e.TypeName}: {e.InnerException?.Message}"
-                        );
+                        logger.Error(e, "Decorate failed to load type {Type}", e.TypeName);
                         continue;
                     }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Server.Gumps;
+using Server.Logging;
 using Server.Network;
 
 namespace Server.Engines.Help
@@ -131,6 +132,8 @@ namespace Server.Engines.Help
 
     public class PredefinedResponse
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(PredefinedResponse));
+
         public PredefinedResponse(string title, string message)
         {
             Title = title;
@@ -171,7 +174,7 @@ namespace Server.Engines.Help
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                logger.Error(e, "Failed to save page responses");
             }
         }
 
@@ -208,7 +211,7 @@ namespace Server.Engines.Help
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                logger.Error(e, "Failed to load page responses");
             }
 
             return list;

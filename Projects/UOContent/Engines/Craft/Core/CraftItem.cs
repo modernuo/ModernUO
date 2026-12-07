@@ -1952,7 +1952,7 @@ namespace Server.Engines.Craft
                     }
                     catch (Exception e)
                     {
-                        Console.WriteLine(e);
+                        logger.Error(e, "Custom craft {Type} failed", m_CraftItem.ItemType);
                     }
 
                     return;

@@ -5,6 +5,7 @@ using Server.Engines.MLQuests.Gumps;
 using Server.Engines.MLQuests.Objectives;
 using Server.Engines.MLQuests.Rewards;
 using Server.Engines.Spawners;
+using Server.Logging;
 using Server.Mobiles;
 
 namespace Server.Engines.MLQuests
@@ -17,6 +18,8 @@ namespace Server.Engines.MLQuests
 
     public class MLQuest
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(MLQuest));
+
         // You've completed a quest!  Don't forget to collect your reward.
         public static TextDefinition CompletionNoticeDefault = 1072273;
 
@@ -103,7 +106,7 @@ namespace Server.Engines.MLQuests
         {
             if (MLQuestSystem.Debug)
             {
-                Console.WriteLine("INFO: Generating quest: {0}", GetType());
+                logger.Information("Generating quest: {Type}", GetType());
             }
         }
 

@@ -1,9 +1,12 @@
 ﻿using System;
+using Server.Logging;
 
 namespace Server.Engines.MLQuests
 {
     public class QuestArea
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(QuestArea));
+
         public QuestArea(TextDefinition name, string region, Map forceMap = null)
         {
             Name = name;
@@ -50,8 +53,8 @@ namespace Server.Engines.MLQuests
 
             if (!found)
             {
-                Console.WriteLine(
-                    "Warning: QuestArea region '{0}' does not exist (ForceMap = {1})",
+                logger.Warning(
+                    "QuestArea region '{Region}' does not exist (ForceMap = {Map})",
                     RegionName,
                     ForceMap?.ToString() ?? "-null-"
                 );

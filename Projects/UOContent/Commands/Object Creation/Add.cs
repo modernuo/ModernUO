@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Reflection;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Text;
 using static Server.Attributes;
 using static Server.Types;
@@ -12,6 +13,8 @@ namespace Server.Commands;
 
 public static class Add
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(Add));
+
     public static void Configure()
     {
         CommandSystem.Register("Tile", AccessLevel.GameMaster, Tile_OnCommand);
@@ -415,7 +418,7 @@ public static class Add
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            logger.Error(ex, "Add command failed");
             return 0;
         }
     }

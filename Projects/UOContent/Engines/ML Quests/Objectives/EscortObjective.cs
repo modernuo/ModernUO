@@ -1,6 +1,7 @@
 using System;
 using Server.Engines.Virtues;
 using Server.Gumps;
+using Server.Logging;
 using Server.Misc;
 using Server.Mobiles;
 
@@ -92,6 +93,8 @@ namespace Server.Engines.MLQuests.Objectives
 
     public class EscortObjectiveInstance : BaseObjectiveInstance
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(EscortObjectiveInstance));
+
         private readonly BaseCreature m_Escort;
         private readonly EscortObjective m_Objective;
         private DateTime m_LastSeenEscorter;
@@ -108,8 +111,8 @@ namespace Server.Engines.MLQuests.Objectives
 
             if (MLQuestSystem.Debug && m_Escort == null && instance.Quester != null)
             {
-                Console.WriteLine(
-                    "Warning: EscortObjective is not supported for type '{0}'",
+                logger.Warning(
+                    "EscortObjective is not supported for type '{Type}'",
                     instance.Quester.GetType().Name
                 );
             }

@@ -1278,10 +1278,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
 #if THREADGUARD
             if (Thread.CurrentThread != Core.Thread)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine("Attempting to set Mobile.NetState value from an invalid thread!");
-                Console.WriteLine(new StackTrace());
-                Utility.PopColor();
+                logger.Error("Attempting to set Mobile.NetState value from an invalid thread!\n{StackTrace}", new StackTrace());
                 return;
             }
 #endif
@@ -7915,10 +7912,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
 #if THREADGUARD
             if (Thread.CurrentThread != Core.Thread)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine("Attempting to queue a delta change from an invalid thread!");
-                Console.WriteLine(new StackTrace());
-                Utility.PopColor();
+                logger.Error("Attempting to queue a delta change from an invalid thread!\n{StackTrace}", new StackTrace());
                 return;
             }
 #endif

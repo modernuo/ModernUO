@@ -17,11 +17,14 @@ using System;
 using System.Buffers;
 using System.IO;
 using System.Runtime.CompilerServices;
+using Server.Logging;
 
 namespace Server.Network;
 
 public static class OutgoingMobilePackets
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(OutgoingMobilePackets));
+
     public const int BondedStatusPacketLength = 11;
     public const int DeathAnimationPacketLength = 13;
     public const int MobileMovingPacketLength = 17;
@@ -409,7 +412,7 @@ public static class OutgoingMobilePackets
                 }
             default:
                 {
-                    Console.WriteLine("Packets: Invalid Healthbar {0} in {1}", healthbar, nameof(CreateMobileHealthbar));
+                    logger.Warning("Invalid healthbar {Healthbar} for {Mobile}", healthbar, m);
                     CreateMobileHealthbar(buffer, m.Serial, Healthbar.Normal, 0);
                     break;
                 }

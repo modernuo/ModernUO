@@ -23,6 +23,7 @@ using Server.Factions;
 using Server.Guilds;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Misc;
 using Server.Movement;
 using Server.Multis;
@@ -99,6 +100,8 @@ namespace Server.Mobiles
 
     public partial class PlayerMobile : Mobile, IHonorTarget, IHasSteps
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(PlayerMobile));
+
         private static bool m_NoRecursion;
 
         private static readonly Point3D[] m_TrammelDeathDestinations =
@@ -1498,7 +1501,7 @@ namespace Server.Mobiles
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                logger.Error(e, "Validating equipment for {Mobile} failed", this);
             }
             finally
             {

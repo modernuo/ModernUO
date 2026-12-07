@@ -520,10 +520,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 #if THREADGUARD
             if (Thread.CurrentThread != Core.Thread)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine("Attempting to get pipe buffer from wrong thread!");
-                Console.WriteLine(new StackTrace());
-                Utility.PopColor();
+                logger.Error("Attempting to get pipe buffer from wrong thread!\n{StackTrace}", new StackTrace());
 
                 buffer = Array.Empty<byte>();
                 return false;
@@ -1145,9 +1142,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         }
         catch (Exception ex)
         {
-#if DEBUG
-            Console.WriteLine(ex);
-#endif
             TraceException(ex);
             Disconnect("Exception during HandleReceive");
         }

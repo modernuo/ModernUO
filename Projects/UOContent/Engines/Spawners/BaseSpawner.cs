@@ -1165,8 +1165,7 @@ public abstract partial class BaseSpawner : Item, ISpawner
         }
         catch (Exception e)
         {
-            Console.WriteLine($"EXCEPTION CAUGHT: {Serial}");
-            Console.WriteLine(e);
+            logger.Error(e, "Spawner {Serial} failed to spawn", Serial);
             return false;
         }
 
