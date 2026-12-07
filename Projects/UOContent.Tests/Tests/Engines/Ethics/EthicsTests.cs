@@ -2,6 +2,8 @@ using System;
 using Server;
 using Server.Ethics;
 using Server.Ethics.Hero;
+using Server.Items;
+using Server.Mobiles;
 using Xunit;
 
 namespace UOContent.Tests;
@@ -84,5 +86,45 @@ public class EthicsTests
 
         // The item loader validates exact byte length; any drift fails the whole load.
         Assert.Equal(buffer.Length, reader.Position);
+    }
+
+    [Fact]
+    public void Disable_DetachesMembersAndGatesLookups_RemoveDeletesMembership()
+    {
+        Ethic.Enable();
+
+        try
+        {
+            var pm = new PlayerMobile(World.NewMobile);
+            pm.DefaultMobileInit();
+
+            var pl = new Player(Ethic.Hero, pm);
+            pl.Attach();
+
+            var item = new Robe { Hue = Ethic.Hero.Definition.PrimaryHue };
+            item.SavedFlags |= 0x100;
+
+            Assert.Same(Ethic.Hero, Ethic.Find(item));
+
+            Ethic.Disable();
+
+            Assert.Null(pm.EthicPlayer);
+            Assert.DoesNotContain(pl, Ethic.Hero.Players);
+            Assert.Null(Ethic.Find(item));
+            Assert.Null(Player.Find(pm));
+            Assert.Same(pl, Player.FindMembership(pm));
+
+            pl.Remove();
+
+            Assert.True(pl.Deleted);
+            Assert.Null(Player.FindMembership(pm));
+
+            item.Delete();
+            pm.Delete();
+        }
+        finally
+        {
+            Ethic.Disable();
+        }
     }
 }

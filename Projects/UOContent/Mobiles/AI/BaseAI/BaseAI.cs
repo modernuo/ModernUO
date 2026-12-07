@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
+using Server.Ethics;
 using Server.Factions;
 using Server.Spells;
 using Server.Targets;
@@ -974,7 +975,7 @@ public abstract partial class BaseAI
             Mobile.Aggressors.Count > 0 ||
             Mobile.Aggressed.Count > 0 ||
             Mobile.FactionAllegiance != null ||
-            Mobile.EthicAllegiance != null)
+            Ethic.Enabled && Mobile.EthicAllegiance != null)
         {
             return false;
         }
