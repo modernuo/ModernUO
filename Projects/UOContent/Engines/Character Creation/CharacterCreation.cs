@@ -293,7 +293,7 @@ public static partial class CharacterCreation
         newChar.MoveToWorld(city.Location, city.Map);
 
         logger.Information(
-            "Login: {0}: New character being created (account={1}, character={2}, serial={3}, started.city={4}, started.location={5}, started.map={6})",
+            "Login: {NetState}: New character being created (account={Account}, character={Character}, serial={Serial}, started.city={City}, started.location={Location}, started.map={Map})",
             state,
             args.Account.Username,
             newChar.Name,

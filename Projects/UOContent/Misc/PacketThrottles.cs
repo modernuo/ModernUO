@@ -30,9 +30,7 @@ public static class PacketThrottles
             {
                 if (!Utility.ToInt32(k, out var packetId))
                 {
-                    Utility.PushColor(ConsoleColor.DarkYellow);
-                    Console.WriteLine("Packet Throttles: Error deserializing {0} from {1}", k, ThrottlesConfiguration);
-                    Utility.PopColor();
+                    logger.Warning("Packet Throttles: Error deserializing {Key} from {Path}", k, ThrottlesConfiguration);
                     continue;
                 }
 

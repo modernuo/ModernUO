@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Server.Engines.MLQuests.Items;
+using Server.Logging;
 using Server.Mobiles;
 
 namespace Server.Engines.MLQuests.Rewards
 {
     public class ItemReward : BaseReward
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(ItemReward));
+
         public static readonly ItemReward
             SmallBagOfTrinkets = new(1072268, typeof(SmallBagOfTrinkets)); // A small bag of trinkets.
 
@@ -58,7 +61,7 @@ namespace Server.Engines.MLQuests.Rewards
             {
                 if (MLQuestSystem.Debug)
                 {
-                    Console.WriteLine("WARNING: ItemReward.CreateItem failed for {0}: {1}", m_Type, e);
+                    logger.Warning(e, "ItemReward.CreateItem failed for {Type}", m_Type);
                 }
             }
 

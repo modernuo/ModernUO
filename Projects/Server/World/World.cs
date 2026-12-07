@@ -869,7 +869,7 @@ public static class World
         }
         else
         {
-            logger.Warning($"Attempted to call World.RemoveEntity with '{entity.GetType()}'. Must be a mobile or item.");
+            logger.Warning("Attempted to call World.RemoveEntity with '{Type}'. Must be a mobile or item.", entity.GetType());
             return;
         }
 

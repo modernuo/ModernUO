@@ -184,7 +184,7 @@ public partial class Timer
             }
 
 #if DEBUG_TIMERS
-            logger.Warning($"Timer pool depleted and timer was allocated.{Environment.NewLine}{{StackTrace}}", new StackTrace());
+            logger.Warning("Timer pool depleted and timer was allocated.\n{StackTrace}", new StackTrace());
 #endif
             return new DelayCallTimer(delay, interval, count, callback);
         }
@@ -200,7 +200,7 @@ public partial class Timer
             if (!_allowFinalization)
             {
                 _stackTraces.TryGetValue(GetHashCode(), out var stackTrace);
-                logger.Warning($"Pooled timer was not returned to the pool.{Environment.NewLine}{{StackTrace}}", stackTrace);
+                logger.Warning("Pooled timer was not returned to the pool.\n{StackTrace}", stackTrace);
             }
         }
 #endif

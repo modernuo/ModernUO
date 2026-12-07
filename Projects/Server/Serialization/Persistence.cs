@@ -196,7 +196,5 @@ public abstract class Persistence
         {
             // ignored
         }
-
-        Console.WriteLine(ex);
     }
 }

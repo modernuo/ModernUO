@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using Server.Items;
+using Server.Logging;
 using Server.PathAlgorithms;
 using Server.Spells;
 using Server.Targeting;
@@ -9,6 +10,8 @@ namespace Server;
 
 public sealed class MovementPath
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(MovementPath));
+
     public MovementPath(Mobile m, Point3D goal)
     {
         var start = m.Location;
@@ -39,7 +42,7 @@ public sealed class MovementPath
         }
         catch (Exception e)
         {
-            Console.WriteLine("Warning: {0}: Pathing error from {1} to {2}", e.GetType().Name, start, goal);
+            logger.Warning(e, "Pathing error from {Start} to {Goal}", start, goal);
         }
     }
 

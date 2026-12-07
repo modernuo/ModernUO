@@ -1166,9 +1166,7 @@ public static class Core
 
             if (errors.Length > 0)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine($"{type}{Environment.NewLine}{errors.ToString()}");
-                Utility.PopColor();
+                logger.Error("Serialization verification failed for {Type}\n{Errors}", type, errors.ToString());
             }
         }
         catch (AmbiguousMatchException e)
@@ -1177,7 +1175,7 @@ public static class Core
         }
         catch
         {
-            Console.WriteLine("Warning: Exception in serialization verification of type {0}", type);
+            logger.Warning("Exception in serialization verification of type {Type}", type);
         }
     }
 

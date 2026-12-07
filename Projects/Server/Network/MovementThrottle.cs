@@ -460,10 +460,20 @@ public static class MovementThrottle
     private const int MaxExpectedPacketRate = 12;
 
     /// <summary>
-    /// Logs when a queue overflow occurs (hard limit reached).
+    /// Logs a queue overflow (hard limit reached), at most once per notification cooldown per connection.
     /// </summary>
     private static void LogQueueOverflow(NetState ns)
     {
+        var now = Core.TickCount;
+
+        if (ns._overflowLogged && now - ns._lastOverflowLog < _speedHackNotificationCooldown)
+        {
+            return;
+        }
+
+        ns._overflowLogged = true;
+        ns._lastOverflowLog = now;
+
         var mobile = ns.Mobile;
         logger.Information(
             "Movement queue overflow: {Character} ({Account}) | " +

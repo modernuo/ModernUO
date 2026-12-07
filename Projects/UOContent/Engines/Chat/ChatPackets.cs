@@ -15,12 +15,15 @@
 
 using System;
 using System.Buffers;
+using Server.Logging;
 using Server.Network;
 
 namespace Server.Engines.Chat
 {
     public static class ChatPackets
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(ChatPackets));
+
         public static unsafe void Configure()
         {
             IncomingPackets.Register(0xB5, 0x40, true, &OpenChatWindowRequest);
@@ -73,7 +76,7 @@ namespace Server.Engines.Chat
 
                 if (handler == null)
                 {
-                    state.LogInfo($"Unknown chat action 0x{actionID:X}: {param}");
+                    state.LogDebug($"Unknown chat action 0x{actionID:X}: {param}");
                     return;
                 }
 
@@ -97,7 +100,7 @@ namespace Server.Engines.Chat
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                logger.Error(e, "Chat action from {NetState} failed", state);
             }
         }
 

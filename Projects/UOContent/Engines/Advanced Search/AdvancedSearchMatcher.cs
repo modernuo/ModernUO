@@ -46,7 +46,8 @@ internal static class AdvancedSearchMatcher
         catch (Exception ex)
         {
             result = null;
-            _logger.Warning(ex, "AdvancedSearch: filter threw for {Entity}; skipping", entity);
+            // Runs off-loop: log immutable identity only, never render the entity itself
+            _logger.Warning(ex, "AdvancedSearch: filter threw for {Type} {Serial}; skipping", entity.GetType().Name, entity.Serial);
             return MatchOutcome.Reject;
         }
     }

@@ -160,7 +160,7 @@ public class AdvancedSearchThreadWorker
         }
         catch (Exception ex)
         {
-            _logger.Warning(ex, "AdvancedSearch: filter threw for {Entity}; skipping", entity);
+            _logger.Warning(ex, "AdvancedSearch: filter threw for {Type} {Serial}; skipping", entity.GetType().Name, entity.Serial);
         }
     }
 }

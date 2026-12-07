@@ -33,6 +33,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(NetState));
 
+    private const string NetworkErrorsLogPath = "Logs/network-errors.log";
+    private const string NetworkDisconnectsLogPath = "Logs/network-disconnects.log";
+
     private const int HuePickerCap = 512;
     private const int MenuCap = 512;
     private const int PacketPerSecondThreshold = 3000;
@@ -517,10 +520,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 #if THREADGUARD
             if (Thread.CurrentThread != Core.Thread)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine("Attempting to get pipe buffer from wrong thread!");
-                Console.WriteLine(new StackTrace());
-                Utility.PopColor();
+                logger.Error("Attempting to get pipe buffer from wrong thread!\n{StackTrace}", new StackTrace());
 
                 buffer = Array.Empty<byte>();
                 return false;
@@ -761,7 +761,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private void StartPacketLog()
     {
         _packetLogPath ??= Path.Combine(_packetLoggingPath, _toString, "packets.log");
-        FileLog.Write(_packetLogPath, ">>>>>>>>>> Logging started {Time:yyyy/MM/dd HH:mm::ss} <<<<<<<<<<", Core.Now);
+        FileLog.Write(_packetLogPath, ">>>>>>>>>> Logging started {Time:yyyy/MM/dd HH:mm:ss} <<<<<<<<<<", Core.Now);
     }
 
     private void LogPacket(ReadOnlySpan<byte> buffer, bool incoming)
@@ -1142,9 +1142,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         }
         catch (Exception ex)
         {
-#if DEBUG
-            Console.WriteLine(ex);
-#endif
             TraceException(ex);
             Disconnect("Exception during HandleReceive");
         }
@@ -1313,22 +1310,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     public static void TraceException(Exception ex)
     {
-        try
-        {
-            using var op = new StreamWriter("network-errors.log", true);
-            op.WriteLine("# {0}", Core.Now);
-
-            op.WriteLine(ex);
-
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
-
-        Console.WriteLine(ex);
+        logger.Error(ex, "Network error");
+        FileLog.Write(NetworkErrorsLogPath, "{Time:yyyy/MM/dd HH:mm:ss}: {Exception}", Core.Now, ex);
     }
 
     /// <summary>
@@ -1358,21 +1341,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        try
-        {
-            using var op = new StreamWriter("network-disconnects.log", true);
-            op.WriteLine($"# {Core.Now}");
-
-            op.WriteLine($"NetState: {ip}");
-            op.WriteLine(reason);
-
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch (Exception ex)
-        {
-            TraceException(ex);
-        }
+        FileLog.Write(NetworkDisconnectsLogPath, "{Time:yyyy/MM/dd HH:mm:ss}: {Address}: {Reason}", Core.Now, ip, reason);
     }
 
     private void DisposeInternal() => Dispose();

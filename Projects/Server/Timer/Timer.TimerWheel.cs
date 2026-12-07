@@ -223,7 +223,7 @@ public partial class Timer
                     if (lastRing && slot > _ringSize)
                     {
                         logger.Error(
-                            $"Timer {{Timer}} has a duration of {{Duration}}ms, more than max capacity of {{MaxDuration}}ms.{Environment.NewLine}{{StackTrace}}",
+                            "Timer {Timer} has a duration of {Duration}ms, more than max capacity of {MaxDuration}ms.\n{StackTrace}",
                             timer.GetType(),
                             actualDelay,
                             _maxDuration,

@@ -211,7 +211,7 @@ public static class IncomingPlayerPackets
                 }
             default:
                 {
-                    state.LogInfo($"Unknown text-command type 0x{state:X2}: {type} ({command})");
+                    state.LogDebug($"Unknown text-command type 0x{type:X2} ({command})");
                     break;
                 }
         }
@@ -475,7 +475,7 @@ public static class IncomingPlayerPackets
         // We will add support if this is ever a real thing.
         if (packetId > 0xFF)
         {
-            var reason = $"Sent unsupported encoded packet (0xD7x{packetId:X4}";
+            var reason = $"Sent unsupported encoded packet (0xD7x{packetId:X4})";
             state.LogInfo(reason);
             state.Disconnect(reason);
             return;

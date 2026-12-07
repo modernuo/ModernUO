@@ -15,11 +15,14 @@
 
 using System;
 using System.Reflection;
+using Server.Logging;
 
 namespace Server;
 
 public static class ActivatorExtensions
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(ActivatorExtensions));
+
     public static ConstructorInfo GetConstructor(
         this Type type,
         Predicate<ConstructorInfo> predicate = null,
@@ -103,7 +106,7 @@ public static class ActivatorExtensions
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            logger.Error(e, "Failed to find a constructor for {Type}", type);
         }
 
         paramCount = 0;
@@ -132,7 +135,7 @@ public static class ActivatorExtensions
         var ctor = type.GetConstructor(predicate, types, out var paramCount);
         if (ctor == null)
         {
-            Console.WriteLine("There is no constructor for {0} that matches the given predicate.", type);
+            logger.Warning("There is no constructor for {Type} that matches the given predicate.", type);
             return default;
         }
 

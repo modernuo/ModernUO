@@ -1,9 +1,9 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
-using System.IO;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Mobiles;
 using Server.Network;
 using Server.Spells;
@@ -1669,18 +1669,15 @@ namespace Server.Multis
             design.OnRevised();
         }
 
-        private static void TraceValidity(NetState state, int itemID)
-        {
-            try
-            {
-                using var op = new StreamWriter("comp_val.log", true);
-                op.WriteLine("{0}\t{1}\tInvalid ItemID 0x{2:X4}", state, state.Mobile, itemID);
-            }
-            catch
-            {
-                // ignored
-            }
-        }
+        private static void TraceValidity(NetState state, int itemID) =>
+            FileLog.Write(
+                "Logs/house-design-invalid.log",
+                "{Time:yyyy/MM/dd HH:mm:ss}\t{NetState}\t{Mobile}\tInvalid ItemID 0x{ItemId:X4}",
+                Core.Now,
+                state,
+                state.Mobile,
+                itemID
+            );
 
         public static void Designer_Build(NetState state, IEntity e, EncodedReader reader)
         {

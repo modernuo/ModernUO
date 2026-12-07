@@ -14,13 +14,12 @@
  *************************************************************************/
 
 using Server.Engines.Virtues;
-using Server.Exceptions;
+using Server.Logging;
 using Server.Mobiles;
 using Server.Network;
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -28,6 +27,21 @@ namespace Server.Gumps;
 
 public static partial class GumpSystem
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(GumpSystem));
+
+    private static void RejectGumpResponse(NetState state, BaseGump gump, string reason, int value)
+    {
+        Remove(state, gump);
+        state.Mobile?.SendMessage("Invalid gump response.");
+        logger.Warning(
+            "Invalid gump response from {NetState} for {Gump}: {Reason} ({Value})",
+            state,
+            gump.GetType().Name,
+            reason,
+            value
+        );
+    }
+
     public static void DisplayGumpResponse(NetState state, SpanReader reader)
     {
         var serial = (Serial)reader.ReadUInt32();
@@ -76,10 +90,7 @@ public static partial class GumpSystem
 
                 if (!buttonExists)
                 {
-                    state.LogInfo("Invalid gump response, disconnecting...");
-                    var exception = new InvalidGumpResponseException($"Button {buttonId} doesn't exist");
-                    exception.SetStackTrace(new StackTrace());
-                    NetState.TraceException(exception);
+                    RejectGumpResponse(state, baseGump, "Missing button", buttonId);
                     return;
                 }
             }
@@ -88,10 +99,7 @@ public static partial class GumpSystem
 
             if (switchCount < 0 || switchCount > baseGump.Switches)
             {
-                state.LogInfo("Invalid gump response, disconnecting...");
-                var exception = new InvalidGumpResponseException($"Bad switch count {switchCount}");
-                exception.SetStackTrace(new StackTrace());
-                NetState.TraceException(exception);
+                RejectGumpResponse(state, baseGump, "Bad switch count", switchCount);
                 return;
             }
 
@@ -120,10 +128,7 @@ public static partial class GumpSystem
             var textCount = reader.ReadInt32();
             if (textCount < 0 || textCount > baseGump.TextEntries)
             {
-                state.LogInfo("Invalid gump response, disconnecting...");
-                var exception = new InvalidGumpResponseException($"Bad text entry count {textCount}");
-                exception.SetStackTrace(new StackTrace());
-                NetState.TraceException(exception);
+                RejectGumpResponse(state, baseGump, "Bad text entry count", textCount);
                 return;
             }
 
@@ -138,10 +143,7 @@ public static partial class GumpSystem
 
                 if (textLength > 239)
                 {
-                    state.LogInfo("Invalid gump response, disconnecting...");
-                    var exception = new InvalidGumpResponseException($"Text entry {i} is too long ({textLength})");
-                    exception.SetStackTrace(new StackTrace());
-                    NetState.TraceException(exception);
+                    RejectGumpResponse(state, baseGump, "Text entry too long", textLength);
                     return;
                 }
 
