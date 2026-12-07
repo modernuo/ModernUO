@@ -13,7 +13,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>. *
  *************************************************************************/
 
-using Server.Collections;
 using Server.Network;
 using System;
 using System.Buffers;
@@ -26,7 +25,6 @@ public class Gump : BaseGump
 {
     private static readonly byte[] _layoutBuffer = GC.AllocateUninitializedArray<byte>(0x20000);
     private static readonly byte[] _stringsBuffer = GC.AllocateUninitializedArray<byte>(0x20000);
-    private static readonly OrderedSet<string> _stringsList = new();
 
     private int _switches;
     private int _textEntries;
@@ -37,10 +35,7 @@ public class Gump : BaseGump
         Y = y;
 
         Entries = [];
-        Strings = [];
     }
-
-    public List<string> Strings { get; }
 
     public List<GumpEntry> Entries { get; }
 
@@ -214,6 +209,7 @@ public class Gump : BaseGump
 
     public void Add(GumpEntry g)
     {
+        // Entries is public, so an entry can leave the list and keep this gump as its parent.
         if (g.Parent != this)
         {
             g.Parent = this;
@@ -228,21 +224,8 @@ public class Gump : BaseGump
     {
         if (g != null && Entries.Remove(g))
         {
-            g.Parent = null;
+            g.ClearParent();
         }
-    }
-
-    public int Intern(string value)
-    {
-        var indexOf = Strings.IndexOf(value);
-
-        if (indexOf >= 0)
-        {
-            return indexOf;
-        }
-
-        Strings.Add(value);
-        return Strings.Count - 1;
     }
 
     public override void Compile(ref SpanWriter writer)
@@ -251,7 +234,8 @@ public class Gump : BaseGump
         _switches = 0;
         HasVisualElements = false;
 
-        var layoutWriter = new SpanWriter(_layoutBuffer);
+        var layoutWriter = new SpanWriter(_layoutBuffer, true);
+        var stringsWriter = new GumpStringsWriter(_stringsBuffer);
 
         if (!Draggable)
         {
@@ -275,17 +259,8 @@ public class Gump : BaseGump
 
         foreach (var entry in Entries)
         {
-            HasVisualElements |= IsVisualEntry(entry);
-            entry.AppendTo(ref layoutWriter, _stringsList, ref _textEntries, ref _switches);
-        }
-
-        var stringsWriter = new SpanWriter(_stringsBuffer);
-
-        foreach (var str in _stringsList)
-        {
-            var s = str ?? "";
-            stringsWriter.Write((ushort)s.Length);
-            stringsWriter.WriteBigUni(s);
+            HasVisualElements |= entry.IsVisual;
+            entry.AppendTo(ref layoutWriter, ref stringsWriter, ref _textEntries, ref _switches);
         }
 
         writer.Write((byte)0xDD); // Packet ID
@@ -303,7 +278,7 @@ public class Gump : BaseGump
             OutgoingGumpPackets.StringsSectionMinLength
         );
 
-        writer.Write(_stringsList.Count);
+        writer.Write(stringsWriter.Count);
         fits &= OutgoingGumpPackets.WritePacked(stringsWriter.Span, ref writer);
 
         if (!fits)
@@ -313,23 +288,14 @@ public class Gump : BaseGump
 
         writer.WritePacketLength();
 
-        layoutWriter.Dispose();  // Just in case
-        stringsWriter.Dispose(); // Just in case
-
-        if (_stringsList.Count > 0)
-        {
-            _stringsList.Clear();
-        }
+        layoutWriter.Dispose();
+        stringsWriter.Dispose();
     }
-
-    private static bool IsVisualEntry(GumpEntry entry) =>
-        entry is not (GumpAlphaRegion or GumpECHandleInput or GumpGroup or GumpItemProperty or GumpMasterGump or GumpPage or GumpTooltip);
 
     protected void Reset()
     {
         _switches = 0;
         _textEntries = 0;
         Entries.Clear();
-        Strings.Clear();
     }
 }

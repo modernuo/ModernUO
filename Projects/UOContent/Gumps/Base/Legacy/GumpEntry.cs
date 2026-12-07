@@ -1,27 +1,31 @@
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
 public abstract class GumpEntry
 {
-    private Gump m_Parent;
+    private Gump _parent;
 
     public Gump Parent
     {
-        get => m_Parent;
+        get => _parent;
         set
         {
-            if (m_Parent != value)
+            if (_parent != value)
             {
-                m_Parent?.Remove(this);
-
-                m_Parent = value;
-
-                m_Parent?.Add(this);
+                _parent?.Entries.Remove(this);
+                _parent = value;
+                _parent?.Entries.Add(this);
             }
         }
     }
 
-    public abstract void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches);
+    /// <summary>
+    /// Whether the entry draws anything. A gump with no visual entries cannot be closed by the client.
+    /// </summary>
+    public virtual bool IsVisual => true;
+
+    internal void ClearParent() => _parent = null;
+
+    public abstract void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches);
 }
