@@ -29,10 +29,18 @@ public static partial class GumpSystem
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(GumpSystem));
 
+    private const long RejectLogCooldown = 300000; // 5 minutes per connection
+
     private static void RejectGumpResponse(NetState state, BaseGump gump, string reason, int value)
     {
         Remove(state, gump);
         state.Mobile?.SendMessage("Invalid gump response.");
+
+        if (!state.GumpResponseLogCooldown.TryEnter(RejectLogCooldown))
+        {
+            return;
+        }
+
         logger.Warning(
             "Invalid gump response from {NetState} for {Gump}: {Reason} ({Value})",
             state,

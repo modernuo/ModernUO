@@ -23,6 +23,11 @@ public partial class NetState
 {
     private const string LogTemplate = "Client: {NetState}: {Message}";
 
+    // Per-connection limits for log lines a client can cause again and again.
+    public LogCooldown GumpResponseLogCooldown;
+    public LogCooldown ChatErrorLogCooldown;
+    internal LogCooldown _overflowLogCooldown;
+
     public void LogInfo(string text) => Write(LogLevel.Information, text);
 
     /// <summary>Logs at Information; the message is not formatted when that level is off.</summary>
