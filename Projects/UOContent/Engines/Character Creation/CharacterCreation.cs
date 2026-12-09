@@ -78,11 +78,21 @@ public static partial class CharacterCreation
 
     private static readonly TimeSpan BadStartMessageDelay = TimeSpan.FromSeconds(3.5);
 
-    public static readonly CityInfo[] OldHavenStartingCities =
+    // Starting cities for pre6000 map shards. Under AOS the Haven slot
+    // is swapped for the mansion (see ConstructAvailableStartingCities) so young characters land
+    // straight into the new player quest.
+    public static readonly CityInfo[] Pre6000StartingCities =
     [
-        new("Haven", "The Bountiful Harvest Inn", 3677, 2625, 0, Map.Trammel),
-        new("Britain", "Sweet Dreams Inn", 1075074, 1496, 1628, 10, Map.Trammel),
-        new("Magincia", "The Great Horns Tavern", 1075077, 3734, 2222, 20, Map.Trammel),
+        new("Yew", "The Empath Abbey", 633, 858, 0, Map.Trammel),
+        new("Minoc", "The Barnacle", 2476, 413, 15, Map.Trammel),
+        new("Britain", "Sweet Dreams Inn", 1496, 1628, 10, Map.Trammel),
+        new("Moonglow", "The Scholars Inn", 4408, 1168, 0, Map.Trammel),
+        new("Trinsic", "The Traveler's Inn", 1845, 2745, 0, Map.Trammel),
+        new("Magincia", "The Great Horns Tavern", 3734, 2222, 20, Map.Trammel),
+        new("Jhelom", "The Mercenary Inn", 1374, 3826, 0, Map.Trammel),
+        new("Skara Brae", "The Falconer's Inn", 618, 2234, 0, Map.Trammel),
+        new("Vesper", "The Ironwood Inn", 2771, 976, 0, Map.Trammel),
+        new("Haven", "Buckler's Hideaway", 3667, 2625, 0, Map.Trammel)
     ];
 
     public static readonly CityInfo[] FeluccaStartingCities =
@@ -128,16 +138,26 @@ public static partial class CharacterCreation
 
     private static CityInfo[] ConstructAvailableStartingCities()
     {
-        var pre6000ClientSupport = TileMatrix.Pre6000ClientSupport;
+        var pre6000MapData = TileMatrix.Pre6000MapData;
         var availableMaps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
         var trammelAvailable = availableMaps.Includes(MapSelectionFlags.Trammel);
         var terMerAvailable = availableMaps.Includes(MapSelectionFlags.TerMur);
 
         if (trammelAvailable)
         {
-            if (pre6000ClientSupport)
+            if (pre6000MapData)
             {
-                return [..OldHavenStartingCities, ..TrammelStartingCities];
+                if (Core.AOS)
+                {
+                    // On AOS-era shards the Haven slot sends young characters
+                    // straight to Uzeraan's Mansion where the new player quest begins.
+                    var cities = new CityInfo[Pre6000StartingCities.Length];
+                    Pre6000StartingCities.AsSpan().CopyTo(cities);
+                    cities[^1] = new("Haven", "Uzeraan's Mansion", 3618, 2591, 0, Map.Trammel);
+                    return cities;
+                }
+
+                return Pre6000StartingCities;
             }
 
             if (terMerAvailable)
@@ -240,6 +260,11 @@ public static partial class CharacterCreation
         {
             if (newChar is PlayerMobile pm)
             {
+                // args.Profession was validated (or zeroed) above. Persisted on PlayerMobile and
+                // read by QuestSystem.CanOfferQuest to gate the profession-specific new player
+                // quests, plus their quest art, conversations, and objective variants.
+                pm.Profession = args.Profession;
+
                 if (((Account)pm.Account).Young)
                 {
                     pm.Young = true;

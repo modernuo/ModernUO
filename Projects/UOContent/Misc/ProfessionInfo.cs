@@ -49,6 +49,9 @@ public class ProfessionInfo
 
     static ProfessionInfo()
     {
+        // The prof.txt shipped in the client data directories is the customization point for
+        // custom shards and wins if present; the per-era file in Data/Professions is the
+        // fallback for installs whose client pack has no prof.txt.
         var file = Core.FindDataFile("prof.txt", false);
         if (!File.Exists(file))
         {
@@ -207,7 +210,9 @@ public class ProfessionInfo
     {
         Name = string.Empty;
 
-        _skills = new (SkillName, byte)[4];
+        // Five slots to fit the Necromancer template (Necromancy/Focus/SpiritSpeak/Swordsmanship/Tactics);
+        // FixSkills trims the unused tail.
+        _skills = new (SkillName, byte)[5];
         Stats = new byte[3];
     }
 

@@ -13,6 +13,11 @@ public class TithingGump : StaticGump<TithingGump>
 
     public TithingGump(Mobile from) : base(160, 40) => _from = from;
 
+    // The base class caches one compiled layout per gump type for every client, but the label
+    // row below differs by client version, so rebuild per send. The gump is rarely opened, so
+    // the rebuild cost is irrelevant.
+    protected override bool Cached => false;
+
     protected override void BuildLayout(ref StaticGumpBuilder builder)
     {
         builder.AddPage();
@@ -22,12 +27,22 @@ public class TithingGump : StaticGump<TithingGump>
         // May your wealth bring blessings to those in need, if tithed upon this most sacred site.
         builder.AddHtmlLocalized(95, 100, 120, 100, 1060198, 0);
 
-        builder.AddHtmlLocalized(57, 274, 50, 20, 3000311); // Gold:
-        // AddLabel(57, 274, 0, "Gold:");
-        builder.AddLabelPlaceholder(87, 274, 53, "goldOffer");
+        var version = _from.NetState?.Version;
+        if (version >= ClientVersion.Version6000)
+        {
+            builder.AddHtmlLocalized(57, 274, 50, 20, 3000311); // Gold:
+            builder.AddHtmlLocalized(137, 274, 50, 20, 1079251); // Tithe:
+        }
+        else
+        {
+            // Localization ids in the 1079000s only exist in Kingdom Reborn-era clilocs (clients
+            // verified up to 5.0.9.1 stop at 1078076 and render the missing entry as "Error");
+            // use plain text labels, which predate Kingdom Reborn and render on all clients.
+            builder.AddLabel(57, 274, 0, "Gold:");
+            builder.AddLabel(137, 274, 0, "Tithe:");
+        }
 
-        builder.AddHtmlLocalized(137, 274, 50, 20, 1079251); // Tithe:
-        // AddLabel(137, 274, 0, "Tithe:");
+        builder.AddLabelPlaceholder(87, 274, 53, "goldOffer");
         builder.AddLabelPlaceholder(172, 274, 53, "titheOffer");
 
         builder.AddButton(105, 230, 5220, 5220, 2);
