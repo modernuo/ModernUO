@@ -69,9 +69,6 @@ For socket/HTTP/file/SMTP awaits reached from the loop:
 - Hand results back with `Core.LoopContext.Post`, re-validating there.
 - A loop passed to `Task.Run` returns `Task`; a `ValueTask` binds to `Task.Run<TResult>` and the task
   completes at the first await.
-- .NET 11 runtime async (`dotnet build -p:RuntimeAsync=true`, off by default) makes awaits cheaper but
-  leaves context capture and `ConfigureAwait` unchanged. Keep `ConfigureAwait(false)`: the "no longer
-  needed" advice assumes no `SynchronizationContext`, and the server has one.
 
 Full rules: `dev-docs/threading-model.md` § "Async I/O Started From the Loop".
 
