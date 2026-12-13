@@ -76,10 +76,7 @@
     <PropertyGroup Condition="'$(ArrayPoolThreadAudit)'=='true'">
         <DefineConstants>$(DefineConstants);DEBUG_ARRAYPOOL_THREADS</DefineConstants>
     </PropertyGroup>
-    <!-- .NET 11 runtime async, off unless requested:
-         dotnet build -p:RuntimeAsync=true
-         The runtime implements await itself instead of compiler-generated state machines. It is opt-in
-         for app code in .NET 11 and not yet benchmarked here; ConfigureAwait semantics are unchanged. -->
+    <!-- .NET 11 runtime async (opt-in): dotnet build -p:RuntimeAsync=true -->
     <PropertyGroup Condition="'$(RuntimeAsync)'=='true'">
         <Features>$(Features);runtime-async=on</Features>
     </PropertyGroup>

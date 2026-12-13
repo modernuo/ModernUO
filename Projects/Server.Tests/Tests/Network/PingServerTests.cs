@@ -35,8 +35,7 @@ public class PingServerTests
     }
 
     /// <summary>
-    /// The receive loop keys senders straight from the native socket address, so the key must match
-    /// what <see cref="IPAddressUtility.ToUInt128"/> gives the gateway for the same address.
+    /// Must match the gateway's <see cref="IPAddressUtility.ToUInt128"/> key, or logged-in players get no reply.
     /// </summary>
     [Theory]
     [InlineData("203.0.113.7")]

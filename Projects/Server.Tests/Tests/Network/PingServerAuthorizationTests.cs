@@ -6,8 +6,7 @@ using Xunit;
 namespace Server.Tests.Network;
 
 /// <summary>
-/// The ping echo answers only addresses that just received the server list. Answering anyone else
-/// would let a forged source aim replies at a victim or loop them against another echo service.
+/// The ping echo answers only addresses that just received the server list.
 /// </summary>
 [Collection("Sequential Server Tests")]
 public class PingServerAuthorizationTests

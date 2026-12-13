@@ -40,8 +40,7 @@ public sealed class EventLoopContext : SynchronizationContext
         _mainThread = Thread.CurrentThread;
     }
 
-    // There is one loop. A new instance would have queues nothing drains, so work posted to a copy
-    // would never run.
+    // One loop: a copy's queues would never be drained.
     public override SynchronizationContext CreateCopy() => this;
 
     /// <summary>

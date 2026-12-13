@@ -36,9 +36,8 @@ public static class PingServer
 
     public static int Port { get; private set; }
 
-    // The client pings the shards on its server list right after the gateway sends it, so only an
-    // address that just logged in gets a reply. Anything else would make the echo a reflector: a forged
-    // source aims replies at a victim, or at another echo service so the two bounce a packet forever.
+    // Clients ping their server list right after the gateway sends it. Replying to anyone else makes the
+    // echo a reflector for forged sources: at a victim, or at another echo service in an endless loop.
     internal const long LoginWindowMs = 10 * 60 * 1000;
 
     // Pings are tiny; replying to anything larger only lends bandwidth to a forged source.
@@ -47,17 +46,15 @@ public static class PingServer
     // Caps what a forged source can aim at a logged-in player.
     internal const int MaxRepliesPerSecond = 4;
 
-    // Room for the largest UDP payload, so an oversized datagram arrives whole and fails the length
-    // check. A smaller buffer truncates it, which Windows reports by throwing.
+    // Largest UDP payload: Windows throws on a truncated datagram.
     private const int ReceiveBufferSize = 65536;
 
-    // Windows reports an ICMP port unreachable for an earlier send as a reset on the next receive.
+    // Off, or an ICMP port unreachable throws on the next receive (Windows).
     private const int SIO_UDP_CONNRESET = -1744830452;
 
     private static readonly Dictionary<UInt128, long> _empty = [];
 
-    // The loop owns _logins and publishes a copy to the ping threads through one volatile reference.
-    // A published dictionary is never written again, so concurrent reads of it are safe.
+    // Loop-owned; ping threads read published copies, which are never written again.
     private static readonly Dictionary<UInt128, long> _logins = [];
     private static volatile Dictionary<UInt128, long> _authorized = _empty;
     private static bool _publishQueued;
@@ -103,8 +100,7 @@ public static class PingServer
 
             listeners.Add(listener);
 
-            // Start on the pool, not the loop: under a ping flood every receive completes synchronously,
-            // and the loop would never get the thread back.
+            // On the pool: under a flood every receive completes synchronously and the loop never gets back.
             ThreadPool.UnsafeQueueUserWorkItem(BeginAcceptingUdpRequest, listener);
         }
 
@@ -169,8 +165,7 @@ public static class PingServer
 
         Authorize(address, Core.TickCount);
 
-        // One copy per loop pass however many logins land in it. High priority runs it in this pass,
-        // right after the network slice, well before the client's ping can come back.
+        // One copy per loop pass; High runs it this pass, before the client can ping.
         if (!_publishQueued)
         {
             _publishQueued = true;
@@ -226,8 +221,7 @@ public static class PingServer
             return false;
         }
 
-        // Real clients send from an ephemeral port. A low or matching port is a service, and echoing to
-        // one can start a loop.
+        // Clients use ephemeral ports; a low or matching port is a service, and echoing to it can loop.
         if (port < 1024 || port == Port)
         {
             return false;
@@ -248,8 +242,7 @@ public static class PingServer
         return true;
     }
 
-    // A SocketAddress holds the native sockaddr. Only the family field differs across platforms, and
-    // SocketAddress.Family reads it; the port and address offsets are the same on Windows, Linux and macOS.
+    // Native sockaddr: port and address offsets match on Windows, Linux and macOS; Family hides the rest.
 
     /// <summary>
     /// The sender's address as <see cref="IPAddressUtility.ToUInt128"/> keys it, without building an
@@ -318,7 +311,7 @@ public static class PingServer
             }
             catch (SocketException)
             {
-                // A single datagram failed
+                // One datagram failed; keep listening
             }
             catch (Exception e)
             {

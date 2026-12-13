@@ -191,8 +191,7 @@ public static class ManualAllowlist
         return files.ToArray();
     }
 
-    // Task, not ValueTask: Task.Run has no Func<ValueTask> overload, so a ValueTask would bind to
-    // Task.Run<TResult> and the returned task would complete at the first await.
+    // Task, not ValueTask: Task.Run<ValueTask> would complete at the first await.
     private static async Task PollLoop(CancellationToken token)
     {
         while (!token.IsCancellationRequested)
