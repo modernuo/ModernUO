@@ -15,7 +15,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -47,8 +46,13 @@ public static class PingServer
     // Caps what a forged source can aim at a logged-in player.
     internal const int MaxRepliesPerSecond = 4;
 
-    // Written only by the game loop, read by the ping threads: one volatile reference, swapped whole.
-    private static volatile ImmutableDictionary<UInt128, long> _authorized = ImmutableDictionary<UInt128, long>.Empty;
+    private static readonly Dictionary<UInt128, long> _empty = [];
+
+    // The loop owns _logins and publishes a copy to the ping threads through one volatile reference.
+    // A published dictionary is never written again, so concurrent reads of it are safe.
+    private static readonly Dictionary<UInt128, long> _logins = [];
+    private static volatile Dictionary<UInt128, long> _authorized = _empty;
+    private static bool _publishQueued;
     private static Timer _pruneTimer;
 
     public static void Configure()
@@ -149,36 +153,54 @@ public static class PingServer
     /// </summary>
     public static void AuthorizeLogin(IPAddress address)
     {
-        if (Enabled && address != null)
+        if (!Enabled || address == null)
         {
-            Authorize(address, Environment.TickCount64);
+            return;
+        }
+
+        Authorize(address, Environment.TickCount64);
+
+        // One copy per loop pass however many logins land in it. High priority runs it in this pass,
+        // right after the network slice, well before the client's ping can come back.
+        if (!_publishQueued)
+        {
+            _publishQueued = true;
+            Core.LoopContext.Post(Publish, EventLoopContext.Priority.High);
         }
     }
 
-    internal static void Authorize(IPAddress address, long now) =>
-        _authorized = _authorized.SetItem(address.ToUInt128(), now + LoginWindowMs);
+    internal static void Authorize(IPAddress address, long now) => _logins[address.ToUInt128()] = now + LoginWindowMs;
 
-    internal static void ClearAuthorized() => _authorized = ImmutableDictionary<UInt128, long>.Empty;
+    internal static void Publish()
+    {
+        _publishQueued = false;
+        _authorized = _logins.Count == 0 ? _empty : new Dictionary<UInt128, long>(_logins);
+    }
+
+    internal static void ClearAuthorized()
+    {
+        _logins.Clear();
+        _authorized = _empty;
+    }
 
     private static void PruneExpired() => PruneExpired(Environment.TickCount64);
 
     internal static void PruneExpired(long now)
     {
-        var authorized = _authorized;
-        ImmutableDictionary<UInt128, long>.Builder builder = null;
+        var removed = false;
 
-        foreach (var (key, expires) in authorized)
+        foreach (var (key, expires) in _logins)
         {
             if (expires - now <= 0)
             {
-                builder ??= authorized.ToBuilder();
-                builder.Remove(key);
+                _logins.Remove(key);
+                removed = true;
             }
         }
 
-        if (builder != null)
+        if (removed)
         {
-            _authorized = builder.ToImmutable();
+            Publish();
         }
     }
 

@@ -31,6 +31,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
 
         Assert.True(Reply(new IPEndPoint(Player, 50000)));
     }
@@ -40,6 +41,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
 
         Assert.True(Reply(new IPEndPoint(Player.MapToIPv6(), 50000)));
     }
@@ -49,6 +51,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
 
         Assert.False(Reply(new IPEndPoint(Player, 50000), now: Now + PingServer.LoginWindowMs));
     }
@@ -60,6 +63,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
 
         Assert.False(Reply(new IPEndPoint(Player, 50000), length));
     }
@@ -72,6 +76,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
 
         Assert.False(Reply(new IPEndPoint(Player, port)));
     }
@@ -81,6 +86,7 @@ public class PingServerAuthorizationTests
     {
         PingServer.ClearAuthorized();
         PingServer.Authorize(Player, Now);
+        PingServer.Publish();
         var replies = new Dictionary<System.UInt128, int>();
         var remote = new IPEndPoint(Player, 50000);
 
