@@ -169,15 +169,9 @@ private static async ValueTask PostAsync(object payload, string playerName)
 
 ### .NET 11 Runtime Async
 
-.NET 11 can implement `await` in the runtime instead of compiler-generated state machines. The
-framework libraries already use it; our code opts in at build time:
-
-```bash
-dotnet build -p:RuntimeAsync=true   # adds <Features>runtime-async=on</Features>
-```
-
-It is off by default until it has been benchmarked against a loaded shard. It does not change any
-rule above:
+The build enables runtime async (`<Features>runtime-async=on</Features>` in `Directory.Build.props`):
+`Task`/`ValueTask` async methods are implemented by the runtime instead of compiler-generated state
+machines (`async void` keeps its state machine). It changes none of the rules above:
 
 - `SynchronizationContext` capture and `ConfigureAwait` behave exactly as before. Advice to drop
   `ConfigureAwait(false)` in .NET 11 is aimed at ASP.NET Core and console apps, which have no
