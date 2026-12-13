@@ -16,7 +16,7 @@ public class PingServerAuthorizationTests
     private static readonly IPAddress Player = IPAddress.Parse("203.0.113.7");
 
     private static bool Reply(IPEndPoint remote, int length = 4, long now = Now) =>
-        PingServer.ShouldReply(remote, length, now, new Dictionary<System.UInt128, int>());
+        PingServer.ShouldReply(remote.Address.ToUInt128(), remote.Port, length, now, new Dictionary<System.UInt128, int>());
 
     [Fact]
     public void AddressThatHasNotLoggedInGetsNoReply()
@@ -89,13 +89,14 @@ public class PingServerAuthorizationTests
         PingServer.Publish();
         var replies = new Dictionary<System.UInt128, int>();
         var remote = new IPEndPoint(Player, 50000);
+        var key = remote.Address.ToUInt128();
 
         for (var i = 0; i < PingServer.MaxRepliesPerSecond; i++)
         {
-            Assert.True(PingServer.ShouldReply(remote, 4, Now, replies));
+            Assert.True(PingServer.ShouldReply(key, remote.Port, 4, Now, replies));
         }
 
-        Assert.False(PingServer.ShouldReply(remote, 4, Now, replies));
+        Assert.False(PingServer.ShouldReply(key, remote.Port, 4, Now, replies));
     }
 
     [Fact]

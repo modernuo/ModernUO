@@ -14,6 +14,7 @@
  *************************************************************************/
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
@@ -29,7 +30,7 @@ public static class PingServer
 
     public static int MaxQueued { get; set; }
 
-    public static UdpClient[] Listeners { get; private set; }
+    public static Socket[] Listeners { get; private set; }
 
     public static bool Enabled { get; private set; }
 
@@ -45,6 +46,13 @@ public static class PingServer
 
     // Caps what a forged source can aim at a logged-in player.
     internal const int MaxRepliesPerSecond = 4;
+
+    // Room for the largest UDP payload, so an oversized datagram arrives whole and fails the length
+    // check. A smaller buffer truncates it, which Windows reports by throwing.
+    private const int ReceiveBufferSize = 65536;
+
+    // Windows reports an ICMP port unreachable for an earlier send as a reset on the next receive.
+    private const int SIO_UDP_CONNRESET = -1744830452;
 
     private static readonly Dictionary<UInt128, long> _empty = [];
 
@@ -72,7 +80,7 @@ public static class PingServer
         _pruneTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), PruneExpired);
 
         HashSet<IPEndPoint> listeningAddresses = [];
-        List<UdpClient> listeners = [];
+        List<Socket> listeners = [];
 
         foreach (var serverIpep in ServerConfiguration.Listeners)
         {
@@ -108,7 +116,7 @@ public static class PingServer
         Listeners = listeners.ToArray();
     }
 
-    public static UdpClient CreateListener(IPEndPoint ipep)
+    public static Socket CreateListener(IPEndPoint ipep)
     {
         var listener = new Socket(ipep.AddressFamily, SocketType.Dgram, ProtocolType.Udp)
         {
@@ -119,12 +127,12 @@ public static class PingServer
         {
             listener.Bind(ipep);
 
-            // A UdpClient fails every ReceiveAsync on a socket of another family than its own, so
-            // build it for this one and replace the socket its constructor opened.
-            var client = new UdpClient(ipep.AddressFamily);
-            client.Client.Dispose();
-            client.Client = listener;
-            return client;
+            if (OperatingSystem.IsWindows())
+            {
+                listener.IOControl(SIO_UDP_CONNRESET, [0, 0, 0, 0], null);
+            }
+
+            return listener;
         }
         catch (SocketException se)
         {
@@ -144,6 +152,7 @@ public static class PingServer
             }
         }
 
+        listener.Dispose();
         return null;
     }
 
@@ -210,7 +219,7 @@ public static class PingServer
     /// Decides whether a datagram gets an echo. <paramref name="replies"/> belongs to one listener's
     /// receive loop and is cleared every second, so no other thread touches it.
     /// </summary>
-    internal static bool ShouldReply(IPEndPoint remote, int length, long now, Dictionary<UInt128, int> replies)
+    internal static bool ShouldReply(UInt128 key, int port, int length, long now, Dictionary<UInt128, int> replies)
     {
         if (length is 0 or > MaxPayloadLength)
         {
@@ -219,12 +228,11 @@ public static class PingServer
 
         // Real clients send from an ephemeral port. A low or matching port is a service, and echoing to
         // one can start a loop.
-        if (remote.Port < 1024 || remote.Port == Port)
+        if (port < 1024 || port == Port)
         {
             return false;
         }
 
-        var key = remote.Address.ToUInt128();
         if (!_authorized.TryGetValue(key, out var expires) || expires - now <= 0)
         {
             return false;
@@ -240,24 +248,49 @@ public static class PingServer
         return true;
     }
 
+    // A SocketAddress holds the native sockaddr. Only the family field differs across platforms, and
+    // SocketAddress.Family reads it; the port and address offsets are the same on Windows, Linux and macOS.
+
+    /// <summary>
+    /// The sender's address as <see cref="IPAddressUtility.ToUInt128"/> keys it, without building an
+    /// <see cref="IPAddress"/>.
+    /// </summary>
+    internal static UInt128 GetKey(SocketAddress address)
+    {
+        var bytes = address.Buffer.Span;
+        return address.Family == AddressFamily.InterNetwork
+            ? new UInt128(0, 0xFFFF00000000UL | BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(4, 4)))
+            : new UInt128(
+                BinaryPrimitives.ReadUInt64BigEndian(bytes.Slice(8, 8)),
+                BinaryPrimitives.ReadUInt64BigEndian(bytes.Slice(16, 8))
+            );
+    }
+
+    internal static int GetPort(SocketAddress address) => BinaryPrimitives.ReadUInt16BigEndian(address.Buffer.Span.Slice(2, 2));
+
     private static async void BeginAcceptingUdpRequest(object state)
     {
-        if (state is not UdpClient listener)
+        if (state is not Socket listener)
         {
             return;
         }
 
         var cancellationToken = Core.ClosingTokenSource.Token;
-        var endPoint = listener.Client.LocalEndPoint;
+        var endPoint = listener.LocalEndPoint;
         var replies = new Dictionary<UInt128, int>();
         var windowStart = Core.GetTimestamp();
+
+        // Reused for every datagram, so receiving and echoing allocate nothing.
+        var buffer = GC.AllocateArray<byte>(ReceiveBufferSize, pinned: true);
+        var remote = new SocketAddress(listener.AddressFamily);
 
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
                 // Every datagram resumes here; never queue that on the game loop.
-                var result = await listener.ReceiveAsync(cancellationToken).ConfigureAwait(false);
+                var length = await listener.ReceiveFromAsync(buffer, SocketFlags.None, remote, cancellationToken)
+                    .ConfigureAwait(false);
 
                 var now = Core.GetTimestamp();
                 if (now - windowStart >= 1000)
@@ -266,12 +299,13 @@ public static class PingServer
                     windowStart = now;
                 }
 
-                if (!ShouldReply(result.RemoteEndPoint, result.Buffer.Length, now, replies))
+                if (!ShouldReply(GetKey(remote), GetPort(remote), length, now, replies))
                 {
                     continue;
                 }
 
-                await listener.SendAsync(result.Buffer, result.RemoteEndPoint, cancellationToken).ConfigureAwait(false);
+                await listener.SendToAsync(buffer.AsMemory(0, length), SocketFlags.None, remote, cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -284,7 +318,7 @@ public static class PingServer
             }
             catch (SocketException)
             {
-                // A single datagram failed, e.g. an ICMP port unreachable surfacing as a reset
+                // A single datagram failed
             }
             catch (Exception e)
             {
