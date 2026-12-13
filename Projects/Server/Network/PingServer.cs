@@ -15,8 +15,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Threading;
 using Server.Logging;
 
@@ -34,6 +36,21 @@ public static class PingServer
 
     public static int Port { get; private set; }
 
+    // The client pings the shards on its server list right after the gateway sends it, so only an
+    // address that just logged in gets a reply. Anything else would make the echo a reflector: a forged
+    // source aims replies at a victim, or at another echo service so the two bounce a packet forever.
+    internal const long LoginWindowMs = 10 * 60 * 1000;
+
+    // Pings are tiny; replying to anything larger only lends bandwidth to a forged source.
+    internal const int MaxPayloadLength = 256;
+
+    // Caps what a forged source can aim at a logged-in player.
+    internal const int MaxRepliesPerSecond = 4;
+
+    // Written only by the game loop, read by the ping threads: one volatile reference, swapped whole.
+    private static volatile ImmutableDictionary<UInt128, long> _authorized = ImmutableDictionary<UInt128, long>.Empty;
+    private static Timer _pruneTimer;
+
     public static void Configure()
     {
         Enabled = ServerConfiguration.GetOrUpdateSetting("pingServer.enabled", true);
@@ -47,6 +64,8 @@ public static class PingServer
         {
             return;
         }
+
+        _pruneTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), PruneExpired);
 
         HashSet<IPEndPoint> listeningAddresses = [];
         List<UdpClient> listeners = [];
@@ -124,6 +143,81 @@ public static class PingServer
         return null;
     }
 
+    /// <summary>
+    /// Allows <paramref name="address"/> to ping for <see cref="LoginWindowMs"/>. Called on the game loop
+    /// when the gateway sends the server list.
+    /// </summary>
+    public static void AuthorizeLogin(IPAddress address)
+    {
+        if (Enabled && address != null)
+        {
+            Authorize(address, Environment.TickCount64);
+        }
+    }
+
+    internal static void Authorize(IPAddress address, long now) =>
+        _authorized = _authorized.SetItem(address.ToUInt128(), now + LoginWindowMs);
+
+    internal static void ClearAuthorized() => _authorized = ImmutableDictionary<UInt128, long>.Empty;
+
+    private static void PruneExpired() => PruneExpired(Environment.TickCount64);
+
+    internal static void PruneExpired(long now)
+    {
+        var authorized = _authorized;
+        ImmutableDictionary<UInt128, long>.Builder builder = null;
+
+        foreach (var (key, expires) in authorized)
+        {
+            if (expires - now <= 0)
+            {
+                builder ??= authorized.ToBuilder();
+                builder.Remove(key);
+            }
+        }
+
+        if (builder != null)
+        {
+            _authorized = builder.ToImmutable();
+        }
+    }
+
+    internal static int AuthorizedCount => _authorized.Count;
+
+    /// <summary>
+    /// Decides whether a datagram gets an echo. <paramref name="replies"/> belongs to one listener's
+    /// receive loop and is cleared every second, so no other thread touches it.
+    /// </summary>
+    internal static bool ShouldReply(IPEndPoint remote, int length, long now, Dictionary<UInt128, int> replies)
+    {
+        if (length is 0 or > MaxPayloadLength)
+        {
+            return false;
+        }
+
+        // Real clients send from an ephemeral port. A low or matching port is a service, and echoing to
+        // one can start a loop.
+        if (remote.Port < 1024 || remote.Port == Port)
+        {
+            return false;
+        }
+
+        var key = remote.Address.ToUInt128();
+        if (!_authorized.TryGetValue(key, out var expires) || expires - now <= 0)
+        {
+            return false;
+        }
+
+        ref var count = ref CollectionsMarshal.GetValueRefOrAddDefault(replies, key, out _);
+        if (count >= MaxRepliesPerSecond)
+        {
+            return false;
+        }
+
+        count++;
+        return true;
+    }
+
     private static async void BeginAcceptingUdpRequest(object state)
     {
         if (state is not UdpClient listener)
@@ -133,6 +227,8 @@ public static class PingServer
 
         var cancellationToken = Core.ClosingTokenSource.Token;
         var endPoint = listener.Client.LocalEndPoint;
+        var replies = new Dictionary<UInt128, int>();
+        var windowStart = Environment.TickCount64;
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -140,6 +236,19 @@ public static class PingServer
             {
                 // Every datagram resumes here; never queue that on the game loop.
                 var result = await listener.ReceiveAsync(cancellationToken).ConfigureAwait(false);
+
+                var now = Environment.TickCount64;
+                if (now - windowStart >= 1000)
+                {
+                    replies.Clear();
+                    windowStart = now;
+                }
+
+                if (!ShouldReply(result.RemoteEndPoint, result.Buffer.Length, now, replies))
+                {
+                    continue;
+                }
+
                 await listener.SendAsync(result.Buffer, result.RemoteEndPoint, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)

@@ -602,6 +602,7 @@ public static class IncomingAccountPackets
             {
                 state.ServerInfo = serverListEventArgs.Servers.ToArray();
                 state.SendAccountLoginAck();
+                PingServer.AuthorizeLogin(state.Address);
             }
         }
         else
