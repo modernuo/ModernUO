@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using Server.Logging;
 
 namespace Server.Network;
@@ -70,7 +71,10 @@ public static class PingServer
             }
 
             listeners.Add(listener);
-            BeginAcceptingUdpRequest(listener);
+
+            // Start on the pool, not the loop: under a ping flood every receive completes synchronously,
+            // and the loop would never get the thread back.
+            ThreadPool.UnsafeQueueUserWorkItem(BeginAcceptingUdpRequest, listener);
         }
 
         foreach (var ipep in listeningAddresses)
@@ -134,8 +138,9 @@ public static class PingServer
         {
             try
             {
-                var result = await listener.ReceiveAsync(cancellationToken);
-                await listener.SendAsync(result.Buffer, result.RemoteEndPoint, cancellationToken);
+                // Every datagram resumes here; never queue that on the game loop.
+                var result = await listener.ReceiveAsync(cancellationToken).ConfigureAwait(false);
+                await listener.SendAsync(result.Buffer, result.RemoteEndPoint, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -152,8 +157,7 @@ public static class PingServer
             }
             catch (Exception e)
             {
-                // Anything else recurs on every call; thrown before the first await, retrying it
-                // would spin the startup thread forever.
+                // Anything else recurs on every call; retrying it would spin a pool thread forever.
                 logger.Error(e, "Ping listener {Address} stopped", endPoint);
                 break;
             }

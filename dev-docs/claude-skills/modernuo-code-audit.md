@@ -247,6 +247,18 @@ call is always true; and a released pet is uncontrolled but was owned, which onl
 
 **See**: `dev-docs/content-patterns.md` § "Wild-Only Loot on Tamable Creatures".
 
+### 23. Async I/O Must Not Resume on the Loop
+**Check**: flag an `await` on a socket, `HttpClient`, stream, SMTP or `Task.Delay` call without
+`ConfigureAwait(false)` when the method can be entered from the game thread, game state read after
+such an await, and a `ValueTask`-returning loop passed to `Task.Run`.
+**Bad**: `await _http.PostAsJsonAsync(url, payload); logger.Debug("Sent for {Name}", entry.Sender?.Name);`
+**Good**: `var name = entry.Sender?.Name; await _http.PostAsJsonAsync(url, payload).ConfigureAwait(false);`
+**Why**: every completion queues a continuation on the loop's 128-per-frame budget, and a receive loop
+under load never yields the thread at all. `Timer.Pause` and other gameplay awaits are meant to resume
+on the loop and are not flagged. .NET 11 runtime async does not change this.
+
+**See**: `dev-docs/threading-model.md` § "Async I/O Started From the Loop".
+
 ## Severity Levels
 - **ERROR**: Rules 3, 9, 10, 13, 19, 20, 22 (will cause bugs, build failures, or client-side leaks)
 - **WARNING**: Rules 1 (Tier 3 LINQ), 2, 4, 5, 6, 7, 8, 12, 14, 15, 17, 21 (performance/convention issues; 21 is a PR-finalization sweep)

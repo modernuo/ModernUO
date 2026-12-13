@@ -40,7 +40,9 @@ public sealed class EventLoopContext : SynchronizationContext
         _mainThread = Thread.CurrentThread;
     }
 
-    public override SynchronizationContext CreateCopy() => new EventLoopContext();
+    // There is one loop. A new instance would have queues nothing drains, so work posted to a copy
+    // would never run.
+    public override SynchronizationContext CreateCopy() => this;
 
     /// <summary>
     /// True when no callbacks are waiting to run.

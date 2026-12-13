@@ -191,13 +191,15 @@ public static class ManualAllowlist
         return files.ToArray();
     }
 
-    private static async ValueTask PollLoop(CancellationToken token)
+    // Task, not ValueTask: Task.Run has no Func<ValueTask> overload, so a ValueTask would bind to
+    // Task.Run<TResult> and the returned task would complete at the first await.
+    private static async Task PollLoop(CancellationToken token)
     {
         while (!token.IsCancellationRequested)
         {
             try
             {
-                await Task.Delay(_interval, token);
+                await Task.Delay(_interval, token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -212,7 +214,7 @@ public static class ManualAllowlist
                     // See the threading policy in CLAUDE.md (rules #3 and #10).
                     while (World.Saving || World.WorldState == WorldState.PendingSave)
                     {
-                        await Task.Delay(TimeSpan.FromSeconds(1), token);
+                        await Task.Delay(TimeSpan.FromSeconds(1), token).ConfigureAwait(false);
                     }
 
                     Reload();
