@@ -255,7 +255,7 @@ such an await, and a `ValueTask`-returning loop passed to `Task.Run`.
 **Good**: `var name = entry.Sender?.Name; await _http.PostAsJsonAsync(url, payload).ConfigureAwait(false);`
 **Why**: every completion queues a continuation on the loop's 128-per-frame budget, and a receive loop
 under load never yields the thread at all. `Timer.Pause` and other gameplay awaits are meant to resume
-on the loop and are not flagged. .NET 11 runtime async does not change this.
+on the loop and are not flagged.
 
 **See**: `dev-docs/threading-model.md` § "Async I/O Started From the Loop".
 
