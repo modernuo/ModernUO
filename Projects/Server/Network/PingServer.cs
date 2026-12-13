@@ -158,7 +158,7 @@ public static class PingServer
             return;
         }
 
-        Authorize(address, Environment.TickCount64);
+        Authorize(address, Core.TickCount);
 
         // One copy per loop pass however many logins land in it. High priority runs it in this pass,
         // right after the network slice, well before the client's ping can come back.
@@ -183,7 +183,7 @@ public static class PingServer
         _authorized = _empty;
     }
 
-    private static void PruneExpired() => PruneExpired(Environment.TickCount64);
+    private static void PruneExpired() => PruneExpired(Core.TickCount);
 
     internal static void PruneExpired(long now)
     {
@@ -250,7 +250,7 @@ public static class PingServer
         var cancellationToken = Core.ClosingTokenSource.Token;
         var endPoint = listener.Client.LocalEndPoint;
         var replies = new Dictionary<UInt128, int>();
-        var windowStart = Environment.TickCount64;
+        var windowStart = Core.GetTimestamp();
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -259,7 +259,7 @@ public static class PingServer
                 // Every datagram resumes here; never queue that on the game loop.
                 var result = await listener.ReceiveAsync(cancellationToken).ConfigureAwait(false);
 
-                var now = Environment.TickCount64;
+                var now = Core.GetTimestamp();
                 if (now - windowStart >= 1000)
                 {
                     replies.Clear();
