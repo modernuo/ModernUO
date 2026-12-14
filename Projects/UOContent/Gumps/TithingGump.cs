@@ -4,7 +4,7 @@ using Server.Network;
 
 namespace Server.Gumps;
 
-public class TithingGump : StaticGump<TithingGump>
+public class TithingGump : DynamicGump
 {
     // TODO: What's the maximum?
     private const int MaxTitheAmount = 100000;
@@ -13,11 +13,13 @@ public class TithingGump : StaticGump<TithingGump>
 
     public TithingGump(Mobile from) : base(160, 40) => _from = from;
 
-    // The label row differs by client version, so one cached layout cannot serve every client.
-    protected override bool Cached => false;
-
-    protected override void BuildLayout(ref StaticGumpBuilder builder)
+    protected override void BuildLayout(ref DynamicGumpBuilder builder)
     {
+        var totalGold = _from.TotalGold;
+
+        // Just in case
+        _offer = Math.Clamp(_offer, 0, totalGold);
+
         builder.AddPage();
 
         builder.AddImage(30, 30, 102);
@@ -25,8 +27,7 @@ public class TithingGump : StaticGump<TithingGump>
         // May your wealth bring blessings to those in need, if tithed upon this most sacred site.
         builder.AddHtmlLocalized(95, 100, 120, 100, 1060198, 0);
 
-        var version = _from.NetState?.Version;
-        if (version >= ClientVersion.Version6000)
+        if (_from.NetState?.Version >= ClientVersion.Version6000)
         {
             builder.AddHtmlLocalized(57, 274, 50, 20, 3000311); // Gold:
             builder.AddHtmlLocalized(137, 274, 50, 20, 1079251); // Tithe:
@@ -38,8 +39,8 @@ public class TithingGump : StaticGump<TithingGump>
             builder.AddLabel(137, 274, 0, "Tithe:");
         }
 
-        builder.AddLabelPlaceholder(87, 274, 53, "goldOffer");
-        builder.AddLabelPlaceholder(172, 274, 53, "titheOffer");
+        builder.AddLabel(87, 274, 53, $"{totalGold - _offer:N0}");
+        builder.AddLabel(172, 274, 53, $"{_offer:N0}");
 
         builder.AddButton(105, 230, 5220, 5220, 2);
         builder.AddButton(113, 230, 5222, 5222, 2);
@@ -58,17 +59,6 @@ public class TithingGump : StaticGump<TithingGump>
         builder.AddLabel(176, 228, 0, ">");
 
         builder.AddButton(217, 272, 4023, 4024, 5);
-    }
-
-    protected override void BuildStrings(ref GumpStringsBuilder builder)
-    {
-        var totalGold = _from.TotalGold;
-
-        // Just in case
-        _offer = Math.Clamp(_offer, 0, totalGold);
-
-        builder.SetStringSlot("goldOffer", $"{totalGold - _offer:N0}");
-        builder.SetStringSlot("titheOffer", $"{_offer:N0}");
     }
 
     public override void OnResponse(NetState sender, in RelayInfo info)
