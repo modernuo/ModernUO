@@ -2949,7 +2949,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         {
             var beholder = state.Mobile;
 
-            if (beholder == this || !beholder.CanSee(this))
+            if (beholder == this || !Utility.InUpdateRange(m_Location, beholder.m_Location) || !beholder.CanSee(this))
             {
                 continue;
             }
@@ -7214,6 +7214,12 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         foreach (var state in m_Map.GetClientsInRange(m_Location))
         {
             var m = state.Mobile;
+
+            if (!Utility.InUpdateRange(m_Location, m.m_Location))
+            {
+                continue;
+            }
+
             if (!m.CanSee(this))
             {
                 OutgoingEntityPackets.CreateRemoveEntity(removeEntity, Serial);
@@ -7466,7 +7472,10 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
 
             foreach (var ns in map.GetClientsInRange(oldLocation))
             {
-                if (ns != m_NetState && !Utility.InUpdateRange(newLocation, ns.Mobile.Location))
+                var viewerLocation = ns.Mobile.Location;
+
+                if (ns != m_NetState && Utility.InUpdateRange(oldLocation, viewerLocation) &&
+                    !Utility.InUpdateRange(newLocation, viewerLocation))
                 {
                     OutgoingEntityPackets.CreateRemoveEntity(removeEntity, Serial);
                     ns.Send(removeEntity);
@@ -7553,6 +7562,12 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
                 foreach (var ns in map.GetClientsInRange(newLocation))
                 {
                     var m = ns.Mobile;
+
+                    if (!Utility.InUpdateRange(newLocation, m.Location))
+                    {
+                        continue;
+                    }
+
                     if ((isTeleport && (!ns.HighSeas || !NoMoveHS) || !Utility.InUpdateRange(oldLocation, m.Location)) &&
                         m.CanSee(this))
                     {
@@ -7633,7 +7648,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         foreach (var state in m_Map.GetClientsInRange(m_Location))
         {
             var m = state.Mobile;
-            if (m.CanSee(this))
+            if (Utility.InUpdateRange(m_Location, m.m_Location) && m.CanSee(this))
             {
                 state.SendMobileIncoming(m, this);
 

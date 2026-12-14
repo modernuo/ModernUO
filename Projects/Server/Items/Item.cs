@@ -1403,7 +1403,8 @@ public partial class Item : IHued, IComparable<Item>, ISpawnable, IObjectPropert
 
         var map = m_Map;
 
-        if (map == null || Deleted)
+        // A direct ProcessDelta leaves the item in the queue with no flags
+        if (flags == ItemDelta.None || map == null || Deleted)
         {
             return;
         }
