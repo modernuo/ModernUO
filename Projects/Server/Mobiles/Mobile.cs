@@ -7466,7 +7466,10 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
 
             foreach (var ns in map.GetClientsInRange(oldLocation))
             {
-                if (ns != m_NetState && !Utility.InUpdateRange(newLocation, ns.Mobile.Location))
+                var viewerLocation = ns.Mobile.Location;
+
+                if (ns != m_NetState && Utility.InUpdateRange(oldLocation, viewerLocation) &&
+                    !Utility.InUpdateRange(newLocation, viewerLocation))
                 {
                     OutgoingEntityPackets.CreateRemoveEntity(removeEntity, Serial);
                     ns.Send(removeEntity);
@@ -7553,6 +7556,12 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
                 foreach (var ns in map.GetClientsInRange(newLocation))
                 {
                     var m = ns.Mobile;
+
+                    if (!Utility.InUpdateRange(newLocation, m.Location))
+                    {
+                        continue;
+                    }
+
                     if ((isTeleport && (!ns.HighSeas || !NoMoveHS) || !Utility.InUpdateRange(oldLocation, m.Location)) &&
                         m.CanSee(this))
                     {
