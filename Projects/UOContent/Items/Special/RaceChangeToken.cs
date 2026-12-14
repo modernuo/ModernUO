@@ -35,7 +35,15 @@ public partial class RaceChangeToken : Item, IRaceChanger
         }
         else if (from is PlayerMobile pm)
         {
-            RaceChangeTokenGump.DisplayTo(pm, this);
+            // Race change tokens shipped with Stygian Abyss and require an SA account to use
+            if (pm.NetState?.SupportsExpansion(Expansion.SA) != true)
+            {
+                pm.SendMessage("You must have Stygian Abyss to use this token.");
+            }
+            else
+            {
+                RaceChangeTokenGump.DisplayTo(pm, this);
+            }
         }
     }
 
@@ -71,7 +79,6 @@ public partial class RaceChangeToken : Item, IRaceChanger
         return true;
     }
 
-    // Called once the client confirms the race change, deleting the token.
     public void ConsumeNeeded(PlayerMobile pm) => Consume();
 
     public void OnCancel(PlayerMobile pm)
@@ -147,16 +154,14 @@ public class RaceChangeTokenGump : DynamicGump
                 y += 25;
             }
 
-            if (_from.Race != Race.Elf &&
-                (_from.NetState == null || _from.NetState.SupportsExpansion(Expansion.ML)))
+            if (_from.Race != Race.Elf)
             {
                 builder.AddButton(8, y, 0xFB7, 0xFB9, 3);
                 builder.AddHtmlLocalized(100, y, 150, 20, 1111910, 0x7FFF); // Make me an elf!
                 y += 25;
             }
 
-            if (_from.Race != Race.Gargoyle &&
-                (_from.NetState == null || _from.NetState.SupportsExpansion(Expansion.SA)))
+            if (_from.Race != Race.Gargoyle)
             {
                 builder.AddButton(8, y, 0xFB7, 0xFB9, 4);
                 builder.AddHtmlLocalized(100, y, 150, 20, 1111900, 0x7FFF); // Make me a gargoyle!
@@ -200,10 +205,8 @@ public class RaceChangeTokenGump : DynamicGump
                         _ => Race.Gargoyle
                     };
 
-                    // The player's race may have changed while this gump was open, and
-                    // offering the change can also fail (equipment, combat, etc.). In
-                    // both cases rebuild the gump so it reflects the current state.
-                    if (_from.Race == race || !RaceChangeConfirmGump.Offer(_from, _token, race))
+                    // The race may have changed since this gump opened, or the offer was refused
+                    if (!RaceChangeConfirmGump.Offer(_from, _token, race))
                     {
                         _from.SendGump(new RaceChangeTokenGump(_from, _token, GumpMode.Select));
                     }

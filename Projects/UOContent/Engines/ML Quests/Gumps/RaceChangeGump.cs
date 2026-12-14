@@ -191,23 +191,20 @@ namespace Server.Engines.MLQuests.Gumps
             {
                 from.SendLocalizedMessage(1111918); // You are already that race.
             }
-            else if (targetRace.RequiredExpansion != Expansion.None &&
-                     from.NetState?.SupportsExpansion(targetRace.RequiredExpansion) != true)
+            // The race changer packet is an ML feature, whatever the target race
+            else if (!MondainsLegacy.CheckML(from, false))
             {
-                if (targetRace.RequiredExpansion == Expansion.ML)
-                {
-                    from.SendLocalizedMessage(1073651); // You must have Mondain's Legacy before proceeding...
-                }
-                else
-                {
-                    from.SendMessage($"You must have the {targetRace.Name} race expansion before proceeding...");
-                }
+                from.SendLocalizedMessage(1073651); // You must have Mondain's Legacy before proceeding...
+            }
+            else if (!from.NetState.SupportsExpansion(targetRace.RequiredExpansion))
+            {
+                from.SendMessage($"You must have the {targetRace.Name} race expansion before proceeding...");
             }
             else if (!from.Alive)
             {
                 from.SendLocalizedMessage(1073646); // Only the living may proceed...
             }
-            else if (from.Mounted)
+            else if (from.Mounted || from.Flying)
             {
                 from.SendLocalizedMessage(1073647); // You may not continue while mounted...
             }
@@ -255,9 +252,7 @@ namespace Server.Engines.MLQuests.Gumps
             var owner = raceChangeState.m_Owner;
             var targetRace = raceChangeState.m_TargetRace;
 
-            // The client sends a 5-byte packet (0xBF 0x0005 0x002A) when the
-            // race change window is cancelled. That leaves 0 bytes after the
-            // 2-byte extended command id.
+            // A cancelled race changer replies with no payload
             if (reader.Remaining < 10)
             {
                 owner?.OnCancel(pm);
