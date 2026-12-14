@@ -7,61 +7,34 @@ using Server.Network;
 namespace Server.Items;
 
 [SerializationGenerator(0)]
-public partial class RaceChangeToken : Item, IRaceChanger
+public partial class RaceChangeToken : PromotionalToken, IRaceChanger
 {
     [Constructible]
-    public RaceChangeToken() : base(0x2AAA)
+    public RaceChangeToken()
     {
-        LootType = LootType.Blessed;
-        Light = LightType.Circle300;
     }
 
-    public override double DefaultWeight => 5.0;
+    public override TextDefinition ItemName => 1113656; // race change
 
-    public override int LabelNumber => 1070997; // A promotional token
-
-    public override void GetProperties(IPropertyList list)
+    protected override void OnRedeem(Mobile from)
     {
-        base.GetProperties(list);
-
-        list.AddLocalized(1070998, 1113656); // Use this to redeem<br>Your ~1_PROMO~ : race change
-    }
-
-    public override void OnDoubleClick(Mobile from)
-    {
-        if (!IsChildOf(from.Backpack))
+        if (from is not PlayerMobile pm)
         {
-            from.SendLocalizedMessage(1062334); // This item must be in your backpack to be used.
+            return;
         }
-        else if (from is PlayerMobile pm)
+
+        // Race change tokens shipped with Stygian Abyss and require an SA account to use
+        if (pm.NetState?.SupportsExpansion(Expansion.SA) != true)
         {
-            // Race change tokens shipped with Stygian Abyss and require an SA account to use
-            if (pm.NetState?.SupportsExpansion(Expansion.SA) != true)
-            {
-                pm.SendMessage("You must have Stygian Abyss to use this token.");
-            }
-            else
-            {
-                RaceChangeTokenGump.DisplayTo(pm, this);
-            }
+            pm.SendMessage("You must have Stygian Abyss to use this token.");
+        }
+        else
+        {
+            RaceChangeTokenGump.DisplayTo(pm, this);
         }
     }
 
-    public override void OnRemoved(IEntity parent)
-    {
-        Mobile m = null;
-
-        if (parent is Item item)
-        {
-            m = item.RootParent as Mobile;
-        }
-        else if (parent is Mobile mobile)
-        {
-            m = mobile;
-        }
-
-        m?.CloseGump<RaceChangeTokenGump>();
-    }
+    protected override void CloseRedeemGump(Mobile from) => from.CloseGump<RaceChangeTokenGump>();
 
     public bool CheckComplete(PlayerMobile pm)
     {
