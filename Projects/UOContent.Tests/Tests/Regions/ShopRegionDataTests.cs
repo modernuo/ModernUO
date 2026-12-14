@@ -19,7 +19,11 @@ public class ShopRegionDataTests
     {
         var data = Path.Combine(Core.BaseDirectory, "Data");
         // Data/ is copied into the test output by the build; a missing file means nothing would be checked.
-        Assert.True(File.Exists(Path.Combine(data, "Regions", "shops.json")), $"shops.json not found under {data}");
+        foreach (var facet in (string[])["felucca", "trammel", "ilshenar", "malas", "tokuno", "termur"])
+        {
+            var file = Path.Combine(data, "Regions", $"shops-{facet}.json");
+            Assert.True(File.Exists(file), $"{file} not found");
+        }
 
         var before = new HashSet<Region>(Region.Regions, ReferenceEqualityComparer.Instance);
         var previous = Core.Expansion;

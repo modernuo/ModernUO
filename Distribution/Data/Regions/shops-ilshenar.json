@@ -1,0 +1,255 @@
+[
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 680, "y1": 295, "x2": 681, "y2": 303},
+      {"x1": 685, "y1": 295, "x2": 686, "y2": 303},
+      {"x1": 679, "y1": 296, "x2": 680, "y2": 302},
+      {"x1": 681, "y1": 296, "x2": 685, "y2": 303},
+      {"x1": 686, "y1": 296, "x2": 687, "y2": 302},
+      {"x1": 678, "y1": 297, "x2": 679, "y2": 301},
+      {"x1": 687, "y1": 297, "x2": 688, "y2": 301},
+      {"x1": 681, "y1": 303, "x2": 682, "y2": 304},
+      {"x1": 684, "y1": 303, "x2": 685, "y2": 304}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 569, "y1": 532, "x2": 575, "y2": 539},
+      {"x1": 568, "y1": 533, "x2": 569, "y2": 539},
+      {"x1": 575, "y1": 533, "x2": 576, "y2": 538},
+      {"x1": 567, "y1": 534, "x2": 568, "y2": 538},
+      {"x1": 576, "y1": 534, "x2": 577, "y2": 538},
+      {"x1": 569, "y1": 539, "x2": 574, "y2": 540},
+      {"x1": 570, "y1": 540, "x2": 574, "y2": 541}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer 3",
+    "Priority": 50,
+    "Area": [
+      {"x1": 281, "y1": 534, "x2": 287, "y2": 542},
+      {"x1": 280, "y1": 535, "x2": 281, "y2": 541},
+      {"x1": 287, "y1": 535, "x2": 288, "y2": 541},
+      {"x1": 279, "y1": 536, "x2": 280, "y2": 540},
+      {"x1": 288, "y1": 536, "x2": 289, "y2": 537},
+      {"x1": 288, "y1": 539, "x2": 289, "y2": 540},
+      {"x1": 282, "y1": 542, "x2": 286, "y2": 543}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Name": "Vinculum Inn",
+    "Priority": 50,
+    "Area": [{"x1": 657, "y1": 653, "x2": 672, "y2": 679}],
+    "GoLocation": {"x": 656, "y": 666, "z": -36}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Mage",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1503, "y1": 608, "x2": 1504, "y2": 612},
+      {"x1": 1504, "y1": 609, "x2": 1505, "y2": 614},
+      {"x1": 1505, "y1": 610, "x2": 1507, "y2": 614},
+      {"x1": 1508, "y1": 610, "x2": 1510, "y2": 614},
+      {"x1": 1507, "y1": 611, "x2": 1508, "y2": 614},
+      {"x1": 1503, "y1": 613, "x2": 1504, "y2": 614}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Baker",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1512, "y1": 609, "x2": 1516, "y2": 611},
+      {"x1": 1512, "y1": 611, "x2": 1515, "y2": 612}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Armorer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1495, "y1": 615, "x2": 1497, "y2": 621},
+      {"x1": 1497, "y1": 616, "x2": 1499, "y2": 621},
+      {"x1": 1501, "y1": 616, "x2": 1502, "y2": 624},
+      {"x1": 1499, "y1": 617, "x2": 1501, "y2": 622},
+      {"x1": 1495, "y1": 621, "x2": 1496, "y2": 622},
+      {"x1": 1498, "y1": 621, "x2": 1499, "y2": 622},
+      {"x1": 1500, "y1": 622, "x2": 1501, "y2": 623}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1513, "y1": 616, "x2": 1520, "y2": 623},
+      {"x1": 1520, "y1": 617, "x2": 1521, "y2": 618},
+      {"x1": 1520, "y1": 622, "x2": 1525, "y2": 628},
+      {"x1": 1517, "y1": 623, "x2": 1520, "y2": 627},
+      {"x1": 1526, "y1": 623, "x2": 1527, "y2": 629},
+      {"x1": 1525, "y1": 624, "x2": 1526, "y2": 628},
+      {"x1": 1518, "y1": 627, "x2": 1520, "y2": 628},
+      {"x1": 1518, "y1": 628, "x2": 1519, "y2": 629}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Provisioner",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1600, "y1": 535, "x2": 1604, "y2": 544},
+      {"x1": 1599, "y1": 536, "x2": 1600, "y2": 544},
+      {"x1": 1596, "y1": 537, "x2": 1597, "y2": 539},
+      {"x1": 1598, "y1": 537, "x2": 1599, "y2": 544},
+      {"x1": 1597, "y1": 538, "x2": 1598, "y2": 544},
+      {"x1": 1596, "y1": 540, "x2": 1597, "y2": 544}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Jeweler",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1605, "y1": 539, "x2": 1608, "y2": 541},
+      {"x1": 1604, "y1": 540, "x2": 1605, "y2": 542},
+      {"x1": 1605, "y1": 541, "x2": 1607, "y2": 542}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Inn",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1616, "y1": 546, "x2": 1621, "y2": 549},
+      {"x1": 1621, "y1": 547, "x2": 1624, "y2": 554},
+      {"x1": 1624, "y1": 548, "x2": 1626, "y2": 554},
+      {"x1": 1617, "y1": 549, "x2": 1621, "y2": 554},
+      {"x1": 1626, "y1": 549, "x2": 1628, "y2": 554},
+      {"x1": 1616, "y1": 550, "x2": 1617, "y2": 554},
+      {"x1": 1628, "y1": 551, "x2": 1629, "y2": 554}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Tailor",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1599, "y1": 550, "x2": 1602, "y2": 553},
+      {"x1": 1599, "y1": 553, "x2": 1601, "y2": 554}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Bank",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1607, "y1": 550, "x2": 1613, "y2": 557},
+      {"x1": 1607, "y1": 557, "x2": 1608, "y2": 558},
+      {"x1": 1609, "y1": 557, "x2": 1613, "y2": 558},
+      {"x1": 1612, "y1": 558, "x2": 1613, "y2": 559}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 5", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 5 Bank",
+    "Priority": 50,
+    "Area": [{"x1": 1219, "y1": 553, "x2": 1228, "y2": 557}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 5", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 5 Tinker",
+    "Priority": 50,
+    "Area": [{"x1": 1252, "y1": 580, "x2": 1256, "y2": 589}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Reg Volon", "Map": "Ilshenar"},
+    "Name": "Reg Volon Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1349, "y1": 1029, "x2": 1363, "y2": 1030},
+      {"x1": 1364, "y1": 1029, "x2": 1377, "y2": 1030},
+      {"x1": 1346, "y1": 1030, "x2": 1360, "y2": 1052},
+      {"x1": 1366, "y1": 1030, "x2": 1377, "y2": 1052},
+      {"x1": 1360, "y1": 1034, "x2": 1366, "y2": 1061},
+      {"x1": 1377, "y1": 1034, "x2": 1382, "y2": 1052},
+      {"x1": 1345, "y1": 1048, "x2": 1346, "y2": 1052},
+      {"x1": 1351, "y1": 1052, "x2": 1360, "y2": 1062},
+      {"x1": 1366, "y1": 1052, "x2": 1376, "y2": 1062},
+      {"x1": 1360, "y1": 1061, "x2": 1363, "y2": 1062},
+      {"x1": 1365, "y1": 1061, "x2": 1366, "y2": 1062}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Twin Oaks", "Map": "Ilshenar"},
+    "Name": "Twin Oaks Inn",
+    "Priority": 48,
+    "Area": [
+      {"x1": 1546, "y1": 1037, "x2": 1550, "y2": 1038},
+      {"x1": 1551, "y1": 1037, "x2": 1566, "y2": 1038},
+      {"x1": 1546, "y1": 1038, "x2": 1549, "y2": 1056},
+      {"x1": 1552, "y1": 1038, "x2": 1567, "y2": 1051},
+      {"x1": 1550, "y1": 1039, "x2": 1552, "y2": 1056},
+      {"x1": 1549, "y1": 1040, "x2": 1550, "y2": 1056},
+      {"x1": 1552, "y1": 1051, "x2": 1566, "y2": 1056}
+    ]
+  }
+]
