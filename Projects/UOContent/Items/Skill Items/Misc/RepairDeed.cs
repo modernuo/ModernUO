@@ -168,9 +168,10 @@ public partial class RepairDeed : Item
     public bool VerifyRegion(Mobile m)
     {
         var types = RepairSkillInfo.GetInfo(_skill).NearbyTypes;
+        var shop = ShopRegion.Find(m.Location, m.Map);
 
-        return (m.Region.IsPartOf<TownRegion>() && Faction.IsNearType(m, types, 6)) ||
-               ShopRegion.Find(m.Location, m.Map)?.HasMobileOfType(types) == true;
+        // OSI requires standing in the matching shop; the range rule covers vendors no shop region holds yet.
+        return shop?.HasMobileOfType(types) ?? m.Region.IsPartOf<TownRegion>() && Faction.IsNearType(m, types, 6);
     }
 
     private void Deserialize(IGenericReader reader, int version)

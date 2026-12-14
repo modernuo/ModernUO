@@ -89,12 +89,12 @@ public class RepairDeedRegionTests : IDisposable
     }
 
     [Fact]
-    public void InsideShop_SmithJustOutsideWall_Within6_Accepted()
+    public void InsideShop_SmithJustOutsideWall_Within6_Rejected()
     {
         Spawn(new Blacksmith(), 2232, 2215);
         PlacePlayer(2228, 2215);
 
-        Assert.True(_deed.VerifyRegion(_player));
+        Assert.False(_deed.VerifyRegion(_player));
     }
 
     [Fact]
