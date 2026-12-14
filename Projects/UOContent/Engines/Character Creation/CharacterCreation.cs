@@ -240,6 +240,9 @@ public static partial class CharacterCreation
         {
             if (newChar is PlayerMobile pm)
             {
+                // QuestSystem.CanOfferQuest gates the profession new player quests on this.
+                pm.Profession = args.Profession;
+
                 if (((Account)pm.Account).Young)
                 {
                     pm.Young = true;
