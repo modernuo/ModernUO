@@ -2949,7 +2949,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         {
             var beholder = state.Mobile;
 
-            if (beholder == this || !beholder.CanSee(this))
+            if (beholder == this || !Utility.InUpdateRange(m_Location, beholder.m_Location) || !beholder.CanSee(this))
             {
                 continue;
             }
@@ -7214,6 +7214,12 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         foreach (var state in m_Map.GetClientsInRange(m_Location))
         {
             var m = state.Mobile;
+
+            if (!Utility.InUpdateRange(m_Location, m.m_Location))
+            {
+                continue;
+            }
+
             if (!m.CanSee(this))
             {
                 OutgoingEntityPackets.CreateRemoveEntity(removeEntity, Serial);
@@ -7642,7 +7648,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         foreach (var state in m_Map.GetClientsInRange(m_Location))
         {
             var m = state.Mobile;
-            if (m.CanSee(this))
+            if (Utility.InUpdateRange(m_Location, m.m_Location) && m.CanSee(this))
             {
                 state.SendMobileIncoming(m, this);
 

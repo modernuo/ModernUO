@@ -144,6 +144,49 @@ public class UpdateRangeEdgeTests : IDisposable
         Assert.Equal(0, Removes(ns, creature));
     });
 
+    [Theory]
+    [InlineData(10, 1)]
+    [InlineData(20, 0)]
+    public void HueChange_SendsIncomingOnlyWithinUpdateRange(int dx, int expected) => Run((ns, _) =>
+    {
+        var creature = NewCreatureAt(dx);
+        ClearSent(ns);
+
+        creature.Hue = 0x21;
+        creature.ProcessDelta();
+
+        Assert.Equal(expected, Incoming(ns, creature));
+        Assert.Equal(expected, Removes(ns, creature));
+    });
+
+    [Theory]
+    [InlineData(10, 1)]
+    [InlineData(20, 0)]
+    public void HidingAndRevealing_SendsOnlyWithinUpdateRange(int dx, int expected) => Run((ns, _) =>
+    {
+        var creature = NewCreatureAt(dx);
+        ClearSent(ns);
+
+        creature.Hidden = true;
+        Assert.Equal(expected, Removes(ns, creature));
+
+        creature.Hidden = false;
+        Assert.Equal(expected, Incoming(ns, creature));
+    });
+
+    [Theory]
+    [InlineData(10, 1)]
+    [InlineData(20, 0)]
+    public void SendIncomingPacket_SendsOnlyWithinUpdateRange(int dx, int expected) => Run((ns, _) =>
+    {
+        var creature = NewCreatureAt(dx);
+        ClearSent(ns);
+
+        creature.SendIncomingPacket();
+
+        Assert.Equal(expected, Incoming(ns, creature));
+    });
+
     // The horse's removal goes out at once, so the rider's mount equip must be in the same flush or an
     // event-driven client draws a frame with the horse gone and the rider on foot.
     [Fact]
