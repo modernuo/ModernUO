@@ -165,8 +165,13 @@ public partial class RepairDeed : Item
         return true;
     }
 
-    public bool VerifyRegion(Mobile m) => m.Region.IsPartOf<TownRegion>() &&
-                                          Faction.IsNearType(m, RepairSkillInfo.GetInfo(_skill).NearbyTypes, 6);
+    public bool VerifyRegion(Mobile m)
+    {
+        var types = RepairSkillInfo.GetInfo(_skill).NearbyTypes;
+
+        return (m.Region.IsPartOf<TownRegion>() && Faction.IsNearType(m, types, 6)) ||
+               ShopRegion.Find(m.Location, m.Map)?.HasMobileOfType(types) == true;
+    }
 
     private void Deserialize(IGenericReader reader, int version)
     {
