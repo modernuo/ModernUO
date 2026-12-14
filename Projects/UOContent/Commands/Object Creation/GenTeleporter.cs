@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Server.Collections;
 using Server.Items;
 using Server.Json;
+using Server.Logging;
 using Server.Network;
 
 namespace Server.Commands
@@ -25,6 +26,8 @@ namespace Server.Commands
 
     public static class GenTeleporter
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(GenTeleporter));
+
         private const int SuccessHue = 72, WarningHue = 53, ErrorHue = 33;
         private static readonly string TeleporterJsonDataPath = Path.Combine(Core.BaseDirectory, "Data/teleporters.json");
 
@@ -105,7 +108,7 @@ namespace Server.Commands
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.ToString());
+                logger.Error(ex, "Failed to load teleporters from {Path}", TeleporterJsonDataPath);
                 m.SendMessage(ErrorHue, $"Failed to load/process data file '{TeleporterJsonDataPath}'");
                 return false;
             }

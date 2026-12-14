@@ -72,6 +72,12 @@ public partial class HolidayTreeDeed : Item
 
     public void Placement_OnTarget(Mobile from, object targeted, HolidayTreeType type)
     {
+        // The cursor outlives the deed: another holder may have placed it, or it may have been traded away.
+        if (Deleted || !IsChildOf(from.Backpack))
+        {
+            return;
+        }
+
         if (targeted is not IPoint3D p)
         {
             return;
@@ -104,6 +110,12 @@ public partial class HolidayTreeDeed : Item
 
     public override void OnDoubleClick(Mobile from)
     {
+        if (!IsChildOf(from.Backpack))
+        {
+            from.SendLocalizedMessage(1042001); // That must be in your pack for you to use it.
+            return;
+        }
+
         HolidayTreeChoiceGump.DisplayTo(from, this);
     }
 }
@@ -142,12 +154,12 @@ public class HolidayTreeChoiceGump : StaticGump<HolidayTreeChoiceGump>
 
     public override void OnResponse(NetState sender, in RelayInfo info)
     {
-        if (_deed.Deleted)
+        var from = sender.Mobile;
+
+        if (_deed.Deleted || !_deed.IsChildOf(from.Backpack))
         {
             return;
         }
-
-        var from = sender.Mobile;
 
         switch (info.ButtonID)
         {

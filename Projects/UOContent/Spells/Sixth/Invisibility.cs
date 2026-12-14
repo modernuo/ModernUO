@@ -57,7 +57,7 @@ namespace Server.Spells.Sixth
                 if (m is PlayerMobile pm)
                 {
                     pm.RemoveBuff(BuffIcon.HidingAndOrStealth);
-                    pm.AddBuff(new BuffInfo(BuffIcon.Invisibility, 1075825, duration)); // Invisibility/Invisible
+                    pm.AddBuff(BuffIcon.Invisibility, 1075825, duration); // Invisibility/Invisible
                 }
 
                 Timer.StartTimer(duration,

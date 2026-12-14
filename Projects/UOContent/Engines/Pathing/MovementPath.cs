@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Reflection;
 using Server.Items;
+using Server.Logging;
 using Server.PathAlgorithms;
 using Server.Spells;
 using Server.Targeting;
@@ -9,6 +12,10 @@ namespace Server;
 
 public sealed class MovementPath
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(MovementPath));
+
+    private static readonly HashSet<(Type, MethodBase)> _loggedFaults = [];
+
     public MovementPath(Mobile m, Point3D goal)
     {
         var start = m.Location;
@@ -39,7 +46,11 @@ public sealed class MovementPath
         }
         catch (Exception e)
         {
-            Console.WriteLine("Warning: {0}: Pathing error from {1} to {2}", e.GetType().Name, start, goal);
+            // A broken path search fails the same way for every mobile that tries it, so one stack per fault is enough.
+            if (_loggedFaults.Add((e.GetType(), e.TargetSite)))
+            {
+                logger.Warning(e, "Pathing error from {Start} to {Goal}", start, goal);
+            }
         }
     }
 

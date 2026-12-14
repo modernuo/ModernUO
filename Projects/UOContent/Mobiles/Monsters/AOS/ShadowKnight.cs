@@ -113,6 +113,12 @@ namespace Server.Mobiles
             }
         }
 
+        public override void OnAfterDelete()
+        {
+            _soundTimerToken.Cancel();
+            base.OnAfterDelete();
+        }
+
         public override void OnThink()
         {
             // TODO: Can the shadow knight teleport twice? What if it heals completely and enough time has passed?

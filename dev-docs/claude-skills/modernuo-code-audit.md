@@ -94,6 +94,7 @@ public override void OnAfterDelete()
 **Bad**: `var list = new List<Mobile>();` in frequently-called methods
 **Good**: `using var list = PooledRefList<Mobile>.Create();`
 **Why**: PooledRefList uses pooled arrays, zero GC pressure. It's a ref struct (stack-allocated).
+**Also**: Fixed-size buffers of references use an `[InlineArray(n)]` struct + `Span<T>` view (`stackalloc` only takes unmanaged types). A list built only to draw random elements from should be reservoir sampling instead (`Utility.Random(++found) == 0`); `<=` in a cumulative weighted pick is a bias bug (use `<`). → `dev-docs/code-standards.md` § Choosing a Scratch Buffer, § Picking Random Elements
 
 ### 9. Serialization Class Requirements
 **Check**: Classes with `[SerializationGenerator]` MUST be `partial`.
@@ -165,7 +166,7 @@ return type switch
 
 ### 17. Interpolation Anti-Patterns (handler-aware APIs)
 
-**Context**: Many ModernUO APIs accept `ref RawInterpolatedStringHandler` (`Mobile.SendMessage`/`Say`/`Emote`/etc., `Item.Public/Local/NonlocalOverheadMessage`/`SendLocalizedMessageTo`/`SendMessageTo`, `IPropertyList.Add`, `SpanWriter.WriteAscii`/`WriteLatin1`, gump `AddLabel`/`AddHtml`/`AddHtmlLocalized`, `Html.Center`/`Color`/`Right`). The handler overload renders the interpolation directly into a pooled buffer with **zero `string` allocation** — but only when the call-site argument is a `$"..."` literal directly in the parameter slot.
+**Context**: Many ModernUO APIs accept `ref RawInterpolatedStringHandler` (`Mobile.SendMessage`/`Say`/`Emote`/etc., `Item.Public/Local/NonlocalOverheadMessage`/`SendLocalizedMessageTo`/`SendMessageTo`, `IPropertyList.Add`, `SpanWriter.WriteAscii`/`WriteCp1252`, gump `AddLabel`/`AddHtml`/`AddHtmlLocalized`, `Html.Center`/`Color`/`Right`). The handler overload renders the interpolation directly into a pooled buffer with **zero `string` allocation** — but only when the call-site argument is a `$"..."` literal directly in the parameter slot.
 
 **Check**: Flag any of the following patterns when the call target is one of those handler-aware APIs. The handler overload is silently bypassed and a `string` is allocated per call.
 
@@ -236,8 +237,30 @@ previous version of the line. Narrative references context that does not exist t
 
 **See**: `dev-docs/code-standards.md` § Comments.
 
+### 22. Wild-Only Loot Reads IsWild Before base.OnDeath
+**Check**: In `BaseCreature` subclasses, flag a `Controlled`, `ControlMaster`, `Owners` or `IsWild`
+read that comes after `base.OnDeath(c)`, and flag wild-only drops gated on `!Controlled` alone.
+**Bad**: `base.OnDeath(c); if (!Controlled && ...) c.DropItem(...);`
+**Good**: `var wild = IsWild; base.OnDeath(c); if (wild && ...) c.DropItem(...);`
+**Why**: the delete that follows a creature's death clears `Controlled`, so a check after the base
+call is always true; and a released pet is uncontrolled but was owned, which only `Owners` shows.
+
+**See**: `dev-docs/content-patterns.md` § "Wild-Only Loot on Tamable Creatures".
+
+### 23. Async I/O Must Not Resume on the Loop
+**Check**: flag an `await` on a socket, `HttpClient`, stream, SMTP or `Task.Delay` call without
+`ConfigureAwait(false)` when the method can be entered from the game thread, game state read after
+such an await, and a `ValueTask`-returning loop passed to `Task.Run`.
+**Bad**: `await _http.PostAsJsonAsync(url, payload); logger.Debug("Sent for {Name}", entry.Sender?.Name);`
+**Good**: `var name = entry.Sender?.Name; await _http.PostAsJsonAsync(url, payload).ConfigureAwait(false);`
+**Why**: every completion queues a continuation on the loop's 128-per-frame budget, and a receive loop
+under load never yields the thread at all. `Timer.Pause` and other gameplay awaits are meant to resume
+on the loop and are not flagged.
+
+**See**: `dev-docs/threading-model.md` § "Async I/O Started From the Loop".
+
 ## Severity Levels
-- **ERROR**: Rules 3, 9, 10, 13, 19, 20 (will cause bugs, build failures, or client-side leaks)
+- **ERROR**: Rules 3, 9, 10, 13, 19, 20, 22 (will cause bugs, build failures, or client-side leaks)
 - **WARNING**: Rules 1 (Tier 3 LINQ), 2, 4, 5, 6, 7, 8, 12, 14, 15, 17, 21 (performance/convention issues; 21 is a PR-finalization sweep)
 - **INFO**: Rules 1 (Tier 2 LINQ on warm paths — note it but don't flag as violation), 16 (switch patterns — suggest but don't flag)
 - **ASK**: Rule 11 (need user input)

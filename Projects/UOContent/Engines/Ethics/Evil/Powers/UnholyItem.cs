@@ -54,7 +54,7 @@ public sealed class UnholyItem : Power
                 return;
             }
 
-            item.Hue = Ethic.Evil.Definition.PrimaryHue;
+            item.Hue = from.Ethic.Definition.PrimaryHue;
             item.SavedFlags |= 0x200;
 
             from.Mobile.FixedEffect(0x375A, 10, 20);

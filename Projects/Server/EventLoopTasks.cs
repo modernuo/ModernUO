@@ -40,7 +40,8 @@ public sealed class EventLoopContext : SynchronizationContext
         _mainThread = Thread.CurrentThread;
     }
 
-    public override SynchronizationContext CreateCopy() => new EventLoopContext();
+    // One loop: a copy's queues would never be drained.
+    public override SynchronizationContext CreateCopy() => this;
 
     /// <summary>
     /// True when no callbacks are waiting to run.
@@ -51,6 +52,8 @@ public sealed class EventLoopContext : SynchronizationContext
     /// it running instead.
     /// </remarks>
     public bool IsEmpty => _queue.IsEmpty && _priorityQueue.IsEmpty;
+
+    internal bool IsLoopThread => Thread.CurrentThread == _mainThread;
 
     public void Post(Action d, Priority priority = Priority.Normal)
     {

@@ -444,6 +444,7 @@ namespace Server.Mobiles
         {
             Delta(MobileDelta.Noto);
             InvalidateProperties();
+            LoyaltyTimer.Track(this);
         }
 
         // Follower bookkeeping brackets the assignment, so Master is hand-written.
@@ -670,9 +671,10 @@ namespace Server.Mobiles
 
         private bool ShouldSerializeEnergyDamage() => _energyDamage != 0;
 
+        // Null until first tamed: most creatures never are, so they carry no list.
         [Tidy]
         [SerializableField(41, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeOwners), nameof(OwnersDefaultValue))]
+        [SaveFlag(nameof(ShouldSerializeOwners))]
         private List<Mobile> _owners;
 
         private bool ShouldSerializeOwners()
@@ -681,7 +683,20 @@ namespace Server.Mobiles
             return _owners?.Count > 0;
         }
 
-        private List<Mobile> OwnersDefaultValue() => new();
+        public int OwnerCount => _owners?.Count ?? 0;
+
+        public bool IsPreviousOwner(Mobile m) => _owners?.Contains(m) == true;
+
+        public void AddOwner(Mobile m)
+        {
+            if (IsPreviousOwner(m))
+            {
+                return;
+            }
+
+            Owners ??= [];
+            AddToOwners(m);
+        }
 
         [SerializableField(42)]
         [SaveFlag(nameof(ShouldSerializeIsDeadPet))]
@@ -734,12 +749,14 @@ namespace Server.Mobiles
             return _friends?.Count > 0;
         }
 
-        [SerializableField(49)]
+        [SerializableField(49, fieldChanged: nameof(OnRemoveIfUntamedChange))]
         [SaveFlag(nameof(ShouldSerializeRemoveIfUntamed))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private bool _removeIfUntamed;
 
         private bool ShouldSerializeRemoveIfUntamed() => _removeIfUntamed;
+
+        private void OnRemoveIfUntamedChange(bool oldValue, bool newValue) => LoyaltyTimer.Track(this);
 
         [EncodedInt]
         [SerializableField(50)]
@@ -846,8 +863,6 @@ namespace Server.Mobiles
             _controlOrder = OrderType.None;
 
             _tamable = false;
-
-            Owners = new List<Mobile>();
 
             NextReacquireTime = Core.TickCount + (int)ReacquireDelay.TotalMilliseconds;
 
@@ -1402,17 +1417,20 @@ namespace Server.Mobiles
         [CommandProperty(AccessLevel.GameMaster)]
         public Spawner MySpawner => Spawner as Spawner;
 
+        /// <summary>
+        /// Never tamed: not controlled and no owner history, so a released pet is not wild. Gate wild-only
+        /// rewards on this, and in <see cref="OnDeath"/> read it before <c>base.OnDeath</c>, because the
+        /// delete that follows death clears <see cref="Controlled"/>.
+        /// </summary>
+        [CommandProperty(AccessLevel.GameMaster)]
+        public bool IsWild => !Controlled && OwnerCount == 0;
+
         [CommandProperty(AccessLevel.GameMaster)]
         public Mobile LastOwner
         {
             get
             {
-                if (Owners == null || Owners.Count == 0)
-                {
-                    return null;
-                }
-
-                return Owners[^1];
+                return _owners is { Count: > 0 } owners ? owners[^1] : null;
             }
         }
 
@@ -1635,6 +1653,99 @@ namespace Server.Mobiles
             {
                 _activeTriggers &= ~trigger;
             }
+        }
+
+        // Out-of-reach action rolls happen at most once per swing delay.
+        private long _nextOutOfReachActionTime = Core.TickCount;
+
+        /// <summary>
+        ///     Whether this creature's combat actions replace a spell cast (casters) rather than a weapon swing.
+        /// </summary>
+        public bool CombatActionsUseCastClock => AIObject is MageAI;
+
+        /// <summary>
+        ///     Picks one ready <see cref="MonsterAbilityTrigger.CombatAction" /> ability that can be used on
+        ///     <paramref name="target" /> and uses it. An ability is a candidate when it is off cooldown, its chance
+        ///     roll passes, and the target is valid for it. Returns true when an action was used.
+        /// </summary>
+        public bool TryUseCombatAction(Mobile target)
+        {
+            const MonsterAbilityTrigger trigger = MonsterAbilityTrigger.CombatAction;
+
+            if (target == null || (_activeTriggers & trigger) != 0)
+            {
+                return false;
+            }
+
+            var abilities = GetMonsterAbilities();
+
+            if (abilities == null)
+            {
+                return false;
+            }
+
+            MonsterAbility chosen = null;
+            var candidates = 0;
+
+            for (var i = 0; i < abilities.Length; i++)
+            {
+                var ability = abilities[i];
+                if (CanUseAbility(ability) && ability.CanTrigger(this, trigger) && ability.CanUseActionOn(this, target))
+                {
+                    // Uniform pick among candidates without collecting them
+                    if (Utility.Random(++candidates) == 0)
+                    {
+                        chosen = ability;
+                    }
+                }
+            }
+
+            if (chosen == null)
+            {
+                return false;
+            }
+
+            _activeTriggers |= trigger;
+            try
+            {
+                chosen.Trigger(trigger, this, target);
+            }
+            finally
+            {
+                _activeTriggers &= ~trigger;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Lets a melee creature use a combat action on a target its weapon cannot reach, on the same clock as its
+        ///     swings. In reach, <see cref="BaseWeapon.OnSwing" /> makes the choice instead.
+        /// </summary>
+        public bool TryUseCombatActionOutOfReach(Mobile target)
+        {
+            if (target == null || CombatActionsUseCastClock || Weapon is not BaseWeapon weapon)
+            {
+                return false;
+            }
+
+            var now = Core.TickCount;
+
+            if (now - NextCombatTime < 0 || now - _nextOutOfReachActionTime < 0 || InRange(target, weapon.MaxRange))
+            {
+                return false;
+            }
+
+            var delay = (long)weapon.GetDelay(this).TotalMilliseconds;
+            _nextOutOfReachActionTime = now + delay;
+
+            if (!TryUseCombatAction(target))
+            {
+                return false;
+            }
+
+            NextCombatTime = now + delay;
+            return true;
         }
 
         public virtual void TriggerAbilityMove(MonsterAbilityTrigger trigger, Mobile defender, Direction d)
@@ -2275,7 +2386,7 @@ namespace Server.Mobiles
             _coldDamage = content.ColdDamage ?? 0;
             _poisonDamage = content.PoisonDamage ?? 0;
             _energyDamage = content.EnergyDamage ?? 0;
-            _owners = content.Owners ?? OwnersDefaultValue();
+            _owners = content.Owners;
             _isDeadPet = content.IsDeadPet;
             _isBonded = content.IsBonded;
             _bondingBegin = content.BondingBegin ?? DateTime.MinValue;
@@ -2429,11 +2540,8 @@ namespace Server.Mobiles
 
             if (version >= 8)
             {
-                _owners = reader.ReadEntityList<Mobile>();
-            }
-            else
-            {
-                _owners = new List<Mobile>();
+                var owners = reader.ReadEntityList<Mobile>();
+                _owners = owners.Count > 0 ? owners : null;
             }
 
             if (version >= 10)
@@ -2553,6 +2661,8 @@ namespace Server.Mobiles
             }
 
             CheckStatTimers();
+
+            LoyaltyTimer.Track(this);
 
             ChangeAIType(_currentAI);
 
@@ -2769,6 +2879,8 @@ namespace Server.Mobiles
 
             UnsummonTimer.StopTimer(this);
             StaminaSystem.RemoveEntry(this as IHasSteps);
+            LoyaltyTimer.Untrack(this);
+            BaseAI.ReleaseReservation(this);
 
             base.OnAfterDelete();
         }
@@ -3110,6 +3222,11 @@ namespace Server.Mobiles
 
         public override void OnMovement(Mobile m, Point3D oldLocation)
         {
+            if (m == ControlMaster)
+            {
+                AIObject?.OnMasterMoved();
+            }
+
             if (ShouldAcquireOnApproach(m))
             {
                 ScheduleAcquireOnApproach();
@@ -4440,7 +4557,7 @@ namespace Server.Mobiles
 
         public virtual Allegiance GetEthicAllegiance(Mobile mob)
         {
-            if (mob == null || mob.Map != Faction.Facet || EthicAllegiance == null)
+            if (!Ethic.Enabled || mob == null || mob.Map != Faction.Facet || EthicAllegiance == null)
             {
                 return Allegiance.None;
             }
@@ -6034,6 +6151,10 @@ namespace Server.Mobiles
     {
         private static readonly TimeSpan InternalDelay = TimeSpan.FromMinutes(5.0);
 
+        // Every creature the hourly sweep can act on: controlled, flagged RemoveIfUntamed, or a wild
+        // house squatter still counting RemoveStep. A superset; the sweep prunes what no longer qualifies.
+        private static readonly HashSet<BaseCreature> _tracked = [];
+
         private DateTime m_NextHourlyCheck;
 
         public LoyaltyTimer() : base(InternalDelay, InternalDelay) =>
@@ -6044,6 +6165,16 @@ namespace Server.Mobiles
             new LoyaltyTimer().Start();
         }
 
+        public static void Track(BaseCreature c)
+        {
+            if (!c.Deleted && (c.Controlled || c.RemoveIfUntamed || c.RemoveStep > 0))
+            {
+                _tracked.Add(c);
+            }
+        }
+
+        public static void Untrack(BaseCreature c) => _tracked.Remove(c);
+
         protected override void OnTick()
         {
             if (Core.Now < m_NextHourlyCheck)
@@ -6053,14 +6184,39 @@ namespace Server.Mobiles
 
             m_NextHourlyCheck = Core.Now + TimeSpan.FromHours(1.0);
 
+            // Wild squatters register nothing themselves, so they are found through the houses.
+            var houses = BaseHouse.AllHouses;
+            for (var i = 0; i < houses.Count; i++)
+            {
+                var region = houses[i].Region;
+
+                if (region == null)
+                {
+                    continue;
+                }
+
+                using var mobiles = region.GetMobilesPooled();
+
+                for (var j = 0; j < mobiles.Count; j++)
+                {
+                    if (mobiles[j] is BaseCreature { Controlled: false, IsStabled: false } squatter)
+                    {
+                        _tracked.Add(squatter);
+                    }
+                }
+            }
+
             using var toRelease = PooledRefQueue<BaseCreature>.Create();
 
             using var toRemove = PooledRefQueue<Mobile>.Create();
 
-            foreach (var m in World.Mobiles.Values)
+            using var toUntrack = PooledRefQueue<BaseCreature>.Create();
+
+            foreach (var c in _tracked)
             {
-                if (m is not BaseCreature c)
+                if (c.Deleted)
                 {
+                    toUntrack.Enqueue(c);
                     continue;
                 }
 
@@ -6127,6 +6283,16 @@ namespace Server.Mobiles
                 {
                     c.RemoveStep = 0;
                 }
+
+                if (!c.Controlled && !c.RemoveIfUntamed && c.RemoveStep == 0 && !c.IsDeadPet)
+                {
+                    toUntrack.Enqueue(c);
+                }
+            }
+
+            while (toUntrack.Count > 0)
+            {
+                _tracked.Remove(toUntrack.Dequeue());
             }
 
             while (toRelease.Count > 0)

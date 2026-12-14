@@ -33,6 +33,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(NetState));
 
+    private const string NetworkErrorsLogPath = "Logs/network-errors.log";
+    private const string NetworkDisconnectsLogPath = "Logs/network-disconnects.log";
+
     private const int HuePickerCap = 512;
     private const int MenuCap = 512;
     private const int PacketPerSecondThreshold = 3000;
@@ -67,6 +70,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private IClientEncryption _encryption;
     private bool _flushQueued;
     private bool _disconnectQueued; // Queued for disconnect processing (after flush)
+    private bool _throttleQueued; // In _throttled or _throttledPending; one entry per connection
     private long[] _packetThrottles;
     private long[] _packetCounts;
     internal string _disconnectReason = string.Empty;
@@ -80,6 +84,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     internal ParserState _parserState = ParserState.AwaitingNextPacket;
     internal ProtocolState _protocolState = ProtocolState.AwaitingSeed;
     private bool _packetLogging;
+    private string _packetLogPath;
+
+    // Before the login packet the first byte may be ciphertext, so matching an info packet id proves nothing
+    private bool IsPostAuth =>
+        _protocolState is ProtocolState.LoginServer_AwaitingServerSelect
+            or ProtocolState.LoginServer_ServerSelectAck
+            or ProtocolState.GameServer_LoggedIn;
 
     // Whether ANY inbound bytes have arrived: what separates a slow client from a socket held open on
     // purpose. See BanSettings.ReportBadConnects.
@@ -118,6 +129,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     public static void Configure()
     {
         _packetLoggingPath = ServerConfiguration.GetSetting("netstate.packetLoggingPath", Path.Combine(Core.BaseDirectory, "Packets"));
+
+        // PendingSave counts: the serialization threads are already awake by then
+        FileLog.CanWrite = static () => World.WorldState is WorldState.Running or WorldState.WritingSave;
 
         // Initialize IORingGroup and buffer pools
         ConfigureNetwork();
@@ -433,11 +447,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LogInfo(string text)
-    {
-        logger.Information("Client: {NetState}: {Message}", this, text);
-    }
-
     public void AddMenu(IMenu menu)
     {
         Menus ??= [];
@@ -511,10 +520,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 #if THREADGUARD
             if (Thread.CurrentThread != Core.Thread)
             {
-                Utility.PushColor(ConsoleColor.Red);
-                Console.WriteLine("Attempting to get pipe buffer from wrong thread!");
-                Console.WriteLine(new StackTrace());
-                Utility.PopColor();
+                logger.Error("Attempting to get pipe buffer from wrong thread!\n{StackTrace}", new StackTrace());
 
                 buffer = Array.Empty<byte>();
                 return false;
@@ -754,44 +760,24 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     private void StartPacketLog()
     {
-        try
-        {
-            var logDir = Path.Combine(_packetLoggingPath, _toString);
-            PathUtility.EnsureDirectory(logDir);
-            var logPath = Path.Combine(logDir, "packets.log");
-            using var op = new StreamWriter(logPath, true);
-
-            op.WriteLine(">>>>>>>>>> Logging started {0:yyyy/MM/dd HH:mm::ss} <<<<<<<<<<", Core.Now);
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
+        _packetLogPath ??= Path.Combine(_packetLoggingPath, _toString, "packets.log");
+        FileLog.Write(_packetLogPath, ">>>>>>>>>> Logging started {Time:yyyy/MM/dd HH:mm:ss} <<<<<<<<<<", Core.Now);
     }
 
     private void LogPacket(ReadOnlySpan<byte> buffer, bool incoming)
     {
-        try
-        {
-            var logDir = Path.Combine(_packetLoggingPath, _toString);
-            PathUtility.EnsureDirectory(logDir);
-            var logPath = Path.Combine(logDir, "packets.log");
+        const string incomingStr = "Client -> Server";
+        const string outgoingStr = "Server -> Client";
 
-            const string incomingStr = "Client -> Server";
-            const string outgoingStr = "Server -> Client";
-
-            using var sw = new StreamWriter(logPath, true);
-            sw.WriteLine($"{Core.Now:HH:mm:ss.ffff}: {(incoming ? incomingStr : outgoingStr)} 0x{buffer[0]:X2} (Length: {buffer.Length})");
-            sw.FormatBuffer(buffer);
-            sw.WriteLine();
-            sw.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
+        FileLog.Write(
+            _packetLogPath,
+            "{Time:HH:mm:ss.ffff}: {Direction} 0x{PacketId:X2} (Length: {Length}){Dump}",
+            Core.Now,
+            incoming ? incomingStr : outgoingStr,
+            buffer[0],
+            buffer.Length,
+            new HexDump(buffer)
+        );
     }
 
     private void DecryptRecvBuffer(int bytesReceived)
@@ -833,8 +819,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 var packetId = packetReader.ReadByte();
                 var packetLength = length;
 
-                // These can arrive at any time and are only informational
-                if (_protocolState != ProtocolState.AwaitingSeed && IncomingPackets.IsInfoPacket(packetId))
+                // These can arrive at any time after auth and are only informational
+                if (IsPostAuth && IncomingPackets.IsInfoPacket(packetId))
                 {
                     _parserState = ParserState.ProcessingPacket;
                     _parserState = HandlePacket(packetReader, packetId, out packetLength);
@@ -926,17 +912,10 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
                         case ProtocolState.LoginServer_AwaitingLogin:
                             {
-                                // Check for unencrypted login packet
-                                if (packetId == 0x80)
+                                // An encrypted login starts with 0x80 for one seed in 256, so the first byte
+                                // proves plaintext only when encrypted clients are not accepted
+                                if (packetId == 0x80 && !EncryptionManager.AcceptsEncrypted)
                                 {
-                                    // Unencrypted - check if allowed
-                                    if (EncryptionManager.Enabled && !EncryptionManager.Mode.HasFlag(EncryptionMode.Unencrypted))
-                                    {
-                                        LogInfo("Unencrypted client rejected by encryption policy.");
-                                        HandleError(packetId, packetLength);
-                                        return;
-                                    }
-
                                     _parserState = ParserState.ProcessingPacket;
                                     _parserState = HandlePacket(packetReader, packetId, out packetLength);
                                     if (_parserState == ParserState.AwaitingNextPacket)
@@ -964,7 +943,11 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                 // Try to detect and decrypt encrypted login
                                 if (!this.DetectLoginEncryption(buffer[..62], out var loginEncryption))
                                 {
-                                    LogInfo("Encrypted client detection failed, disconnecting...");
+                                    LogInfo(
+                                        packetId == 0x80 && !EncryptionManager.Mode.HasFlag(EncryptionMode.Unencrypted)
+                                            ? "Unencrypted client rejected by encryption policy."
+                                            : "Encrypted client detection failed, disconnecting..."
+                                    );
                                     HandleError(packetId, packetLength);
                                     return;
                                 }
@@ -1023,37 +1006,48 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
                         case ProtocolState.GameServer_AwaitingGameServerLogin:
                             {
-                                // Some clients send 0x80 on game server connection
-                                if (packetId == 0x80 || length == 62)
+                                if (EncryptionManager.AcceptsEncrypted)
                                 {
-                                    goto case ProtocolState.LoginServer_AwaitingLogin;
-                                }
-
-                                // Check for unencrypted game login packet
-                                if (packetId == 0x91)
-                                {
-                                    // Unencrypted - check if allowed
-                                    if (EncryptionManager.Enabled && !EncryptionManager.Mode.HasFlag(EncryptionMode.Unencrypted))
+                                    // Neither the first byte nor a 62-byte read tells a 0x80 from an encrypted
+                                    // 0x91, which can start with either byte and arrive split. The auth id does:
+                                    // a 0x91 carries the seed, in the clear or once decrypted.
+                                    if (length < 5)
                                     {
-                                        LogInfo("Unencrypted game client rejected by encryption policy.");
+                                        _parserState = ParserState.AwaitingPartialPacket;
+                                        break;
+                                    }
+
+                                    // Pre-0xEF clients seed the login server like a game server, so their 0x80
+                                    // lands here
+                                    if (!this.IsGameLoginStart(buffer[..5]))
+                                    {
+                                        goto case ProtocolState.LoginServer_AwaitingLogin;
+                                    }
+                                }
+                                else
+                                {
+                                    // Some clients send 0x80 on game server connection
+                                    if (packetId == 0x80 || length == 62)
+                                    {
+                                        goto case ProtocolState.LoginServer_AwaitingLogin;
+                                    }
+
+                                    if (packetId == 0x91)
+                                    {
+                                        _parserState = ParserState.ProcessingPacket;
+                                        _parserState = HandlePacket(packetReader, packetId, out packetLength);
+                                        if (_parserState == ParserState.AwaitingNextPacket)
+                                        {
+                                            _protocolState = ProtocolState.GameServer_LoggedIn;
+                                        }
+                                        break;
+                                    }
+
+                                    if (!EncryptionManager.Enabled)
+                                    {
                                         HandleError(packetId, packetLength);
                                         return;
                                     }
-
-                                    _parserState = ParserState.ProcessingPacket;
-                                    _parserState = HandlePacket(packetReader, packetId, out packetLength);
-                                    if (_parserState == ParserState.AwaitingNextPacket)
-                                    {
-                                        _protocolState = ProtocolState.GameServer_LoggedIn;
-                                    }
-                                    break;
-                                }
-
-                                // First byte isn't 0x91 - might be encrypted
-                                if (!EncryptionManager.Enabled)
-                                {
-                                    HandleError(packetId, packetLength);
-                                    return;
                                 }
 
                                 // Need 65 bytes for game login packet to attempt decryption
@@ -1066,7 +1060,11 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                 // Try to detect and decrypt encrypted game login
                                 if (!this.DetectGameEncryption(buffer[..65], out var gameEncryption))
                                 {
-                                    LogInfo("Encrypted game client detection failed, disconnecting...");
+                                    LogInfo(
+                                        packetId == 0x91 && !EncryptionManager.Mode.HasFlag(EncryptionMode.Unencrypted)
+                                            ? "Unencrypted game client rejected by encryption policy."
+                                            : "Encrypted game client detection failed, disconnecting..."
+                                    );
                                     HandleError(packetId, packetLength);
                                     return;
                                 }
@@ -1108,13 +1106,18 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 }
                 else if (_parserState is ParserState.Throttled)
                 {
-                    if (!throttled)
+                    if (!_throttleQueued)
                     {
-                        _throttled.Enqueue(this);
-                    }
-                    else
-                    {
-                        _throttledPending.Enqueue(this);
+                        _throttleQueued = true;
+
+                        if (!throttled)
+                        {
+                            _throttled.Enqueue(this);
+                        }
+                        else
+                        {
+                            _throttledPending.Enqueue(this);
+                        }
                     }
 
                     break;
@@ -1139,9 +1142,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         }
         catch (Exception ex)
         {
-#if DEBUG
-            Console.WriteLine(ex);
-#endif
             TraceException(ex);
             Disconnect("Exception during HandleReceive");
         }
@@ -1308,46 +1308,10 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         Disconnect("Disconnecting due to inactivity.");
     }
 
-    public void Trace(ReadOnlySpan<byte> buffer)
-    {
-        // We don't have data, so nothing to trace
-        if (buffer.Length == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            using var sw = new StreamWriter("unhandled-packets.log", true);
-            sw.WriteLine("Client: {0}: Unhandled packet 0x{1:X2}", this, buffer[0]);
-            sw.FormatBuffer(buffer);
-            sw.WriteLine();
-            sw.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
-    }
-
     public static void TraceException(Exception ex)
     {
-        try
-        {
-            using var op = new StreamWriter("network-errors.log", true);
-            op.WriteLine("# {0}", Core.Now);
-
-            op.WriteLine(ex);
-
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch
-        {
-            // ignored
-        }
-
-        Console.WriteLine(ex);
+        logger.Error(ex, "Network error");
+        FileLog.Write(NetworkErrorsLogPath, "{Time:yyyy/MM/dd HH:mm:ss}: {Exception}", Core.Now, ex);
     }
 
     /// <summary>
@@ -1377,21 +1341,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        try
-        {
-            using var op = new StreamWriter("network-disconnects.log", true);
-            op.WriteLine($"# {Core.Now}");
-
-            op.WriteLine($"NetState: {ip}");
-            op.WriteLine(reason);
-
-            op.WriteLine();
-            op.WriteLine();
-        }
-        catch (Exception ex)
-        {
-            TraceException(ex);
-        }
+        FileLog.Write(NetworkDisconnectsLogPath, "{Time:yyyy/MM/dd HH:mm:ss}: {Address}: {Reason}", Core.Now, ip, reason);
     }
 
     private void DisposeInternal() => Dispose();

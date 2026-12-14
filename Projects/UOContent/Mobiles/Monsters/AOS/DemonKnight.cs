@@ -133,18 +133,20 @@ namespace Server.Mobiles
         public static Mobile FindRandomPlayer(BaseCreature creature)
         {
             var rights = GetLootingRights(creature.DamageEntries, creature.HitsMax);
+            Mobile picked = null;
+            var found = 0;
 
-            for (var i = rights.Count - 1; i >= 0; --i)
+            for (var i = 0; i < rights.Count; i++)
             {
                 var ds = rights[i];
 
-                if (!ds.m_HasRight)
+                if (ds.m_HasRight && Utility.Random(++found) == 0)
                 {
-                    rights.RemoveAt(i);
+                    picked = ds.m_Mobile;
                 }
             }
 
-            return rights.RandomElement()?.m_Mobile;
+            return picked;
         }
 
         public static void DistributeArtifact(BaseCreature creature)

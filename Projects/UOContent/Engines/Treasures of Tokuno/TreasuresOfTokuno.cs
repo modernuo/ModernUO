@@ -186,7 +186,7 @@ namespace Server.Misc
                 return;
             }
 
-            if (bc.Controlled || bc.Owners.Count > 0 || bc.Fame <= 0)
+            if (!bc.IsWild || bc.Fame <= 0)
             {
                 return;
             }

@@ -1,4 +1,6 @@
 using System;
+using Server.Engines.BuffIcons;
+using Server.Mobiles;
 
 namespace Server.Spells.Necromancy;
 
@@ -31,10 +33,14 @@ public class HorrificBeastSpell : TransformationSpell
 
         m.Delta(MobileDelta.WeaponDamage);
         m.CheckStatTimers();
+
+        // +20 HPR in RegenRates, +25% damage in BaseWeapon
+        (m as PlayerMobile)?.AddBuff(BuffIcon.HorrificBeast, 1060514, 1153763, $"{20}\t{25}");
     }
 
     public override void RemoveEffect(Mobile m)
     {
         m.Delta(MobileDelta.WeaponDamage);
+        (m as PlayerMobile)?.RemoveBuff(BuffIcon.HorrificBeast);
     }
 }

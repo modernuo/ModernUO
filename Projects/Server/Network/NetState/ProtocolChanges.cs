@@ -39,8 +39,8 @@ public enum ProtocolChanges
     EndlessJourney = 0x00008000,
 
     Version500a = NewSpellbook | DamagePacket /* | Unpack*/,
-    Version502b = Version500a | BuffIcon,
-    Version6000 = Version502b | NewHaven,
+    Version502 = Version500a | BuffIcon,
+    Version6000 = Version502 | NewHaven,
     Version6017 = Version6000 | ContainerGridLines,
     Version60142 = Version6017 | ExtendedSupportedFeatures,
     Version7000 = Version60142 | StygianAbyss,

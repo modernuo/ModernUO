@@ -8,14 +8,14 @@ public class BuffInfo
     private TimerExecutionToken _timerToken;
 
     public BuffInfo(
-        BuffIcon iconID, int titleCliloc, TimeSpan duration = default, TextDefinition args = null,
+        BuffIcon iconID, int titleCliloc, TimeSpan duration = default, string args = null,
         bool retainThroughDeath = false
     ) : this(iconID, titleCliloc, titleCliloc + 1, duration, args, retainThroughDeath)
     {
     }
 
     public BuffInfo(
-        BuffIcon iconID, int titleCliloc, int secondaryCliloc, TimeSpan duration = default, TextDefinition args = null,
+        BuffIcon iconID, int titleCliloc, int secondaryCliloc, TimeSpan duration = default, string args = null,
         bool retainThroughDeath = false
     )
     {
@@ -27,7 +27,7 @@ public class BuffInfo
         RetainThroughDeath = retainThroughDeath;
     }
 
-    public static bool Enabled { get; private set; }
+    public static bool Enabled { get; internal set; }
 
     public BuffIcon ID { get; }
 
@@ -41,11 +41,11 @@ public class BuffInfo
 
     public bool RetainThroughDeath { get; }
 
-    public TextDefinition Args { get; }
+    public string Args { get; }
 
     public static void Configure()
     {
-        Enabled = ServerConfiguration.GetOrUpdateSetting("buffIcons.enable", Core.ML);
+        Enabled = ServerConfiguration.GetOrUpdateSetting("buffIcons.enable", true);
     }
 
     public void StartTimer(PlayerMobile m)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using ModernUO.Serialization;
 using Server.Collections;
 using Server.Engines.CannedEvil;
@@ -237,27 +238,44 @@ public partial class Harrower : BaseCreature
 
     public void GivePowerScrolls()
     {
-        var toGive = new List<Mobile>();
         var rights = GetLootingRights(DamageEntries, HitsMax);
+        var recipientSlots = new StatScrollRecipients();
+        Span<Mobile> recipients = recipientSlots;
+        var found = 0;
 
         for (var i = rights.Count - 1; i >= 0; --i)
         {
             var ds = rights[i];
 
-            if (ds.m_HasRight)
+            if (!ds.m_HasRight)
             {
-                toGive.Add(ds.m_Mobile);
+                continue;
+            }
+
+            // Reservoir sampling (Algorithm R): a uniform subset of up to StatScrollCount recipients
+            var slot = found < StatScrollCount ? found : Utility.Random(found + 1);
+            found++;
+
+            if (slot < StatScrollCount)
+            {
+                recipients[slot] = ds.m_Mobile;
             }
         }
 
-        if (toGive.Count == 0)
+        if (found == 0)
         {
             return;
         }
 
-        toGive.Shuffle();
+        var count = Math.Min(found, StatScrollCount);
 
-        for (var i = 0; i < 16; ++i)
+        // Fewer recipients than scrolls: the extra scrolls go to a random subset
+        if (count < StatScrollCount)
+        {
+            recipients[..count].Shuffle();
+        }
+
+        for (var i = 0; i < StatScrollCount; ++i)
         {
             var level = Utility.RandomDouble() switch
             {
@@ -268,7 +286,7 @@ public partial class Harrower : BaseCreature
                 _      => 5
             };
 
-            var m = toGive[i % toGive.Count];
+            var m = recipients[i % count];
 
             m.SendLocalizedMessage(1049524); // You have received a scroll of power!
             m.AddToBackpack(new StatCapScroll(225 + level));
@@ -300,6 +318,14 @@ public partial class Harrower : BaseCreature
                 prot.AddToBackpack(new StatCapScroll(225 + level));
             }
         }
+    }
+
+    private const int StatScrollCount = 16;
+
+    [InlineArray(StatScrollCount)]
+    private struct StatScrollRecipients
+    {
+        private Mobile _element0;
     }
 
     public override bool OnBeforeDeath()

@@ -39,6 +39,12 @@ public ref struct GumpStringsBuilder
     {
         _finalizeLayout = finalizeLayout;
         _stringsBuffer = _staticStringsBuffer;
+
+        // A BuildStrings that threw skipped Dispose, leaving its slots behind.
+        if (finalizeLayout)
+        {
+            _hashes.Clear();
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

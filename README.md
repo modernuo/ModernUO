@@ -32,7 +32,7 @@ ModernUO [![Discord](https://img.shields.io/discord/751317910504603701?logo=disc
 
 #### Required Frameworks
 ##### All Operating Systems
-[![.NET](https://img.shields.io/badge/-10.0.0-5C2D91?logo=.NET&logoColor=white&labelColor=222222)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET](https://img.shields.io/badge/-11.0.0-5C2D91?logo=.NET&logoColor=white&labelColor=222222)](https://dotnet.microsoft.com/download/dotnet/11.0)
 
 ##### Windows
 [![VC++ Redistributable v14](https://img.shields.io/badge/-Redist%20v14-00599C?logo=cplusplus&logoColor=white&labelColor=222222)](https://aka.ms/vc14/vc_redist.x64.exe)
@@ -50,7 +50,7 @@ See [dev-docs/server-requirements.md](dev-docs/server-requirements.md) for more 
 
 #### Development
 [![git](https://img.shields.io/badge/-git-F05032?logo=git&logoColor=F05032&labelColor=222222)](https://git-scm.com/downloads)
-[![.NET](https://img.shields.io/badge/-%2010.0.100%20SDK-5C2D91?logo=.NET&logoColor=white&labelColor=222222)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET](https://img.shields.io/badge/-%2011.0.100%20SDK-5C2D91?logo=.NET&logoColor=white&labelColor=222222)](https://dotnet.microsoft.com/download/dotnet/11.0)
 
 #### Supported IDEs
 <p align="left">
@@ -80,7 +80,7 @@ Run `./publish.cmd` (Windows) or `./publish.sh` (Linux/macOS) with no arguments 
 ```shell
 ./publish.cmd [release|debug] [os] [arch]
 ```
-- `os` - [Supported operating systems](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md)
+- `os` - [Supported operating systems](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md)
   - `win` - [Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
   - `osx` - [macOS](https://learn.microsoft.com/en-us/dotnet/core/install/macos)
   - `linux` - [Linux](https://learn.microsoft.com/en-us/dotnet/core/install/linux)
@@ -98,7 +98,7 @@ dnf install -y dnf-plugins-core
 dnf config-manager --set-enabled crb
 dnf install -y epel-release
 # Prerequisites
-dnf install -y findutils libicu libdeflate libargon2 tzdata
+dnf install -y findutils libicu isa-l libargon2 tzdata
 ```
 
 ### Ubuntu, Debian, etc
@@ -106,14 +106,14 @@ dnf install -y findutils libicu libdeflate libargon2 tzdata
 apt-get update -y
 # The ICU runtime package carries the ABI version in its name (libicu74, libicu76, …) and has no
 # stable alias, so match it by pattern rather than pinning a release-specific name.
-apt-get install -y '^libicu[0-9]+$' libdeflate0 libargon2-1 tzdata
+apt-get install -y '^libicu[0-9]+$' libisal2 libargon2-1 tzdata
 ```
 
 Only the runtime libraries are needed — the `-dev`/`-devel` packages are not. Run
 `./build-tool --check-prereqs` to check the current machine and print the exact packages your
 release needs.
 
-`zstd` is not listed because ZstdNet bundles `libzstd` for every platform, and `liburing` is not
+`zstd` is not listed because it is built into .NET 11, and `liburing` is not
 listed because IORingGroup issues `io_uring` syscalls directly.
 
 If the shard's configured time zone is a legacy alias such as `US/Eastern`, Debian 12 and Ubuntu
@@ -122,7 +122,9 @@ for what each dependency is for and what breaks without it.
 
 ## OSX Requirements
 ```shell
-brew install icu4c libdeflate argon2
+brew install icu4c argon2
+# Intel Macs only; Apple Silicon uses the bundled copy
+brew install isa-l
 ```
 
 ## Running the Server

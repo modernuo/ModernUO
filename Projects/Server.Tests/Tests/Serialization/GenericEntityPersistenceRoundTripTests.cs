@@ -214,4 +214,52 @@ public class GenericEntityPersistenceRoundTripTests
         Assert.Throws<InvalidOperationException>(() => persistence.WriteSnapshot(pipeline.Directory));
         persistence.PostWorldSave();
     }
+
+    /// <summary>
+    /// A truncated save leaves an empty .bin beside an idx that still lists entities. Loading it
+    /// would create every entity empty and the next save would overwrite the real data.
+    /// </summary>
+    [Fact]
+    public void Deserialize_Throws_WhenBinIsEmptyButIndexListsEntities()
+    {
+        using var pipeline = new PersistencePipelineScope(
+            2,
+            installWorkers: true,
+            visibleAssembly: typeof(RoundTripEntity).Assembly,
+            directoryPrefix: "muo-truncatedbin"
+        );
+        var source = pipeline.Source;
+        var dir = pipeline.Directory;
+
+        var persistence = pipeline.Track(new RoundTripPersistence(2004));
+
+        for (var i = 1; i <= 10; i++)
+        {
+            var serial = (Serial)(uint)i;
+            persistence.EntitiesBySerial[serial] = new RoundTripEntity(serial) { Value = i, Name = $"entity-{i}" };
+        }
+
+        persistence.RegisterType(typeof(RoundTripEntity));
+
+        pipeline.WakeWorkers();
+
+        source.SetOwner(persistence);
+        source.PushSingle(persistence);
+        Assert.True(persistence.TrySnapshotEntries(out var slotCount));
+        source.PushSlotRanges(persistence, slotCount);
+
+        pipeline.FlushAndSleepWorkers();
+
+        persistence.WriteSnapshot(dir);
+        persistence.PostWorldSave();
+
+        var binPath = System.IO.Path.Combine(dir, "RoundTrip", "RoundTrip.bin");
+        Assert.True(System.IO.File.Exists(binPath));
+        System.IO.File.WriteAllBytes(binPath, []);
+
+        var loaded = pipeline.Track(new RoundTripPersistence(2005));
+        loaded.DeserializeIndexes(dir, null);
+
+        Assert.Throws<Exception>(() => loaded.Deserialize(dir, null));
+    }
 }

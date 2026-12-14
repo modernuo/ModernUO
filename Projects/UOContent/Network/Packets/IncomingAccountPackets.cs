@@ -81,6 +81,7 @@ public static class IncomingAccountPackets
         IncomingPackets.Register(0x83, &DeleteCharacter, 39, outgameOnly: true);
         IncomingPackets.Register(0x91, &GameLogin, 65, outgameOnly: true);
         IncomingPackets.Register(0xA0, &PlayServer, 3, outgameOnly: true);
+        IncomingPackets.Register(0xBB, &UltimaMessenger, 9);
         IncomingPackets.Register(0xBD, &ClientVersion);
         IncomingPackets.Register(0xE1, &ClientType);
         IncomingPackets.Register(0xEF, &LoginServerSeed, 21, outgameOnly: true);
@@ -95,7 +96,7 @@ public static class IncomingAccountPackets
         var unk2 = reader.ReadInt32();
         int unk3 = reader.ReadByte();
         */
-        var name = reader.ReadLatin1Safe(30);
+        var name = reader.ReadCp1252Safe(30);
 
         reader.Seek(2, SeekOrigin.Current);
         var flags = reader.ReadInt32();
@@ -153,7 +154,7 @@ public static class IncomingAccountPackets
         var info = state.CityInfo;
         var a = state.Account;
 
-        if (info == null || a == null || cityIndex >= info.Length)
+        if (info == null || a == null || info.Length == 0)
         {
             state.Disconnect("Invalid city selected during character creation.");
             return;
@@ -181,7 +182,8 @@ public static class IncomingAccountPackets
             female,
             hue,
             stats,
-            info[cityIndex],
+            // For a preset profession, clients up to 7.0.0.4 pick a random slot of 9, which can be past a shorter list.
+            cityIndex < info.Length ? info[cityIndex] : null,
             skills,
             shirtHue,
             pantsHue,
@@ -244,6 +246,9 @@ public static class IncomingAccountPackets
 
         ClientVerification.ClientVersionReceived(state, version);
     }
+
+    // Sent by UO:TD clients; unhandled, it disconnects them. Carries nothing the server uses.
+    public static void UltimaMessenger(NetState state, SpanReader reader) { }
 
     public static void PlayCharacter(NetState state, SpanReader reader)
     {
@@ -371,10 +376,13 @@ public static class IncomingAccountPackets
 
         // The id stands in for a password verify, so it has to be unguessable. Zero is reserved:
         // GameLogin reads state.AuthId == 0 as "no auth id was issued".
+        // A leading 0xEF is reserved too: the client sends the id back raw as the game connection's
+        // seed, and NetState reads a first byte of 0xEF as the 0xEF seed packet. It would swallow the
+        // seed plus the start of 0x91 and wait for bytes that never come until the idle limit drops it.
         do
         {
             authID = RandomNumberGenerator.GetInt32(int.MinValue, int.MaxValue);
-        } while (authID == 0 || _authIDWindow.ContainsKey(authID));
+        } while (authID == 0 || (authID >>> 24) == 0xEF || _authIDWindow.ContainsKey(authID));
 
         _authIDWindow[authID] = new AuthIDPersistence(version, account, address);
 
@@ -449,8 +457,8 @@ public static class IncomingAccountPackets
             return;
         }
 
-        var username = reader.ReadLatin1Safe(30);
-        var password = reader.ReadLatin1Safe(30);
+        var username = reader.ReadCp1252Safe(30);
+        var password = reader.ReadCp1252Safe(30);
 
         var authResult = ConsumeAuthId(authId, username, state.Address, out var ap);
 
@@ -557,8 +565,8 @@ public static class IncomingAccountPackets
 
         state.SentFirstPacket = true;
 
-        var username = reader.ReadLatin1Safe(30);
-        var password = reader.ReadLatin1Safe(30);
+        var username = reader.ReadCp1252Safe(30);
+        var password = reader.ReadCp1252Safe(30);
 
         var accountLoginEventArgs = new AccountLoginEventArgs(state, username, password);
 
@@ -594,6 +602,7 @@ public static class IncomingAccountPackets
             {
                 state.ServerInfo = serverListEventArgs.Servers.ToArray();
                 state.SendAccountLoginAck();
+                PingServer.AuthorizeLogin(state.Address);
             }
         }
         else

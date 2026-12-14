@@ -1,7 +1,12 @@
-﻿namespace Server.Mobiles;
+﻿using System;
+
+namespace Server.Mobiles;
 
 public class ColossalBlow : StunAttack
 {
+    public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(10.0);
+    public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(10.0);
+
     public override void Trigger(MonsterAbilityTrigger trigger, BaseCreature source, Mobile target)
     {
         target.Animate(21, 6, 1, true, false, 0);

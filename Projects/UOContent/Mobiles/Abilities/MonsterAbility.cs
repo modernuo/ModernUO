@@ -17,6 +17,13 @@ public abstract class MonsterAbility
     public virtual TimeSpan MaxTriggerCooldown => TimeSpan.Zero;
 
     /// <summary>
+    /// For <see cref="MonsterAbilityTrigger.CombatAction"/> abilities, which replace one of the creature's attacks:
+    /// whether <paramref name="target"/> is a valid target for this action right now.
+    /// Only the one target is checked, so implementations must not scan the map.
+    /// </summary>
+    public virtual bool CanUseActionOn(BaseCreature source, Mobile target) => false;
+
+    /// <summary>
     /// Returns true if ability is not on cooldown, and the chance to trigger succeeds.
     /// </summary>
     /// <returns>Boolean indicating the ability can trigger.</returns>

@@ -783,15 +783,15 @@ public partial class BaseEscortable : BaseCreature
 
         var possible = GetPossibleDestinations();
         string picked = null;
+        var found = 0;
 
-        while (picked == null)
+        // Reservoir pick over the valid destinations: null when none qualify
+        for (var i = 0; i < possible.Length; i++)
         {
-            picked = possible.RandomElement();
-            var test = EDI.Find(picked);
-
-            if (test?.Contains(Location) != false)
+            var name = possible[i];
+            if (EDI.Find(name)?.Contains(Location) == false && Utility.Random(++found) == 0)
             {
-                picked = null;
+                picked = name;
             }
         }
 

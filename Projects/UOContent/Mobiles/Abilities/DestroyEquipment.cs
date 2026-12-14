@@ -1,5 +1,4 @@
-﻿using Server.Collections;
-using Server.Engines.Insurance;
+﻿using Server.Engines.Insurance;
 using Server.Items;
 
 namespace Server.Mobiles;
@@ -14,7 +13,8 @@ public class DestroyEquipment : MonsterAbilitySingleTarget
 
     protected override void OnTarget(MonsterAbilityTrigger trigger, BaseCreature source, Mobile defender)
     {
-        using var queue = PooledRefQueue<Item>.Create();
+        Item toDestroy = null;
+        var found = 0;
 
         for (var i = 0; i < defender.Items.Count; i++)
         {
@@ -35,20 +35,19 @@ public class DestroyEquipment : MonsterAbilitySingleTarget
                 continue;
             }
 
-            if (item is IDurability { MaxHitPoints: > 0 })
+            if (item is IDurability { MaxHitPoints: > 0 } && Utility.Random(++found) == 0)
             {
-                queue.Enqueue(item);
+                toDestroy = item;
             }
         }
 
-        if (queue.Count == 0)
+        if (toDestroy == null)
         {
             return;
         }
 
         source.DoHarmful(defender);
 
-        var toDestroy = queue.PeekRandom();
         var name = toDestroy.Name?.Trim().DefaultIfNullOrEmpty(toDestroy.ItemData.Name);
 
         // TODO: Is there supposed to be a special effect?

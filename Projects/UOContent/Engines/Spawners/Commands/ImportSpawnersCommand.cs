@@ -228,6 +228,13 @@ public static class ImportSpawnersCommand
             return;
         }
 
+        // One file can stack same-type spawners on a location; the purge below must not delete its own.
+        var fileGuids = new HashSet<Guid>();
+        for (var i = 0; i < dtos.Count; i++)
+        {
+            fileGuids.Add(dtos[i].Guid);
+        }
+
         using var queue = PooledRefQueue<Item>.Create();
         for (var i = 0; i < dtos.Count; i++)
         {
@@ -256,10 +263,10 @@ public static class ImportSpawnersCommand
 
             var type = spawner.GetType();
 
-            // Delete all existing spawners of the same concrete type at this location.
+            // Delete existing spawners of the same concrete type at this location, except this file's own.
             foreach (var existing in map.GetItemsAt<BaseSpawner>(location))
             {
-                if (existing.GetType() == type && existing != spawner)
+                if (existing.GetType() == type && existing != spawner && !fileGuids.Contains(existing.Guid))
                 {
                     queue.Enqueue(existing);
                     allSpawners.Remove(existing.Guid);
@@ -293,18 +300,13 @@ public static class ImportSpawnersCommand
         }
     }
 
-    private static void TraceException(Exception ex, string message = "")
+    private static void TraceException(Exception ex, string message)
     {
         try
         {
             using var op = new StreamWriter("spawner-errors.log", true);
             op.WriteLine("# {0}", Core.Now);
-
-            if (!string.IsNullOrEmpty(message))
-            {
-                op.WriteLine(message);
-            }
-
+            op.WriteLine(message);
             op.WriteLine(ex);
 
             op.WriteLine();
@@ -315,9 +317,7 @@ public static class ImportSpawnersCommand
             // ignored
         }
 
-#if DEBUG
-        logger.Error(ex, message);
-#endif
+        logger.Error(ex, "{Message}", message);
     }
 
     private static void ImportPremiumSpawners(

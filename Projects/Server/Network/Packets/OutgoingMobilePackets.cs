@@ -17,11 +17,14 @@ using System;
 using System.Buffers;
 using System.IO;
 using System.Runtime.CompilerServices;
+using Server.Logging;
 
 namespace Server.Network;
 
 public static class OutgoingMobilePackets
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(OutgoingMobilePackets));
+
     public const int BondedStatusPacketLength = 11;
     public const int DeathAnimationPacketLength = 13;
     public const int MobileMovingPacketLength = 17;
@@ -309,7 +312,7 @@ public static class OutgoingMobilePackets
         writer.Write((byte)0x98); // Packet ID
         writer.Write((ushort)37);
         writer.Write(m.Serial);
-        writer.WriteLatin1(m.Name ?? "", 29);
+        writer.WriteCp1252(m.Name ?? "", 29);
         writer.Write((byte)0); // Null terminator
 
         ns.Send(writer.Span);
@@ -409,7 +412,7 @@ public static class OutgoingMobilePackets
                 }
             default:
                 {
-                    Console.WriteLine("Packets: Invalid Healthbar {0} in {1}", healthbar, nameof(CreateMobileHealthbar));
+                    logger.Warning("Invalid healthbar {Healthbar} for {Mobile}", healthbar, m);
                     CreateMobileHealthbar(buffer, m.Serial, Healthbar.Normal, 0);
                     break;
                 }
@@ -507,7 +510,7 @@ public static class OutgoingMobilePackets
         writer.Write((byte)0x11); // Packet ID
         writer.Seek(2, SeekOrigin.Current);
         writer.Write(beheld.Serial);
-        writer.WriteLatin1(name, 30);
+        writer.WriteCp1252(name, 30);
         writer.WriteAttribute(beheld.HitsMax, beheld.Hits, version == 0, true);
         writer.Write(canBeRenamed);
         writer.Write((byte)version);

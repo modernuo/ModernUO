@@ -16,11 +16,8 @@ public abstract partial class PromotionalToken : Item
     public override double DefaultWeight => 5.0;
 
     public abstract TextDefinition ItemName { get; }
-    public abstract TextDefinition ItemReceiveMessage { get; }
-    public abstract TextDefinition ItemGumpName { get; }
 
     public override int LabelNumber => 1070997; // A promotional token
-    public abstract Item CreateItemFor(Mobile from);
 
     public override void GetProperties(IPropertyList list)
     {
@@ -47,7 +44,7 @@ public abstract partial class PromotionalToken : Item
         }
         else
         {
-            PromotionalTokenGump.DisplayTo(from, this);
+            OnRedeem(from);
         }
     }
 
@@ -64,82 +61,114 @@ public abstract partial class PromotionalToken : Item
             m = mobile;
         }
 
-        m?.CloseGump<PromotionalTokenGump>();
+        if (m != null)
+        {
+            CloseRedeemGump(m);
+        }
     }
 
-    private class PromotionalTokenGump : DynamicGump
+    /// <summary>
+    /// Starts redeeming the token. Called on double-click while the token is in the backpack.
+    /// </summary>
+    protected abstract void OnRedeem(Mobile from);
+
+    /// <summary>
+    /// Closes the gump <see cref="OnRedeem"/> opened, once the token leaves the backpack.
+    /// </summary>
+    protected abstract void CloseRedeemGump(Mobile from);
+}
+
+/// <summary>
+/// A <see cref="PromotionalToken"/> that is redeemed for an item placed in the bank box.
+/// </summary>
+public interface IPromotionalItemToken
+{
+    TextDefinition ItemGumpName { get; }
+    TextDefinition ItemReceiveMessage { get; }
+    Item CreateItemFor(Mobile from);
+}
+
+public class PromotionalItemTokenGump : DynamicGump
+{
+    private readonly PromotionalToken _token;
+    private readonly IPromotionalItemToken _itemToken;
+
+    public override bool Singleton => true;
+
+    private PromotionalItemTokenGump(PromotionalToken token, IPromotionalItemToken itemToken) : base(10, 10)
     {
-        private readonly PromotionalToken _token;
+        _token = token;
+        _itemToken = itemToken;
+    }
 
-        public override bool Singleton => true;
-
-        private PromotionalTokenGump(PromotionalToken token) : base(10, 10) => _token = token;
-
-        public static void DisplayTo(Mobile from, PromotionalToken token)
+    public static void DisplayTo<T>(Mobile from, T token) where T : PromotionalToken, IPromotionalItemToken
+    {
+        if (from?.NetState == null || token?.Deleted != false)
         {
-            if (from?.NetState == null || token?.Deleted != false)
-            {
-                return;
-            }
-
-            from.SendGump(new PromotionalTokenGump(token));
+            return;
         }
 
-        protected override void BuildLayout(ref DynamicGumpBuilder builder)
+        from.SendGump(new PromotionalItemTokenGump(token, token));
+    }
+
+    protected override void BuildLayout(ref DynamicGumpBuilder builder)
+    {
+        builder.AddPage();
+
+        builder.AddBackground(0, 0, 240, 135, 0x2422);
+        // Click "OKAY" to redeem the following promotional item:
+        builder.AddHtmlLocalized(15, 15, 210, 75, 1070972, 0x0, true);
+        _itemToken.ItemGumpName.AddHtmlText(ref builder, 15, 60, 210, 75);
+
+        builder.AddButton(160, 95, 0xF7, 0xF8, 1); // Okay
+        builder.AddButton(90, 95, 0xF2, 0xF1, 0);  // Cancel
+    }
+
+    public override void OnResponse(NetState sender, in RelayInfo info)
+    {
+        if (info.ButtonID != 1)
         {
-            builder.AddPage();
-
-            builder.AddBackground(0, 0, 240, 135, 0x2422);
-            // Click "OKAY" to redeem the following promotional item:
-            builder.AddHtmlLocalized(15, 15, 210, 75, 1070972, 0x0, true);
-            _token.ItemGumpName.AddHtmlText(ref builder, 15, 60, 210, 75);
-
-            builder.AddButton(160, 95, 0xF7, 0xF8, 1); // Okay
-            builder.AddButton(90, 95, 0xF2, 0xF1, 0);  // Cancel
+            return;
         }
 
-        public override void OnResponse(NetState sender, in RelayInfo info)
+        var from = sender.Mobile;
+
+        if (!_token.IsChildOf(from.Backpack))
         {
-            if (info.ButtonID != 1)
-            {
-                return;
-            }
+            from.SendLocalizedMessage(1062334); // This item must be in your backpack to be used.
+        }
+        else
+        {
+            var i = _itemToken.CreateItemFor(from);
 
-            var from = sender.Mobile;
-
-            if (!_token.IsChildOf(from.Backpack))
+            if (i != null)
             {
-                from.SendLocalizedMessage(1062334); // This item must be in your backpack to be used.
-            }
-            else
-            {
-                var i = _token.CreateItemFor(from);
-
-                if (i != null)
-                {
-                    from.BankBox.AddItem(i);
-                    _token.ItemReceiveMessage.SendMessageTo(from);
-                    _token.Delete();
-                }
+                from.BankBox.AddItem(i);
+                _itemToken.ItemReceiveMessage.SendMessageTo(from);
+                _token.Delete();
             }
         }
     }
 }
 
 [SerializationGenerator(0, false)]
-public partial class SoulstoneFragmentToken : PromotionalToken
+public partial class SoulstoneFragmentToken : PromotionalToken, IPromotionalItemToken
 {
     [Constructible]
     public SoulstoneFragmentToken()
     {
     }
 
-    public override TextDefinition ItemGumpName { get; } = 1070999; // <center>Soulstone Fragment</center>
-    public override TextDefinition ItemName { get; } = 1071000;     // soulstone fragment
+    public TextDefinition ItemGumpName { get; } = 1070999;      // <center>Soulstone Fragment</center>
+    public override TextDefinition ItemName { get; } = 1071000; // soulstone fragment
 
     // A soulstone fragment has been created in your bank box.
-    public override TextDefinition ItemReceiveMessage { get; } = 1070976;
+    public TextDefinition ItemReceiveMessage { get; } = 1070976;
 
-    public override Item CreateItemFor(Mobile from) =>
+    public Item CreateItemFor(Mobile from) =>
         from?.Account != null ? new SoulstoneFragment(from.Account.ToString()) : null;
+
+    protected override void OnRedeem(Mobile from) => PromotionalItemTokenGump.DisplayTo(from, this);
+
+    protected override void CloseRedeemGump(Mobile from) => from.CloseGump<PromotionalItemTokenGump>();
 }

@@ -102,10 +102,11 @@ namespace Server.Spells.Fifth
                             Caster.AddResistanceMod(mods[i]);
                         }
 
-                        var buffFormat = $"{physiMod}\t+{otherMod}\t+{otherMod}\t+{otherMod}\t+{otherMod}";
-
                         (Caster as PlayerMobile)?.AddBuff(
-                            new BuffInfo(BuffIcon.MagicReflection, 1075817, args: buffFormat, retainThroughDeath: true)
+                            BuffIcon.MagicReflection,
+                            1075817,
+                            $"{physiMod}\t+{otherMod}\t+{otherMod}\t+{otherMod}\t+{otherMod}",
+                            retainThroughDeath: true
                         );
                     }
                 }

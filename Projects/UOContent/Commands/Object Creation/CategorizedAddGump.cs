@@ -1,5 +1,6 @@
 using System;
 using Server.Commands;
+using Server.Logging;
 using Server.Network;
 
 using static Server.Gumps.PropsConfig;
@@ -8,6 +9,8 @@ namespace Server.Gumps
 {
     public class CategorizedAddGump : Gump
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(CategorizedAddGump));
+
         private const int EntryHeight = PropsConfig.EntryHeight + 4;
 
         private const int SetOffsetY = PropsConfig.SetOffsetY + (EntryHeight - 20) / 2 / 2;
@@ -90,7 +93,7 @@ namespace Server.Gumps
                     var itemID = obj.ItemID ?? 0;
                     if (itemID == 0)
                     {
-                        Console.WriteLine("Type {0} does not have a valid item id or shrink table entry.", obj.Type);
+                        logger.Warning("Type {Type} does not have a valid item id or shrink table entry.", obj.Type);
                     }
 
                     var bounds = ItemBounds.Bounds[itemID];

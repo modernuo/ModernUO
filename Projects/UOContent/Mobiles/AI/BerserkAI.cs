@@ -55,7 +55,7 @@ public class BerserkAI : BaseAI
             Mobile.Direction = Mobile.GetDirectionTo(combatant);
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(combatant))
         {
             this.DebugSayFormatted($"I used my abilities on {combatant.Name}!");
         }

@@ -1,3 +1,4 @@
+using System;
 using ModernUO.Serialization;
 using Server.Items;
 
@@ -60,7 +61,7 @@ namespace Server.Mobiles
         public override bool GivesMLMinorArtifact => true;
         public override bool AlwaysMurderer => true;
 
-        private static MonsterAbility[] _abilities = { MonsterAbilities.ChaosBreath };
+        private static MonsterAbility[] _abilities = [new RedDeathBreath()];
         public override MonsterAbility[] GetMonsterAbilities() => _abilities;
 
         public override void GenerateLoot()
@@ -75,6 +76,12 @@ namespace Server.Mobiles
             base.OnDeath(c);
 
             c.DropItem(new ResolvesBridle());
+        }
+
+        private class RedDeathBreath : ChaosBreath
+        {
+            public override TimeSpan MinTriggerCooldown => TimeSpan.FromSeconds(5.0);
+            public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(7.5);
         }
     }
 }

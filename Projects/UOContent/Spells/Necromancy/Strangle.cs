@@ -96,9 +96,8 @@ public class StrangleSpell : NecromancerSpell, ITargetingSpell<Mobile>
 
             const int minDamage = 4;
             var maxDamage = ((int)power + 1) * 3;
-            var args = $"{minDamage}\t{maxDamage}";
 
-            (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Strangle, 1075794, 1075795, duration, args));
+            (m as PlayerMobile)?.AddBuff(BuffIcon.Strangle, 1075794, 1075795, $"{minDamage}\t{maxDamage}", duration);
         }
     }
 

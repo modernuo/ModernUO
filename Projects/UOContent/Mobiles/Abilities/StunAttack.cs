@@ -9,6 +9,9 @@ public abstract class StunAttack : MonsterAbility
     // Prevents infinite loop
     private static readonly HashSet<BaseCreature> _stunning = [];
 
+    // One recovery per target, so an earlier stun cannot unfreeze a target that a later stun still holds.
+    private static readonly Dictionary<Mobile, TimerExecutionToken> _recoveries = [];
+
     public override MonsterAbilityTrigger AbilityTrigger => MonsterAbilityTrigger.GiveMeleeDamage;
     public override MonsterAbilityType AbilityType => MonsterAbilityType.Stun;
     public override double ChanceToTrigger => 0.3;
@@ -28,11 +31,23 @@ public abstract class StunAttack : MonsterAbility
 
         if (target.Alive)
         {
+            if (_recoveries.Remove(target, out var previous))
+            {
+                previous.Cancel();
+            }
+
             target.Frozen = true;
-            Timer.DelayCall(StunDuration, Recover, target);
+            Timer.StartTimer(StunDuration, () => EndStun(target), out var token);
+            _recoveries[target] = token;
         }
 
         base.Trigger(trigger, source, target);
+    }
+
+    private void EndStun(Mobile defender)
+    {
+        _recoveries.Remove(defender);
+        Recover(defender);
     }
 
     protected virtual void Recover(Mobile defender)

@@ -11,7 +11,7 @@ public static class BuffIconPackets
         BuffIcon iconID,
         int titleCliloc,
         int secondaryCliloc,
-        TextDefinition args,
+        string args,
         long seconds
     )
     {
@@ -21,7 +21,7 @@ public static class BuffIconPackets
         }
 
         var hasArgs = args != null;
-        var length = hasArgs ? args.ToString()!.Length * 2 + 52 : 46;
+        var length = hasArgs ? args.Length * 2 + 52 : 46;
         var writer = new SpanWriter(stackalloc byte[length]);
         writer.Write((byte)0xDF); // Packet ID
         writer.Write((ushort)length);

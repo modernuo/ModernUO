@@ -54,7 +54,7 @@ public sealed class HolyItem : Power
                 return;
             }
 
-            item.Hue = Ethic.Hero.Definition.PrimaryHue;
+            item.Hue = from.Ethic.Definition.PrimaryHue;
             item.SavedFlags |= 0x100;
 
             from.Mobile.FixedEffect(0x375A, 10, 20);

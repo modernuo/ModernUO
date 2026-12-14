@@ -16,6 +16,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using Server.Logging;
 
 namespace Server.Network;
 
@@ -34,6 +35,8 @@ public class EquipInfoAttribute
 
 public static class OutgoingEquipmentPackets
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(OutgoingEquipmentPackets));
+
     public static void SendDisplayEquipmentInfo(
         this NetState ns,
         Serial serial, int number, string crafterName, bool unidentified, List<EquipInfoAttribute> attrs
@@ -63,7 +66,7 @@ public static class OutgoingEquipmentPackets
             writer.Write(-3); // crafted by
 
             writer.Write((ushort)crafterName.Length);
-            writer.WriteLatin1(crafterName);
+            writer.WriteCp1252(crafterName);
         }
 
         if (unidentified)
@@ -106,7 +109,7 @@ public static class OutgoingEquipmentPackets
         }
         else
         {
-            Console.WriteLine("Warning: EquipUpdate on item with !(parent is Mobile)");
+            logger.Warning("EquipUpdate on {Item} whose parent is not a mobile", item);
             parentSerial = Serial.Zero;
         }
 

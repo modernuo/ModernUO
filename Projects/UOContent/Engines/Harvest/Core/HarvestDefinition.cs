@@ -152,7 +152,7 @@ namespace Server.Engines.Harvest
 
             for (var i = 0; i < Veins.Length; ++i)
             {
-                if (randomValue <= Veins[i].VeinChance)
+                if (randomValue < Veins[i].VeinChance)
                 {
                     return Veins[i];
                 }

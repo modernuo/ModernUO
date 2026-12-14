@@ -712,11 +712,15 @@ public class MageAI : BaseAI
             return true;
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, c))
+        var canCast = Mobile.Spell == null && Core.TickCount - _nextCastTime >= 0;
+
+        // A combat action (breath, etc.) takes the place of a spell; curing poison comes first
+        if (canCast && !Mobile.Poisoned && Mobile.TryUseCombatAction(c))
         {
             DebugSay("I used my abilities!");
+            _nextCastTime = Core.TickCount + (int)GetDelay(null).TotalMilliseconds;
         }
-        else if (Mobile.Spell == null && Core.TickCount - _nextCastTime >= 0)
+        else if (canCast)
         {
             if (Mobile.Controlled && c == Mobile)
             {

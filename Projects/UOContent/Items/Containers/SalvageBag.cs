@@ -3,12 +3,15 @@ using ModernUO.Serialization;
 using Server.Collections;
 using Server.ContextMenus;
 using Server.Engines.Craft;
+using Server.Logging;
 
 namespace Server.Items;
 
 [SerializationGenerator(0)]
 public partial class SalvageBag : Bag
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(SalvageBag));
+
     private bool m_Failure;
 
     [Constructible]
@@ -131,7 +134,7 @@ public partial class SalvageBag : Bag
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.ToString());
+            logger.Error(ex, "Salvaging {Item} failed", item);
         }
 
         return false;

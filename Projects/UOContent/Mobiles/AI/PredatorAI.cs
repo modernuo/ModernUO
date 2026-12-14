@@ -54,7 +54,7 @@ public class PredatorAI : BaseAI
             this.DebugSayFormatted($"I should be closer to {combatant.Name}");
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(combatant))
         {
             this.DebugSayFormatted($"I used my abilities on {combatant.Name}!");
         }

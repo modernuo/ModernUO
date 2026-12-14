@@ -74,7 +74,7 @@ public class PlayerMurderSystem : GenericPersistence
         if (!World.Loading)
         {
             logger.Error(
-                $"Attempted to call MigrateContext outside of world loading.{Environment.NewLine}{{StackTrace}}",
+                "Attempted to call MigrateContext outside of world loading.\n{StackTrace}",
                 new StackTrace()
             );
             return;

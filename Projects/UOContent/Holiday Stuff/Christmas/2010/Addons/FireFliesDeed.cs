@@ -202,7 +202,7 @@ public partial class FirefliesDeed : Item
                 return;
             }
 
-            foreach (var fireflies in Map.Malas.GetItemsAt<Fireflies>(p3d))
+            foreach (var fireflies in map.GetItemsAt<Fireflies>(p3d))
             {
                 if (fireflies.Z == p3d.Z)
                 {

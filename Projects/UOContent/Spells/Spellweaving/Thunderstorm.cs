@@ -75,7 +75,10 @@ namespace Server.Spells.Spellweaving
                     _table[m] = timerToken;
 
                     (m as PlayerMobile)?.AddBuff(
-                        new BuffInfo(BuffIcon.Thunderstorm, 1075800, duration, GetCastRecoveryMalus(m))
+                        BuffIcon.Thunderstorm,
+                        1075800,
+                        $"{GetCastRecoveryMalus(m)}",
+                        duration
                     );
                 }
             }

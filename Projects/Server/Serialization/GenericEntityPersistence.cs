@@ -17,7 +17,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -233,8 +232,8 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
         var lengths = worker.Lengths;
         var lengthIndex = segment.LengthsStart;
 
-        var heapPos = (int)segment.HeapStart;
-        var spanStart = heapPos;
+        var heapStart = (int)segment.HeapStart;
+        var heapPos = heapStart;
 
         if (segment.SlotOffset >= 0)
         {
@@ -253,16 +252,10 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
                 var length = lengths[lengthIndex++];
 
-                if (entity is Item { SkipSerialization: true } or Mobile { SkipSerialization: true })
+                // Decided while frozen and never serialized. Re-reading SkipSerialization here would see
+                // parent moves made after the unfreeze, disagreeing with the parents' frozen child lists.
+                if (length == SerializationThreadWorker.SkippedRecord)
                 {
-                    // The bytes exist in the heap but are not part of the save: split the span.
-                    if (heapPos > spanStart)
-                    {
-                        binFs.Write(worker.GetHeap(spanStart, heapPos - spanStart));
-                    }
-
-                    heapPos += length;
-                    spanStart = heapPos;
                     continue;
                 }
 
@@ -286,15 +279,8 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 var entity = (T)bufferEntities[segment.EntitiesStart + i];
                 var length = lengths[lengthIndex++];
 
-                if (entity is Item { SkipSerialization: true } or Mobile { SkipSerialization: true })
+                if (length == SerializationThreadWorker.SkippedRecord)
                 {
-                    if (heapPos > spanStart)
-                    {
-                        binFs.Write(worker.GetHeap(spanStart, heapPos - spanStart));
-                    }
-
-                    heapPos += length;
-                    spanStart = heapPos;
                     continue;
                 }
 
@@ -310,9 +296,10 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
             }
         }
 
-        if (heapPos > spanStart)
+        // Skipped records occupy no heap, so the segment's bytes are one contiguous span.
+        if (heapPos > heapStart)
         {
-            binFs.Write(worker.GetHeap(spanStart, heapPos - spanStart));
+            binFs.Write(worker.GetHeap(heapStart, heapPos - heapStart));
         }
 
         return binPosition;
@@ -382,7 +369,16 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
             // Occupied slots are exactly the non-null values: Dictionary clears reference
             // values on remove, and never-used capacity is zero-initialized.
             var entity = entry.Value;
-            if (entity != null)
+            if (entity == null)
+            {
+                continue;
+            }
+
+            if (SerializationThreadWorker.SkipsSerialization(entity))
+            {
+                lengths.Add(SerializationThreadWorker.SkippedRecord);
+            }
+            else
             {
                 var start = writer.Position;
                 entity.Serialize(writer);
@@ -438,12 +434,8 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
         Type[] ctorArguments = [typeof(Serial)];
 
-        using var mmf = MemoryMappedFile.CreateFromFile(typesPath, FileMode.Open);
-        using var accessor = mmf.CreateViewStream();
-
-        byte* ptr = null;
-        accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref ptr);
-        var dataReader = new UnmanagedDataReader(ptr, accessor.Length);
+        using var data = new ReadOnlyFileData(typesPath);
+        var dataReader = new UnmanagedDataReader(data.Pointer, data.Length);
 
         var count = dataReader.ReadInt();
         var types = new Dictionary<ulong, ConstructorInfo>(count);
@@ -464,7 +456,6 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
             types.Add((ulong)i, ctor);
         }
 
-        accessor.SafeMemoryMappedViewHandle.ReleasePointer();
         return types;
     }
 
@@ -496,9 +487,10 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 break;
             }
 
+            // Every idx starts with its version, so an empty one is a truncated save.
             if (fi.Length == 0)
             {
-                continue;
+                throw new Exception($"{path} is empty; the save is truncated.");
             }
 
             InternalDeserializeIndexes(path, typesDb, _entities[index] = []);
@@ -510,12 +502,8 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
         string filePath, Dictionary<ulong, string> typesDb, List<EntitySpan<T>> entities
     )
     {
-        using var mmf = MemoryMappedFile.CreateFromFile(filePath, FileMode.Open);
-        using var accessor = mmf.CreateViewStream();
-
-        byte* ptr = null;
-        accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref ptr);
-        var dataReader = new UnmanagedDataReader(ptr, accessor.Length);
+        using var data = new ReadOnlyFileData(filePath);
+        var dataReader = new UnmanagedDataReader(data.Pointer, data.Length);
 
         var version = dataReader.ReadInt();
 
@@ -542,7 +530,6 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
             if (typesDb == null && ctors.Count == 0)
             {
-                accessor.SafeMemoryMappedViewHandle.ReleasePointer();
                 return;
             }
 
@@ -608,8 +595,6 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 }
             }
         }
-
-        accessor.SafeMemoryMappedViewHandle.ReleasePointer();
 
         if (EntitiesBySerial.Count > 0)
         {
@@ -679,6 +664,11 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
         {
             InternalDeserialize(dataPath, 0, typesDb);
         }
+        else if (HasSerializedEntities(0))
+        {
+            // Loading on would leave every indexed entity empty, and the next save would overwrite the real data.
+            throw new Exception($"{dataPath} is empty but its index lists serialized entities; the save is truncated.");
+        }
 
         _entities.Clear();
         _entities.TrimExcess();
@@ -703,12 +693,8 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
     private unsafe void InternalDeserialize(string filePath, int index, Dictionary<ulong, string> typesDb)
     {
-        using var mmf = MemoryMappedFile.CreateFromFile(filePath, FileMode.Open);
-        using var accessor = mmf.CreateViewStream();
-
-        byte* ptr = null;
-        accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref ptr);
-        var dataReader = new UnmanagedDataReader(ptr, accessor.Length, typesDb)
+        using var data = new ReadOnlyFileData(filePath);
+        var dataReader = new UnmanagedDataReader(data.Pointer, data.Length, typesDb)
         {
             AnchoredTimeShift = _anchoredTimeShift,
             AnchoredTimeOrigin = World.LoadedSaveStartTime
@@ -777,8 +763,24 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                 _toDelete.Add(t);
             }
         }
+    }
 
-        accessor.SafeMemoryMappedViewHandle.ReleasePointer();
+    private bool HasSerializedEntities(int index)
+    {
+        if (_entities == null || !_entities.TryGetValue(index, out var entries))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < entries.Count; i++)
+        {
+            if (entries[i].Length > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void TryDeserializeMultithread(string savePath, Dictionary<ulong, string> typesDb)
@@ -895,7 +897,7 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                         if (entityEntry == entity)
                         {
                             logger.Error(
-                                $"Attempted to add '{{Entity}}' ({{Serial}}) but it already exists in the collection.{Environment.NewLine}{{StackTrace}}",
+                                "Attempted to add '{Entity}' ({Serial}) but it already exists in the collection.\n{StackTrace}",
                                 entity.GetType().FullName,
                                 entity.Serial,
                                 new StackTrace()
@@ -904,7 +906,7 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
                         else
                         {
                             logger.Error(
-                                $"Attempted to add '{{Entity}}' ({{Serial}}) but found '{{ExistingEntity}}' ({{ExistingSerial}}).{Environment.NewLine}{{StackTrace}}",
+                                "Attempted to add '{Entity}' ({Serial}) but found '{ExistingEntity}' ({ExistingSerial}).\n{StackTrace}",
                                 entity.GetType().FullName,
                                 entity.Serial,
                                 entityEntry.GetType().FullName,
@@ -975,16 +977,21 @@ public class GenericEntityPersistence<T> : GenericPersistence, IGenericEntityPer
 
     private static void AppendSafetyLog(string action, ISerializable entity)
     {
-        var message =
-            $"Warning: Attempted to {{Action}} {{Entity}} during world save.{Environment.NewLine}This action could cause inconsistent state.{Environment.NewLine}It is strongly advised that the offending scripts be corrected.";
+        var stackTrace = new StackTrace(2);
 
-        logger.Information(message, action, entity);
+        logger.Warning(
+            "Attempted to {Action} {Entity} during world save. This could cause inconsistent state; correct the offending script.\n{StackTrace}",
+            action,
+            entity,
+            stackTrace
+        );
 
+        // The console log is not durable, and this runs inside the save freeze where FileLog would wait
         try
         {
             using var op = new StreamWriter("world-save-errors.log", true);
-            op.WriteLine($"{DateTime.UtcNow}\t{message}");
-            op.WriteLine(new StackTrace(2).ToString());
+            op.WriteLine($"{DateTime.UtcNow}\tAttempted to {action} {entity} during world save.");
+            op.WriteLine(stackTrace.ToString());
             op.WriteLine();
         }
         catch

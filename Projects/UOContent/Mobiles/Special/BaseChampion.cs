@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using ModernUO.Serialization;
 using Server.Engines.CannedEvil;
 using Server.Engines.Virtues;
@@ -74,27 +74,30 @@ public abstract partial class BaseChampion : BaseCreature
             return;
         }
 
-        var toGive = new List<Mobile>();
         var rights = GetLootingRights(DamageEntries, HitsMax);
+        var recipientSlots = new PowerScrollRecipients();
+        Span<Mobile> recipients = recipientSlots;
+        var found = 0;
 
         for (var i = rights.Count - 1; i >= 0; --i)
         {
             var ds = rights[i];
 
-            if (ds.m_HasRight)
+            if (!ds.m_HasRight)
             {
-                toGive.Add(ds.m_Mobile);
+                continue;
             }
-        }
 
-        if (toGive.Count == 0)
-        {
-            return;
-        }
+            var m = ds.m_Mobile;
 
-        for (var i = 0; i < toGive.Count; i++)
-        {
-            var m = toGive[i];
+            // Reservoir sampling (Algorithm R): a uniform subset of up to PowerScrollCount recipients
+            var slot = found < PowerScrollCount ? found : Utility.Random(found + 1);
+            found++;
+
+            if (slot < PowerScrollCount)
+            {
+                recipients[slot] = m;
+            }
 
             if (m is not PlayerMobile pm)
             {
@@ -120,17 +123,33 @@ public abstract partial class BaseChampion : BaseCreature
             }
         }
 
-        // Randomize
-        toGive.Shuffle();
-
-        for (var i = 0; i < 6; ++i)
+        if (found == 0)
         {
-            var m = toGive[i % toGive.Count];
+            return;
+        }
 
+        var count = Math.Min(found, PowerScrollCount);
+
+        // Fewer recipients than scrolls: the extra scrolls go to a random subset
+        if (count < PowerScrollCount)
+        {
+            recipients[..count].Shuffle();
+        }
+
+        for (var i = 0; i < PowerScrollCount; ++i)
+        {
             var ps = CreateRandomPowerScroll();
 
-            GivePowerScrollTo(m, ps);
+            GivePowerScrollTo(recipients[i % count], ps);
         }
+    }
+
+    private const int PowerScrollCount = 6;
+
+    [InlineArray(PowerScrollCount)]
+    private struct PowerScrollRecipients
+    {
+        private Mobile _element0;
     }
 
     public static void GivePowerScrollTo(Mobile m, PowerScroll ps)
@@ -239,21 +258,22 @@ public abstract partial class BaseChampion : BaseCreature
         {
             // TODO: Confirm SE change or AoS one too?
             var rights = GetLootingRights(DamageEntries, HitsMax);
-            var toGive = new List<Mobile>();
+            Mobile toGive = null;
+            var found = 0;
 
             for (var i = rights.Count - 1; i >= 0; --i)
             {
                 var ds = rights[i];
 
-                if (ds.m_HasRight)
+                if (ds.m_HasRight && Utility.Random(++found) == 0)
                 {
-                    toGive.Add(ds.m_Mobile);
+                    toGive = ds.m_Mobile;
                 }
             }
 
-            if (toGive.Count > 0)
+            if (toGive != null)
             {
-                toGive.RandomElement().AddToBackpack(new ChampionSkull(SkullType));
+                toGive.AddToBackpack(new ChampionSkull(SkullType));
             }
             else
             {

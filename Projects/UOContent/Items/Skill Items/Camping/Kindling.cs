@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ModernUO.Serialization;
 using Server.Regions;
 
@@ -64,22 +63,18 @@ public partial class Kindling : Item
             return Location;
         }
 
-        var list = new List<Point3D>(4);
+        var fireLocation = Point3D.Zero;
+        var found = 0;
 
-        AddOffsetLocation(from, 0, -1, list);
-        AddOffsetLocation(from, -1, 0, list);
-        AddOffsetLocation(from, 0, 1, list);
-        AddOffsetLocation(from, 1, 0, list);
+        PickOffsetLocation(from, 0, -1, ref fireLocation, ref found);
+        PickOffsetLocation(from, -1, 0, ref fireLocation, ref found);
+        PickOffsetLocation(from, 0, 1, ref fireLocation, ref found);
+        PickOffsetLocation(from, 1, 0, ref fireLocation, ref found);
 
-        if (list.Count == 0)
-        {
-            return Point3D.Zero;
-        }
-
-        return list.RandomElement();
+        return fireLocation;
     }
 
-    private static void AddOffsetLocation(Mobile from, int offsetX, int offsetY, List<Point3D> list)
+    private static void PickOffsetLocation(Mobile from, int offsetX, int offsetY, ref Point3D picked, ref int found)
     {
         var map = from.Map;
 
@@ -88,18 +83,19 @@ public partial class Kindling : Item
 
         var loc = new Point3D(x, y, from.Z);
 
-        if (map.CanFit(loc, 1) && from.InLOS(loc))
-        {
-            list.Add(loc);
-        }
-        else
+        if (!map.CanFit(loc, 1) || !from.InLOS(loc))
         {
             loc = new Point3D(x, y, map.GetAverageZ(x, y));
 
-            if (map.CanFit(loc, 1) && from.InLOS(loc))
+            if (!map.CanFit(loc, 1) || !from.InLOS(loc))
             {
-                list.Add(loc);
+                return;
             }
+        }
+
+        if (Utility.Random(++found) == 0)
+        {
+            picked = loc;
         }
     }
 }

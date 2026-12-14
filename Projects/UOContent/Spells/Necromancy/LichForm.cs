@@ -1,4 +1,6 @@
 using System;
+using Server.Engines.BuffIcons;
+using Server.Mobiles;
 
 namespace Server.Spells.Necromancy;
 
@@ -29,12 +31,25 @@ public class LichFormSpell : TransformationSpell
     public override int ColdResistOffset => +10;
     public override int PoisResistOffset => +10;
 
-    public override double TickRate => 2.5;
+    // 1 HP every 2s is OSI's -5 HPR. It ticks apart from regen, so at 0 HP regen and drain trade 0/1 without killing.
+    public override double TickRate => 2.0;
 
     public override void DoEffect(Mobile m)
     {
         m.PlaySound(0x19C);
         m.FixedParticles(0x3709, 1, 30, 9904, 1108, 6, EffectLayer.RightFoot);
+
+        (m as PlayerMobile)?.AddBuff(
+            BuffIcon.LichForm,
+            1060515,
+            1153767,
+            $"{5}\t{13}\t{-FireResistOffset}\t{PoisResistOffset}\t{ColdResistOffset}"
+        );
+    }
+
+    public override void RemoveEffect(Mobile m)
+    {
+        (m as PlayerMobile)?.RemoveBuff(BuffIcon.LichForm);
     }
 
     public override void OnTick(Mobile m)

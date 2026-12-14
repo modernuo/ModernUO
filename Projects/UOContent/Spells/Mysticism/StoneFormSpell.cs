@@ -120,12 +120,10 @@ namespace Server.Spells.Mysticism
                     var resistCap = (int)((GetBaseSkill(Caster) + GetDamageSkill(Caster)) / 48.0);
 
                     (Caster as PlayerMobile)?.AddBuff(
-                        new BuffInfo(
-                            BuffIcon.StoneForm,
-                            1080145,
-                            1080146,
-                            args: $"-10\t-2\t{offset}\t{resistCap}\t{damageBonus}"
-                        )
+                        BuffIcon.StoneForm,
+                        1080145,
+                        1080146,
+                        $"-10\t-2\t{offset}\t{resistCap}\t{damageBonus}"
                     );
                 }
             }

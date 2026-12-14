@@ -36,7 +36,7 @@ namespace Server.Spells.Second
 
                 var percentage = (int)(SpellHelper.GetOffsetScalar(Caster, m, false) * 100);
 
-                (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Strength, 1075845, length, percentage.ToString()));
+                (m as PlayerMobile)?.AddBuff(BuffIcon.Strength, 1075845, $"{percentage}", length);
             }
         }
 

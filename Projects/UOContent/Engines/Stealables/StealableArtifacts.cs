@@ -356,7 +356,7 @@ public class StealableArtifacts : GenericPersistence
             }
             catch (Exception e)
             {
-                logger.Warning(e, $"Failed to construct stealable artifact: {Type.FullName}");
+                logger.Warning(e, "Failed to construct stealable artifact: {Type}", Type.FullName);
                 return null;
             }
         }

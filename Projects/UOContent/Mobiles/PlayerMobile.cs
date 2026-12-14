@@ -23,6 +23,7 @@ using Server.Factions;
 using Server.Guilds;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Misc;
 using Server.Movement;
 using Server.Multis;
@@ -99,6 +100,8 @@ namespace Server.Mobiles
 
     public partial class PlayerMobile : Mobile, IHonorTarget, IHasSteps
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(PlayerMobile));
+
         private static bool m_NoRecursion;
 
         private static readonly Point3D[] m_TrammelDeathDestinations =
@@ -151,7 +154,6 @@ namespace Server.Mobiles
         private HashSet<Mobile> _allFollowers;
         private int m_BeardModID = -1, m_BeardModHue;
 
-        // TODO: Pool BuffInfo objects
         private Dictionary<BuffIcon, BuffInfo> m_BuffTable;
 
         private DuelPlayer m_DuelPlayer;
@@ -365,7 +367,7 @@ namespace Server.Mobiles
 
                 if (value)
                 {
-                    AddBuff(new BuffInfo(BuffIcon.Paralyze, 1075827)); // Paralyze/You are frozen and can not move
+                    AddBuff(BuffIcon.Paralyze, 1075827); // Paralyze/You are frozen and can not move
                 }
                 else
                 {
@@ -1442,7 +1444,7 @@ namespace Server.Mobiles
                         {
                             drop = true;
                         }
-                        else if (clothing.RequiredRace != null && clothing.RequiredRace != Race)
+                        else if (!clothing.CheckRace(Race))
                         {
                             drop = true;
                         }
@@ -1499,7 +1501,7 @@ namespace Server.Mobiles
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                logger.Error(e, "Validating equipment for {Mobile} failed", this);
             }
             finally
             {
@@ -1514,6 +1516,33 @@ namespace Server.Mobiles
             if ((flag & MobileDelta.Stat) != 0)
             {
                 ValidateEquipment();
+            }
+
+            // A follower can show this master's notoriety (NotorietyHandlers.MobileNotoriety), so it changes with ours.
+            if ((flag & MobileDelta.Noto) != 0 && _allFollowers != null)
+            {
+                foreach (var follower in _allFollowers)
+                {
+                    follower.Delta(MobileDelta.Noto);
+                }
+            }
+        }
+
+        protected override void OnShownNotorietyChanged(Mobile m)
+        {
+            // In ML a controlled pet shows its master's notoriety unless the aggression is with the pet itself.
+            if (!Core.ML || m is not PlayerMobile { _allFollowers: { } followers })
+            {
+                return;
+            }
+
+            foreach (var follower in followers)
+            {
+                if (follower is BaseCreature { Controlled: true } pet && pet.ControlMaster == m && CanSee(pet) &&
+                    Utility.InUpdateRange(Location, pet.Location))
+                {
+                    NetState.SendMobileMoving(this, pet);
+                }
             }
         }
 
@@ -1617,7 +1646,7 @@ namespace Server.Mobiles
             else // if (!InvisibilitySpell.HasTimer( this ))
             {
                 // Hidden/Stealthing & You Are Hidden
-                AddBuff(new BuffInfo(BuffIcon.HidingAndOrStealth, 1075655));
+                AddBuff(BuffIcon.HidingAndOrStealth, 1075655);
             }
         }
 
@@ -3110,7 +3139,7 @@ namespace Server.Mobiles
 
             if (Hidden) // Hiding is the only buff where it has an effect that's serialized.
             {
-                AddBuff(new BuffInfo(BuffIcon.HidingAndOrStealth, 1075655));
+                AddBuff(BuffIcon.HidingAndOrStealth, 1075655);
             }
         }
 
@@ -3826,6 +3855,7 @@ namespace Server.Mobiles
         public override void OnAccessLevelChanged(AccessLevel oldLevel)
         {
             IgnoreMobiles = AccessLevel != AccessLevel.Player;
+            Server.Commands.StaffAccess.OnAccessLevelChanged(this);
         }
 
         public override void OnRawStatChange(StatType stat, int oldValue)
@@ -3841,6 +3871,7 @@ namespace Server.Mobiles
             SentHonorContext?.Cancel();
 
             AmmoRecovery.Forget(this);
+            WeaponAbility.Table.Remove(this);
 
             if (Stabled != null)
             {
@@ -4215,7 +4246,7 @@ namespace Server.Mobiles
 
         public void SendAddBuffPacket(BuffInfo buffInfo)
         {
-            if (buffInfo == null || NetState?.BuffIcon != true)
+            if (buffInfo == null || !NetState.CanSendBuffIcon(buffInfo.ID))
             {
                 return;
             }
@@ -4272,13 +4303,59 @@ namespace Server.Mobiles
             }
         }
 
+        /// <summary>
+        /// Whether this player's client is sent the buff icon. Buffs it can't show are never stored, so a
+        /// relog onto a newer client shows only buffs applied after the relog.
+        /// </summary>
+        public bool CanShowBuff(BuffIcon icon) => BuffInfo.Enabled && NetState.CanSendBuffIcon(icon);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, TimeSpan duration = default, bool retainThroughDeath = false
+        ) => AddBuff(icon, titleCliloc, titleCliloc + 1, duration, retainThroughDeath);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, int secondaryCliloc, TimeSpan duration = default,
+            bool retainThroughDeath = false
+        )
+        {
+            if (CanShowBuff(icon))
+            {
+                AddBuffInfo(new BuffInfo(icon, titleCliloc, secondaryCliloc, duration, null, retainThroughDeath));
+            }
+        }
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc,
+            [InterpolatedStringHandlerArgument("", "icon")] ref BuffArgsInterpolatedStringHandler args,
+            TimeSpan duration = default, bool retainThroughDeath = false
+        ) => AddBuff(icon, titleCliloc, titleCliloc + 1, ref args, duration, retainThroughDeath);
+
+        public void AddBuff(
+            BuffIcon icon, int titleCliloc, int secondaryCliloc,
+            [InterpolatedStringHandlerArgument("", "icon")] ref BuffArgsInterpolatedStringHandler args,
+            TimeSpan duration = default, bool retainThroughDeath = false
+        )
+        {
+            if (args.ShouldAppend)
+            {
+                AddBuffInfo(
+                    new BuffInfo(
+                        icon, titleCliloc, secondaryCliloc, duration, args.ToStringAndClear(), retainThroughDeath
+                    )
+                );
+            }
+        }
+
         public void AddBuff(BuffInfo b)
         {
-            if (!BuffInfo.Enabled || b == null)
+            if (b != null && CanShowBuff(b.ID))
             {
-                return;
+                AddBuffInfo(b);
             }
+        }
 
+        private void AddBuffInfo(BuffInfo b)
+        {
             RemoveBuff(b.ID); // Check, stop old timer, & subsequently remove the old one.
             b.StartTimer(this);
 
@@ -4297,7 +4374,7 @@ namespace Server.Mobiles
 
             buffInfo.StopTimer();
 
-            if (NetState?.BuffIcon == true)
+            if (NetState.CanSendBuffIcon(b))
             {
                 NetState.SendRemoveBuffPacket(Serial, b);
             }

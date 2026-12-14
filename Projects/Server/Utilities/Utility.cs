@@ -73,10 +73,9 @@ public static partial class Utility
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplyCidrMask(ref ulong high, ref ulong low, int prefixLength, bool isMax)
     {
-        // This should never happen, a 0 CIDR is not valid
         if (prefixLength == 0)
         {
-            high = low = ~0UL;
+            high = low = isMax ? ~0UL : 0UL;
             return;
         }
 
@@ -87,14 +86,14 @@ public static partial class Utility
 
         if (prefixLength == 64)
         {
-            low = 0;
+            low = isMax ? ~0UL : 0UL;
             return;
         }
 
         if (prefixLength < 64)
         {
             var bitsToFlip = 64 - prefixLength;
-            var highMask = isMax ? ~0UL >> bitsToFlip : ~0UL << (bitsToFlip + 1);
+            var highMask = isMax ? ~0UL >> prefixLength : ~0UL << bitsToFlip;
 
             high = isMax ? high | highMask : high & highMask;
             low = isMax ? ~0UL : 0UL;
@@ -136,8 +135,12 @@ public static partial class Utility
         ipAddress.TryWriteBytes(destination.Slice(12, 4), out _);
     }
 
+    // MatchCidr widens an IPv4 prefix by 96 bits but takes a mapped address's prefix at IPv6 scale
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool MatchClassC(this IPAddress ip1, IPAddress ip2) => ip1.MatchCidr(24, ip2);
+    public static bool MatchClassC(this IPAddress ip1, IPAddress ip2) =>
+        ip1.AddressFamily == AddressFamily.InterNetworkV6 && !ip1.IsIPv4MappedToIPv6
+            ? ip1.IsSameSubscriber(ip2)
+            : ip1.MatchCidr(ip1.IsIPv4MappedToIPv6 ? 120 : 24, ip2);
 
     public static bool MatchCidr(this IPAddress cidrAddress, int prefixLength, IPAddress address)
     {
@@ -258,33 +261,6 @@ public static partial class Utility
         if (bottom.m_Z < top.m_Z)
         {
             (top.m_Z, bottom.m_Z) = (bottom.m_Z, top.m_Z);
-        }
-    }
-
-    public static void FormatBuffer(this TextWriter op, ReadOnlySpan<byte> data)
-    {
-        op.WriteLine("        0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F");
-        op.WriteLine("       -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --");
-
-        var totalLength = data.Length;
-        if (totalLength <= 0)
-        {
-            op.WriteLine("0000   ");
-            return;
-        }
-
-        Span<byte> lineBytes = stackalloc byte[16];
-        Span<char> lineChars = stackalloc char[47];
-        for (var i = 0; i < totalLength; i += 16)
-        {
-            var length = Math.Min(data.Length - i, 16);
-            data.Slice(i, length).CopyTo(lineBytes);
-
-            var charsWritten = ((ReadOnlySpan<byte>)lineBytes[..length]).ToSpacedHexString(lineChars);
-
-            op.Write("{0:X4}   ", i);
-            op.Write(lineChars[..charsWritten]);
-            op.WriteLine();
         }
     }
 
@@ -548,8 +524,8 @@ public static partial class Utility
         var heads = 0;
         while (amount > 0)
         {
-            // Range is 2^amount exclusively, maximum of 62 bits can be used
-            var num = amount >= 62
+            // NextLong() yields 63 uniform bits; Next(1L << amount) yields exactly amount bits
+            var num = amount >= 63
                 ? (ulong)BuiltInRng.NextLong()
                 : (ulong)BuiltInRng.Next(1L << amount);
 
@@ -560,8 +536,7 @@ public static partial class Utility
                 return maximum;
             }
 
-            // 64 bits minus sign bit and exclusive maximum leaves 62 bits
-            amount -= 62;
+            amount -= 63;
         }
 
         return heads;
@@ -572,15 +547,14 @@ public static partial class Utility
         var heads = 0;
         while (amount > 0)
         {
-            // Range is 2^amount exclusively, maximum of 62 bits can be used
-            var num = amount >= 62
+            // NextLong() yields 63 uniform bits; Next(1L << amount) yields exactly amount bits
+            var num = amount >= 63
                 ? (ulong)BuiltInRng.NextLong()
                 : (ulong)BuiltInRng.Next(1L << amount);
 
             heads += BitOperations.PopCount(num);
 
-            // 64 bits minus sign bit and exclusive maximum leaves 62 bits
-            amount -= 62;
+            amount -= 63;
         }
 
         return heads;
@@ -624,85 +598,102 @@ public static partial class Utility
     public static void Shuffle<T>(this PooledRefList<T> list) =>
         BuiltInRng.Generator.Shuffle(list._items.AsSpan(0, list.Count));
 
-    /**
-     * Gets a random sample from the source list.
-     * Not meant for unbounded lists. Does not shuffle or modify source.
-     */
+    /// <summary>
+    ///     Returns up to <paramref name="count" /> distinct elements of <paramref name="source" /> in random order.
+    ///     Returns every element, shuffled, when <paramref name="count" /> is at least the source length.
+    /// </summary>
     public static T[] RandomSample<T>(this T[] source, int count)
     {
-        if (count <= 0)
-        {
-            return Array.Empty<T>();
-        }
-
-        var length = source.Length;
-        Span<bool> list = stackalloc bool[length];
-        list.Clear();
-
-        var sampleList = new T[count];
-
-        var i = 0;
-        do
-        {
-            var rand = Random(length);
-            if (!list[rand])
-            {
-                list[rand] = true;
-                sampleList[i++] = source[rand];
-            }
-        } while (i < count);
-
-        return sampleList;
-    }
-
-    public static List<T> RandomSample<T>(this List<T> source, int count)
-    {
+        count = Math.Min(count, source.Length);
         if (count <= 0)
         {
             return [];
         }
 
-        var length = source.Count;
-        Span<bool> list = stackalloc bool[length];
-        list.Clear();
-
-        var sampleList = new List<T>(count);
-
-        var i = 0;
-        do
-        {
-            var rand = Random(length);
-            if (!list[rand])
-            {
-                list[rand] = true;
-                sampleList[i++] = source[rand];
-            }
-        } while (i < count);
-
-        return sampleList;
+        var sample = new T[count];
+        RandomSample(source, sample);
+        return sample;
     }
 
+    /// <inheritdoc cref="RandomSample{T}(T[], int)" />
+    public static List<T> RandomSample<T>(this List<T> source, int count)
+    {
+        count = Math.Min(count, source.Count);
+        if (count <= 0)
+        {
+            return [];
+        }
+
+        var sample = new List<T>(count);
+        CollectionsMarshal.SetCount(sample, count);
+        RandomSample(CollectionsMarshal.AsSpan(source), CollectionsMarshal.AsSpan(sample));
+        return sample;
+    }
+
+    /// <summary>
+    ///     Appends up to <paramref name="count" /> distinct elements of <paramref name="source" /> to
+    ///     <paramref name="dest" /> in random order.
+    /// </summary>
     public static void RandomSample<T>(this T[] source, int count, List<T> dest)
     {
+        count = Math.Min(count, source.Length);
         if (count <= 0)
         {
             return;
         }
 
-        var length = source.Length;
-        Span<bool> list = stackalloc bool[length];
-        list.Clear();
+        var start = dest.Count;
+        CollectionsMarshal.SetCount(dest, start + count);
+        RandomSample(source, CollectionsMarshal.AsSpan(dest)[start..]);
+    }
 
-        var i = 0;
-        do
+    /// <summary>
+    ///     Fills <paramref name="dest" /> with distinct elements of <paramref name="source" /> in random order.
+    ///     Every subset and every ordering is equally likely.
+    /// </summary>
+    public static void RandomSample<T>(this ReadOnlySpan<T> source, Span<T> dest)
+    {
+        var length = source.Length;
+        var count = dest.Length;
+
+        if (count > length)
         {
-            var rand = Random(length);
-            if (!list[rand])
+            throw new ArgumentException("Destination is longer than the source.", nameof(dest));
+        }
+
+        if (count == 0)
+        {
+            return;
+        }
+
+        bool[] rented = null;
+        var picked = length <= 256
+            ? stackalloc bool[length]
+            : (rented = STArrayPool<bool>.Shared.Rent(length)).AsSpan(0, length);
+        picked.Clear();
+
+        // Floyd's algorithm: exactly one draw per element, never retries. A collision takes j, which
+        // no earlier round could have drawn.
+        var i = 0;
+        for (var j = length - count; j < length; j++)
+        {
+            var index = Random(j + 1);
+            if (picked[index])
             {
-                list[rand] = true;
-                dest.Add(source[rand]);
+                index = j;
             }
-        } while (++i < count);
+
+            picked[index] = true;
+            dest[i++] = source[index];
+        }
+
+        if (rented != null)
+        {
+            STArrayPool<bool>.Shared.Return(rented);
+        }
+
+        // Floyd's selects a uniform subset but not a uniform order.
+        BuiltInRng.Generator.Shuffle(dest);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -739,7 +730,7 @@ public static partial class Utility
             var weightedValue = weightedValues[i];
             random -= weightedValue.Weight;
 
-            if (random <= 0)
+            if (random < 0)
             {
                 return weightedValue;
             }
@@ -770,7 +761,7 @@ public static partial class Utility
             var weightedValue = weightedValues[i];
             random -= weightedValue.Weight;
 
-            if (random <= 0)
+            if (random < 0)
             {
                 return weightedValue;
             }
@@ -804,7 +795,7 @@ public static partial class Utility
             var weightedValue = weightedValues[i];
             random -= weightedValue.Weight;
 
-            if (random <= 0)
+            if (random < 0)
             {
                 return weightedValue;
             }
@@ -868,7 +859,10 @@ public static partial class Utility
             return min;
         }
 
-        return min + BuiltInRng.Next(max - min + 1);
+        // Next(min, max) measures the span unsigned, so only an inclusive int.MaxValue needs the wider call
+        return max < int.MaxValue
+            ? BuiltInRng.Generator.Next(min, max + 1)
+            : (int)BuiltInRng.Generator.NextInt64(min, (long)max + 1);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -883,7 +877,20 @@ public static partial class Utility
             return min;
         }
 
-        return min + BuiltInRng.Next(max - min + 1);
+        if (max < long.MaxValue)
+        {
+            return BuiltInRng.Generator.NextInt64(min, max + 1);
+        }
+
+        if (min > long.MinValue)
+        {
+            return BuiltInRng.Generator.NextInt64(min - 1, max) + 1;
+        }
+
+        // The full 2^64 span: NextInt64 tops out at 63 bits.
+        long value = 0;
+        BuiltInRng.NextBytes(MemoryMarshal.AsBytes(new Span<long>(ref value)));
+        return value;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

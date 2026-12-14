@@ -48,7 +48,7 @@ public class NightSightSpell : MagerySpell, ITargetingSpell<Mobile>
                 m.PlaySound(0x1E3);
 
                 // Night Sight/You ignore lighting effects
-                (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.NightSight, 1075643));
+                (m as PlayerMobile)?.AddBuff(BuffIcon.NightSight, 1075643);
             }
             else if (m == Caster)
             {

@@ -14,7 +14,6 @@
  *************************************************************************/
 
 using System.Buffers;
-using Server.Collections;
 
 namespace Server.Gumps;
 
@@ -65,8 +64,6 @@ public class GumpHtmlLocalized : GumpEntry
         bool background = false, bool scrollbar = false
     )
     {
-        // Are multiple arguments unsupported? And what about non ASCII arguments?
-
         X = x;
         Y = y;
         Width = width;
@@ -101,7 +98,7 @@ public class GumpHtmlLocalized : GumpEntry
     public GumpHtmlLocalizedType Type { get; set; }
 
 
-    public override void AppendTo(ref SpanWriter writer, OrderedSet<string> strings, ref int entries, ref int switches)
+    public override void AppendTo(ref SpanWriter writer, ref GumpStringsWriter strings, ref int textEntries, ref int switches)
     {
         switch (Type)
         {
@@ -122,7 +119,7 @@ public class GumpHtmlLocalized : GumpEntry
                 }
             case GumpHtmlLocalizedType.Args:
                 {
-                    writer.WriteLatin1(
+                    writer.WriteCp1252(
                         $"{{ xmfhtmltok {X} {Y} {Width} {Height} {(Background ? "1" : "0")} {(Scrollbar ? "1" : "0")} {Color} {Number} @{Args}@ }}"
                     );
                     break;

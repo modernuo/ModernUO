@@ -113,9 +113,12 @@ public abstract partial class BaseMount : BaseCreature, IMount
                 if (InternalItem != null)
                 {
                     value.AddItem(InternalItem);
+                    // Internalize sends the horse's removal at once; the equip must go out in the same flush
+                    InternalItem.ProcessDelta();
                 }
 
                 value.Direction = Direction;
+                value.ProcessDelta();
 
                 Internalize();
 

@@ -207,9 +207,12 @@ namespace Server.Spells.First
                             Caster.AddResistanceMod(mods[i]);
                         }
 
-                        var args = $"{15 + (int)(Caster.Skills.Inscribe.Value / 20)}\t{5}\t{5}\t{5}\t{5}";
-
-                        (Caster as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.ReactiveArmor, 1075812, 1075813, args: args));
+                        (Caster as PlayerMobile)?.AddBuff(
+                            BuffIcon.ReactiveArmor,
+                            1075812,
+                            1075813,
+                            $"{15 + (int)(Caster.Skills.Inscribe.Value / 20)}\t{5}\t{5}\t{5}\t{5}"
+                        );
                     }
                 }
 

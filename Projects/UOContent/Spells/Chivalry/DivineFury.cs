@@ -55,18 +55,16 @@ public class DivineFurySpell : PaladinSpell
             if (Core.HS) // Publish 71 with boost
             {
                 (Caster as PlayerMobile)?.AddBuff(
-                    new BuffInfo(
-                        BuffIcon.DivineFury,
-                        1060589,
-                        1150218,
-                        delay,
-                        $"{timer.AttackBonus}\t{timer.DamageBonus}\t{timer.WeaponSpeed}\t{timer.DefendMalus}"
-                    )
+                    BuffIcon.DivineFury,
+                    1060589,
+                    1150218,
+                    $"{timer.AttackBonus}\t{timer.DamageBonus}\t{timer.WeaponSpeed}\t{timer.DefendMalus}",
+                    delay
                 );
             }
             else
             {
-                (Caster as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.DivineFury, 1060589, 1075634, delay));
+                (Caster as PlayerMobile)?.AddBuff(BuffIcon.DivineFury, 1060589, 1075634, delay);
             }
         }
 

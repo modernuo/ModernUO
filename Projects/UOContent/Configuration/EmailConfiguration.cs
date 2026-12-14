@@ -61,7 +61,7 @@ namespace Server.Configurations
             {
                 settings = new Settings();
                 JsonConfig.Serialize(path, settings);
-                logger.Information("Email configuration saved to {}.", m_RelPath);
+                logger.Information("Email configuration saved to {Path}.", m_RelPath);
             }
 
             EmailEnabled = settings.enabled;

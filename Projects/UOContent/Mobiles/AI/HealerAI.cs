@@ -84,7 +84,7 @@ public class HealerAI : BaseAI
         WalkMobileRange(Mobile.FocusMob, 1, 4, 7);
 
         // TODO: Should it be able to do this?
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, Mobile.Combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(Mobile.Combatant))
         {
             this.DebugSayFormatted($"I used my abilities on {Mobile.Combatant.Name}!");
         }

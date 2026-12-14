@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Server.Accounting;
@@ -664,7 +665,10 @@ namespace Server.Gumps
                             var offset = 140 + i * 20;
 
                             AddLabelCropped(12, offset, 60, 20, LabelHue, accts.Count.ToString());
-                            AddLabelCropped(72, offset, 120, 20, LabelHue, ipAddr.ToString());
+                            var shown = ipAddr.AddressFamily == AddressFamily.InterNetworkV6 && !ipAddr.IsIPv4MappedToIPv6
+                                ? ipAddr.ToSubscriberNetwork().ToString()
+                                : ipAddr.ToString();
+                            AddLabelCropped(72, offset, 120, 20, LabelHue, shown);
 
                             sb.Reset();
 
@@ -1253,6 +1257,7 @@ namespace Server.Gumps
                             blockedEntriesList.Sort(AccountComparer.Instance);
 
                             m_List = blockedEntriesList.ToList<Account, object>();
+                            FilterAccess(m_List, from);
                         }
 
                         if (listPage > 0)
@@ -1264,7 +1269,7 @@ namespace Server.Gumps
                             AddImage(375, 177, 0x25EA);
                         }
 
-                        if ((listPage + 1) * 12 < m_List.Count)
+                        if ((listPage + 1) * 9 < m_List.Count)
                         {
                             AddButton(392, 177, 0x15E1, 0x15E5, GetButtonID(1, 1));
                         }
@@ -1520,7 +1525,7 @@ namespace Server.Gumps
 
         private static List<object> GetAllSharedAccounts()
         {
-            var table = new Dictionary<IPAddress, List<Account>>();
+            var table = new Dictionary<UInt128, KeyValuePair<IPAddress, List<Account>>>();
 
             foreach (Account acct in Accounts.GetAccounts())
             {
@@ -1531,22 +1536,31 @@ namespace Server.Gumps
                     var theirAddress = theirAddresses[i];
 
                     // This path is heavy for larger shards, so use optimized code
-                    ref var accts = ref CollectionsMarshal.GetValueRefOrAddDefault(table, theirAddress, out var acctExists);
+                    ref var group = ref CollectionsMarshal.GetValueRefOrAddDefault(
+                        table,
+                        theirAddress.ToSubscriberKey(),
+                        out var groupExists
+                    );
 
-                    // If we don't have a list, create one
-                    if (!acctExists)
+                    // The group keeps its first address; IPv6 groups are labelled by network at display time
+                    if (!groupExists)
                     {
-                        accts = [];
+                        group = new KeyValuePair<IPAddress, List<Account>>(theirAddress, []);
                     }
 
-                    accts.Add(acct);
+                    // Two addresses of one account can share a subscriber prefix
+                    var accts = group.Value;
+                    if (accts.Count == 0 || accts[^1] != acct)
+                    {
+                        accts.Add(acct);
+                    }
                 }
             }
 
             var list = new List<object>();
 
             // Lets find all the entries that have only one account
-            foreach (var kvp in table)
+            foreach (var kvp in table.Values)
             {
                 if (kvp.Value.Count > 1)
                 {
@@ -1577,7 +1591,7 @@ namespace Server.Gumps
 
                 for (var i = 0; !contains && i < theirAddresses.Length; ++i)
                 {
-                    contains = ipAddress.Equals(theirAddresses[i]);
+                    contains = ipAddress.IsSameSubscriber(theirAddresses[i]);
                 }
 
                 if (contains)
@@ -1605,7 +1619,7 @@ namespace Server.Gumps
 
                     for (var j = 0; !contains && j < ipAddresses.Length; ++j)
                     {
-                        contains = check.Equals(ipAddresses[j]);
+                        contains = check.IsSameSubscriber(ipAddresses[j]);
                     }
                 }
 
@@ -1629,9 +1643,16 @@ namespace Server.Gumps
             string notice;
             List<Account> list = null;
 
+            if (!CanManageAccount(from, a))
+            {
+                from.SendMessage(CannotManageAccount);
+                return;
+            }
+
             if (okay)
             {
                 list = GetSharedAccounts(a.LoginIPs);
+                list.RemoveAll(acct => !CanManageAccount(from, acct));
 
                 for (var i = 0; i < list.Count; ++i)
                 {
@@ -1658,6 +1679,12 @@ namespace Server.Gumps
         {
             if (from.AccessLevel < AccessLevel.Administrator)
             {
+                return;
+            }
+
+            if (!CanManageAccount(from, a))
+            {
+                from.SendMessage(CannotManageAccount);
                 return;
             }
 
@@ -1713,6 +1740,8 @@ namespace Server.Gumps
 
             if (okay)
             {
+                rads.RemoveAll(acct => !CanManageAccount(from, acct));
+
                 if (!ban)
                 {
                     NetState.FlushAll();
@@ -1779,8 +1808,12 @@ namespace Server.Gumps
             {
                 for (var i = 0; i < a.LoginIPs.Length; ++i)
                 {
-                    Firewall.Add(new SingleIpFirewallEntry(a.LoginIPs[i]));
-                    BanChannel.Report(a.LoginIPs[i], TimeSpan.Zero, BanReasons.Manual);
+                    var entry = Firewall.CreateSubscriberEntry(a.LoginIPs[i]);
+                    Firewall.Add(entry);
+                    if (Firewall.TryGetReportableNetwork(entry, out var network))
+                    {
+                        BanChannel.Report(network, TimeSpan.Zero, BanReasons.Manual);
+                    }
                 }
 
                 notice = "All addresses in the list have been firewalled.";
@@ -1804,15 +1837,20 @@ namespace Server.Gumps
 
             if (okay)
             {
-                var firewallEntry = Firewall.ToFirewallEntry(toFirewall);
+                var firewallEntry = toFirewall is IPAddress ip
+                    ? Firewall.CreateSubscriberEntry(ip)
+                    : Firewall.ToFirewallEntry(toFirewall);
                 Firewall.Add(firewallEntry);
 
-                if (firewallEntry.MinIpAddress == firewallEntry.MaxIpAddress)
+                if (Firewall.TryGetReportableNetwork(firewallEntry, out var network))
                 {
-                    BanChannel.Report(firewallEntry.MinIpAddress.ToIpAddress(), TimeSpan.Zero, BanReasons.Manual);
+                    BanChannel.Report(network, TimeSpan.Zero, BanReasons.Manual);
                 }
 
-                notice = $"{toFirewall} : Added to firewall.";
+                var added = toFirewall is IPAddress { AddressFamily: AddressFamily.InterNetworkV6, IsIPv4MappedToIPv6: false } v6
+                    ? v6.ToSubscriberNetwork()
+                    : toFirewall;
+                notice = $"{added} : Added to firewall.";
             }
             else
             {
@@ -1831,13 +1869,19 @@ namespace Server.Gumps
 
             string notice;
 
+            if (!CanManageAccount(from, a))
+            {
+                from.SendMessage(CannotManageAccount);
+                return;
+            }
+
             if (okay)
             {
                 var ips = a.LoginIPs;
 
-                if (ips.Length != 0 && Equals(ip, ips[0]) && AccountHandler.IPTable.ContainsKey(ips[0]))
+                if (ips.Length != 0 && Equals(ip, ips[0]))
                 {
-                    --AccountHandler.IPTable[ip];
+                    AccountHandler.DecrementAccountCount(ip);
                 }
 
                 var newList = new List<IPAddress>(ips);
@@ -1863,13 +1907,19 @@ namespace Server.Gumps
 
             string notice;
 
+            if (!CanManageAccount(from, a))
+            {
+                from.SendMessage(CannotManageAccount);
+                return;
+            }
+
             if (okay)
             {
                 var ips = a.LoginIPs;
 
-                if (ips.Length != 0 && AccountHandler.IPTable.ContainsKey(ips[0]))
+                if (ips.Length != 0)
                 {
-                    --AccountHandler.IPTable[ips[0]];
+                    AccountHandler.DecrementAccountCount(ips[0]);
                 }
 
                 a.LoginIPs = [];
@@ -2568,9 +2618,12 @@ namespace Server.Gumps
                                         results.Sort(NetStateComparer.Instance);
                                     }
 
-                                    if (results.Count == 1)
+                                    var visible = results.ToList<object>();
+                                    FilterAccess(visible, from);
+
+                                    if (visible.Count == 1)
                                     {
-                                        var ns = results[0];
+                                        var ns = (NetState)visible[0];
                                         var state = ns.Mobile ?? (object)ns.Account;
 
                                         if (state is Mobile)
@@ -2606,7 +2659,7 @@ namespace Server.Gumps
                                                     from,
                                                     AdminGumpPage.Clients,
                                                     0,
-                                                    results.ToList<object>(),
+                                                    visible,
                                                     "One match found."
                                                 )
                                             );
@@ -2619,8 +2672,8 @@ namespace Server.Gumps
                                                 from,
                                                 AdminGumpPage.Clients,
                                                 0,
-                                                results.ToList<object>(),
-                                                notice ?? (results.Count == 0 ? "Nothing matched your search terms." : null)
+                                                visible,
+                                                notice ?? (visible.Count == 0 ? "Nothing matched your search terms." : null)
                                             )
                                         );
                                     }
@@ -2668,6 +2721,21 @@ namespace Server.Gumps
                     }
                 case 5:
                     {
+                        if (IsAccountChange(index) && m_State is Account target && !CanManageAccount(from, target))
+                        {
+                            from.SendGump(
+                                new AdminGump(
+                                    from,
+                                    AdminGumpPage.AccountDetails_Information,
+                                    0,
+                                    null,
+                                    CannotManageAccount,
+                                    m_State
+                                )
+                            );
+                            break;
+                        }
+
                         switch (index)
                         {
                             case 0:
@@ -2824,7 +2892,10 @@ namespace Server.Gumps
                                         results.Sort(AccountComparer.Instance);
                                     }
 
-                                    if (results.Count == 1)
+                                    var visible = results.ToList<object>();
+                                    FilterAccess(visible, from);
+
+                                    if (visible.Count == 1)
                                     {
                                         from.SendGump(
                                             new AdminGump(
@@ -2833,7 +2904,7 @@ namespace Server.Gumps
                                                 0,
                                                 null,
                                                 "One match found.",
-                                                results[0]
+                                                visible[0]
                                             )
                                         );
                                     }
@@ -2844,8 +2915,8 @@ namespace Server.Gumps
                                                 from,
                                                 AdminGumpPage.Accounts,
                                                 0,
-                                                results.ToList<object>(),
-                                                results.Count == 0 ? "Nothing matched your search terms." : null,
+                                                visible,
+                                                visible.Count == 0 ? "Nothing matched your search terms." : null,
                                                 new List<object>()
                                             )
                                         );
@@ -3265,6 +3336,8 @@ namespace Server.Gumps
                                         }
                                     }
 
+                                    FilterAccess(results, from);
+
                                     if (results.Count == 1)
                                     {
                                         from.SendGump(
@@ -3306,6 +3379,8 @@ namespace Server.Gumps
                                         }
                                     }
 
+                                    FilterAccess(results, from);
+
                                     if (results.Count == 1)
                                     {
                                         from.SendGump(
@@ -3346,6 +3421,8 @@ namespace Server.Gumps
                                             results.Add(acct);
                                         }
                                     }
+
+                                    FilterAccess(results, from);
 
                                     if (results.Count == 1)
                                     {
@@ -3626,10 +3703,10 @@ namespace Server.Gumps
 
                                         Firewall.Add(firewallEntry);
 
-                                        if (firewallEntry.MinIpAddress == firewallEntry.MaxIpAddress)
+                                        if (Firewall.TryGetReportableNetwork(firewallEntry, out var network))
                                         {
                                             BanChannel.Report(
-                                                firewallEntry.MinIpAddress.ToIpAddress(),
+                                                network,
                                                 TimeSpan.Zero,
                                                 BanReasons.Manual
                                             );
@@ -3675,9 +3752,9 @@ namespace Server.Gumps
 
                                         Firewall.Remove(m_State as IFirewallEntry);
 
-                                        if (m_State is IFirewallEntry fe && fe.MinIpAddress == fe.MaxIpAddress)
+                                        if (m_State is IFirewallEntry fe && Firewall.TryGetReportableNetwork(fe, out var network))
                                         {
-                                            BanChannel.Retract(fe.MinIpAddress.ToIpAddress());
+                                            BanChannel.Retract(network);
                                         }
 
                                         from.SendGump(
@@ -3772,6 +3849,12 @@ namespace Server.Gumps
                                 {
                                     if (m.Account is Account a)
                                     {
+                                        if (!CanManageAccount(from, a))
+                                        {
+                                            notice = CannotManageAccount;
+                                            break;
+                                        }
+
                                         CommandLogging.WriteLine(
                                             from,
                                             $"{from.AccessLevel} {CommandLogging.Format(from)} banning {CommandLogging.Format(m)}"
@@ -3896,7 +3979,7 @@ namespace Server.Gumps
                         {
                             case 3:
                                 {
-                                    if (m.Account is Account a)
+                                    if (m.Account is Account a && CanManageAccount(from, a))
                                     {
                                         from.SendGump(new BanDurationGump(a));
                                     }
@@ -4121,6 +4204,31 @@ namespace Server.Gumps
             }
         }
 
+        private const string CannotManageAccount = "You may only manage accounts ranked below your own.";
+
+        /// <summary>
+        /// Account changes need the account, and every character on it, to rank below the editor.
+        /// The editor's own account and Owners are exempt.
+        /// </summary>
+        public static bool CanManageAccount(Mobile from, IAccount a)
+        {
+            if (a == null)
+            {
+                return false;
+            }
+
+            if (a == from.Account || from.AccessLevel >= AccessLevel.Owner)
+            {
+                return true;
+            }
+
+            GetAccountInfo(a, out var level, out _);
+            return level < from.AccessLevel;
+        }
+
+        private static bool IsAccountChange(int index) =>
+            index is 4 or 5 or (>= 10 and <= 12) or 17 or (>= 20 and <= 25) or 33 or 34 or 36;
+
         private static void FilterAccess(List<object> list, Mobile from)
         {
             if (list == null || list.Count == 0)
@@ -4184,7 +4292,11 @@ namespace Server.Gumps
 
             public override void OnResponse(Mobile from, string text)
             {
-                if (m_Account != null)
+                if (!CanManageAccount(from, m_Account))
+                {
+                    from.SendMessage(CannotManageAccount);
+                }
+                else
                 {
                     m_Account.Comments.Add(new AccountComment(from.RawName, text));
                     from.SendGump(
@@ -4255,7 +4367,11 @@ namespace Server.Gumps
 
             public override void OnResponse(Mobile from, string text)
             {
-                if (m_Account != null)
+                if (!CanManageAccount(from, m_Account))
+                {
+                    from.SendMessage(CannotManageAccount);
+                }
+                else
                 {
                     m_Account.AddTag(m_Name, text);
                     from.SendGump(new AdminGump(from, AdminGumpPage.AccountDetails_Tags, 0, null, "Tag added.", m_Account));

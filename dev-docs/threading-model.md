@@ -11,7 +11,8 @@ This means:
 - No concurrent collections needed
 - No volatile fields needed
 - No race conditions possible in game code
-- `await` is safe because continuations route through EventLoopContext
+- `await` in game code resumes on the game thread because continuations route through EventLoopContext
+  (async I/O must not; see [Async I/O Started From the Loop](#async-io-started-from-the-loop))
 
 ## Game Loop
 
@@ -100,6 +101,85 @@ Flow:
 - High-priority tasks (`_priorityQueue`) are always processed first
 - Normal tasks are processed up to the per-frame limit
 
+### Async I/O Started From the Loop
+
+**The principle: game state changes only on the game thread.** How work crosses between threads is
+otherwise a choice, made for readability and performance.
+
+#### Where a continuation runs
+
+An ordinary `await` started on the game thread captures `EventLoopContext`. When the awaited task
+completes elsewhere, `Post` allocates a closure, enqueues it, signals the loop awake (a syscall from
+any other thread) and the continuation waits for a slot in the 128-per-frame drain.
+`ConfigureAwait(false)` skips all of that: the continuation runs on whichever thread completed the task.
+
+| Kind of await | Example | Resumes on | `ConfigureAwait(false)` |
+|---|---|---|---|
+| Gameplay pause | `await Timer.Pause(...)` | The loop: the timer's `OnTick` invokes the continuation directly. The context is not involved | Not applicable (custom awaiter) |
+| I/O entered from the loop | `PageDiscord`, `Email`, the first pass of a receive loop | The loop via `Post`, unless opted out | **Required.** Otherwise every completion pays the post, and code after the await runs on the loop by accident |
+| Loop started on the pool | Blocklist and allowlist polling, `CrowdSecReporter`'s drain, `PingServer` | The pool: there is no context to capture | No effect, but **keep it.** A reviewer cannot tell from a method body which thread calls it |
+| Deliberate hand-back | `Timer.Pool.RefillPoolAsync` | The loop via `Post`, once per pool depletion | **Never.** It must resume on the loop |
+
+Three consequences:
+
+- **Never use `ConfigureAwait(false)` on an await whose continuation must touch game state.** That
+  includes everything after it in the method: once an await resumes on the pool, a later await without
+  the flag captures nothing and stays there. Return to the loop with `Core.LoopContext.Post`, not by
+  awaiting again.
+- **`ConfigureAwait(false)` does not guarantee you left the loop.** If the task has already completed,
+  the method carries on synchronously on the game thread. Start unbounded loops on the pool.
+- **Prefer an explicit `Post` over relying on implicit resumption.** Implicit resumption is fine on a
+  cold path with one continuation (`Timer.Pool`); it must never be multiplied per request or per packet.
+
+#### Rules for socket, HTTP, file or SMTP awaits reached from the loop
+
+1. **Read game state into locals before the first await.** After a `ConfigureAwait(false)` await the
+   code is on the thread pool and must not touch a `Mobile`, `Item`, `NetState` or `PageEntry`.
+2. **`ConfigureAwait(false)` on every await**, including awaits of your own helpers.
+3. **Start unbounded receive loops on the pool.** `ConfigureAwait(false)` only applies once an await
+   actually pends. Under load a receive completes synchronously, so a loop started on the game
+   thread keeps it until the socket runs dry. Start it with
+   `ThreadPool.UnsafeQueueUserWorkItem(Loop, state)` (see `PingServer`).
+4. **Hand results back explicitly** with `Core.LoopContext.Post(() => ...)`, re-validating there.
+5. **A loop passed to `Task.Run` returns `Task`, not `ValueTask`.** `Task.Run` has no
+   `Func<ValueTask>` overload, so a `ValueTask` binds to `Task.Run<TResult>` and the returned task
+   completes at the first await, not when the loop exits.
+6. **Fire-and-forget (`_ = SendAsync(...)`) needs a try/catch inside the async method**, since nothing
+   observes the task. A non-async wrapper that returns the inner `ValueTask` saves a state machine,
+   but an exception before it is then thrown to the caller (see `PageDiscord`).
+
+```csharp
+// Good: names captured on the loop, the HTTP work never resumes on it
+public static ValueTask SendAsync(PageEntry entry) =>
+    PostAsync(BuildPayload(entry), entry.Sender?.Name);
+
+private static async ValueTask PostAsync(object payload, string playerName)
+{
+    try
+    {
+        using var response = await _http.PostAsJsonAsync(_url, payload).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+    }
+    catch (Exception e)
+    {
+        logger.Error(e, "Webhook failed for {Player}", playerName);
+    }
+}
+```
+
+### .NET 11 Runtime Async
+
+The build enables runtime async (`<Features>runtime-async=on</Features>` in `Directory.Build.props`):
+`Task`/`ValueTask` async methods are implemented by the runtime instead of compiler-generated state
+machines (`async void` keeps its state machine). It changes none of the rules above:
+
+- `SynchronizationContext` capture and `ConfigureAwait` behave exactly as before. Advice to drop
+  `ConfigureAwait(false)` in .NET 11 is aimed at ASP.NET Core and console apps, which have no
+  context. The server installs `EventLoopContext`, so it is still required off the loop.
+- Cheaper awaits do not make a continuation on the loop free. It still costs a frame slot.
+- Custom awaitables (`Timer.Pause`'s `DelayCallTimer`) keep working; they go through the same
+  `OnCompleted` path.
+
 ## Forbidden Patterns
 
 ### In Game Code (Projects/UOContent/)
@@ -178,7 +258,8 @@ version of this -- it is a correctness bug.
 | Worker | Off-loop work | Justification |
 |---|---|---|
 | `Accounting/Security/PasswordWorker.cs` | Password verification and hashing | `docs/handoffs/2026-08-07-off-loop-argon2-hashing.md` -- 8.9 ms/login on-loop at Argon2, measured 3.5--8.9 ms saved |
-| `Engines/Advanced Search/AdvancedSearchGump.cs` | Parallel entity search | Admin-triggered full-world scan; saves disabled for its duration |
+| `Engines/Advanced Search/AdvancedSearchGump.cs` | Parallel entity search | Workers evaluate only IL-proven read-only getters and fixed field reads; region lookups, house/keyring enumeration and impure getters finish on the loop in `advancedSearch.loopBudgetMs` slices (default 2 ms); saves disabled for the search's duration. The classifier and worker-read memos are `ConcurrentDictionary` on purpose: the workers call them concurrently and they hold reflection metadata only, no game state |
+| `Logger/FileLog.cs` | Packet-log file writes and hex dump formatting | With `PacketLogging` on, opening, appending and closing the log on the loop measured 157--285 µs per 16-byte packet and 0.98 ms per 64 KB packet; enqueueing is 0.6--4.5 µs (about 21 µs after the loop idles). The loop copies the packet into a rented buffer; `FileLogFormatter` streams the dump into the file and returns the buffer, so an entry allocates about 1 KB at any packet size. The queue drops at 1000 entries rather than blocking, files roll at 16 MB × 4, and `FileLog.CanWrite` holds writes during `PendingSave`/`Saving` |
 
 Adding to this table needs the same bar: a measurement, and all five rules below.
 
@@ -295,10 +376,27 @@ finally
 Architecture:
 - 27 buckets covering sizes 16 to 1GB+
 - Per-bucket cache (1 array) + stack storage (32 arrays)
-- Trim callbacks on Gen2 GC to reduce memory pressure
+- Trim on Gen2 GC to reduce memory pressure: the GC callback runs on the finalizer thread, so it only posts the
+  trim to the loop, and only when the pool holds arrays
 - Formula: bucket index = `Log2(size - 1 | 15) - 3`
 
 **Use `STArrayPool<T>.Shared`** in game code, **not** `ArrayPool<T>.Shared` (which uses locks).
+
+**Never rent or return off the loop.** Finalizers, `Gen2GcCallback`, timers and workers run on other threads;
+a second thread in the pool can hand the same array out twice. Test classes that reach the pool directly or
+indirectly (property lists, `ValueStringBuilder`, `PooledRefList`, packet writers) belong in a
+`DisableParallelization` collection (`Sequential Server Tests`, `Sequential UOContent Tests`).
+
+To find offenders, build with the opt-in audit and run the tests:
+
+```bash
+dotnet test Projects/Server.Tests/Server.Tests.csproj -p:ArrayPoolThreadAudit=true
+```
+
+It writes `starraypool-thread-audit.txt` next to the binaries on exit: under xUnit, every test class outside a
+`DisableParallelization` collection and every call with no test frame (finalizer, workers) that touched the
+pool, with a stack; on a server, every call off the event-loop thread. The audit captures a stack per call, so
+allocation-asserting tests (`*_NoAllocations`) fail while it is on.
 
 ### PooledRefList<T>
 

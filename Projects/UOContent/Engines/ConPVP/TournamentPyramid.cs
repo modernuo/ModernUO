@@ -1,5 +1,6 @@
 using System.Collections.Generic;
-using Server.Ethics;
+using Server.Ethics.Evil;
+using Server.Ethics.Hero;
 using Server.Factions;
 
 namespace Server.Engines.ConPVP
@@ -86,11 +87,11 @@ namespace Server.Engines.ConPVP
                                 }
                                 else if (partsPerMatch == 2)
                                 {
-                                    if (Ethic.Evil.IsEligible(mob))
+                                    if (EvilEthic.CheckEligibility(mob))
                                     {
                                         index = 0;
                                     }
-                                    else if (Ethic.Hero.IsEligible(mob))
+                                    else if (HeroEthic.CheckEligibility(mob))
                                     {
                                         index = 1;
                                     }

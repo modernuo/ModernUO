@@ -13,19 +13,10 @@ public class PoisonGasAreaAttack : AreaEffectMonsterAbility
 
     public virtual int CombatantRange => 3;
 
-    public override bool CanTrigger(BaseCreature source, MonsterAbilityTrigger trigger)
-    {
-        if (!base.CanTrigger(source, trigger))
-        {
-            return false;
-        }
-
-        var combatant = source.Combatant;
-
-        // Only do the mass ability as a side-effect of combating a specific target
-        return combatant?.Deleted == false && combatant.Map == source.Map && source.InRange(combatant.Location, CombatantRange) &&
-               source.CanBeHarmful(combatant) && source.InLOS(combatant);
-    }
+    // Only released while fighting a specific target that is close by
+    public override bool CanUseActionOn(BaseCreature source, Mobile target) =>
+        !target.Deleted && target.Map == source.Map && source.InRange(target.Location, CombatantRange) &&
+        source.CanBeHarmful(target) && source.InLOS(target);
 
     public override void Trigger(MonsterAbilityTrigger trigger, BaseCreature source, Mobile target)
     {

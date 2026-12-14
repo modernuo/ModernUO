@@ -41,7 +41,10 @@ namespace Server.Items
                 info.Timer.IncreaseExpiration();
 
                 (defender as PlayerMobile)?.AddBuff(
-                    new BuffInfo(BuffIcon.ForceArrow, 1151285, 1151286, args: info.DefenseChanceMalus.ToString())
+                    BuffIcon.ForceArrow,
+                    1151285,
+                    1151286,
+                    $"{info.DefenseChanceMalus}"
                 );
             }
 
@@ -67,9 +70,7 @@ namespace Server.Items
                 _table.Add(attacker, new List<ForceArrowInfo> { info });
             }
 
-            (defender as PlayerMobile)?.AddBuff(
-                new BuffInfo(BuffIcon.ForceArrow, 1151285, 1151286, args: info.DefenseChanceMalus.ToString())
-            );
+            (defender as PlayerMobile)?.AddBuff(BuffIcon.ForceArrow, 1151285, 1151286, $"{info.DefenseChanceMalus}");
         }
 
         public static void EndForceArrow(ForceArrowInfo info)

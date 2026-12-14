@@ -24,7 +24,7 @@ namespace Server;
 public class ClientVersion : IComparable<ClientVersion>, IComparer<ClientVersion>, IEquatable<ClientVersion>
 {
     public static readonly ClientVersion Version500a = new("5.0.0a");
-    public static readonly ClientVersion Version502b = new("5.0.2b");
+    public static readonly ClientVersion Version502 = new("5.0.2");
     public static readonly ClientVersion Version6000 = new("6.0.0.0");
     public static readonly ClientVersion Version6000KR = new("66.55.38"); // KR 2.44.0.15 (First release)
     public static readonly ClientVersion Version6017 = new("6.0.1.7");
@@ -288,7 +288,7 @@ public class ClientVersion : IComparable<ClientVersion>, IComparer<ClientVersion
             var v when v >= Version60142                              => ProtocolChanges.Version60142,
             var v when v >= Version6017                               => ProtocolChanges.Version6017,
             var v when v >= Version6000                               => ProtocolChanges.Version6000,
-            var v when v >= Version502b                               => ProtocolChanges.Version502b,
+            var v when v >= Version502                                => ProtocolChanges.Version502,
             _                               => ProtocolChanges.Version500a, // We do not support versions lower than 5.0.0a
         };
     }

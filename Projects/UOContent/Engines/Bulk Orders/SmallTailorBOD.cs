@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ModernUO.Serialization;
 using Server.Engines.Craft;
 
@@ -131,7 +130,8 @@ namespace Server.Engines.BulkOrders
 
                 var system = DefTailoring.CraftSystem;
 
-                var validEntries = new List<SmallBulkEntry>();
+                SmallBulkEntry entry = null;
+                var found = 0;
 
                 for (var i = 0; i < entries.Length; ++i)
                 {
@@ -148,17 +148,16 @@ namespace Server.Engines.BulkOrders
                                 chance = item.GetExceptionalChance(system, chance, m);
                             }
 
-                            if (chance > 0.0)
+                            if (chance > 0.0 && Utility.Random(++found) == 0)
                             {
-                                validEntries.Add(entries[i]);
+                                entry = entries[i];
                             }
                         }
                     }
                 }
 
-                if (validEntries.Count > 0)
+                if (entry != null)
                 {
-                    var entry = validEntries.RandomElement();
                     return new SmallTailorBOD(entry, material, amountMax, reqExceptional);
                 }
             }

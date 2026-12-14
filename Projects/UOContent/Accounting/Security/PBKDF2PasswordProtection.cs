@@ -14,9 +14,9 @@
  *************************************************************************/
 
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using Server.Text;
 
 namespace Server.Accounting.Security;
 
@@ -42,20 +42,31 @@ public class PBKDF2PasswordProtection : IPasswordProtection
         var hash = output.Slice(2 + SaltSize, HashSize);
         Rfc2898DeriveBytes.Pbkdf2(plainPassword, salt, hash, iterations, HashAlgorithmName.SHA256);
 
-        return output.ToHexString();
+        return Convert.ToHexString(output);
     }
 
     public bool ValidatePassword(string encryptedPassword, string plainPassword)
     {
+        var encrypted = encryptedPassword.AsSpan();
         Span<byte> encryptedBytes = stackalloc byte[OutputSize];
-        encryptedPassword.GetBytes(encryptedBytes);
+        if (encrypted.Length != OutputSize * 2 ||
+            Convert.FromHexString(encrypted, encryptedBytes, out _, out _) != OperationStatus.Done)
+        {
+            return false;
+        }
 
+        // EncryptPassword never writes a count outside this range; Pbkdf2 throws on zero
         var iterations = BinaryPrimitives.ReadUInt16LittleEndian(encryptedBytes[..2]);
+        if (iterations is < MinIterations or > MaxIterations)
+        {
+            return false;
+        }
+
         var salt = encryptedBytes.Slice(2, SaltSize);
 
         Span<byte> hash = stackalloc byte[HashSize];
         Rfc2898DeriveBytes.Pbkdf2(plainPassword, salt, hash, iterations, HashAlgorithmName.SHA256);
 
-        return hash.SequenceEqual(encryptedBytes[(SaltSize + 2)..]);
+        return CryptographicOperations.FixedTimeEquals(hash, encryptedBytes[(2 + SaltSize)..]);
     }
 }

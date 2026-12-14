@@ -15,7 +15,7 @@
 
 using System;
 using System.IO;
-using Server.Text;
+using System.Security.Cryptography;
 
 namespace Server;
 
@@ -57,11 +57,39 @@ public static class PathUtility
                 : Path.GetFullPath(relativeOrAbsolutePath, basePath)
         };
 
-    public static string EnsureRandomPath(string basePath)
+    public static string EnsureRandomPath(string basePath, string prefix = null)
     {
+        // Thread-safe: world saves call this off the loop, where the shared game RNG must not be touched.
         Span<byte> bytes = stackalloc byte[8];
-        Utility.RandomBytes(bytes);
-        return EnsureDirectory(Path.Combine(basePath, bytes.ToHexString()));
+        RandomNumberGenerator.Fill(bytes);
+        Span<char> hex = stackalloc char[16];
+        Convert.TryToHexString(bytes, hex, out _);
+        return EnsureDirectory(Path.Combine(basePath, string.Concat(prefix.AsSpan(), hex)));
+    }
+
+    public static bool IsEmptyDirectory(string path)
+    {
+        using var entries = Directory.EnumerateFileSystemEntries(path).GetEnumerator();
+        return !entries.MoveNext();
+    }
+
+    /// <summary>
+    /// Deletes everything inside <paramref name="path" /> but keeps the directory itself, which
+    /// may be a mount point that can be neither removed nor renamed.
+    /// </summary>
+    public static void DeleteDirectoryContents(string path)
+    {
+        var dir = new DirectoryInfo(path);
+
+        foreach (var file in dir.EnumerateFiles())
+        {
+            file.Delete();
+        }
+
+        foreach (var subdir in dir.EnumerateDirectories())
+        {
+            subdir.Delete(true);
+        }
     }
 
     public static void CopyDirectoryContents(string sourceDir, string destDir, bool recursive = true)

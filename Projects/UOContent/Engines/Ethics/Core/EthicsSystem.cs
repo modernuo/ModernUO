@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server.Ethics.Evil;
 using Server.Ethics.Hero;
 
@@ -24,6 +25,8 @@ public class EthicsSystem : GenericEntityPersistence<EthicsEntity>
     public static void Remove(EthicsEntity entity) => _persistence.RemoveEntity(entity);
 
     public static T Find<T>(Serial serial) where T : EthicsEntity => _persistence.FindEntity<T>(serial);
+
+    public static Dictionary<Serial, EthicsEntity>.ValueCollection Entities => _persistence.EntitiesBySerial.Values;
 }
 
 [ManualDirtyChecking]
@@ -48,11 +51,10 @@ public class EthicsPersistence : Item
     {
         base.Deserialize(reader);
 
-        var heroEthic = new HeroEthic();
-        heroEthic.Deserialize(reader);
+        reader.ReadInt(); // version
 
-        var evilEthic = new EvilEthic();
-        evilEthic.Deserialize(reader);
+        (Ethic.Hero ?? new HeroEthic()).DeserializeLegacy(reader);
+        (Ethic.Evil ?? new EvilEthic()).DeserializeLegacy(reader);
 
         Timer.DelayCall(Delete);
     }

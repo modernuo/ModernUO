@@ -14,8 +14,10 @@
  ************************************************************************/
 
 using System;
+using System.Collections.Generic;
 using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
+using Server.Ethics;
 using Server.Factions;
 using Server.Spells;
 using Server.Targets;
@@ -95,15 +97,15 @@ public abstract partial class BaseAI
             return;
         }
 
-        if (from.Target == null)
-        {
-            SendOrderMessage(from, order);
-            from.Target = new AIControlMobileTarget(this, order);
-        }
-        else if (from.Target is AIControlMobileTarget t && t.Order == order)
+        // An all-pets command joins the cursor its first pet raised; any other cursor is replaced.
+        if (from.Target is AIControlMobileTarget t && t.Order == order)
         {
             t.AddAI(this);
+            return;
         }
+
+        SendOrderMessage(from, order);
+        from.Target = new AIControlMobileTarget(this, order);
     }
 
     private static void SendOrderMessage(Mobile from, OrderType order)
@@ -495,7 +497,7 @@ public abstract partial class BaseAI
             return true;
         }
 
-        if (Mobile.TriggerAbility(MonsterAbilityTrigger.CombatAction, combatant))
+        if (Mobile.TryUseCombatActionOutOfReach(combatant))
         {
             this.DebugSayFormatted($"I used my abilities on {combatant.Name}!");
         }
@@ -943,23 +945,15 @@ public abstract partial class BaseAI
             return false;
         }
 
-        if (Mobile.ControlTarget?.Deleted == false &&
-            Mobile.ControlTarget?.Hidden != true &&
-            Mobile.ControlTarget?.Alive == true &&
-            Mobile.ControlTarget?.IsDeadBondedPet != true &&
-            Mobile.InRange(Mobile.ControlTarget, Mobile.RangePerception * 2))
+        // Ending the order on a lost target belongs to DoOrderAttack, which resumes the standing order.
+        if (IsInvalidControlTarget(Mobile.ControlTarget))
         {
-            Mobile.FocusMob = Mobile.ControlTarget;
-            return true;
+            Mobile.FocusMob = null;
+            return false;
         }
 
-        if (Mobile.ControlTarget != null && Mobile.ControlTarget != Mobile.ControlMaster)
-        {
-            Mobile.ControlTarget = null;
-        }
-
-        Mobile.FocusMob = null;
-        return false;
+        Mobile.FocusMob = Mobile.ControlTarget;
+        return true;
     }
 
     private bool HandleConstantFocus()
@@ -981,7 +975,7 @@ public abstract partial class BaseAI
             Mobile.Aggressors.Count > 0 ||
             Mobile.Aggressed.Count > 0 ||
             Mobile.FactionAllegiance != null ||
-            Mobile.EthicAllegiance != null)
+            Ethic.Enabled && Mobile.EthicAllegiance != null)
         {
             return false;
         }
@@ -1167,11 +1161,14 @@ public abstract partial class BaseAI
             AITimer.Stop();
         }
 
-        if (ShouldReturnToHome(Mobile.Spawner))
+        if (ShouldReturnToHome(Mobile.Spawner) && _returningHome.Add(this))
         {
             Timer.StartTimer(ReturnToHome);
         }
     }
+
+    // Sparse: few creatures are ever between Deactivate and their return, so no per-AI flag.
+    private static readonly HashSet<BaseAI> _returningHome = [];
 
     private bool ShouldReturnToHome(ISpawner spawner) =>
         spawner?.ReturnOnDeactivate == true && !Mobile.Controlled &&
@@ -1179,19 +1176,27 @@ public abstract partial class BaseAI
 
     private void ReturnToHome()
     {
-        if (Mobile.Spawner is not Spawner spawner)
+        _returningHome.Remove(this);
+
+        if (Mobile.Deleted || Mobile.Spawner is not Spawner spawner)
         {
             return;
         }
 
         var loc = spawner.GetSpawnPosition(Mobile, spawner.Map);
 
-        if (loc != Point3D.Zero)
+        if (loc == Point3D.Zero || spawner.Map == null || spawner.Map == Map.Internal)
         {
-            Mobile.MoveToWorld(loc, spawner.Map);
+            return;
         }
 
-        Activate();
+        Mobile.MoveToWorld(loc, spawner.Map);
+
+        // Waking in a sleeping sector would stop straight back into Deactivate; OnSectorActivate wakes it later.
+        if (!Mobile.PlayerRangeSensitive || Mobile.Map.GetSector(Mobile.Location).Active)
+        {
+            Activate();
+        }
     }
 
     public virtual void Activate()

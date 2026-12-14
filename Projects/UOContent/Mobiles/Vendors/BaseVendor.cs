@@ -267,7 +267,14 @@ namespace Server.Mobiles
                         {
                             if (ssi.IsSellable(item) && ssi.IsResellable(item))
                             {
-                                totalCost += ssi.GetBuyPriceFor(item) * amount;
+                                var buybackCostLong = totalCost + (long)ssi.GetBuyPriceFor(item) * amount;
+
+                                if (buybackCostLong > int.MaxValue)
+                                {
+                                    return false;
+                                }
+
+                                totalCost = (int)buybackCostLong;
                                 validBuy.Add(buy);
                                 break;
                             }
@@ -1221,7 +1228,7 @@ namespace Server.Mobiles
                 return false;
             }
 
-            var totalCostLong = (long)totalCost + bii.Price * amount;
+            var totalCostLong = totalCost + (long)bii.Price * amount;
 
             if (totalCostLong > int.MaxValue)
             {
@@ -1231,7 +1238,7 @@ namespace Server.Mobiles
                     bii.ItemID,
                     totalCostLong,
                     bii.Price,
-                    bii.Amount
+                    amount
                 );
                 return false;
             }

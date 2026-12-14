@@ -23,8 +23,6 @@ public ref struct EncodedReader
 
     public EncodedReader(SpanReader reader) => _reader = reader;
 
-    public void Trace(NetState state) => state.Trace(_reader.Buffer);
-
     public int ReadInt32() => _reader.ReadByte() != 0 ? 0 : _reader.ReadInt32();
 
     public Point3D ReadPoint3D() => _reader.ReadByte() != 3

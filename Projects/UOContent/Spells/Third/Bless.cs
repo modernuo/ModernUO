@@ -38,9 +38,13 @@ namespace Server.Spells.Third
 
                 var percentage = (int)(SpellHelper.GetOffsetScalar(Caster, m, false) * 100);
 
-                var args = $"{percentage}\t{percentage}\t{percentage}";
-
-                (m as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Bless, 1075847, 1075848, length, args));
+                (m as PlayerMobile)?.AddBuff(
+                    BuffIcon.Bless,
+                    1075847,
+                    1075848,
+                    $"{percentage}\t{percentage}\t{percentage}",
+                    length
+                );
             }
         }
 

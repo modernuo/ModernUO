@@ -65,9 +65,7 @@ namespace Server.Spells.Spellweaving
 
                     _table[m] = t;
 
-                    (m as PlayerMobile)?.AddBuff(
-                        new BuffInfo(BuffIcon.EssenceOfWind, 1075802, duration, $"{fcMalus}\t{ssiMalus}")
-                    );
+                    (m as PlayerMobile)?.AddBuff(BuffIcon.EssenceOfWind, 1075802, $"{fcMalus}\t{ssiMalus}", duration);
                 }
             }
 

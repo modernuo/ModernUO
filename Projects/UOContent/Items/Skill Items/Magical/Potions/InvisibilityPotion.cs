@@ -62,7 +62,7 @@ public partial class InvisibilityPotion : BasePotion
         if (m is PlayerMobile pm)
         {
             pm.RemoveBuff(BuffIcon.HidingAndOrStealth);
-            pm.AddBuff(new BuffInfo(BuffIcon.Invisibility, 1075825)); // Invisibility/Invisible
+            pm.AddBuff(BuffIcon.Invisibility, 1075825); // Invisibility/Invisible
         }
 
         RemoveTimer(m);

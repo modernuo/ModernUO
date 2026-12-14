@@ -10,6 +10,7 @@ using Server.Ethics;
 using Server.Guilds;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Misc;
 using Server.Mobiles;
 using Server.Multis.Deeds;
@@ -20,6 +21,8 @@ namespace Server.Multis
 {
     public abstract partial class BaseHouse : BaseMulti
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(BaseHouse));
+
         public static bool DecayEnabled { get; set; }
 
         public const int MaxCoOwners = 15;
@@ -1974,7 +1977,7 @@ namespace Server.Multis
             }
             else
             {
-                Console.WriteLine("BaseHouse: Door ItemID {0} not supported.", itemID);
+                logger.Warning("Door ItemID {ItemId} not supported.", itemID);
             }
 
             return door;

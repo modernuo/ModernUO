@@ -513,7 +513,14 @@ public static class DoorGenerator
 
         if (z != newZ)
         {
-            logger.Warning($"Door at {x}, {y}, {z} ({m_Map}) has mismatched Z levels: {z} != {newZ}");
+            logger.Warning(
+                "Door at {X}, {Y} ({Map}) has mismatched Z levels: {Z} != {NewZ}",
+                x,
+                y,
+                m_Map,
+                z,
+                newZ
+            );
         }
 
         BaseDoor door = new DarkWoodDoor(facing);

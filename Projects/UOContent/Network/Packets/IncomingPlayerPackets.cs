@@ -211,7 +211,7 @@ public static class IncomingPlayerPackets
                 }
             default:
                 {
-                    state.LogInfo($"Unknown text-command type 0x{state:X2}: {type} ({command})");
+                    state.LogDebug($"Unknown text-command type 0x{type:X2} ({command})");
                     break;
                 }
         }
@@ -229,7 +229,7 @@ public static class IncomingPlayerPackets
         var serial = reader.ReadUInt32();
         var prompt = reader.ReadInt32();
         var type = reader.ReadInt32();
-        var text = reader.ReadLatin1Safe();
+        var text = reader.ReadCp1252Safe();
 
         if (text.Length > 128)
         {
@@ -417,7 +417,7 @@ public static class IncomingPlayerPackets
                 }
             default:
                 {
-                    state.Trace(reader.Buffer);
+                    state.LogDebug($"Unknown mobile query type 0x{type:X2}");
                     break;
                 }
         }
@@ -475,16 +475,17 @@ public static class IncomingPlayerPackets
         // We will add support if this is ever a real thing.
         if (packetId > 0xFF)
         {
-            var reason = $"Sent unsupported encoded packet (0xD7x{packetId:X4}";
+            var reason = $"Sent unsupported encoded packet (0xD7x{packetId:X4})";
             state.LogInfo(reason);
             state.Disconnect(reason);
+            return;
         }
 
         var ph = IncomingPackets.GetEncodedHandler(packetId);
 
         if (ph == null)
         {
-            state.Trace(reader.Buffer);
+            state.LogDebug($"Unknown 0xD7 subcommand 0x{packetId:X2}");
             return;
         }
 

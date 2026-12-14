@@ -115,7 +115,7 @@ namespace Server.Spells.Fifth
                     Timer.StartTimer(duration, () => EndIncognito(Caster), out var timerToken);
                     _table[Caster] = timerToken;
 
-                    pm?.AddBuff(new BuffInfo(BuffIcon.Incognito, 1075819, duration));
+                    pm?.AddBuff(BuffIcon.Incognito, 1075819, duration);
                 }
                 else
                 {

@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
+using Server.Logging;
 
 namespace Server;
 
 public class AggressorInfo
 {
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(AggressorInfo));
+
     private static readonly Queue<AggressorInfo> m_Pool = new();
     private Mobile m_Attacker, m_Defender;
     private bool m_CanReportMurder;
@@ -184,14 +186,8 @@ public class AggressorInfo
         m_Pool.Enqueue(this);
     }
 
-    public static void DumpAccess()
-    {
-        using var op = new StreamWriter("warnings.log", true);
-        op.WriteLine("Warning: Access to queued AggressorInfo:");
-        op.WriteLine(new StackTrace());
-        op.WriteLine();
-        op.WriteLine();
-    }
+    public static void DumpAccess() =>
+        logger.Error("Access to queued AggressorInfo\n{StackTrace}", new StackTrace());
 
     public void Refresh()
     {

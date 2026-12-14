@@ -52,6 +52,26 @@ The flow:
 2. When the awaited task completes, the continuation is posted to `EventLoopContext._queue`
 3. `LoopContext.ExecuteTasks()` runs those continuations on the main thread during the next game loop tick
 
+The principle: **game state changes only on the game thread**; how work crosses threads is a choice
+made for readability and performance.
+
+`Timer.Pause` resumes from the timer's `OnTick`, not through the context. Any other await started on
+the loop resumes through `Post` (closure, enqueue, wake syscall, one of 128 slots per frame) unless it
+uses `ConfigureAwait(false)`. Never put `ConfigureAwait(false)` on an await whose continuation (or
+anything after it in the method) must touch game state; return with `Core.LoopContext.Post` instead.
+For socket/HTTP/file/SMTP awaits reached from the loop:
+
+- Read game state into locals **before** the first await; afterwards you are on the pool.
+- `ConfigureAwait(false)` on **every** await, including your own helpers, and inside pool-started loops
+  (a no-op there, kept so the method is safe whoever calls it).
+- Start unbounded receive loops with `ThreadPool.UnsafeQueueUserWorkItem` — under load the receive
+  completes synchronously and `ConfigureAwait(false)` never gets a chance to move off the loop.
+- Hand results back with `Core.LoopContext.Post`, re-validating there.
+- A loop passed to `Task.Run` returns `Task`; a `ValueTask` binds to `Task.Run<TResult>` and the task
+  completes at the first await.
+
+Full rules: `dev-docs/threading-model.md` § "Async I/O Started From the Loop".
+
 ## Game Loop Structure
 
 ```csharp
@@ -182,7 +202,7 @@ Timer.DelayCall(TimeSpan.Zero, TimeSpan.FromMilliseconds(50), () =>
 | Worker | Justification |
 |---|---|
 | `Accounting/Security/PasswordWorker.cs` | 8.9 ms/login on-loop at Argon2; 3.5-8.9 ms measured saving |
-| `Engines/Advanced Search/AdvancedSearchGump.cs` | Admin-triggered full-world scan, saves disabled |
+| `Engines/Advanced Search/AdvancedSearchGump.cs` | Workers evaluate only IL-proven read-only getters; the rest finishes on the loop in budgeted slices; saves disabled. Its reflection-metadata memos are deliberately `ConcurrentDictionary` (no game state) |
 
 ### The six rules
 
@@ -233,6 +253,8 @@ waiting forever. Use `ConfigureAwait(false)` on every await inside off-loop work
 | `volatile` | Memory barriers not needed on single thread | Use plain field |
 | `Thread.Sleep()` | Blocks entire game loop | Use `await Timer.Pause()` |
 | `ArrayPool<T>.Shared` | Uses locks | Use `STArrayPool<T>.Shared` |
+| I/O `await` without `ConfigureAwait(false)` | Every completion queues a continuation on the loop | `ConfigureAwait(false)`; capture state first; `LoopContext.Post` results |
+| `Task.Run(() => LoopAsync())` returning `ValueTask` | Binds to `Task.Run<TResult>`; task completes at first await | Return `Task` |
 
 ## Real Examples
 - Game loop: `Projects/Server/Main.cs` (RunEventLoop)

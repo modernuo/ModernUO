@@ -859,15 +859,16 @@ public abstract partial class BaseWeapon
         {
             attacker.DisruptiveAction();
 
+            // A creature may use a combat action (breath, etc.) in place of this swing
+            if (attacker is BaseCreature { CombatActionsUseCastClock: false } actor && actor.TryUseCombatAction(defender))
+            {
+                return GetDelay(attacker);
+            }
+
             attacker.NetState?.SendSwing(attacker.Serial, defender.Serial);
 
             if (attacker is BaseCreature bc)
             {
-                if (bc.TriggerAbility(MonsterAbilityTrigger.CombatAction, defender))
-                {
-                    return GetDelay(attacker);
-                }
-
                 // Only change direction if they are not a player.
                 attacker.Direction = attacker.GetDirectionTo(defender);
                 var ab = bc.GetWeaponAbility();

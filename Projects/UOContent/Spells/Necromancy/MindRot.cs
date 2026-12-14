@@ -103,7 +103,7 @@ public class MindRotSpell : NecromancerSpell, ITargetingSpell<Mobile>
             timer.Start();
             _table[target] = timer;
 
-            (target as PlayerMobile)?.AddBuff(new BuffInfo(BuffIcon.Mindrot, 1075665, duration));
+            (target as PlayerMobile)?.AddBuff(BuffIcon.Mindrot, 1075665, duration);
             target.SendLocalizedMessage(1074384);
         }
     }

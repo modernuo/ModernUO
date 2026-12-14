@@ -1,10 +1,13 @@
 using System;
 using Server.Gumps;
+using Server.Logging;
 
 namespace Server.Engines.MLQuests.Objectives
 {
     public class CollectObjective : BaseObjective
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(CollectObjective));
+
         public CollectObjective(int amount = 0, Type type = null, TextDefinition name = null)
         {
             DesiredAmount = amount;
@@ -17,7 +20,7 @@ namespace Server.Engines.MLQuests.Objectives
 
                 if (itemid is <= 0 or > 0x4000)
                 {
-                    Console.WriteLine("Warning: cliloc {0} is likely giving the wrong item ID", name.Number);
+                    logger.Warning("Cliloc {Cliloc} is likely giving the wrong item ID", name.Number);
                 }
             }
         }

@@ -8,12 +8,15 @@ using Server.Engines.MLQuests.Gumps;
 using Server.Engines.MLQuests.Objectives;
 using Server.Gumps;
 using Server.Items;
+using Server.Logging;
 using Server.Mobiles;
 
 namespace Server.Engines.MLQuests
 {
     public static class MLQuestSystem
     {
+        private static readonly ILogger logger = LogFactory.GetLogger(typeof(MLQuestSystem));
+
         public const int MaxConcurrentQuests = 10;
         public const int SpeechColor = 0x3B2;
 
@@ -56,10 +59,10 @@ namespace Server.Engines.MLQuests
                     {
                         if (Debug)
                         {
-                            Console.WriteLine(
-                                "Warning: {1} quest type '{0}'",
-                                split[0],
-                                type == null ? "Unknown" : "Invalid"
+                            logger.Warning(
+                                "{Problem} quest type '{Type}'",
+                                type == null ? "Unknown" : "Invalid",
+                                split[0]
                             );
                         }
 
@@ -92,10 +95,10 @@ namespace Server.Engines.MLQuests
                         {
                             if (Debug)
                             {
-                                Console.WriteLine(
-                                    "Warning: {1} quester type '{0}'",
-                                    split[i],
-                                    questerType == null ? "Unknown" : "Invalid"
+                                logger.Warning(
+                                    "{Problem} quester type '{Type}'",
+                                    questerType == null ? "Unknown" : "Invalid",
+                                    split[i]
                                 );
                             }
 

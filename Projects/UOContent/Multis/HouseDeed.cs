@@ -127,6 +127,11 @@ public abstract partial class HouseDeed : Item
                         from.SendLocalizedMessage(1150493);
                         break;
                     }
+                case HousePlacementResult.InvalidCastleKeep:
+                    {
+                        from.SendLocalizedMessage(1061122); // Castles and keeps cannot be created here.
+                        break;
+                    }
             }
         }
     }
