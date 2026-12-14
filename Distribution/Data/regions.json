@@ -559,6 +559,19 @@
     "Music": "Bucsden"
   },
   {
+    "$type": "TownRegion",
+    "NoLogoutDelay": true,
+    "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Priority": 50,
+    "Area": [
+      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
+      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
+      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
+      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
+    ]
+  },
+  {
     "$type": "DungeonRegion",
     "Entrance": {"x": 2499, "y": 916, "z": 0},
     "Map": "Felucca",
@@ -1829,6 +1842,19 @@
     "Music": "Bucsden"
   },
   {
+    "$type": "TownRegion",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Priority": 50,
+    "Area": [
+      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
+      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
+      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
+      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
+    ]
+  },
+  {
     "$type": "DungeonRegion",
     "Entrance": {"x": 2499, "y": 916, "z": 0},
     "Map": "Trammel",
@@ -2555,6 +2581,14 @@
   {
     "$type": "BaseRegion",
     "Map": "Ilshenar",
+    "Name": "Twin Oaks",
+    "Priority": 48,
+    "Area": [{"x1": 1536, "y1": 1032, "x2": 1584, "y2": 1072}],
+    "GoLocation": {"x": 1560, "y": 1052, "z": 0}
+  },
+  {
+    "$type": "BaseRegion",
+    "Map": "Ilshenar",
     "Name": "Reg Volom",
     "Priority": 50,
     "Area": [{"x1": 1328, "y1": 1008, "x2": 1408, "y2": 1120}],
@@ -2812,6 +2846,22 @@
   {
     "$type": "BaseRegion",
     "Map": "Ilshenar",
+    "Name": "Gypsy Camp 1",
+    "Priority": 50,
+    "Area": [{"x1": 1480, "y1": 600, "x2": 1536, "y2": 640}],
+    "GoLocation": {"x": 1508, "y": 620, "z": 0}
+  },
+  {
+    "$type": "BaseRegion",
+    "Map": "Ilshenar",
+    "Name": "Gypsy Camp 2",
+    "Priority": 48,
+    "Area": [{"x1": 1592, "y1": 528, "x2": 1632, "y2": 568}],
+    "GoLocation": {"x": 1612, "y": 548, "z": 0}
+  },
+  {
+    "$type": "BaseRegion",
+    "Map": "Ilshenar",
     "Name": "Juka Camp",
     "Priority": 50,
     "Area": [{"x1": 1192, "y1": 656, "x2": 1304, "y2": 792}],
@@ -2832,6 +2882,17 @@
     "Priority": 50,
     "Area": [{"x1": 840, "y1": 440, "x2": 880, "y2": 488}],
     "GoLocation": {"x": 860, "y": 464, "z": 0}
+  },
+  {
+    "$type": "BaseRegion",
+    "Map": "Ilshenar",
+    "Name": "Gypsy Camp 5",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1216, "y1": 520, "x2": 1240, "y2": 568},
+      {"x1": 1248, "y1": 568, "x2": 1264, "y2": 592}
+    ],
+    "GoLocation": {"x": 1228, "y": 544, "z": 0}
   },
   {
     "$type": "BaseRegion",
@@ -2911,6 +2972,14 @@
     "Area": [{"x1": 945, "y1": 490, "x2": 1036, "y2": 551}],
     "GoLocation": {"x": 989, "y": 520, "z": -50},
     "Music": "Tavern04"
+  },
+  {
+    "$type": "TownRegion",
+    "NoLogoutDelay": true,
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Priority": 50,
+    "Area": [{"x1": 986, "y1": 509, "x2": 1004, "y2": 530}]
   },
   {
     "$type": "TownRegion",
