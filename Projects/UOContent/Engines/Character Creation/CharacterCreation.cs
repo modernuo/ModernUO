@@ -128,14 +128,14 @@ public static partial class CharacterCreation
 
     private static CityInfo[] ConstructAvailableStartingCities()
     {
-        var pre6000ClientSupport = TileMatrix.Pre6000ClientSupport;
+        var pre6000MapData = TileMatrix.Pre6000MapData;
         var availableMaps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
         var trammelAvailable = availableMaps.Includes(MapSelectionFlags.Trammel);
         var terMerAvailable = availableMaps.Includes(MapSelectionFlags.TerMur);
 
         if (trammelAvailable)
         {
-            if (pre6000ClientSupport)
+            if (pre6000MapData)
             {
                 return [..OldHavenStartingCities, ..TrammelStartingCities];
             }
