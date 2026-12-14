@@ -62,11 +62,21 @@ public class TileMatrix
 
     public static bool Pre6000ClientSupport { get; private set; }
 
+    /// <summary>
+    /// The shard serves pre-6.0.0 Britannia world data (old Haven map, regions, decorations,
+    /// spawns). A shard can pair old map data with a modern client (players ship the old
+    /// .mul files themselves) or modern map data with a pre-6.0.0 client — this is
+    /// independently configurable and defaults to <see cref="Pre6000ClientSupport"/> so that
+    /// stock pre-6.0.0 shards need only the client-era setting.
+    /// </summary>
+    public static bool Pre6000MapData { get; private set; }
+
     public static void Configure()
     {
         // Set to true to support < 6.0.0 clients where map0.mul is both Felucca & Trammel
         var isPre6000Trammel = UOClient.ServerClientVersion != null && UOClient.ServerClientVersion < ClientVersion.Version6000;
         Pre6000ClientSupport = ServerConfiguration.GetSetting("maps.enablePre6000Trammel", isPre6000Trammel);
+        Pre6000MapData = ServerConfiguration.GetSetting("maps.enablePre6000MapData", Pre6000ClientSupport);
     }
 
     public TileMatrix(Map owner, int fileIndex, int mapID, int width, int height)
