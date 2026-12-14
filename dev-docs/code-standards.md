@@ -603,7 +603,7 @@ ConcurrentDictionary<int, Item> _items;
 
 ### Why It Works
 - `EventLoopContext` (SynchronizationContext) routes all `await` continuations to the main thread
-- `await` is safe because it always resumes on the game thread
+- `await` in game code resumes on the game thread; async I/O uses `ConfigureAwait(false)` so it does not (see `threading-model.md` § "Async I/O Started From the Loop")
 - No data races possible in single-threaded code
 
 ### Exceptions

@@ -537,6 +537,42 @@ those, so the helpers check both.
 > clearer as an explicit "to canonical v6 bits" step that never needs the family check at all. Deliberately
 > left as-is; to be revisited in a follow-up PR rather than churned mid-feature.
 
+## Ping Server (UDP Echo)
+
+`PingServer` (`Projects/Server/Network/PingServer.cs`) answers the client's server-list latency ping:
+UDP on `pingServer.port` (default 12000), echoing the datagram back. An unauthenticated echo is a
+reflector, so a datagram gets a reply only when all of these hold:
+
+- **Its address received the server list in the last 10 minutes.** `CompleteAccountLogin` calls
+  `PingServer.AuthorizeLogin(state.Address)` right after `SendAccountLoginAck`. Addresses compare as
+  `ToUInt128()`, so IPv4 and IPv4-mapped IPv6 match. This is always on; there is no setting to disable it.
+- **It comes from port 1024 or above, and not from the ping port.** Clients send from an ephemeral port;
+  echoing to a service port (echo, chargen, another shard's ping port) can start an endless loop.
+- **It is 1 to 256 bytes.**
+- **Its address has had fewer than 4 replies this second** (per listener). This caps what a forged source
+  can aim at a logged-in player.
+
+Everything else is dropped silently. Threading: the game loop is the only writer of the login table and
+publishes it as one volatile `ImmutableDictionary` swap; each listener's receive loop runs on the pool
+(see `threading-model.md` § "Async I/O Started From the Loop") and owns its per-second reply counts.
+A one-minute timer prunes expired logins.
+
+A player who logs in from one address and pings from another (rare dual-stack or multi-WAN setups) sees
+no latency in the server list; nothing else is affected.
+
+### Admin guidance
+
+No firewall change is required: the checks above stop reflection and echo loops on every OS. A firewall
+only makes a flood cheaper to drop, since the kernel discards packets before they reach the server.
+
+- **Turn it off if you do not need it:** `pingServer.enabled: false`. The client then shows no latency.
+- **Linux (nftables or iptables):** rate-limit UDP to the ping port per source (an nftables meter or
+  iptables `hashlimit`, a few packets per second), and drop source ports below 1024.
+- **Windows Defender Firewall:** restrict the inbound rule for the ping port to remote ports
+  1024-65535. It cannot rate-limit per source.
+- **Volumetric floods** use up your link before any host firewall sees them. That needs upstream
+  filtering from your host's DDoS protection or a cloud firewall, whatever the OS.
+
 ## Key File References
 
 | File | Description |

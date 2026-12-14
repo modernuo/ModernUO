@@ -25,11 +25,11 @@ public static class PageDiscord
 
     public static bool IsEnabled => !string.IsNullOrEmpty(_webhookUrl);
 
-    public static async ValueTask SendPageNotificationAsync(PageEntry entry)
+    public static ValueTask SendPageNotificationAsync(PageEntry entry)
     {
         if (!IsEnabled)
         {
-            return;
+            return default;
         }
 
         var pageTypeName = PageQueue.GetPageTypeName(entry.Type);
@@ -70,25 +70,14 @@ public static class PageDiscord
             embeds = new[] { embed }
         };
 
-        try
-        {
-            _httpClient ??= new HttpClient();
-            await _httpClient.PostAsJsonAsync(_webhookUrl, payload);
-
-            _logger.Debug("Discord page notification sent for {Player} - {PageType}", entry.Sender?.Name, pageTypeName);
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Discord page webhook failed for {Player} - {PageType}",
-                entry.Sender?.Name, entry.Type);
-        }
+        return PostAsync(payload, "page notification", entry.Sender?.Name, pageTypeName);
     }
 
-    public static async ValueTask SendPageHandlerUpdateAsync(PageEntry entry, Mobile oldHandler, Mobile newHandler)
+    public static ValueTask SendPageHandlerUpdateAsync(PageEntry entry, Mobile oldHandler, Mobile newHandler)
     {
         if (!IsEnabled || oldHandler != null && newHandler == null && PageQueue.IndexOf(entry) == -1)
         {
-            return;
+            return default;
         }
 
         var pageTypeName = PageQueue.GetPageTypeName(entry.Type);
@@ -107,7 +96,7 @@ public static class PageDiscord
         }
         else
         {
-            return;
+            return default;
         }
 
         var embed = new
@@ -131,25 +120,14 @@ public static class PageDiscord
             embeds = new[] { embed }
         };
 
-        try
-        {
-            _httpClient ??= new HttpClient();
-            await _httpClient.PostAsJsonAsync(_webhookUrl, payload);
-
-            _logger.Debug("Discord page handler update sent for {Player} - {PageType}", entry.Sender?.Name, pageTypeName);
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Discord page handler update webhook failed for {Player} - {PageType}",
-                entry.Sender?.Name, entry.Type);
-        }
+        return PostAsync(payload, "page handler update", entry.Sender?.Name, pageTypeName);
     }
 
-    public static async ValueTask SendPageCompletedAsync(PageEntry entry)
+    public static ValueTask SendPageCompletedAsync(PageEntry entry)
     {
         if (!IsEnabled)
         {
-            return;
+            return default;
         }
 
         var pageTypeName = PageQueue.GetPageTypeName(entry.Type);
@@ -179,18 +157,23 @@ public static class PageDiscord
             embeds = new[] { embed }
         };
 
+        return PostAsync(payload, "page completed notification", entry.Sender?.Name, pageTypeName);
+    }
+
+    // Callers read game state into the arguments first; everything here runs off the game loop.
+    private static async ValueTask PostAsync(object payload, string kind, string playerName, string pageTypeName)
+    {
         try
         {
             _httpClient ??= new HttpClient();
-            await _httpClient.PostAsJsonAsync(_webhookUrl, payload);
+            using var response = await _httpClient.PostAsJsonAsync(_webhookUrl, payload).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
 
-            _logger.Debug("Discord page completed notification sent for {Player} - {PageType}",
-                entry.Sender?.Name, pageTypeName);
+            _logger.Debug("Discord {Kind} sent for {Player} - {PageType}", kind, playerName, pageTypeName);
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "Discord page completed webhook failed for {Player} - {PageType}",
-                entry.Sender?.Name, entry.Type);
+            _logger.Error(ex, "Discord {Kind} webhook failed for {Player} - {PageType}", kind, playerName, pageTypeName);
         }
     }
 
