@@ -17,6 +17,7 @@ namespace Server.Engines.MLQuests.Gumps
         bool CheckComplete(PlayerMobile from);
         void ConsumeNeeded(PlayerMobile from);
         void OnCancel(PlayerMobile from);
+        void OnSuccess(PlayerMobile from, Race targetRace);
     }
 
     public class RaceChangeConfirmGump : DynamicGump
@@ -82,7 +83,7 @@ namespace Server.Engines.MLQuests.Gumps
                     {
                         if (_owner?.CheckComplete((PlayerMobile)from) != false)
                         {
-                            Offer(_owner, (PlayerMobile)from, _race);
+                            Offer((PlayerMobile)from, _owner, _race);
                         }
 
                         break;
@@ -99,19 +100,36 @@ namespace Server.Engines.MLQuests.Gumps
 
         public static bool IsPending(NetState state) => state != null && m_Pending.ContainsKey(state);
 
-        private static void Offer(IRaceChanger owner, PlayerMobile from, Race targetRace)
+        public static void SendSuccessMessage(PlayerMobile from, Race targetRace)
         {
-            var ns = from.NetState;
-
-            if (ns == null || !CanChange(from, targetRace))
+            if (targetRace == Race.Human)
             {
-                return;
+                from.SendLocalizedMessage(1073654); // You are now fully human.
             }
+            else if (targetRace == Race.Elf)
+            {
+                from.SendLocalizedMessage(1073653); // You are now fully initiated into the Elven culture.
+            }
+            else
+            {
+                from.SendMessage($"You have fully changed your race to {targetRace.Name}.");
+            }
+        }
+
+        public static bool Offer(PlayerMobile from, IRaceChanger owner, Race targetRace)
+        {
+            if (!CanChange(from, targetRace))
+            {
+                return false;
+            }
+
+            var ns = from.NetState;
 
             CloseCurrent(ns);
 
             m_Pending[ns] = new RaceChangeState(owner, ns, targetRace);
             ns.SendRaceChanger(from.Female, targetRace);
+            return true;
         }
 
         private static void CloseCurrent(NetState ns)
@@ -159,6 +177,11 @@ namespace Server.Engines.MLQuests.Gumps
 
         private static bool CanChange(PlayerMobile from, Race targetRace)
         {
+            if (from?.NetState == null || targetRace == null)
+            {
+                return false;
+            }
+
             if (from.Deleted)
             {
                 return false;
@@ -168,15 +191,20 @@ namespace Server.Engines.MLQuests.Gumps
             {
                 from.SendLocalizedMessage(1111918); // You are already that race.
             }
+            // The race changer packet is an ML feature, whatever the target race
             else if (!MondainsLegacy.CheckML(from, false))
             {
                 from.SendLocalizedMessage(1073651); // You must have Mondain's Legacy before proceeding...
+            }
+            else if (!from.NetState.SupportsExpansion(targetRace.RequiredExpansion))
+            {
+                from.SendMessage($"You must have the {targetRace.Name} race expansion before proceeding...");
             }
             else if (!from.Alive)
             {
                 from.SendLocalizedMessage(1073646); // Only the living may proceed...
             }
-            else if (from.Mounted)
+            else if (from.Mounted || from.Flying)
             {
                 from.SendLocalizedMessage(1073647); // You may not continue while mounted...
             }
@@ -224,7 +252,8 @@ namespace Server.Engines.MLQuests.Gumps
             var owner = raceChangeState.m_Owner;
             var targetRace = raceChangeState.m_TargetRace;
 
-            if (reader.Length == 5)
+            // A cancelled race changer replies with no payload
+            if (reader.Remaining < 10)
             {
                 owner?.OnCancel(pm);
 
@@ -265,19 +294,7 @@ namespace Server.Engines.MLQuests.Gumps
                 pm.FacialHairItemID = 0;
             }
 
-            if (targetRace == Race.Human)
-            {
-                pm.SendLocalizedMessage(1073654); // You are now fully human.
-            }
-            else if (targetRace == Race.Elf)
-            {
-                pm.SendLocalizedMessage(1073653); // You are now fully initiated into the Elven culture.
-            }
-            else
-            {
-                pm.SendMessage($"You have fully changed your race to {targetRace.Name}.");
-            }
-
+            owner?.OnSuccess(pm, targetRace);
             owner?.ConsumeNeeded(pm);
         }
 
@@ -329,6 +346,11 @@ namespace Server.Engines.MLQuests.Gumps
 
         public void OnCancel(PlayerMobile pm)
         {
+        }
+
+        public void OnSuccess(PlayerMobile pm, Race targetRace)
+        {
+            RaceChangeConfirmGump.SendSuccessMessage(pm, targetRace);
         }
 
         public override void OnDoubleClick(Mobile from)
