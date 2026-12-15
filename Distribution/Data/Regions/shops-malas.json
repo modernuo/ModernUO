@@ -28,19 +28,35 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Inn",
+    "Kind": "Blacksmith",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Shining Blades",
+    "Priority": 50,
+    "Area": [
+      {"x1": 972, "y1": 508, "z1": -128, "x2": 980, "y2": 518, "z2": -30}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
     "Map": "Malas",
     "Parent": {"Name": "Luna", "Map": "Malas"},
     "Name": "Open Market",
     "Priority": 50,
     "Area": [
-      {"x1": 972, "y1": 508, "x2": 1007, "y2": 509},
-      {"x1": 972, "y1": 509, "x2": 986, "y2": 511},
-      {"x1": 1004, "y1": 509, "x2": 1007, "y2": 533},
-      {"x1": 973, "y1": 511, "x2": 986, "y2": 533},
-      {"x1": 972, "y1": 512, "x2": 973, "y2": 523},
-      {"x1": 972, "y1": 526, "x2": 973, "y2": 533},
-      {"x1": 986, "y1": 530, "x2": 1004, "y2": 533}
+      {"x1": 980, "y1": 508, "z1": -128, "x2": 1000, "y2": 515, "z2": -30}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Hardwoods and More",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1000, "y1": 508, "z1": -128, "x2": 1007, "y2": 518, "z2": -30}
     ]
   },
   {
@@ -72,6 +88,51 @@
       {"x1": 1024, "y1": 515, "x2": 1027, "y2": 525},
       {"x1": 1033, "y1": 515, "x2": 1035, "y2": 525},
       {"x1": 1035, "y1": 524, "x2": 1036, "y2": 526}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Luna Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 984, "y1": 515, "z1": -128, "x2": 996, "y2": 525, "z2": -30}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Clothier's Colors",
+    "Priority": 50,
+    "Area": [
+      {"x1": 972, "y1": 522, "z1": -128, "x2": 980, "y2": 533, "z2": -30}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Paladin's Stopover",
+    "Priority": 50,
+    "Area": [
+      {"x1": 985, "y1": 522, "z1": -30, "x2": 1005, "y2": 532, "z2": 127}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Sage's Refuge",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1000, "y1": 522, "z1": -128, "x2": 1007, "y2": 533, "z2": -30}
     ]
   },
   {

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -51,7 +52,8 @@ public class ShopRegionDataTests
 
                 foreach (var rect in shop.Area)
                 {
-                    var p = new Point3D(rect.Start.X, rect.Start.Y, 0);
+                    // Stacked shops are bounded to their floor (z2 exclusive).
+                    var p = new Point3D(rect.Start.X, rect.Start.Y, Math.Clamp(0, rect.Start.Z, rect.End.Z - 1));
                     var found = ShopRegion.Find(p, shop.Map);
                     if (found != shop)
                     {

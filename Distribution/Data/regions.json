@@ -2975,14 +2975,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Malas",
-    "Parent": {"Name": "Luna", "Map": "Malas"},
-    "Priority": 50,
-    "Area": [{"x1": 986, "y1": 509, "x2": 1004, "y2": 530}]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Malas",
     "Name": "Umbra",
     "Priority": 50,
