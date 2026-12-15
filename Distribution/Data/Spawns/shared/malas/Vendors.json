@@ -88,7 +88,7 @@
     "$type": "Spawner",
     "guid": "54deea77-bc1e-446b-8274-ea23bddb369e",
     "name": "Spawner (405)",
-    "location": [989, 527, -50],
+    "location": [989, 527, -30],
     "map": "Malas",
     "count": 1,
     "minDelay": "00:05:00",
