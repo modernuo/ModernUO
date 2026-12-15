@@ -44,8 +44,7 @@ public class NewHavenEscortRegionTests
                 var quest = (NewHavenEscort)Activator.CreateInstance(type)!;
                 var area = quest.Objectives.OfType<EscortObjective>().Single().Destination;
 
-                //TODO: Add a region for the New Haven farm
-                if (area.RegionName != "the New Haven Farm" && !names.Contains(area.RegionName))
+                if (!names.Contains(area.RegionName))
                 {
                     missing.Add($"{type.Name}: {area.RegionName}");
                 }

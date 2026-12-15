@@ -1388,6 +1388,15 @@
     ]
   },
   {
+    "$type": "BaseRegion",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
+    "Name": "the New Haven Farm",
+    "Priority": 50,
+    "Area": [{"x1": 3703, "y1": 2567, "x2": 3743, "y2": 2677}]
+  },
+  {
     "$type": "NoHousingRegion",
     "RuneName": "New Haven Magery School",
     "MinExpansion": "ML",
