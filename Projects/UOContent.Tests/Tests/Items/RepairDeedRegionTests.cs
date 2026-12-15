@@ -11,9 +11,10 @@ namespace UOContent.Tests.Items;
 [Collection("Sequential UOContent Tests")]
 public class RepairDeedRegionTests : IDisposable
 {
-    // Town 2200..2299, shop 2210..2229 on Trammel.
+    // Town 2200..2299, shop 2210..2229, guild hall 2240..2259 on Trammel.
     private readonly TownRegion _town;
     private readonly ShopRegion _shop;
+    private readonly GuildHallRegion _guildHall;
     private readonly PlayerMobile _player;
     private readonly RepairDeed _deed;
     private readonly List<Mobile> _vendors = [];
@@ -30,6 +31,14 @@ public class RepairDeedRegionTests : IDisposable
             new Rectangle3D(2210, 2210, -128, 20, 20, 256)
         ) { Kind = ShopKind.Blacksmith };
         _shop.Register();
+
+        _guildHall = new GuildHallRegion(
+            "RepairDeedTests Guild Hall",
+            Map.Trammel,
+            _town,
+            new Rectangle3D(2240, 2240, -128, 20, 20, 256)
+        );
+        _guildHall.Register();
 
         _player = new PlayerMobile(World.NewMobile);
         _player.DefaultMobileInit();
@@ -48,6 +57,7 @@ public class RepairDeedRegionTests : IDisposable
 
         _deed.Delete();
         _player.Delete();
+        _guildHall.Unregister();
         _shop.Unregister();
         _town.Unregister();
     }
@@ -126,5 +136,27 @@ public class RepairDeedRegionTests : IDisposable
 
         PlacePlayer(2270, 2260);
         Assert.False(_deed.VerifyRegion(_player));
+    }
+
+    [Fact]
+    public void InsideGuildHall_SmithWithin6_Accepted_Beyond6_Rejected()
+    {
+        // A guild hall is not a shop, so its vendors count under the town's range rule.
+        Spawn(new Blacksmith(), 2250, 2250);
+
+        PlacePlayer(2245, 2250);
+        Assert.True(_deed.VerifyRegion(_player));
+
+        PlacePlayer(2241, 2241);
+        Assert.False(_deed.VerifyRegion(_player));
+    }
+
+    [Fact]
+    public void InsideGuildHall_IsNotAShop()
+    {
+        PlacePlayer(2245, 2250);
+
+        Assert.Null(ShopRegion.Find(_player.Location, _player.Map));
+        Assert.Same(_guildHall, _player.Region);
     }
 }

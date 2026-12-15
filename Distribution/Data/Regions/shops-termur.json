@@ -130,10 +130,10 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Scribe",
+    "Name": "Royal City Library",
     "Priority": 50,
     "Area": [
       {"x1": 771, "y1": 3461, "x2": 777, "y2": 3472},

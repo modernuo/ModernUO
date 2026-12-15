@@ -126,8 +126,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Lord British's Conservatory of Music",
@@ -340,8 +339,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Tinker",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "The Tinkers' Guild",
@@ -559,8 +557,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Blacksmith",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Britain's Blacksmith Guild",
@@ -902,8 +899,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "RuneName": "the Bardic Guild in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1632,8 +1628,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Moonglow", "Map": "Trammel"},
     "Name": "Encyclopedia Magicka in Moonglow",
@@ -2165,8 +2160,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
@@ -2402,7 +2396,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Mapmaker",
+    "Kind": "Shipwright",
     "Map": "Trammel",
     "Parent": {"Name": "Papua", "Map": "Trammel"},
     "Name": "Pier 39",
@@ -2901,8 +2895,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Tinker",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Tinkers Guild",
@@ -2930,8 +2923,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Encyclopedia Magicka in Trinsic",

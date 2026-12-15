@@ -16,7 +16,7 @@ public class ShopRegionDataTests
     [InlineData(Expansion.SE)]
     [InlineData(Expansion.ML)]
     [InlineData(Expansion.EJ)]
-    public void RegionFiles_Load_EveryShopIsFoundAtItsOwnTiles(Expansion expansion)
+    public void RegionFiles_Load_EveryBuildingIsFoundAtItsOwnTiles(Expansion expansion)
     {
         var data = Path.Combine(Core.BaseDirectory, "Data");
         // Data/ is copied into the test output by the build; a missing file means nothing would be checked.
@@ -41,6 +41,7 @@ public class ShopRegionDataTests
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();
             var shops = added.OfType<ShopRegion>().ToList();
             Assert.NotEmpty(shops);
+            Assert.NotEmpty(added.OfType<GuildHallRegion>());
 
             var problems = new List<string>();
             foreach (var shop in shops)
@@ -49,15 +50,18 @@ public class ShopRegionDataTests
                 {
                     problems.Add($"{shop.Name} ({shop.Map}) has no kind");
                 }
+            }
 
-                foreach (var rect in shop.Area)
+            foreach (var building in added.OfType<BuildingRegion>())
+            {
+                foreach (var rect in building.Area)
                 {
-                    // Stacked shops are bounded to their floor (z2 exclusive).
+                    // Stacked buildings are bounded to their floor (z2 exclusive).
                     var p = new Point3D(rect.Start.X, rect.Start.Y, Math.Clamp(0, rect.Start.Z, rect.End.Z - 1));
-                    var found = ShopRegion.Find(p, shop.Map);
-                    if (found != shop)
+                    var found = Region.Find(p, building.Map)?.GetRegion<BuildingRegion>();
+                    if (found != building)
                     {
-                        problems.Add($"{shop.Name} ({shop.Map}) at {p}: found {found?.Name ?? "no shop"}");
+                        problems.Add($"{building.Name} ({building.Map}) at {p}: found {found?.Name ?? "no building"}");
                     }
                 }
             }

@@ -126,8 +126,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Lord British's Conservatory of Music",
@@ -340,8 +339,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Tinker",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The Tinkers' Guild",
@@ -560,8 +558,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Blacksmith",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Britain's Blacksmith Guild",
@@ -1351,8 +1348,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Encyclopedia Magicka in Moonglow",
@@ -1626,8 +1622,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "NoLogoutDelay": true,
     "Map": "Felucca",
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
@@ -1748,8 +1743,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Ocllo", "Map": "Felucca"},
     "Name": "Sorcerers' Guild",
@@ -1764,8 +1758,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Bard",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Ocllo", "Map": "Felucca"},
     "Name": "Bardic Guild in Ocllo",
@@ -2072,7 +2065,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Mapmaker",
+    "Kind": "Shipwright",
     "Map": "Felucca",
     "Parent": {"Name": "Papua", "Map": "Felucca"},
     "Name": "Pier 39",
@@ -2567,8 +2560,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Tinker",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Tinkers Guild",
@@ -2596,8 +2588,7 @@
     ]
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
+    "$type": "GuildHallRegion",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Encyclopedia Magicka in Trinsic",
