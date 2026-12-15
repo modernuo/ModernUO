@@ -3197,10 +3197,11 @@
     "GoLocation": {"x": 1238, "y": 974, "z": -34}
   },
   {
-    "$type": "BaseRegion",
+    "$type": "TownRegion",
     "Map": "Ilshenar",
     "Name": "Mistas",
     "Priority": 48,
+    "GuardsDisabled": true,
     "Area": [
       {"x1": 744, "y1": 984, "x2": 912, "y2": 1152},
       {"x1": 744, "y1": 1152, "x2": 792, "y2": 1176}
