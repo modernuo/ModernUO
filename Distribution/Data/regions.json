@@ -2991,11 +2991,10 @@
     "GoLocation": {"x": 1238, "y": 583, "z": -19}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Montor",
     "Priority": 41,
-    "GuardsDisabled": true,
     "Area": [
       {"x1": 1576, "y1": 272, "x2": 1720, "y2": 368},
       {"x1": 1616, "y1": 200, "x2": 1696, "y2": 272},
@@ -3017,20 +3016,18 @@
     "GoLocation": {"x": 1636, "y": 432, "z": 0}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Ancient Citadel",
     "Priority": 11,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1448, "y1": 496, "x2": 1552, "y2": 600}],
     "GoLocation": {"x": 1516, "y": 542, "z": 85}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Alexandretta's Bowl",
     "Priority": 41,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1272, "y1": 352, "x2": 1440, "y2": 592}],
     "GoLocation": {"x": 1396, "y": 432, "z": -17}
   },
@@ -3055,11 +3052,10 @@
     "GoLocation": {"x": 2187, "y": 316, "z": -7}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Lenmir Anfinmotas",
     "Priority": 5,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1560, "y1": 792, "x2": 1792, "y2": 912}],
     "GoLocation": {"x": 1673, "y": 876, "z": -25}
   },
@@ -3100,11 +3096,10 @@
     "Area": [{"x1": 1546, "y1": 1037, "x2": 1567, "y2": 1057}]
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
-    "Name": "Reg Volon",
+    "Name": "Reg Volom",
     "Priority": 50,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1328, "y1": 1008, "x2": 1408, "y2": 1120}],
     "GoLocation": {"x": 1363, "y": 1055, "z": -13}
   },
@@ -3159,11 +3154,10 @@
     "GoLocation": {"x": 1476, "y": 1494, "z": -28}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Lake Shire",
     "Priority": 48,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1144, "y1": 1072, "x2": 1264, "y2": 1200}],
     "GoLocation": {"x": 1212, "y": 1144, "z": -25}
   },
@@ -3195,20 +3189,18 @@
     "GoLocation": {"x": 1348, "y": 1511, "z": -3}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Bet-Lem Reg",
     "Priority": 48,
-    "GuardsDisabled": true,
     "Area": [{"x1": 1232, "y1": 936, "x2": 1272, "y2": 984}],
     "GoLocation": {"x": 1238, "y": 974, "z": -34}
   },
   {
-    "$type": "TownRegion",
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Mistas",
     "Priority": 48,
-    "GuardsDisabled": true,
     "Area": [
       {"x1": 744, "y1": 984, "x2": 912, "y2": 1152},
       {"x1": 744, "y1": 1152, "x2": 792, "y2": 1176}
