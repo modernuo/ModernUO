@@ -745,7 +745,7 @@ namespace Server.Mobiles
                 return false;
             }
 
-            if (!Region.IsPartOf("Gargoyle City"))
+            if (!Region.IsPartOf("Ver Lor Reg"))
             {
                 return false;
             }

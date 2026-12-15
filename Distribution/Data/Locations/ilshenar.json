@@ -6,7 +6,7 @@
       "categories": [
         { "name": "Ancient Citadel", "locations": [{ "name": "Entrance", "location": [1518, 568, -14] }] },
         {
-          "name": "Gargoyle City",
+          "name": "Ver Lor Reg",
           "locations": [
             { "name": "Bank", "location": [852, 602, -40] },
             { "name": "Central Area", "location": [836, 641, -20] }
@@ -15,7 +15,7 @@
         { "name": "Lakeshire", "locations": [{ "name": "Central Area", "location": [1203, 1124, -25] }] },
         { "name": "Mistas", "locations": [{ "name": "Central Area", "location": [820, 1073, -30] }] },
         { "name": "Montor", "locations": [{ "name": "Central Area", "location": [1643, 310, 48] }] },
-        { "name": "Req Volon", "locations": [{ "name": "Central Area", "location": [1362, 1073, -13] }] },
+        { "name": "Reg Volom", "locations": [{ "name": "Central Area", "location": [1362, 1073, -13] }] },
         { "name": "Savage Camp", "locations": [{ "name": "Central Area", "location": [1251, 743, -80] }] },
         { "name": "Terort Skitas", "locations": [{ "name": "Entrance", "location": [567, 437, 21] }] }
       ]

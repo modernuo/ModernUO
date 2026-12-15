@@ -101,6 +101,11 @@ public static class HonorVirtue
         );
     }
 
+    // A blue may be honored outside guard zones and anywhere on a map without Trammel's harmful restrictions.
+    internal static bool IsProtectedBlue(Mobile target, Region region, Map map) =>
+        target.Body.IsHuman && (target is not BaseCreature cret || !cret.AlwaysAttackable && !cret.AlwaysMurderer) &&
+        region?.GetRegion<GuardedRegion>()?.IsDisabled() == false && (map?.Rules & MapRules.HarmfulRestrictions) != 0;
+
     private static void Honor(PlayerMobile source, Mobile target)
     {
         if (target is not IHonorTarget honorTarget)
@@ -108,7 +113,6 @@ public static class HonorVirtue
             return;
         }
 
-        var reg = source.Region.GetRegion<GuardedRegion>();
         var map = source.Map;
 
         if (honorTarget.ReceivedHonorContext != null)
@@ -137,9 +141,7 @@ public static class HonorVirtue
             return;
         }
 
-        // Allow honor on blue if not in a guarded region or blue in Felucca
-        if (target.Body.IsHuman && (target is not BaseCreature cret || !cret.AlwaysAttackable && !cret.AlwaysMurderer) &&
-            reg?.IsDisabled() == true && (map?.Rules & MapRules.HarmfulRestrictions) != 0)
+        if (IsProtectedBlue(target, source.Region, map))
         {
             source.SendLocalizedMessage(1001018); // You cannot perform negative acts
             return;
