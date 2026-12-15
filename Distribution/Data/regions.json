@@ -2585,18 +2585,6 @@
   },
   {
     "$type": "BaseRegion",
-    "Name": "Reg Volon Dungeon Entrance",
-    "Map": "Ilshenar",
-    "Parent": {"Name": "Reg Volon", "Map": "Ilshenar"},
-    "Area": [
-      {"x1": 1345, "y1": 1029, "x2": 1377, "y2": 1030},
-      {"x1": 1345, "y1": 1030, "x2": 1377, "y2": 1034},
-      {"x1": 1345, "y1": 1034, "x2": 1382, "y2": 1052},
-      {"x1": 1351, "y1": 1052, "x2": 1376, "y2": 1062}
-    ]
-  },
-  {
-    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Entrance Spectre Dungeon",
     "Priority": 2,
