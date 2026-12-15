@@ -2522,7 +2522,7 @@
     "Kind": "Armorer",
     "Map": "Trammel",
     "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
-    "Name": "Serpents Arms",
+    "Name": "Serpent's Arms",
     "Priority": 50,
     "Area": [{"x1": 3007, "y1": 3423, "x2": 3024, "y2": 3440}]
   },
@@ -2545,7 +2545,7 @@
     "Kind": "Stable",
     "Map": "Trammel",
     "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
-    "Name": "Serpents Hold Stablery in Serpent's Hold",
+    "Name": "Serpent's Hold Stablery",
     "Priority": 50,
     "Area": [{"x1": 3031, "y1": 3461, "x2": 3040, "y2": 3464}]
   },
@@ -2587,7 +2587,7 @@
     "Kind": "Stable",
     "Map": "Trammel",
     "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
-    "Name": "Serpents Hold Stablery",
+    "Name": "Serpent's Hold Stablery 2",
     "Priority": 50,
     "Area": [
       {"x1": 2895, "y1": 3511, "x2": 2907, "y2": 3519},
@@ -2710,7 +2710,7 @@
     "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
-    "Name": "The Shattered Skull ",
+    "Name": "The Shattered Skull",
     "Priority": 50,
     "Area": [
       {"x1": 551, "y1": 2167, "x2": 576, "y2": 2176},
@@ -3601,7 +3601,7 @@
     "Kind": "Provisioner",
     "Map": "Trammel",
     "Parent": {"Name": "Wind", "Map": "Trammel"},
-    "Name": "Mages'sThings",
+    "Name": "Mages's Things",
     "Priority": 50,
     "Area": [
       {"x1": 5148, "y1": 90, "x2": 5167, "y2": 101},

@@ -53,7 +53,7 @@
     "Kind": "Blacksmith",
     "Map": "Tokuno",
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Name": "Mibu BlackSmith",
+    "Name": "Mibu Blacksmith",
     "Priority": 50,
     "Area": [
       {"x1": 764, "y1": 1242, "x2": 768, "y2": 1249},
