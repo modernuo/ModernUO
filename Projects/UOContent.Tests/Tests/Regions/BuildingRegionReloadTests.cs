@@ -107,4 +107,23 @@ public class BuildingRegionReloadTests : IDisposable
         Assert.Contains("a-broken.json", result.Errors[0]);
         Assert.NotNull(ShopRegion.Find(new Point3D(2235, 2235, 0), Map.Trammel));
     }
+
+    [Fact]
+    public void FindByName_UnnamedRegionAheadOfTheMatch_FindsItIgnoringCase()
+    {
+        var unnamed = new BaseRegion(null, Map.Trammel, 50, new Rectangle3D(2250, 2250, -128, 5, 5, 256));
+        unnamed.Register();
+        var named = new ShopRegion("ReloadTests New Shop", Map.Trammel, _town, new Rectangle3D(2230, 2230, -128, 5, 5, 256));
+        named.Register();
+
+        try
+        {
+            Assert.Same(named, Server.Commands.ShowRegionBoundsCommand.FindByName("reloadtests NEW shop", Map.Trammel));
+            Assert.Null(Server.Commands.ShowRegionBoundsCommand.FindByName("ReloadTests Missing", Map.Trammel));
+        }
+        finally
+        {
+            unnamed.Unregister();
+        }
+    }
 }
