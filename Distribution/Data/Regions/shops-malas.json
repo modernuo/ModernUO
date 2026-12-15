@@ -22,7 +22,7 @@
     "Kind": "Stable",
     "Map": "Malas",
     "Parent": {"Name": "Luna", "Map": "Malas"},
-    "Name": "Luna Stable",
+    "Name": "Proud Bridle",
     "Priority": 50,
     "Area": [{"x1": 1021, "y1": 491, "x2": 1033, "y2": 503}]
   },
@@ -143,7 +143,7 @@
     "Kind": "Tailor",
     "Map": "Malas",
     "Parent": {"Name": "Umbra", "Map": "Malas"},
-    "Name": "Umbra Tailor",
+    "Name": "Darkweave",
     "Priority": 50,
     "Area": [
       {"x1": 2084, "y1": 1317, "x2": 2086, "y2": 1337},
@@ -174,7 +174,7 @@
     "Kind": "Provisioner",
     "Map": "Malas",
     "Parent": {"Name": "Umbra", "Map": "Malas"},
-    "Name": "Umbra Provisioner",
+    "Name": "Gravedigger's Apparatus",
     "Priority": 50,
     "Area": [
       {"x1": 2021, "y1": 1320, "x2": 2024, "y2": 1325},
@@ -250,7 +250,7 @@
     "Kind": "Blacksmith",
     "Map": "Malas",
     "Parent": {"Name": "Umbra", "Map": "Malas"},
-    "Name": "Umbra Blacksmith",
+    "Name": "Armoury of Souls",
     "Priority": 50,
     "Area": [
       {"x1": 1980, "y1": 1358, "x2": 1984, "y2": 1361},
@@ -279,7 +279,7 @@
     "Kind": "Healer",
     "Map": "Malas",
     "Parent": {"Name": "Umbra", "Map": "Malas"},
-    "Name": "Umbra Healer",
+    "Name": "Bloodletter's Guild",
     "Priority": 50,
     "Area": [
       {"x1": 2067, "y1": 1369, "x2": 2076, "y2": 1381},

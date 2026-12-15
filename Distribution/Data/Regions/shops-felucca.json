@@ -103,7 +103,7 @@
     "Kind": "Blacksmith",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
-    "Name": "Britain Blacksmith",
+    "Name": "The Hammer and Anvil",
     "Priority": 50,
     "Area": [
       {"x1": 1415, "y1": 1543, "x2": 1428, "y2": 1546},
@@ -117,7 +117,7 @@
     "Kind": "Mage",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
-    "Name": "Britain Mage",
+    "Name": "The Sorcerer's Delight",
     "Priority": 50,
     "Area": [
       {"x1": 1483, "y1": 1543, "x2": 1500, "y2": 1559},
@@ -752,7 +752,7 @@
     "Kind": "Stable",
     "Map": "Felucca",
     "Parent": {"Name": "Delucia", "Map": "Felucca"},
-    "Name": "Delucia Stable",
+    "Name": "Stables",
     "Priority": 50,
     "Area": [
       {"x1": 5291, "y1": 3995, "x2": 5296, "y2": 4016},
@@ -1670,7 +1670,7 @@
     "NoLogoutDelay": true,
     "Map": "Felucca",
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
-    "Name": "Nujel'm Tavern",
+    "Name": "The Silver Bow",
     "Priority": 50,
     "Area": [
       {"x1": 3729, "y1": 1247, "x2": 3744, "y2": 1264},
@@ -1703,7 +1703,7 @@
     "NoLogoutDelay": true,
     "Map": "Felucca",
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
-    "Name": "Nujel'm Inn",
+    "Name": "Restful Slumber",
     "Priority": 50,
     "Area": [{"x1": 3730, "y1": 1308, "x2": 3735, "y2": 1323}]
   },
@@ -2243,7 +2243,7 @@
     "Kind": "Stable",
     "Map": "Felucca",
     "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
-    "Name": "Serpent's Hold Stable",
+    "Name": "Serpents Hold Stablery in Serpent's Hold",
     "Priority": 50,
     "Area": [{"x1": 3031, "y1": 3461, "x2": 3040, "y2": 3464}]
   },
