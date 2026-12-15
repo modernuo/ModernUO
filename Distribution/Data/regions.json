@@ -3196,7 +3196,7 @@
     "Map": "TerMur",
     "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 100,
-    "LogoutDelay": false,
+    "NoLogoutDelay": true,
     "GuardsDisabled": true,
     "Area": [
       {"x1": 1087, "y1": 1127, "z1": -42, "x2": 1096, "y2": 1133, "z2": 128}
@@ -3503,9 +3503,13 @@
     "Name": "Royal City Inn",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "LogoutDelay": false,
+    "NoLogoutDelay": true,
     "Area": [
-      {"x1": 724, "y1": 3463, "x2": 761, "y2": 3483},
+      {"x1": 724, "y1": 3463, "x2": 761, "y2": 3468},
+      {"x1": 724, "y1": 3468, "x2": 736, "y2": 3483},
+      {"x1": 744, "y1": 3468, "x2": 761, "y2": 3483},
+      {"x1": 736, "y1": 3469, "x2": 737, "y2": 3483},
+      {"x1": 737, "y1": 3470, "x2": 744, "y2": 3483},
       {"x1": 747, "y1": 3480, "x2": 760, "y2": 3493}
     ]
   },

@@ -147,6 +147,19 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "TerMur",
+    "Parent": {"Name": "Royal City", "Map": "TerMur"},
+    "Name": "Royal City Inn Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 736, "y1": 3468, "x2": 744, "y2": 3469},
+      {"x1": 737, "y1": 3469, "x2": 744, "y2": 3470}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Herbalist",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
@@ -215,18 +228,6 @@
       {"x1": 801, "y1": 3487, "x2": 807, "y2": 3499},
       {"x1": 809, "y1": 3487, "x2": 812, "y2": 3499},
       {"x1": 807, "y1": 3488, "x2": 809, "y2": 3499}
-    ]
-  },
-  {
-    "$type": "ShopRegion",
-    "Kind": "Inn",
-    "Map": "TerMur",
-    "Parent": {"Name": "Royal City Inn", "Map": "TerMur"},
-    "Name": "Royal City Inn Inn",
-    "Priority": 50,
-    "Area": [
-      {"x1": 736, "y1": 3468, "x2": 744, "y2": 3469},
-      {"x1": 737, "y1": 3469, "x2": 744, "y2": 3470}
     ]
   }
 ]
