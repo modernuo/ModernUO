@@ -1577,9 +1577,14 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Tavern",
+    "Name": "Lion's Den",
     "Priority": 50,
-    "Area": [{"x1": 3439, "y1": 2547, "x2": 3451, "y2": 2564}]
+    "Area": [
+      {"x1": 3439, "y1": 2547, "x2": 3451, "y2": 2563},
+      {"x1": 3432, "y1": 2563, "x2": 3451, "y2": 2564},
+      {"x1": 3432, "y1": 2564, "x2": 3445, "y2": 2571},
+      {"x1": 3432, "y1": 2571, "x2": 3440, "y2": 2573}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -1604,19 +1609,6 @@
     "Name": "The Bottled Imp",
     "Priority": 50,
     "Area": [{"x1": 3456, "y1": 2563, "x2": 3466, "y2": 2572}]
-  },
-  {
-    "$type": "ShopRegion",
-    "Kind": "Tavern",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "Lion's Den",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3439, "y1": 2564, "x2": 3444, "y2": 2565},
-      {"x1": 3439, "y1": 2565, "x2": 3445, "y2": 2571}
-    ]
   },
   {
     "$type": "ShopRegion",
