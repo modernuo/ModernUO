@@ -30,7 +30,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHAlchemist : NewHavenEscort
     {
         public EscortToNHAlchemist()
-            : base(1072314, 1042769, 1072326, 1073864, "the New Haven Alchemist")
+            : base(1072314, 1042769, 1072326, 1073864, "The Bottled Imp")
         {
         }
     }
@@ -54,7 +54,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHTailor : NewHavenEscort
     {
         public EscortToNHTailor()
-            : base(1072317, 1042781, 1072329, 1073867, "the New Haven Tailor")
+            : base(1072317, 1042781, 1072329, 1073867, "Finely Woven")
         {
         }
     }
@@ -70,7 +70,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHMapmaker : NewHavenEscort
     {
         public EscortToNHMapmaker()
-            : base(1072319, 1042793, 1072331, 1073869, "the New Haven Mapmaker")
+            : base(1072319, 1042793, 1072331, 1073869, "New Haven Bay Port Authority")
         {
         }
     }
@@ -86,7 +86,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHInn : NewHavenEscort
     {
         public EscortToNHInn()
-            : base(1072321, 1042796, 1072333, 1073871, "the New Haven Inn")
+            : base(1072321, 1042796, 1072333, 1073871, "Gentle Rest")
         {
         }
     }
@@ -118,7 +118,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHBank : NewHavenEscort
     {
         public EscortToNHBank()
-            : base(1072325, 1042784, 1072337, 1073875, "the New Haven Bank")
+            : base(1072325, 1042784, 1072337, 1073875, "New Haven Bank")
         {
         }
     }
