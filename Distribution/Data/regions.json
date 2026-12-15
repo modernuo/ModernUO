@@ -2914,8 +2914,9 @@
   },
   {
     "$type": "TownRegion",
+    "MaxExpansion": "ML",
     "Map": "Ilshenar",
-    "Name": "Gargoyle City",
+    "Name": "Ver Lor Reg",
     "Priority": 50,
     "Area": [
       {"x1": 824, "y1": 552, "x2": 856, "y2": 728},
@@ -2928,10 +2929,26 @@
   {
     "$type": "TownRegion",
     "NoLogoutDelay": true,
+    "MaxExpansion": "ML",
     "Map": "Ilshenar",
-    "Parent": { "Name": "Gargoyle City", "Map": "Ilshenar" },
+    "Parent": { "Name": "Ver Lor Reg", "Map": "Ilshenar" },
     "Priority": 50,
     "Area": [{"x1": 827, "y1": 694, "x2": 853, "y2": 727}]
+  },
+  {
+    "$type": "TownRegion",
+    "MinExpansion": "SA",
+    "Map": "Ilshenar",
+    "Name": "Ver Lor Reg",
+    "Priority": 50,
+    "GuardsDisabled": true,
+    "Area": [
+      {"x1": 824, "y1": 552, "x2": 856, "y2": 728},
+      {"x1": 752, "y1": 576, "x2": 824, "y2": 704},
+      {"x1": 856, "y1": 576, "x2": 904, "y2": 704},
+      {"x1": 904, "y1": 624, "x2": 928, "y2": 656}
+    ],
+    "GoLocation": {"x": 840, "y": 571, "z": 0}
   },
   {
     "$type": "BaseRegion",
