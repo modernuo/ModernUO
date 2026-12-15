@@ -1328,16 +1328,6 @@
   },
   {
     "$type": "NoHousingRegion",
-    "RuneName": "The Little Shop of Alchemy in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "the New Haven Alchemist",
-    "Priority": 50,
-    "Area": [{"x1": 3457, "y1": 2563, "x2": 3466, "y2": 2572}]
-  },
-  {
-    "$type": "NoHousingRegion",
     "RuneName": "the Bardic Guild in New Haven",
     "MinExpansion": "ML",
     "Map": "Trammel",

@@ -224,7 +224,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Britain Public Library",
@@ -506,7 +506,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The First Library of Britain",
@@ -922,7 +922,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Jhelom Library",
@@ -1723,7 +1723,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Ocllo", "Map": "Felucca"},
     "Name": "Ocllo Public Library",
@@ -2611,7 +2611,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Paladin's Library",
@@ -3332,7 +3332,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Wind", "Map": "Felucca"},
     "Name": "The Learned Mage",
@@ -3366,7 +3366,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Scribe",
+    "Kind": "Library",
     "Map": "Felucca",
     "Parent": {"Name": "Wind", "Map": "Felucca"},
     "Name": "Seat of Knowledge",
