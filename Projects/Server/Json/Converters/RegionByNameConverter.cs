@@ -72,8 +72,13 @@ public class RegionByNameConverter : JsonConverter<Region>
             throw new JsonException("Invalid json for RegionByName");
         }
 
-        return Region.Find(name, map);
+        // A parent that is missing because it belongs to another expansion is fine when the child does too; only the
+        // region loader knows the child's expansion, so it decides.
+        return Region.Find(name, map) ?? new UnresolvedRegion(name, map);
     }
+
+    /// <summary>Stands in for a parent region that was not loaded; never registered.</summary>
+    internal sealed class UnresolvedRegion(string name, Map map) : Region(name, map, (Region)null, Array.Empty<Rectangle3D>());
 
     public override void Write(Utf8JsonWriter writer, Region value, JsonSerializerOptions options)
     {
