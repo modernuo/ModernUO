@@ -3488,21 +3488,6 @@
     "GoLocation": {"x": 748, "y": 3357, "z": 55}
   },
   {
-    "$type": "BaseRegion",
-    "Name": "Royal City Inn",
-    "Map": "TerMur",
-    "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "NoLogoutDelay": true,
-    "Area": [
-      {"x1": 724, "y1": 3463, "x2": 761, "y2": 3468},
-      {"x1": 724, "y1": 3468, "x2": 736, "y2": 3483},
-      {"x1": 744, "y1": 3468, "x2": 761, "y2": 3483},
-      {"x1": 736, "y1": 3469, "x2": 737, "y2": 3483},
-      {"x1": 737, "y1": 3470, "x2": 744, "y2": 3483},
-      {"x1": 747, "y1": 3480, "x2": 760, "y2": 3493}
-    ]
-  },
-  {
     "$type": "DungeonRegion",
     "Name": "Royal Park",
     "Map": "TerMur",

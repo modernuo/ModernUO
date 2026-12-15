@@ -34,11 +34,7 @@
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Name": "Royal City Stable",
     "Priority": 50,
-    "Area": [
-      {"x1": 845, "y1": 3399, "x2": 854, "y2": 3402},
-      {"x1": 845, "y1": 3402, "x2": 850, "y2": 3406},
-      {"x1": 853, "y1": 3402, "x2": 854, "y2": 3403}
-    ]
+    "Area": [{"x1": 845, "y1": 3399, "x2": 860, "y2": 3418}]
   },
   {
     "$type": "ShopRegion",
@@ -60,11 +56,7 @@
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Name": "Royal City Tinker",
     "Priority": 50,
-    "Area": [
-      {"x1": 813, "y1": 3424, "x2": 825, "y2": 3428},
-      {"x1": 814, "y1": 3428, "x2": 825, "y2": 3430},
-      {"x1": 813, "y1": 3430, "x2": 825, "y2": 3434}
-    ]
+    "Area": [{"x1": 813, "y1": 3424, "x2": 825, "y2": 3434}]
   },
   {
     "$type": "ShopRegion",
@@ -137,11 +129,13 @@
     "NoLogoutDelay": true,
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Inn Inn",
+    "Name": "Royal City Inn",
     "Priority": 50,
     "Area": [
-      {"x1": 736, "y1": 3468, "x2": 744, "y2": 3469},
-      {"x1": 737, "y1": 3469, "x2": 744, "y2": 3470}
+      {"x1": 723, "y1": 3463, "x2": 734, "y2": 3464},
+      {"x1": 747, "y1": 3463, "x2": 762, "y2": 3494},
+      {"x1": 723, "y1": 3464, "x2": 747, "y2": 3483},
+      {"x1": 762, "y1": 3464, "x2": 763, "y2": 3483}
     ]
   },
   {
@@ -164,11 +158,7 @@
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Name": "Royal City Mage",
     "Priority": 50,
-    "Area": [
-      {"x1": 768, "y1": 3483, "x2": 779, "y2": 3484},
-      {"x1": 768, "y1": 3484, "x2": 778, "y2": 3486},
-      {"x1": 768, "y1": 3486, "x2": 779, "y2": 3499}
-    ]
+    "Area": [{"x1": 768, "y1": 3483, "x2": 779, "y2": 3499}]
   },
   {
     "$type": "ShopRegion",
@@ -177,10 +167,7 @@
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Name": "Royal City Healer",
     "Priority": 50,
-    "Area": [
-      {"x1": 784, "y1": 3486, "x2": 785, "y2": 3487},
-      {"x1": 779, "y1": 3487, "x2": 789, "y2": 3499}
-    ]
+    "Area": [{"x1": 779, "y1": 3487, "x2": 789, "y2": 3499}]
   },
   {
     "$type": "ShopRegion",
@@ -189,11 +176,7 @@
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Name": "Royal City Provisioner",
     "Priority": 50,
-    "Area": [
-      {"x1": 791, "y1": 3487, "x2": 798, "y2": 3488},
-      {"x1": 800, "y1": 3487, "x2": 801, "y2": 3488},
-      {"x1": 791, "y1": 3488, "x2": 801, "y2": 3499}
-    ]
+    "Area": [{"x1": 791, "y1": 3487, "x2": 801, "y2": 3499}]
   },
   {
     "$type": "ShopRegion",
