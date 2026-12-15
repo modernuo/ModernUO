@@ -1422,7 +1422,7 @@
     "Kind": "Tailor",
     "Map": "Trammel",
     "Parent": {"Name": "Jhelom", "Map": "Trammel"},
-    "Name": "Adventurer's Needle in Jhelom 2",
+    "Name": "Jhelom's Fine Tailoring",
     "Priority": 50,
     "Area": [
       {"x1": 1447, "y1": 3999, "x2": 1453, "y2": 4016},
