@@ -120,6 +120,7 @@ public class BuildingRegionReloadTests : IDisposable
         {
             Assert.Same(named, Server.Commands.ShowRegionBoundsCommand.FindByName("reloadtests NEW shop", Map.Trammel));
             Assert.Null(Server.Commands.ShowRegionBoundsCommand.FindByName("ReloadTests Missing", Map.Trammel));
+            Assert.Null(Server.Commands.ShowRegionBoundsCommand.FindByName("  ", Map.Trammel));
         }
         finally
         {
