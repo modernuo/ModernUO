@@ -91,7 +91,7 @@
     "Kind": "Bank",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Bank",
+    "Name": "Royal Bank",
     "Priority": 50,
     "Area": [
       {"x1": 831, "y1": 3431, "x2": 837, "y2": 3436},

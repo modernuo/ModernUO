@@ -245,7 +245,7 @@
     "Kind": "Bank",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
-    "Name": "Britain Bank",
+    "Name": "East Britain Bank",
     "Priority": 50,
     "Area": [
       {"x1": 1647, "y1": 1599, "x2": 1650, "y2": 1616},
@@ -260,7 +260,7 @@
     "NoLogoutDelay": true,
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
-    "Name": "Virtue's Path",
+    "Name": "Sweet Dreams",
     "Priority": 50,
     "Area": [
       {"x1": 1491, "y1": 1601, "x2": 1500, "y2": 1626},
@@ -3200,7 +3200,7 @@
     "NoLogoutDelay": true,
     "Map": "Felucca",
     "Parent": {"Name": "Wind", "Map": "Felucca"},
-    "Name": "Wind Inn",
+    "Name": "Bunkhouse",
     "Priority": 50,
     "Area": [
       {"x1": 5303, "y1": 28, "x2": 5319, "y2": 32},
@@ -3483,7 +3483,7 @@
     "Kind": "Healer",
     "Map": "Felucca",
     "Parent": {"Name": "Yew", "Map": "Felucca"},
-    "Name": "Yew Healer",
+    "Name": "Deep Forest Healing",
     "Priority": 50,
     "Area": [
       {"x1": 639, "y1": 1079, "x2": 656, "y2": 1083},

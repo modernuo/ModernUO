@@ -78,7 +78,7 @@
     "Kind": "Bank",
     "Map": "Tokuno",
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Name": "Zento Bank",
+    "Name": "Bank of Zento",
     "Priority": 50,
     "Area": [
       {"x1": 728, "y1": 1248, "x2": 729, "y2": 1249},

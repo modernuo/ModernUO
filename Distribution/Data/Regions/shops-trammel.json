@@ -245,7 +245,7 @@
     "Kind": "Bank",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
-    "Name": "Britain Bank",
+    "Name": "East Britain Bank",
     "Priority": 50,
     "Area": [
       {"x1": 1647, "y1": 1599, "x2": 1650, "y2": 1616},
@@ -260,7 +260,7 @@
     "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
-    "Name": "Virtue's Path",
+    "Name": "Sweet Dreams",
     "Priority": 50,
     "Area": [
       {"x1": 1491, "y1": 1601, "x2": 1500, "y2": 1626},
@@ -1911,7 +1911,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Tinker",
+    "Name": "Springs n Things",
     "Priority": 50,
     "Area": [
       {"x1": 3455, "y1": 2522, "x2": 3464, "y2": 2527},
@@ -1925,7 +1925,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Scribe",
+    "Name": "Ink and Quill",
     "Priority": 50,
     "Area": [
       {"x1": 3467, "y1": 2525, "x2": 3470, "y2": 2533},
@@ -1957,7 +1957,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Blacksmith",
+    "Name": "Forge and Anvil",
     "Priority": 50,
     "Area": [{"x1": 3472, "y1": 2537, "x2": 3480, "y2": 2543}]
   },
@@ -1982,7 +1982,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Healer",
+    "Name": "Healers of New Haven",
     "Priority": 50,
     "Area": [
       {"x1": 3455, "y1": 2546, "x2": 3464, "y2": 2556},
@@ -2059,7 +2059,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Stable",
+    "Name": "Bit and Bridle",
     "Priority": 50,
     "Area": [
       {"x1": 3528, "y1": 2573, "x2": 3537, "y2": 2579},
@@ -2092,7 +2092,7 @@
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "New Haven Tanner",
+    "Name": "Thick Hide",
     "Priority": 50,
     "Area": [
       {"x1": 3445, "y1": 2600, "x2": 3450, "y2": 2612},
@@ -3506,7 +3506,7 @@
     "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Wind", "Map": "Trammel"},
-    "Name": "Wind Inn",
+    "Name": "Bunkhouse",
     "Priority": 50,
     "Area": [
       {"x1": 5303, "y1": 28, "x2": 5319, "y2": 32},
@@ -3789,7 +3789,7 @@
     "Kind": "Healer",
     "Map": "Trammel",
     "Parent": {"Name": "Yew", "Map": "Trammel"},
-    "Name": "Yew Healer",
+    "Name": "Deep Forest Healing",
     "Priority": 50,
     "Area": [
       {"x1": 639, "y1": 1079, "x2": 656, "y2": 1083},

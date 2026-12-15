@@ -2861,6 +2861,14 @@
   },
   {
     "$type": "BaseRegion",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Priority": 48,
+    "Area": [{"x1": 1617, "y1": 546, "x2": 1629, "y2": 554}]
+  },
+  {
+    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Juka Camp",
     "Priority": 50,
