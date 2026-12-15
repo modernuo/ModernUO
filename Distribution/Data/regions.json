@@ -2689,14 +2689,6 @@
     "GoLocation": {"x": 818, "y": 1073, "z": -30}
   },
   {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": {"Name": "Mistas", "Map": "Ilshenar"},
-    "Priority": 48,
-    "Area": [{"x1": 752, "y1": 1131, "x2": 768, "y2": 1152}]
-  },
-  {
     "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Entrance Serpentine Passage",

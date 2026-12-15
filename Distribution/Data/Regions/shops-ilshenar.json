@@ -62,6 +62,16 @@
     "Kind": "Inn",
     "NoLogoutDelay": true,
     "Map": "Ilshenar",
+    "Parent": {"Name": "Mistas", "Map": "Ilshenar"},
+    "Name": "Mistas Inn",
+    "Priority": 48,
+    "Area": [{"x1": 751, "y1": 1130, "x2": 768, "y2": 1152}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
     "Parent": {"Name": "Twin Oaks", "Map": "Ilshenar"},
     "Name": "Twin Oaks Inn",
     "Priority": 48,
