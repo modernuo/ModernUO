@@ -354,7 +354,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Malas",
     "Parent": {"Name": "Umbra", "Map": "Malas"},
     "Name": "Umbra Herbalist",

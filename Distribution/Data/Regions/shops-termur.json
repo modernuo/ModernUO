@@ -160,10 +160,10 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Herbalist",
+    "Name": "Royal City Reagents",
     "Priority": 50,
     "Area": [
       {"x1": 769, "y1": 3472, "x2": 779, "y2": 3476},

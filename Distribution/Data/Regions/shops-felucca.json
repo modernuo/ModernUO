@@ -60,7 +60,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Alchemist",
+    "Kind": "Reagent",
     "MinExpansion": "SA",
     "Map": "Felucca",
     "Name": "Felucca Alchemist",
@@ -378,7 +378,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Ethereal Goods",
@@ -1487,7 +1487,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Moonglow Reagent Shop",
@@ -1499,7 +1499,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Herbal Splendor",
@@ -1998,7 +1998,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Alchemist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Papua", "Map": "Felucca"},
     "Name": "The Reagent Shoppe",
@@ -2132,7 +2132,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
     "Name": "Serpent's Spells",
@@ -3061,7 +3061,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
     "Name": "The Magician's Friend",
@@ -3295,7 +3295,7 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Herbalist",
+    "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Wind", "Map": "Felucca"},
     "Name": "Magical Supplies",
