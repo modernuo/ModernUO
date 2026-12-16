@@ -40,12 +40,16 @@ public class BaseRegion : Region
     public int[] RectangleWeights { get; private set; }
     public int TotalWeight { get; private set; }
 
-    public virtual bool YoungProtected => true;
-    public virtual bool YoungMayEnter => true;
-    public virtual bool MountsAllowed => true;
-    public virtual bool DeadMayEnter => true;
-    public virtual bool ResurrectionAllowed => true;
-    public virtual bool LogoutAllowed => true;
+    // A region without its own rule takes its parent's, so a room inside a dungeon or a shop inside a town follows it.
+    public virtual bool YoungProtected => (Parent as BaseRegion)?.YoungProtected ?? true;
+    public virtual bool YoungMayEnter => (Parent as BaseRegion)?.YoungMayEnter ?? true;
+    public virtual bool MountsAllowed => (Parent as BaseRegion)?.MountsAllowed ?? true;
+    public virtual bool DeadMayEnter => (Parent as BaseRegion)?.DeadMayEnter ?? true;
+    public virtual bool ResurrectionAllowed => (Parent as BaseRegion)?.ResurrectionAllowed ?? true;
+    public virtual bool LogoutAllowed => (Parent as BaseRegion)?.LogoutAllowed ?? true;
+
+    // Entering from outside also enters every parent, so only the outermost unprotected region warns.
+    internal bool WarnsYoung => !YoungProtected && (Parent as BaseRegion)?.YoungProtected != false;
 
     public string RuneName { get; set; }
 
@@ -75,7 +79,7 @@ public class BaseRegion : Region
 
     public override void OnEnter(Mobile m)
     {
-        if (m is PlayerMobile mobile && mobile.Young && !YoungProtected)
+        if (m is PlayerMobile mobile && mobile.Young && WarnsYoung)
         {
             mobile.SendGump(new YoungDungeonWarningGump());
         }

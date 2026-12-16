@@ -37,6 +37,13 @@ namespace Server.Commands
 
             Generate("Data/Decoration/Britannia", Map.Trammel, Map.Felucca);
             Generate("Data/Decoration/Trammel", Map.Trammel);
+
+            // New Haven's buildings exist only in the ML and later map.
+            if (Core.ML)
+            {
+                Generate("Data/Decoration/TrammelML", Map.Trammel);
+            }
+
             Generate("Data/Decoration/Felucca", Map.Felucca);
             Generate("Data/Decoration/Ilshenar", Map.Ilshenar);
             Generate("Data/Decoration/Malas", Map.Malas);

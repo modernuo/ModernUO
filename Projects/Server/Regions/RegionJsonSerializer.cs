@@ -59,6 +59,13 @@ public static class RegionJsonSerializer
                 {
                     if (o is Region region && Core.Expansion >= region.MinExpansion && Core.Expansion <= region.MaxExpansion)
                     {
+                        if (region.Parent is RegionByNameConverter.UnresolvedRegion missing)
+                        {
+                            throw new JsonException(
+                                $"Region '{missing.Name}' on {missing.Map} was not found. Parent regions must load first."
+                            );
+                        }
+
                         // Set the child level since it is not part of the JSON data, and our constructor skips setting parent.
                         if (region.Parent != null)
                         {
@@ -93,15 +100,44 @@ public static class RegionJsonSerializer
         _derivedTypes[^1] = new JsonDerivedType(typeof(TRegion), typeof(TRegion).Name);
     }
 
-    internal static void LoadRegions()
+    /// <summary>
+    /// Region files in load order: <c>regions.json</c>, then <c>Regions/*.json</c> by ordinal file name.
+    /// Parents are resolved by name while loading, so a file may only reference regions from itself or earlier files.
+    /// </summary>
+    internal static List<string> GetRegionFiles(string dataDirectory)
     {
-        var path = Path.Join(Core.BaseDirectory, "Data/regions.json");
+        var files = new List<string>();
 
-        logger.Information("Loading regions");
+        var root = Path.Join(dataDirectory, "regions.json");
+        if (File.Exists(root))
+        {
+            files.Add(root);
+        }
 
-        var stopwatch = Stopwatch.StartNew();
+        var folder = Path.Join(dataDirectory, "Regions");
+        if (Directory.Exists(folder))
+        {
+            var extra = Directory.GetFiles(folder, "*.json");
+            Array.Sort(extra, StringComparer.Ordinal);
+            files.AddRange(extra);
+        }
 
-        var regions = JsonConfig.Deserialize<List<Region>>(path, _options);
+        return files;
+    }
+
+    /// <summary>Loads and registers the regions in one region file, returning how many are in the current expansion.</summary>
+    internal static int LoadRegionFile(string path)
+    {
+        List<Region> regions;
+        try
+        {
+            regions = JsonConfig.Deserialize<List<Region>>(path, _options);
+        }
+        catch (JsonException e)
+        {
+            throw new JsonException($"Failed to load regions from {path} at {e.Path}: {e.Message}", e);
+        }
+
         if (regions == null)
         {
             throw new JsonException($"Failed to deserialize {path}.");
@@ -114,6 +150,21 @@ public static class RegionJsonSerializer
             {
                 count++;
             }
+        }
+
+        return count;
+    }
+
+    internal static void LoadRegions()
+    {
+        logger.Information("Loading regions");
+
+        var stopwatch = Stopwatch.StartNew();
+
+        var count = 0;
+        foreach (var path in GetRegionFiles(Path.Join(Core.BaseDirectory, "Data")))
+        {
+            count += LoadRegionFile(path);
         }
 
         stopwatch.Stop();

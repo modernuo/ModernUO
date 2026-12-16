@@ -22,6 +22,9 @@ Region (Server)                        ← Engine-level base, 30+ virtual hooks
        │           ├─ CrystalFieldRegion, IcyRiverRegion, ...  (damage boost regions)
        ├─ NoHousingRegion             ← Blocks housing placement (manual overlap check)
        ├─ GreenAcresRegion            ← No housing, no travel, no Mark spell
+       ├─ BuildingRegion              ← A building in a town; every rule is its parent's
+       │   ├─ ShopRegion              ← A shop, with its ShopKind
+       │   └─ GuildHallRegion         ← A guild hall; not a shop
        ├─ JailRegion                  ← Full lockdown: no skills, spells, travel, combat
        ├─ HouseRegion                 ← Dynamic: one per house, access/ban/lockdown control
        ├─ ChampionSpawnRegion         ← Dynamic: champion spawn area effects
@@ -46,7 +49,7 @@ Region (Server)                        ← Engine-level base, 30+ virtual hooks
 | `Dynamic` | `bool` | True if created via constructor (not from JSON) |
 | `Registered` | `bool` | Whether the region is active on the map |
 | `GoLocation` | `Point3D` | Recall/bind target location |
-| `Music` | `MusicName` | Music played for players in this region |
+| `Music` | `MusicName` | Music played for players in this region; unset, it is `DefaultMusic` (the parent's music) |
 
 ### Sort Order
 
@@ -187,12 +190,12 @@ Region provides 30+ virtual methods. Each default implementation **delegates to 
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `YoungProtected` | `virtual bool` | `true` | Young players get warning gump on entry |
-| `YoungMayEnter` | `virtual bool` | `true` | Young players allowed to enter |
-| `MountsAllowed` | `virtual bool` | `true` | Mounts allowed in region |
-| `DeadMayEnter` | `virtual bool` | `true` | Dead players can enter |
-| `ResurrectionAllowed` | `virtual bool` | `true` | Resurrection permitted |
-| `LogoutAllowed` | `virtual bool` | `true` | Logout permitted |
+| `YoungProtected` | `virtual bool` | parent's, else `true` | Young players are protected; the outermost unprotected region shows the warning gump on entry |
+| `YoungMayEnter` | `virtual bool` | parent's, else `true` | Young players allowed to enter |
+| `MountsAllowed` | `virtual bool` | parent's, else `true` | Mounts allowed in region |
+| `DeadMayEnter` | `virtual bool` | parent's, else `true` | Dead players can enter |
+| `ResurrectionAllowed` | `virtual bool` | parent's, else `true` | Resurrection permitted |
+| `LogoutAllowed` | `virtual bool` | parent's, else `true` | Logout permitted |
 | `ExcludeFromParentSpawns` | `bool` | `false` | Blocks parent region spawners from placing here |
 | `RuneName` | `string` | `null` | Name shown on recall runes |
 | `NoLogoutDelay` | `bool` | `false` | Zero logout delay if not in combat |
@@ -220,6 +223,9 @@ Both the **current** region and the **destination** region are checked by `Spell
 ## JSON Region Loading
 
 Regions are defined in `Distribution/Data/regions.json` and loaded at startup by `RegionJsonSerializer.LoadRegions()`.
+After `regions.json` it loads every `Distribution/Data/Regions/*.json`, in ordinal file-name order. Parents are found by
+name while loading, so a file may only name parents from `regions.json`, from itself, or from a file earlier in that
+order. A shard can add its own regions in a new file instead of editing `regions.json`.
 
 ### JSON Schema
 
@@ -244,7 +250,9 @@ Regions are defined in `Distribution/Data/regions.json` and loaded at startup by
 Key fields:
 - `$type` — Polymorphic type discriminator (must be a registered type name)
 - `Parent` — Resolved by `RegionByNameConverter` via `Region.Find(name, map)`
-- `MinExpansion` / `MaxExpansion` — Region only loads if server expansion is within range
+- `MinExpansion` / `MaxExpansion` — Region only loads if server expansion is within range. A parent that is
+  missing is an error only for a region that loads; a region outside the expansion may name a parent that is also
+  outside it
 - `Area` — Array of 2D or 3D rectangles
 
 ### Type Registration
@@ -260,6 +268,12 @@ RegionJsonSerializer.Register<GuardedRegion>();
 ```
 
 On deserialization, each region's `Register()` is called automatically if the server expansion is in range.
+
+### Checking Region Outlines In Game
+
+`[ShowRegionBounds [name]` (GameMaster) draws the outline of the region you stand in, or of the named region on your
+facet, as staff-only projected tiles at your Z within 64 tiles. Rectangles on other floors are not drawn, and building
+regions are drawn in a different hue. Run it again to clear the outline.
 
 ## Child Regions
 

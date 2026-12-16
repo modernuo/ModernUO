@@ -80,6 +80,7 @@ internal static class TestServerInitializer
             Server.Accounting.Accounts.Configure();
             Server.Ethics.EthicsSystem.Configure();
             RaceDefinitions.Configure();
+            Server.Regions.RegionJsonRegistration.Configure();
             Server.Movement.Movement.Configure();
             MovementImpl.Configure();
             PathFollower.Configure();

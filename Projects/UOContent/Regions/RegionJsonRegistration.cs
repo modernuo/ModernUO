@@ -15,6 +15,9 @@ public static class RegionJsonRegistration
         RegionJsonSerializer.Register<MondainRegion>();
         RegionJsonSerializer.Register<NewMaginciaRegion>();
         RegionJsonSerializer.Register<NoHousingRegion>();
+        RegionJsonSerializer.Register<BuildingRegion>();
+        RegionJsonSerializer.Register<ShopRegion>();
+        RegionJsonSerializer.Register<GuildHallRegion>();
         RegionJsonSerializer.Register<NoHousingGuardedRegion>();
         RegionJsonSerializer.Register<NoTravelSpellsAllowedRegion>();
         RegionJsonSerializer.Register<TwistedWealdDesertRegion>();
