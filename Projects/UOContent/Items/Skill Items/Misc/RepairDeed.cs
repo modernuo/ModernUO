@@ -170,7 +170,7 @@ public partial class RepairDeed : Item
         var types = RepairSkillInfo.GetInfo(_skill).NearbyTypes;
         var shop = m.Region.GetRegion<ShopRegion>();
 
-        // OSI requires standing in the matching shop; the range rule covers vendors no shop region holds yet.
+        // OSI requires standing in the matching shop; the range rule covers vendors outside any shop region.
         return shop?.HasMobileOfType(types) ?? m.Region.IsPartOf<TownRegion>() && Faction.IsNearType(m, types, 6);
     }
 

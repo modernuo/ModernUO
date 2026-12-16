@@ -66,7 +66,7 @@ public class ShopRegionDataTests
                     }
                 }
 
-                // [go and the Go gump's Shops menus land here.
+                // [go and the Go gump land here.
                 var go = building.GoLocation;
                 var atGo = go == Point3D.Zero ? null : Region.Find(go, building.Map)?.GetRegion<BuildingRegion>();
                 if (atGo != building && atGo?.IsChildOf(building) != true)

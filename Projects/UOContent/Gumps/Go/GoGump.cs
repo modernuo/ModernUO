@@ -8,11 +8,10 @@ namespace Server.Gumps;
 public class GoGump : DynamicGump
 {
     private const int EntryWidth = 180;
-    private const int EntryCount = 6;
+    private const int EntryCount = 15;
 
     private const int TotalWidth = OffsetSize + EntryWidth + OffsetSize + SetWidth + OffsetSize;
 
-    // [<] text [>] rows: the text sits between the two arrow cells.
     private const int ArrowTextX = PrevWidth + OffsetSize + TextOffsetX;
     private const int ArrowTextWidth = TotalWidth - PrevWidth - NextWidth - OffsetSize * 4 - TextOffsetX;
 
@@ -66,7 +65,7 @@ public class GoGump : DynamicGump
         from.SendGump(new GoGump(0, from, tree, branch));
     }
 
-    // The facet before or after this one in Map.Maps order, wrapping round; facets run from index 0 to the first null.
+    // The next facet in Map.Maps order, wrapping; facets run from index 0 to the first null.
     private static Map StepFacet(Map current, int step)
     {
         var maps = Map.Maps;
@@ -141,7 +140,7 @@ public class GoGump : DynamicGump
         }
     }
 
-    // The arrows and the text cell between them; the caller writes the text at ArrowTextX.
+    // [<] cell [>]; the caller writes the cell's text at ArrowTextX.
     private static void AddArrowRow(
         ref DynamicGumpBuilder builder, int x, int y, bool hasPrevious, Buttons previous, bool hasNext, Buttons next
     )

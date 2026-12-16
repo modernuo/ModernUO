@@ -75,10 +75,9 @@ public static class GoLocations
     }
 
     /// <summary>
-    /// Lists the loaded shops, guild halls and named buildings under the area that holds them: shops in a "Shops" menu,
-    /// guild halls in a "Guild Halls" menu, buildings and libraries in the area's own list. An area's inn or bank goes in
-    /// its own list too, or, when it has several, in an "Inns" or "Banks" menu. Built from the regions actually loaded,
-    /// so out-of-era shops never appear, and an area's hand-written entry inside a loaded building gives way to it.
+    /// Adds the loaded buildings to their area's menu: "Shops", "Guild Halls", and "Inns" or "Banks" when there are
+    /// several; a lone inn or bank, libraries and other buildings join the area's own list. Uses only loaded regions, so
+    /// out-of-era buildings never appear, and replaces a hand-written entry that lies inside one.
     /// </summary>
     internal static void AddBuildings(GoCategory root, Map map)
     {
@@ -129,7 +128,7 @@ public static class GoLocations
         }
     }
 
-    // A lone entry goes in the area's own list when one is given; otherwise the entries get their own menu.
+    // A lone entry joins single when given; otherwise the entries get their own menu.
     private static void AddMenu(List<GoCategory> menus, List<GoLocation> locations, string name, List<GoLocation> single)
     {
         if (locations.Count == 1 && single != null)
@@ -142,7 +141,6 @@ public static class GoLocations
         }
     }
 
-    // A hand-written entry for a building that is loaded is dropped: the building's own entry replaces it.
     private static List<GoLocation> WithoutBuildings(GoLocation[] locations, List<Region> buildings)
     {
         var kept = new List<GoLocation>(locations?.Length ?? 0);
@@ -174,9 +172,8 @@ public static class GoLocations
     }
 
     /// <summary>
-    /// The menu for an area such as a town: a category with its name (ignoring case, spaces and apostrophes, since the
-    /// menus spell "Serpents Hold" where the region is "Serpent's Hold"), looked up under "Towns" first, then anywhere.
-    /// Without one, a new category is added under "Towns", or the root when the facet has no towns menu.
+    /// The menu for an area such as a town, matched by name ignoring case, spaces and apostrophes ("Serpents Hold" is
+    /// "Serpent's Hold"), under "Towns" first, then anywhere. Without one, a category is added under "Towns" or the root.
     /// </summary>
     private static GoCategory FindArea(GoCategory root, string name)
     {
