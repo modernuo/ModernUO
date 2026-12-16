@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 namespace Server.Regions;
 
 /// <summary>
-/// A shop building inside a town, and the kind of shop it is.
+/// A shop building inside a town, and the kind of shop it is. Inside one, only that shop's own vendors count for a
+/// repair deed.
 /// </summary>
 public class ShopRegion : BuildingRegion
 {

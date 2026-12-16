@@ -156,7 +156,7 @@ public class RepairDeedRegionTests : IDisposable
     {
         PlacePlayer(2245, 2250);
 
-        Assert.Null(ShopRegion.Find(_player.Location, _player.Map));
+        Assert.Null(_player.Region.GetRegion<ShopRegion>());
         Assert.Same(_guildHall, _player.Region);
     }
 }
