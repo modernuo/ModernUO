@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public RatmanMage() : base(AIType.AI_Mage)
         {
-            Name = NameList.RandomName("ratman");
+            Name ??= NameList.RandomName("ratman");
             Body = 0x8F;
             BaseSoundID = 437;
 
