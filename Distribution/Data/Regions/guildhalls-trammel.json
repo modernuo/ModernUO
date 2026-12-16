@@ -168,6 +168,18 @@
     "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Magincia Miner's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3663, "y1": 2127, "x2": 3672, "y2": 2152},
+      {"x1": 3655, "y1": 2135, "x2": 3664, "y2": 2144}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
     "Name": "Merchants' Guild in Magincia",
     "Priority": 50,
     "Area": [

@@ -43,6 +43,17 @@
   {
     "$type": "BuildingRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Sage Advice",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1567, "y1": 1695, "x2": 1584, "y2": 1712},
+      {"x1": 1567, "y1": 1711, "x2": 1576, "y2": 1720}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
     "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
     "Name": "Buccaneer's Bath",
     "Priority": 50,
@@ -89,10 +100,9 @@
     "Name": "Counselor's Guild in Moonglow",
     "Priority": 50,
     "Area": [
-      {"x1": 4475, "y1": 1129, "x2": 4478, "y2": 1130},
-      {"x1": 4475, "y1": 1130, "x2": 4477, "y2": 1133},
-      {"x1": 4467, "y1": 1133, "x2": 4477, "y2": 1134},
-      {"x1": 4468, "y1": 1134, "x2": 4477, "y2": 1135}
+      {"x1": 4467, "y1": 1117, "x2": 4476, "y2": 1134},
+      {"x1": 4475, "y1": 1121, "x2": 4484, "y2": 1130},
+      {"x1": 4483, "y1": 1117, "x2": 4492, "y2": 1134}
     ]
   },
   {
@@ -129,6 +139,25 @@
     "Name": "First Academy of Music",
     "Priority": 50,
     "Area": [{"x1": 3671, "y1": 2471, "x2": 3682, "y2": 2480}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Serpent's Hold",
+    "Priority": 50,
+    "Area": [{"x1": 2933, "y1": 3341, "x2": 2968, "y2": 3368}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Skara Brae",
+    "Priority": 50,
+    "Area": [
+      {"x1": 607, "y1": 2119, "x2": 632, "y2": 2136},
+      {"x1": 615, "y1": 2111, "x2": 624, "y2": 2144}
+    ]
   },
   {
     "$type": "BuildingRegion",
