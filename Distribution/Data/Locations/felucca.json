@@ -254,7 +254,6 @@
         {
           "name": "Buccaneers Den",
           "locations": [
-            { "name": "Bathhouse", "location": [2667, 2084, 5] },
             { "name": "Docks", "location": [2736, 2166, 0] },
             { "name": "Tunnels", "location": [2667, 2069, -20] }
           ]
@@ -282,7 +281,7 @@
         {
           "name": "Magincia",
           "locations": [
-            { "name": "Bank", "location": [3730, 2161, 20] },
+            { "name": "Bank", "location": [3730, 2158, 20] },
             { "name": "Docks", "location": [3675, 2259, 20] },
             { "name": "Park", "location": [3719, 2063, 25] },
             { "name": "Parliament", "location": [3792, 2248, 20] }
@@ -386,7 +385,6 @@
             { "name": "Cemetery", "location": [724, 1138, 0] },
             { "name": "Center", "location": [535, 992, 0] },
             { "name": "Courts and Prisons", "location": [354, 836, 20] },
-            { "name": "Empath Abbey", "location": [635, 860, 0] },
             { "name": "Hidden Cave", "location": [313, 787, -24] },
             { "name": "Orc Fort", "location": [633, 1499, 0] }
           ]
@@ -402,7 +400,6 @@
         {
           "name": "Papua",
           "locations": [
-            { "name": "The Just Inn", "location": [5769, 3176, 0] },
             { "name": "Center", "location": [5730, 3208, -4] },
             { "name": "Docks", "location": [5825, 3256, 2] }
           ]

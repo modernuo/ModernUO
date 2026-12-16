@@ -8,15 +8,7 @@
           "name": "Luna",
           "locations": [
             { "name": "Luna Moongate", "location": [1015, 527, -65] },
-            { "name": "Luna Bank", "location": [991, 519, -50] },
-            { "name": "Clothier's Colors", "location": [976, 527, -50] },
             { "name": "Grand Arena", "location": [961, 638, -90] },
-            { "name": "Hardwoods and More", "location": [1002, 512, -50] },
-            { "name": "Paladin's Stopover", "location": [1005, 519, -30] },
-            { "name": "Proud Bridle", "location": [1023, 503, -70] },
-            { "name": "Open Market", "location": [992, 512, -50] },
-            { "name": "Sage's Refuge", "location": [1002, 527, -50] },
-            { "name": "Shining Blades", "location": [976, 512, -50] },
             { "name": "Shrine of Wisdom", "location": [976, 510, -30] },
             { "name": "Vault of Secrets", "location": [1072, 457, -90] }
           ]
@@ -25,18 +17,7 @@
           "name": "Umbra",
           "locations": [
             { "name": "Umbra Moongate", "location": [1998, 1387, -85] },
-            { "name": "Umbra Bridge", "location": [1941, 1321, -88] },
-            { "name": "Armoury of Souls", "location": [1984, 1367, -80] },
-            { "name": "Bloodletter's Guild", "location": [2084, 1372, -75] },
-            { "name": "Critter Pens", "location": [1992, 1326, -90] },
-            { "name": "Darkweave", "location": [2079, 1338, -81] },
-            { "name": "Ghast Refectory", "location": [2017, 1354, -90] },
-            { "name": "Gravedigger's Apparatus", "location": [2016, 1328, -80] },
-            { "name": "Lich's Hoard", "location": [2051, 1398, -90] },
-            { "name": "Necromancer Ampitheater", "location": [2024, 1383, -80] },
-            { "name": "Skeleton Swill", "location": [2030, 1350, -90] },
-            { "name": "Wailing Banshee Inn", "location": [2039, 1317, -84] },
-            { "name": "Warped Woodworks", "location": [2066, 1288, -80] }
+            { "name": "Umbra Bridge", "location": [1941, 1321, -88] }
           ]
         }
       ]
@@ -73,8 +54,7 @@
             { "name": "Gravewater Lake", "location": [1596, 1656, -115] },
             { "name": "Grimswind Ruins", "location": [2192, 330, -90] },
             { "name": "Northern Crags", "location": [1580, 384, -50] },
-            { "name": "Orc Fortress", "location": [1340, 1226, -90] },
-            { "name": "Hanse's Hostel", "location": [1065, 1435, -90] }
+            { "name": "Orc Fortress", "location": [1340, 1226, -90] }
           ]
         },
         {

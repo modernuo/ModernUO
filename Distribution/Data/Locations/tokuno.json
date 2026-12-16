@@ -10,8 +10,7 @@
             {
               "name": "Zento",
               "locations": [
-                { "name": "Zento Moongate", "location": [802, 1204, 25] },
-                { "name": "Zento Bank", "location": [735, 1255, 30] }
+                { "name": "Zento Moongate", "location": [802, 1204, 25] }
               ]
             }
           ]
