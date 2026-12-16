@@ -340,14 +340,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": {"Name": "Yew", "Map": "Felucca"},
-    "Priority": 50,
-    "Area": [{"x1": 600, "y1": 808, "z1": 0, "x2": 624, "y2": 832, "z2": 39}]
-  },
-  {
-    "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Felucca",
     "Parent": {"Name": "Yew", "Map": "Felucca"},
@@ -448,20 +440,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 3728, "y1": 1192, "z1": 0, "x2": 3736, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1288, "z1": 0, "x2": 3751, "y2": 1303, "z2": 128},
-      {"x1": 3728, "y1": 1328, "z1": 0, "x2": 3751, "y2": 1343, "z2": 128},
-      {"x1": 3744, "y1": 1248, "z1": 0, "x2": 3752, "y2": 1256, "z2": 128},
-      {"x1": 3744, "y1": 1264, "z1": 0, "x2": 3752, "y2": 1272, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Moonglow",
     "Priority": 50,
@@ -496,6 +474,7 @@
   },
   {
     "$type": "TownRegion",
+    "MaxExpansion": "SE",
     "Map": "Felucca",
     "Name": "Magincia",
     "Priority": 50,
@@ -510,14 +489,19 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
+    "MinExpansion": "ML",
     "Map": "Felucca",
-    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Magincia",
     "Priority": 50,
+    "GuardsDisabled": true,
     "Area": [
-      {"x1": 3680, "y1": 2152, "x2": 3704, "y2": 2160},
-      {"x1": 3720, "y1": 2216, "x2": 3736, "y2": 2232}
-    ]
+      {"x1": 3649, "y1": 2256, "x2": 3703, "y2": 2303},
+      {"x1": 3680, "y1": 2045, "x2": 3752, "y2": 2274},
+      {"x1": 3653, "y1": 2046, "x2": 3804, "y2": 2274},
+      {"x1": 3652, "y1": 2094, "x2": 3812, "y2": 2274}
+    ],
+    "GoLocation": {"x": 3714, "y": 2220, "z": 20},
+    "Music": "Magincia"
   },
   {
     "$type": "TownRegion",
@@ -531,19 +515,6 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
-      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
-      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
-      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
-    ]
   },
   {
     "$type": "DungeonRegion",
@@ -1467,14 +1438,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": {"Name": "Yew", "Map": "Trammel"},
-    "Priority": 50,
-    "Area": [{"x1": 600, "y1": 808, "z1": 0, "x2": 624, "y2": 832, "z2": 39}]
-  },
-  {
-    "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Trammel",
     "Parent": {"Name": "Yew", "Map": "Trammel"},
@@ -1575,20 +1538,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 3728, "y1": 1192, "z1": 0, "x2": 3736, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1288, "z1": 0, "x2": 3751, "y2": 1303, "z2": 128},
-      {"x1": 3728, "y1": 1328, "z1": 0, "x2": 3751, "y2": 1343, "z2": 128},
-      {"x1": 3744, "y1": 1248, "z1": 0, "x2": 3752, "y2": 1256, "z2": 128},
-      {"x1": 3744, "y1": 1264, "z1": 0, "x2": 3752, "y2": 1272, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Moonglow",
     "Priority": 50,
@@ -1623,6 +1572,7 @@
   },
   {
     "$type": "TownRegion",
+    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Name": "Magincia",
     "Priority": 50,
@@ -1637,14 +1587,19 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
+    "MinExpansion": "ML",
     "Map": "Trammel",
-    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Magincia",
     "Priority": 50,
+    "GuardsDisabled": true,
     "Area": [
-      {"x1": 3680, "y1": 2152, "x2": 3704, "y2": 2160},
-      {"x1": 3720, "y1": 2216, "x2": 3736, "y2": 2232}
-    ]
+      {"x1": 3649, "y1": 2256, "x2": 3703, "y2": 2303},
+      {"x1": 3680, "y1": 2045, "x2": 3752, "y2": 2274},
+      {"x1": 3653, "y1": 2046, "x2": 3804, "y2": 2274},
+      {"x1": 3652, "y1": 2094, "x2": 3812, "y2": 2274}
+    ],
+    "GoLocation": {"x": 3714, "y": 2220, "z": 20},
+    "Music": "Magincia"
   },
   {
     "$type": "TownRegion",
@@ -1658,19 +1613,6 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
-      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
-      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
-      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
-    ]
   },
   {
     "$type": "DungeonRegion",
@@ -2667,14 +2609,6 @@
   },
   {
     "$type": "BaseRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
-    "Priority": 48,
-    "Area": [{"x1": 1617, "y1": 546, "x2": 1629, "y2": 554}]
-  },
-  {
-    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Juka Camp",
     "Priority": 50,
@@ -2930,14 +2864,6 @@
     "Area": [{"x1": 656, "y1": 1192, "x2": 816, "y2": 1320}],
     "GoLocation": {"x": 736, "y": 1256, "z": 30},
     "Music": "Zento"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Tokuno",
-    "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Priority": 50,
-    "Area": [{"x1": 674, "y1": 1203, "x2": 699, "y2": 1219}]
   },
   {
     "$type": "NoHousingRegion",

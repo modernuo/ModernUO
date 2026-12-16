@@ -50,13 +50,44 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Provisioner",
+    "Priority": 48,
+    "Area": [{"x1": 1595, "y1": 533, "x2": 1604, "y2": 544}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Inn",
+    "Priority": 48,
+    "Area": [{"x1": 1615, "y1": 545, "x2": 1629, "y2": 554}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Bank",
+    "Priority": 48,
+    "Area": [{"x1": 1607, "y1": 550, "x2": 1613, "y2": 561}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Inn",
     "NoLogoutDelay": true,
     "Map": "Ilshenar",
     "Parent": {"Name": "Mistas", "Map": "Ilshenar"},
     "Name": "Mistas Inn",
     "Priority": 48,
-    "Area": [{"x1": 751, "y1": 1130, "x2": 768, "y2": 1152}]
+    "Area": [
+      {"x1": 751, "y1": 1130, "x2": 768, "y2": 1152},
+      {"x1": 755, "y1": 1151, "z1": -9, "x2": 784, "y2": 1170, "z2": 128}
+    ]
   },
   {
     "$type": "ShopRegion",

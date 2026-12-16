@@ -1,0 +1,10 @@
+[
+  {
+    "$type": "BuildingRegion",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Suteki Na Craftworks",
+    "Priority": 50,
+    "Area": [{"x1": 716, "y1": 1201, "x2": 752, "y2": 1229}]
+  }
+]

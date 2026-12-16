@@ -154,6 +154,30 @@
   },
   {
     "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Merchants' Guild in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2247, "x2": 3704, "y2": 2256},
+      {"x1": 3695, "y1": 2239, "x2": 3712, "y2": 2253}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Fishermen's Guild & Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3679, "y1": 2247, "x2": 3687, "y2": 2256},
+      {"x1": 3679, "y1": 2256, "x2": 3688, "y2": 2261}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Minoc", "Map": "Trammel"},
     "Name": "The New World Order",
@@ -233,15 +257,13 @@
   },
   {
     "$type": "GuildHallRegion",
-    "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
-    "Name": "Bardic Guild",
+    "Name": "Bardic Guild in Nujel'm",
     "Priority": 50,
     "Area": [
-      {"x1": 3735, "y1": 1183, "x2": 3752, "y2": 1192},
-      {"x1": 3736, "y1": 1192, "x2": 3752, "y2": 1201},
-      {"x1": 3743, "y1": 1201, "x2": 3752, "y2": 1207}
+      {"x1": 3735, "y1": 1183, "x2": 3752, "y2": 1207},
+      {"x1": 3727, "y1": 1191, "x2": 3752, "y2": 1207}
     ]
   },
   {

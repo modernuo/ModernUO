@@ -1,24 +1,75 @@
 [
   {
     "$type": "ShopRegion",
-    "Kind": "Carpenter",
+    "Kind": "Tanner",
     "Map": "Tokuno",
-    "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Name": "Suteki Na Craftworks",
+    "Parent": {"Name": "Suteki Na Craftworks", "Map": "Tokuno"},
+    "Name": "Suteki Na Craftworks Tanner",
     "Priority": 50,
     "Area": [
-      {"x1": 717, "y1": 1201, "x2": 752, "y2": 1202},
-      {"x1": 716, "y1": 1202, "x2": 752, "y2": 1229}
+      {"x1": 716, "y1": 1201, "z1": -128, "x2": 724, "y2": 1229, "z2": 45}
     ]
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Blacksmith",
+    "Kind": "Tinker",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Suteki Na Craftworks", "Map": "Tokuno"},
+    "Name": "Suteki Na Craftworks Tinker",
+    "Priority": 50,
+    "Area": [
+      {"x1": 716, "y1": 1201, "z1": 45, "x2": 724, "y2": 1219, "z2": 128},
+      {"x1": 716, "y1": 1218, "z1": 45, "x2": 728, "y2": 1229, "z2": 128}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Suteki Na Craftworks", "Map": "Tokuno"},
+    "Name": "Suteki Na Craftworks Tailor",
+    "Priority": 50,
+    "Area": [
+      {"x1": 740, "y1": 1201, "z1": -128, "x2": 752, "y2": 1229, "z2": 45}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Suteki Na Craftworks", "Map": "Tokuno"},
+    "Name": "Suteki Na Craftworks Carpenter",
+    "Priority": 50,
+    "Area": [
+      {"x1": 728, "y1": 1218, "z1": 45, "x2": 744, "y2": 1229, "z2": 128},
+      {"x1": 743, "y1": 1201, "z1": 45, "x2": 752, "y2": 1229, "z2": 128}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
     "Map": "Tokuno",
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Name": "Zento Blacksmith",
+    "Name": "Miyabi Inn",
     "Priority": 50,
-    "Area": [{"x1": 659, "y1": 1203, "x2": 667, "y2": 1217}]
+    "Area": [
+      {"x1": 673, "y1": 1201, "x2": 684, "y2": 1220},
+      {"x1": 684, "y1": 1201, "z1": 45, "x2": 699, "y2": 1218, "z2": 128}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Sake Saka Tavern",
+    "Priority": 50,
+    "Area": [
+      {"x1": 684, "y1": 1201, "z1": -128, "x2": 699, "y2": 1220, "z2": 45},
+      {"x1": 685, "y1": 1211, "z1": -128, "x2": 703, "y2": 1229, "z2": 45}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -86,6 +137,15 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Yume Stables",
+    "Priority": 50,
+    "Area": [{"x1": 785, "y1": 1272, "x2": 796, "y2": 1284}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Provisioner",
     "Map": "Tokuno",
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
@@ -122,11 +182,28 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Weaponsmith",
+    "Kind": "Armorer",
     "Map": "Tokuno",
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
-    "Name": "Zento Weaponsmith",
+    "Name": "Iroha Armorer and Musha-Shugyo Dojo",
     "Priority": 50,
-    "Area": [{"x1": 803, "y1": 1302, "x2": 809, "y2": 1315}]
+    "Area": [
+      {"x1": 735, "y1": 1295, "z1": 20, "x2": 768, "y2": 1312, "z2": 45},
+      {"x1": 767, "y1": 1303, "z1": 20, "x2": 775, "y2": 1312, "z2": 45},
+      {"x1": 735, "y1": 1295, "z1": 45, "x2": 768, "y2": 1312, "z2": 128},
+      {"x1": 775, "y1": 1295, "z1": 45, "x2": 789, "y2": 1312, "z2": 128},
+      {"x1": 767, "y1": 1303, "z1": 45, "x2": 776, "y2": 1312, "z2": 128}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Kagome Bowyer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 775, "y1": 1295, "z1": -128, "x2": 789, "y2": 1312, "z2": 45}
+    ]
   }
 ]

@@ -37,10 +37,10 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Tinker",
+    "Kind": "Carpenter",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Tinker",
+    "Name": "Royal City Carpenter",
     "Priority": 50,
     "Area": [{"x1": 813, "y1": 3424, "x2": 825, "y2": 3434}]
   },
@@ -67,10 +67,10 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Carpenter",
+    "Kind": "Tinker",
     "Map": "TerMur",
     "Parent": {"Name": "Royal City", "Map": "TerMur"},
-    "Name": "Royal City Carpenter",
+    "Name": "Royal City Tinker",
     "Priority": 50,
     "Area": [{"x1": 813, "y1": 3434, "x2": 825, "y2": 3444}]
   },

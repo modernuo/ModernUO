@@ -38,8 +38,28 @@
     "$type": "BuildingRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Public Smithing",
+    "Priority": 50,
+    "Area": [{"x1": 3551, "y1": 1199, "x2": 3560, "y2": 1208}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
     "Name": "Nujel'm Theater",
     "Priority": 50,
     "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Empath Abbey",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 807, "x2": 624, "y2": 832},
+      {"x1": 647, "y1": 807, "x2": 672, "y2": 832},
+      {"x1": 623, "y1": 815, "x2": 648, "y2": 856}
+    ]
   }
 ]

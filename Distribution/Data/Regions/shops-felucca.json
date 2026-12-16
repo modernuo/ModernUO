@@ -427,6 +427,15 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Sosarian Steeds",
+    "Priority": 50,
+    "Area": [{"x1": 1287, "y1": 1751, "x2": 1304, "y2": 1784}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Tavern",
     "NoLogoutDelay": true,
     "Map": "Felucca",
@@ -455,6 +464,19 @@
     "Name": "Cutlass Smithing",
     "Priority": 50,
     "Area": [{"x1": 2631, "y1": 2079, "x2": 2640, "y2": 2088}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Name": "The Peg Leg Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2711, "y1": 2079, "x2": 2728, "y2": 2096},
+      {"x1": 2711, "y1": 2095, "x2": 2720, "y2": 2104}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -491,6 +513,19 @@
     "Name": "Bank",
     "Priority": 50,
     "Area": [{"x1": 2727, "y1": 2183, "x2": 2736, "y2": 2192}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Name": "The Pirate's Plunder",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2663, "y1": 2231, "x2": 2688, "y2": 2240},
+      {"x1": 2671, "y1": 2239, "x2": 2688, "y2": 2248}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -636,6 +671,23 @@
     "Name": "The Barely Inn",
     "Priority": 50,
     "Area": [{"x1": 5194, "y1": 4053, "x2": 5204, "y2": 4073}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Felucca",
+    "Parent": {"Name": "Empath Abbey", "Map": "Felucca"},
+    "Name": "Empath Abbey Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 807, "x2": 608, "y2": 824},
+      {"x1": 599, "y1": 823, "x2": 624, "y2": 832},
+      {"x1": 615, "y1": 807, "x2": 624, "y2": 816},
+      {"x1": 647, "y1": 807, "x2": 656, "y2": 816},
+      {"x1": 647, "y1": 823, "x2": 672, "y2": 832},
+      {"x1": 663, "y1": 807, "x2": 672, "y2": 824}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -896,6 +948,140 @@
     "Name": "Finest Cuts",
     "Priority": 50,
     "Area": [{"x1": 1447, "y1": 4023, "x2": 1464, "y2": 4032}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "The Tic - Toc Shop",
+    "Priority": 50,
+    "Area": [{"x1": 3711, "y1": 2119, "x2": 3728, "y2": 2136}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Bank of New Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3727, "y1": 2143, "x2": 3744, "y2": 2152},
+      {"x1": 3727, "y1": 2152, "x2": 3736, "y2": 2160}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "The Stag and Lion",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3679, "y1": 2151, "x2": 3704, "y2": 2160},
+      {"x1": 3687, "y1": 2151, "x2": 3704, "y2": 2172},
+      {"x1": 3695, "y1": 2151, "x2": 3704, "y2": 2176}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "The Bread Basket",
+    "Priority": 50,
+    "Area": [{"x1": 3679, "y1": 2167, "x2": 3687, "y2": 2176}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "The Family Jewels",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3655, "y1": 2175, "x2": 3672, "y2": 2184},
+      {"x1": 3655, "y1": 2184, "x2": 3665, "y2": 2191},
+      {"x1": 3655, "y1": 2191, "x2": 3672, "y2": 2200}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Healer of Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2207, "x2": 3695, "y2": 2211},
+      {"x1": 3689, "y1": 2211, "x2": 3695, "y2": 2231},
+      {"x1": 3687, "y1": 2213, "x2": 3689, "y2": 2230},
+      {"x1": 3679, "y1": 2223, "x2": 3687, "y2": 2231}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Magincia's Magicka",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3695, "y1": 2207, "x2": 3712, "y2": 2216},
+      {"x1": 3695, "y1": 2216, "x2": 3710, "y2": 2223},
+      {"x1": 3695, "y1": 2223, "x2": 3712, "y2": 2232}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Great Horns Tavern",
+    "Priority": 50,
+    "Area": [{"x1": 3719, "y1": 2215, "x2": 3736, "y2": 2232}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Baker's Dozen in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3751, "y1": 2215, "x2": 3768, "y2": 2225},
+      {"x1": 3751, "y1": 2225, "x2": 3760, "y2": 2232}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Stitchin' Time",
+    "Priority": 50,
+    "Area": [{"x1": 3660, "y1": 2227, "x2": 3672, "y2": 2240}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "The Furled Sail",
+    "Priority": 50,
+    "Area": [{"x1": 3663, "y1": 2247, "x2": 3672, "y2": 2261}]
   },
   {
     "$type": "ShopRegion",
@@ -1308,7 +1494,11 @@
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
     "Name": "The Silver Bow",
     "Priority": 50,
-    "Area": [{"x1": 3727, "y1": 1247, "x2": 3744, "y2": 1264}]
+    "Area": [
+      {"x1": 3727, "y1": 1247, "x2": 3744, "y2": 1264},
+      {"x1": 3743, "y1": 1247, "x2": 3752, "y2": 1256},
+      {"x1": 3727, "y1": 1263, "x2": 3752, "y2": 1272}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -1333,9 +1523,9 @@
     "Name": "Restful Slumber",
     "Priority": 50,
     "Area": [
-      {"x1": 3727, "y1": 1303, "x2": 3744, "y2": 1312},
-      {"x1": 3727, "y1": 1312, "x2": 3740, "y2": 1319},
-      {"x1": 3727, "y1": 1319, "x2": 3744, "y2": 1328}
+      {"x1": 3727, "y1": 1303, "x2": 3744, "y2": 1328},
+      {"x1": 3727, "y1": 1287, "z1": -4, "x2": 3752, "y2": 1304, "z2": 20},
+      {"x1": 3727, "y1": 1327, "z1": -4, "x2": 3752, "y2": 1344, "z2": 20}
     ]
   },
   {
@@ -1653,12 +1843,34 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Plenty O' Dough",
+    "Priority": 50,
+    "Area": [{"x1": 2967, "y1": 3351, "x2": 2984, "y2": 3360}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Reagent",
     "Map": "Felucca",
     "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
     "Name": "Serpent's Spells",
     "Priority": 50,
-    "Area": [{"x1": 2999, "y1": 3343, "x2": 3016, "y2": 3360}]
+    "Area": [
+      {"x1": 2999, "y1": 3351, "z1": 11, "x2": 3008, "y2": 3360, "z2": 35}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Britannian Herbs",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3008, "y1": 3351, "z1": 11, "x2": 3016, "y2": 3360, "z2": 35}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -1730,12 +1942,24 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Serpent's Hold Bank",
+    "Priority": 50,
+    "Area": [{"x1": 2869, "y1": 3461, "x2": 2890, "y2": 3482}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Stable",
     "Map": "Felucca",
     "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
     "Name": "Serpent's Hold Stablery",
     "Priority": 50,
-    "Area": [{"x1": 3031, "y1": 3461, "x2": 3040, "y2": 3464}]
+    "Area": [
+      {"x1": 3023, "y1": 3463, "x2": 3042, "y2": 3471},
+      {"x1": 3023, "y1": 3463, "x2": 3040, "y2": 3480}
+    ]
   },
   {
     "$type": "ShopRegion",
@@ -2086,6 +2310,15 @@
     "Name": "Baked Delights",
     "Priority": 50,
     "Area": [{"x1": 1876, "y1": 2799, "x2": 1891, "y2": 2814}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "First Trinsic Stablery",
+    "Priority": 50,
+    "Area": [{"x1": 2005, "y1": 2799, "x2": 2023, "y2": 2813}]
   },
   {
     "$type": "ShopRegion",
