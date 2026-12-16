@@ -114,4 +114,58 @@ public class RegionFileDiscoveryTests : IDisposable
         Assert.Equal(0, RegionJsonSerializer.LoadRegionFile(path));
         Assert.Null(Region.Find("Gone Shop", Map.Felucca));
     }
+
+    [Fact]
+    public void LoadRegionFile_ChildWithoutMusic_PlaysItsParentsMusic()
+    {
+        var path = Touch(
+            "regions.json",
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Music Town",
+                "Priority": 50,
+                "Music": "Britain1",
+                "Area": [{"x1": 10, "y1": 10, "x2": 20, "y2": 20}]
+              },
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Quiet Building",
+                "Parent": {"Name": "Music Town", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 12, "y1": 12, "x2": 14, "y2": 14}]
+              },
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Own Music Building",
+                "Parent": {"Name": "Music Town", "Map": "Felucca"},
+                "Priority": 50,
+                "Music": "Tavern01",
+                "Area": [{"x1": 16, "y1": 16, "x2": 18, "y2": 18}]
+              }
+            ]
+            """
+        );
+
+        RegionJsonSerializer.LoadRegionFile(path);
+        var town = Region.Find("Music Town", Map.Felucca);
+        var quiet = Region.Find("Quiet Building", Map.Felucca);
+        var own = Region.Find("Own Music Building", Map.Felucca);
+
+        try
+        {
+            Assert.Equal(MusicName.Britain1, quiet.Music);
+            Assert.Equal(MusicName.Tavern01, own.Music);
+        }
+        finally
+        {
+            quiet.Unregister();
+            own.Unregister();
+            town.Unregister();
+        }
+    }
 }
