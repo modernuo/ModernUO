@@ -22,7 +22,7 @@ Region (Server)                        ← Engine-level base, 30+ virtual hooks
        │           ├─ CrystalFieldRegion, IcyRiverRegion, ...  (damage boost regions)
        ├─ NoHousingRegion             ← Blocks housing placement (manual overlap check)
        ├─ GreenAcresRegion            ← No housing, no travel, no Mark spell
-       ├─ BuildingRegion (abstract)   ← A building in a town; every rule is its parent's
+       ├─ BuildingRegion              ← A building in a town; every rule is its parent's
        │   ├─ ShopRegion              ← A shop, with its ShopKind
        │   └─ GuildHallRegion         ← A guild hall; not a shop
        ├─ JailRegion                  ← Full lockdown: no skills, spells, travel, combat

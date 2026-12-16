@@ -124,6 +124,42 @@ public class ShopRegionTests : IDisposable
     }
 
     [Fact]
+    public void Json_Load_PlainBuilding_FollowsItsTown()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"muo-building-{Guid.NewGuid():N}.json");
+        File.WriteAllText(
+            path,
+            """
+            [
+              {
+                "$type": "BuildingRegion",
+                "Map": "Trammel",
+                "Parent": {"Name": "ShopRegionTests Town", "Map": "Trammel"},
+                "Name": "ShopRegionTests Hall",
+                "Priority": 50,
+                "Area": [{"x1": 2040, "y1": 2040, "x2": 2050, "y2": 2050}]
+              }
+            ]
+            """
+        );
+
+        try
+        {
+            Assert.Equal(1, RegionJsonSerializer.LoadRegionFile(path));
+
+            var hall = Assert.IsType<BuildingRegion>(Region.Find("ShopRegionTests Hall", Map.Trammel));
+            Assert.Same(_town, hall.Parent);
+            Assert.Equal(MusicName.Britain1, hall.Music);
+            Assert.Null(ShopRegion.Find(new Point3D(2045, 2045, 0), Map.Trammel));
+            hall.Unregister();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Json_Load_KindByName_ParentResolved()
     {
         var path = Path.Combine(Path.GetTempPath(), $"muo-shop-{Guid.NewGuid():N}.json");
