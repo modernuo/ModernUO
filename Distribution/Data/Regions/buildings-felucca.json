@@ -1,0 +1,32 @@
+[
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "The King's Men Theater",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
+      {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Performing Arts Centre",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 3999, "x2": 1432, "y2": 4024},
+      {"x1": 1431, "y1": 4007, "x2": 1440, "y2": 4016}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
+    "Name": "Nujel'm Theater",
+    "Priority": 50,
+    "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}]
+  }
+]

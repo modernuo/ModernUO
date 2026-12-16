@@ -38,7 +38,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHBard : NewHavenEscort
     {
         public EscortToNHBard()
-            : base(1072315, 1042772, 1072327, 1073865, "the New Haven Bard")
+            : base(1072315, 1042772, 1072327, 1073865, "The Proscenium")
         {
         }
     }
@@ -46,7 +46,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHWarrior : NewHavenEscort
     {
         public EscortToNHWarrior()
-            : base(1072316, 1042787, 1072328, 1073866, "the New Haven Warrior")
+            : base(1072316, 1042787, 1072328, 1073866, "Warriors Guild Hall")
         {
         }
     }
@@ -62,7 +62,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHCarpenter : NewHavenEscort
     {
         public EscortToNHCarpenter()
-            : base(1072318, 1042775, 1072330, 1073868, "the New Haven Carpenter")
+            : base(1072318, 1042775, 1072330, 1073868, "The West Mill")
         {
         }
     }
@@ -78,7 +78,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHMage : NewHavenEscort
     {
         public EscortToNHMage()
-            : base(1072320, 1042790, 1072332, 1073870, "the New Haven Mage")
+            : base(1072320, 1042790, 1072332, 1073870, "New Haven Magery School")
         {
         }
     }
@@ -110,7 +110,7 @@ namespace Server.Engines.MLQuests.Definitions
     public class EscortToNHBowyer : NewHavenEscort
     {
         public EscortToNHBowyer()
-            : base(1072324, 1042805, 1072336, 1073874, "the New Haven Bowyer")
+            : base(1072324, 1042805, 1072336, 1073874, "Warriors Guild Hall")
         {
         }
     }

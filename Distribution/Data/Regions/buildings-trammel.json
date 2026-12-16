@@ -1,0 +1,45 @@
+[
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The King's Men Theater",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
+      {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Performing Arts Centre",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 3999, "x2": 1432, "y2": 4024},
+      {"x1": 1431, "y1": 4007, "x2": 1440, "y2": 4016}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "The Proscenium",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3409, "y1": 2597, "x2": 3421, "y2": 2606},
+      {"x1": 3407, "y1": 2606, "x2": 3419, "y2": 2607},
+      {"x1": 3407, "y1": 2606, "x2": 3415, "y2": 2612}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujel'm Theater",
+    "Priority": 50,
+    "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}]
+  }
+]

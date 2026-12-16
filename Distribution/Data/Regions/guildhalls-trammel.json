@@ -224,6 +224,18 @@
   },
   {
     "$type": "GuildHallRegion",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Warriors Guild Hall",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3519, "y1": 2528, "x2": 3544, "y2": 2552},
+      {"x1": 3519, "y1": 2552, "x2": 3541, "y2": 2565}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
     "NoLogoutDelay": true,
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},

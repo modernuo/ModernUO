@@ -1307,70 +1307,12 @@
     "Parent": {"Name": "Haven Island", "Map": "Trammel"},
     "Name": "New Haven",
     "Priority": 50,
-    "Area": [{"x1": 3416, "y1": 2480, "x2": 3545, "y2": 2648}],
+    "Area": [
+      {"x1": 3416, "y1": 2480, "x2": 3545, "y2": 2648},
+      {"x1": 3407, "y1": 2597, "x2": 3416, "y2": 2612}
+    ],
     "GoLocation": {"x": 3503, "y": 2574, "z": 14},
     "Music": "Ocllo"
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bardic Guild in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "the New Haven Bard",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3410, "y1": 2598, "x2": 3419, "y2": 2607},
-      {"x1": 3419, "y1": 2599, "x2": 3421, "y2": 2606},
-      {"x1": 3408, "y1": 2607, "x2": 3415, "y2": 2612}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Warrior Guild Hall in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "Warrior's Guild Hall",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3520, "y1": 2528, "x2": 3543, "y2": 2552},
-      {"x1": 3520, "y1": 2552, "x2": 3534, "y2": 2563}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "Warrior's Guild Hall", "Map": "Trammel"},
-    "Name": "the New Haven Warrior",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3523, "y1": 2546, "x2": 3529, "y2": 2562},
-      {"x1": 3529, "y1": 2550, "x2": 3533, "y2": 2562}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "Warrior's Guild Hall", "Map": "Trammel"},
-    "Name": "the New Haven Bowyer",
-    "Priority": 50,
-    "Area": [{"x1": 3529, "y1": 2531, "x2": 3541, "y2": 2550}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Carpenters of New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "the New Haven Carpenter",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3439, "y1": 2632, "x2": 3448, "y2": 2643},
-      {"x1": 3440, "y1": 2643, "x2": 3447, "y2": 2648}
-    ]
   },
   {
     "$type": "BaseRegion",
@@ -1382,17 +1324,7 @@
     "Area": [{"x1": 3703, "y1": 2567, "x2": 3743, "y2": 2677}]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "New Haven Magery School",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "the New Haven Mage",
-    "Priority": 50,
-    "Area": [{"x1": 3464, "y1": 2488, "x2": 3491, "y2": 2504}]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the docks in New Haven",
     "MinExpansion": "ML",
     "Map": "Trammel",

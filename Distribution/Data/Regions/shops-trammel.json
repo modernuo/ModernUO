@@ -1450,6 +1450,16 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Mage",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Magery School",
+    "Priority": 50,
+    "Area": [{"x1": 3463, "y1": 2487, "x2": 3491, "y2": 2504}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Inn",
     "NoLogoutDelay": true,
     "RuneName": "the Bountiful Harvest Inn in New Haven",
@@ -1656,6 +1666,19 @@
       {"x1": 3443, "y1": 2600, "x2": 3450, "y2": 2601},
       {"x1": 3442, "y1": 2601, "x2": 3450, "y2": 2612},
       {"x1": 3450, "y1": 2606, "x2": 3451, "y2": 2607}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "The West Mill",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3438, "y1": 2631, "x2": 3448, "y2": 2643},
+      {"x1": 3439, "y1": 2643, "x2": 3447, "y2": 2648}
     ]
   },
   {
