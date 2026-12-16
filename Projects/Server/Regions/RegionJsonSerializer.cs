@@ -47,33 +47,6 @@ public static class RegionJsonSerializer
                 {
                     typeInfo.PolymorphismOptions.DerivedTypes.Add(_derivedTypes[i]);
                 }
-            },
-            static typeInfo =>
-            {
-                if (!typeInfo.Type.IsAssignableTo(typeof(Region)))
-                {
-                    return;
-                }
-
-                typeInfo.OnDeserialized = o =>
-                {
-                    if (o is Region region && Core.Expansion >= region.MinExpansion && Core.Expansion <= region.MaxExpansion)
-                    {
-                        if (region.Parent is RegionByNameConverter.UnresolvedRegion missing)
-                        {
-                            throw new JsonException(
-                                $"Region '{missing.Name}' on {missing.Map} was not found. Parent regions must load first."
-                            );
-                        }
-
-                        // Set the child level since it is not part of the JSON data, and our constructor skips setting parent.
-                        if (region.Parent != null)
-                        {
-                            region.ChildLevel = region.Parent.ChildLevel + 1;
-                        }
-                        region.Register();
-                    }
-                };
             }
         }
     };
@@ -102,7 +75,8 @@ public static class RegionJsonSerializer
 
     /// <summary>
     /// Region files in load order: <c>regions.json</c>, then <c>Regions/*.json</c> by ordinal file name.
-    /// Parents are resolved by name while loading, so a file may only reference regions from itself or earlier files.
+    /// Parents are resolved once every file is read, so the order only decides which of two same-named regions a
+    /// child's parent refers to: the first one loaded.
     /// </summary>
     internal static List<string> GetRegionFiles(string dataDirectory)
     {
@@ -125,8 +99,70 @@ public static class RegionJsonSerializer
         return files;
     }
 
+    private readonly record struct LoadedRegion(Region Region, string Path);
+
     /// <summary>Loads and registers the regions in one region file, returning how many are in the current expansion.</summary>
-    internal static int LoadRegionFile(string path)
+    internal static int LoadRegionFile(string path) => LoadRegionFiles([path]);
+
+    /// <summary>
+    /// Reads every file, then resolves each region's parent by name across all of them and registers parents before
+    /// their children, so a file may name a parent from any file. Regions outside the current expansion are skipped.
+    /// Nothing registers when a parent is missing or parents form a cycle. Returns how many regions registered.
+    /// </summary>
+    internal static int LoadRegionFiles(IEnumerable<string> paths)
+    {
+        var loaded = new List<LoadedRegion>();
+        foreach (var path in paths)
+        {
+            ReadRegionFile(path, loaded);
+        }
+
+        // Two same-named regions: a child names the first one in load order.
+        var byName = new Dictionary<(Map, string), Region>();
+        foreach (var (region, _) in loaded)
+        {
+            if (region.Name != null)
+            {
+                byName.TryAdd((region.Map, region.Name), region);
+            }
+        }
+
+        foreach (var (region, path) in loaded)
+        {
+            if (region.Parent is not RegionByNameConverter.UnresolvedRegion missing)
+            {
+                continue;
+            }
+
+            var parent = Region.Find(missing.Name, missing.Map) ?? byName.GetValueOrDefault((missing.Map, missing.Name));
+            if (parent == null)
+            {
+                throw new JsonException(
+                    $"Failed to load regions from {path}: parent region '{missing.Name}' on {missing.Map} of region '{region.Name}' was not found."
+                );
+            }
+
+            region.ResolveParent(parent);
+        }
+
+        var order = new List<Region>(loaded.Count);
+        var visiting = new HashSet<Region>(ReferenceEqualityComparer.Instance);
+        var ordered = new HashSet<Region>(ReferenceEqualityComparer.Instance);
+        foreach (var (region, path) in loaded)
+        {
+            AddParentsFirst(region, path, order, visiting, ordered);
+        }
+
+        foreach (var region in order)
+        {
+            region.ChildLevel = region.Parent == null ? 0 : region.Parent.ChildLevel + 1;
+            region.Register();
+        }
+
+        return order.Count;
+    }
+
+    private static void ReadRegionFile(string path, List<LoadedRegion> loaded)
     {
         List<Region> regions;
         try
@@ -143,16 +179,38 @@ public static class RegionJsonSerializer
             throw new JsonException($"Failed to deserialize {path}.");
         }
 
-        var count = 0;
         foreach (var region in regions)
         {
             if (Core.Expansion >= region.MinExpansion && Core.Expansion <= region.MaxExpansion)
             {
-                count++;
+                loaded.Add(new LoadedRegion(region, path));
             }
         }
+    }
 
-        return count;
+    private static void AddParentsFirst(
+        Region region, string path, List<Region> order, HashSet<Region> visiting, HashSet<Region> ordered
+    )
+    {
+        // A parent registered before this load, such as by code, is not part of the order.
+        if (region.Registered || ordered.Contains(region))
+        {
+            return;
+        }
+
+        if (!visiting.Add(region))
+        {
+            throw new JsonException($"Failed to load regions from {path}: region '{region.Name}' on {region.Map} is its own ancestor.");
+        }
+
+        if (region.Parent != null)
+        {
+            AddParentsFirst(region.Parent, path, order, visiting, ordered);
+        }
+
+        visiting.Remove(region);
+        ordered.Add(region);
+        order.Add(region);
     }
 
     internal static void LoadRegions()
@@ -161,11 +219,7 @@ public static class RegionJsonSerializer
 
         var stopwatch = Stopwatch.StartNew();
 
-        var count = 0;
-        foreach (var path in GetRegionFiles(Path.Join(Core.BaseDirectory, "Data")))
-        {
-            count += LoadRegionFile(path);
-        }
+        var count = LoadRegionFiles(GetRegionFiles(Path.Join(Core.BaseDirectory, "Data")));
 
         stopwatch.Stop();
 

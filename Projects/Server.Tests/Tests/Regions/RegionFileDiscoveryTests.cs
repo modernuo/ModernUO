@@ -83,6 +83,163 @@ public class RegionFileDiscoveryTests : IDisposable
     }
 
     [Fact]
+    public void LoadRegionFiles_ParentsInLaterFiles_RegisterChildrenUnderThem()
+    {
+        // Files load as regions.json, a-shops.json, b-buildings.json, c-towns.json: each child's parent comes later.
+        Touch("regions.json");
+        Touch(
+            Path.Combine("Regions", "a-shops.json"),
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Order Shop",
+                "Parent": {"Name": "Order Building", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 12, "y1": 12, "x2": 14, "y2": 14}]
+              }
+            ]
+            """
+        );
+        Touch(
+            Path.Combine("Regions", "b-buildings.json"),
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Order Building",
+                "Parent": {"Name": "Order Town", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 11, "y1": 11, "x2": 16, "y2": 16}]
+              }
+            ]
+            """
+        );
+        Touch(
+            Path.Combine("Regions", "c-towns.json"),
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Order Town",
+                "Priority": 50,
+                "Area": [{"x1": 10, "y1": 10, "x2": 20, "y2": 20}]
+              }
+            ]
+            """
+        );
+
+        var count = RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory));
+        var town = Region.Find("Order Town", Map.Felucca);
+        var building = Region.Find("Order Building", Map.Felucca);
+        var shop = Region.Find("Order Shop", Map.Felucca);
+
+        try
+        {
+            Assert.Equal(3, count);
+            Assert.Same(building, shop.Parent);
+            Assert.Same(town, building.Parent);
+            Assert.Equal(0, town.ChildLevel);
+            Assert.Equal(1, building.ChildLevel);
+            Assert.Equal(2, shop.ChildLevel);
+            Assert.Contains(shop, building.Children);
+            Assert.Contains(building, town.Children);
+        }
+        finally
+        {
+            shop?.Unregister();
+            building?.Unregister();
+            town?.Unregister();
+        }
+    }
+
+    [Fact]
+    public void LoadRegionFiles_ParentCycle_ThrowsAndRegistersNothing()
+    {
+        var path = Touch(
+            "regions.json",
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Cycle Settled",
+                "Priority": 50,
+                "Area": [{"x1": 30, "y1": 30, "x2": 32, "y2": 32}]
+              },
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Cycle A",
+                "Parent": {"Name": "Cycle B", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 10, "y1": 10, "x2": 20, "y2": 20}]
+              },
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Cycle B",
+                "Parent": {"Name": "Cycle A", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 12, "y1": 12, "x2": 14, "y2": 14}]
+              }
+            ]
+            """
+        );
+
+        var ex = Assert.Throws<JsonException>(() => RegionJsonSerializer.LoadRegionFile(path));
+
+        Assert.Contains("own ancestor", ex.Message);
+        Assert.Null(Region.Find("Cycle Settled", Map.Felucca));
+        Assert.Null(Region.Find("Cycle A", Map.Felucca));
+        Assert.Null(Region.Find("Cycle B", Map.Felucca));
+    }
+
+    [Fact]
+    public void LoadRegionFiles_MissingParent_RegistersNothingFromAnyFile()
+    {
+        Touch(
+            "regions.json",
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Untouched Town",
+                "Priority": 50,
+                "Area": [{"x1": 10, "y1": 10, "x2": 20, "y2": 20}]
+              }
+            ]
+            """
+        );
+        Touch(
+            Path.Combine("Regions", "shops.json"),
+            """
+            [
+              {
+                "$type": "Region",
+                "Map": "Felucca",
+                "Name": "Stray Shop",
+                "Parent": {"Name": "Missing Town", "Map": "Felucca"},
+                "Priority": 50,
+                "Area": [{"x1": 12, "y1": 12, "x2": 14, "y2": 14}]
+              }
+            ]
+            """
+        );
+
+        Assert.Throws<JsonException>(
+            () => RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory))
+        );
+
+        Assert.Null(Region.Find("Untouched Town", Map.Felucca));
+        Assert.Null(Region.Find("Stray Shop", Map.Felucca));
+    }
+
+    [Fact]
     public void LoadRegionFile_OutOfEraChildOfOutOfEraParent_IsSkipped()
     {
         // A region and its parent both outside the expansion: neither registers, and that is not an error.
