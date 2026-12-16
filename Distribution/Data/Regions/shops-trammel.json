@@ -2021,7 +2021,9 @@
     "Parent": {"Name": "Papua", "Map": "Trammel"},
     "Name": "The Just Inn",
     "Priority": 50,
-    "Area": [{"x1": 5756, "y1": 3149, "x2": 5788, "y2": 3174}]
+    "Area": [
+      {"x1": 5756, "y1": 3149, "z1": 14, "x2": 5788, "y2": 3174, "z2": 128}
+    ]
   },
   {
     "$type": "ShopRegion",
