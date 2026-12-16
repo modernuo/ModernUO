@@ -2951,7 +2951,7 @@
     "Kind": "Tavern",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
-    "Name": "Vesper Tavern",
+    "Name": "Tanner's Shop Basement Speakeasy",
     "Priority": 50,
     "Area": [
       {"x1": 2850, "y1": 987, "z1": -21, "x2": 2863, "y2": 1005, "z2": 0}
