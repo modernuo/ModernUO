@@ -72,6 +72,13 @@ public class GoLocationsTests
             Assert.Equal(expansion < Expansion.ML, hasOldShop);
             Assert.Equal(expansion < Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank of New Magincia"));
             Assert.Equal(expansion >= Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank"));
+
+            // An area outside "Towns" keeps its own menu: a camp's shops join it under "Camps".
+            var ilshenar = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "ilshenar.json"));
+            GoLocations.AddBuildings(ilshenar, Map.Ilshenar);
+            var camp = ilshenar.Categories.Single(c => c.Name == "Camps").Categories.Single(c => c.Name == "Gypsy Camp 1");
+            Assert.Contains(camp.Locations, l => l.Name == "Gypsy Camp 1 Healer");
+            Assert.DoesNotContain(ilshenar.Categories.Single(c => c.Name == "Towns").Categories, c => c.Name.StartsWith("Gypsy"));
         }
         finally
         {
