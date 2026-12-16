@@ -23,6 +23,8 @@ Region (Server)                        ← Engine-level base, 30+ virtual hooks
        ├─ NoHousingRegion             ← Blocks housing placement (manual overlap check)
        ├─ GreenAcresRegion            ← No housing, no travel, no Mark spell
        ├─ BuildingRegion (abstract)   ← A building in a town; every rule is its parent's
+       │   ├─ ShopRegion              ← A shop, with its ShopKind
+       │   └─ GuildHallRegion         ← A guild hall; not a shop
        ├─ JailRegion                  ← Full lockdown: no skills, spells, travel, combat
        ├─ HouseRegion                 ← Dynamic: one per house, access/ban/lockdown control
        ├─ ChampionSpawnRegion         ← Dynamic: champion spawn area effects
@@ -47,7 +49,7 @@ Region (Server)                        ← Engine-level base, 30+ virtual hooks
 | `Dynamic` | `bool` | True if created via constructor (not from JSON) |
 | `Registered` | `bool` | Whether the region is active on the map |
 | `GoLocation` | `Point3D` | Recall/bind target location |
-| `Music` | `MusicName` | Music played for players in this region |
+| `Music` | `MusicName` | Music played for players in this region; unset, it is `DefaultMusic` (the parent's music) |
 
 ### Sort Order
 
@@ -188,12 +190,12 @@ Region provides 30+ virtual methods. Each default implementation **delegates to 
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `YoungProtected` | `virtual bool` | `true` | Young players get warning gump on entry |
-| `YoungMayEnter` | `virtual bool` | `true` | Young players allowed to enter |
-| `MountsAllowed` | `virtual bool` | `true` | Mounts allowed in region |
-| `DeadMayEnter` | `virtual bool` | `true` | Dead players can enter |
-| `ResurrectionAllowed` | `virtual bool` | `true` | Resurrection permitted |
-| `LogoutAllowed` | `virtual bool` | `true` | Logout permitted |
+| `YoungProtected` | `virtual bool` | parent's, else `true` | Young players are protected; the outermost unprotected region shows the warning gump on entry |
+| `YoungMayEnter` | `virtual bool` | parent's, else `true` | Young players allowed to enter |
+| `MountsAllowed` | `virtual bool` | parent's, else `true` | Mounts allowed in region |
+| `DeadMayEnter` | `virtual bool` | parent's, else `true` | Dead players can enter |
+| `ResurrectionAllowed` | `virtual bool` | parent's, else `true` | Resurrection permitted |
+| `LogoutAllowed` | `virtual bool` | parent's, else `true` | Logout permitted |
 | `ExcludeFromParentSpawns` | `bool` | `false` | Blocks parent region spawners from placing here |
 | `RuneName` | `string` | `null` | Name shown on recall runes |
 | `NoLogoutDelay` | `bool` | `false` | Zero logout delay if not in combat |
