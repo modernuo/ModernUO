@@ -75,8 +75,8 @@ public static class GoLocations
     }
 
     /// <summary>
-    /// Adds the loaded buildings to their area's menu: "Shops", "Guild Halls", and "Inns" or "Banks" when there are
-    /// several; a lone inn or bank, libraries and other buildings join the area's own list. Uses only loaded regions, so
+    /// Adds the loaded buildings to their area's menu: "Shops", "Guild Halls", and "Banks", "Healers" or "Inns" when
+    /// there are several; a lone bank, healer or inn, libraries and other buildings join the area's own list. Uses only loaded regions, so
     /// out-of-era buildings never appear, and replaces a hand-written entry that lies inside one.
     /// </summary>
     internal static void AddBuildings(GoCategory root, Map map)
@@ -106,6 +106,7 @@ public static class GoLocations
             {
                 ShopRegion { Kind: ShopKind.Inn } => lists.Inns,
                 ShopRegion { Kind: ShopKind.Bank } => lists.Banks,
+                ShopRegion { Kind: ShopKind.Healer } => lists.Healers,
                 ShopRegion { Kind: ShopKind.Library } => lists.Buildings,
                 ShopRegion => lists.Shops,
                 GuildHallRegion => lists.Halls,
@@ -117,8 +118,9 @@ public static class GoLocations
 
         foreach (var (category, lists) in byArea)
         {
-            var added = new List<GoCategory>(4);
+            var added = new List<GoCategory>(5);
             AddMenu(added, lists.Banks, "Banks", lists.Buildings);
+            AddMenu(added, lists.Healers, "Healers", lists.Buildings);
             AddMenu(added, lists.Inns, "Inns", lists.Buildings);
             AddMenu(added, lists.Shops, "Shops", null);
             AddMenu(added, lists.Halls, "Guild Halls", null);
@@ -162,6 +164,7 @@ public static class GoLocations
         public readonly List<GoLocation> Halls = [];
         public readonly List<GoLocation> Inns = [];
         public readonly List<GoLocation> Banks = [];
+        public readonly List<GoLocation> Healers = [];
         public readonly List<GoLocation> Buildings = [];
     }
 

@@ -2,7 +2,7 @@
   "name": "Ilshenar",
   "categories": [
     {
-      "name": "Cities",
+      "name": "Towns",
       "categories": [
         { "name": "Ancient Citadel", "locations": [{ "name": "Entrance", "location": [1518, 568, -14] }] },
         {

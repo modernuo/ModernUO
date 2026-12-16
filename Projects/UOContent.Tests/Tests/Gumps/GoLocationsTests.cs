@@ -51,7 +51,7 @@ public class GoLocationsTests
             Assert.Equal(shops.Order(StringComparer.OrdinalIgnoreCase), shops);
             Assert.All(Shops(britain), l => Assert.NotEqual(Point3D.Zero, l.Location));
 
-            // Several banks or inns get a menu; a lone one, and libraries, join the town's own list.
+            // Several banks, healers or inns get a menu; a lone one, and libraries, join the town's own list.
             Assert.Equal(["East Britain Bank", "The First Bank of Britain"], Menu(britain, "Banks").Select(l => l.Name));
             Assert.Equal(3, Menu(britain, "Inns").Length);
             Assert.Contains(britain.Locations, l => l.Name == "Britain Public Library");
@@ -60,7 +60,11 @@ public class GoLocationsTests
             var jhelom = towns.Categories.Single(c => c.Name == "Jhelom");
             Assert.Contains(jhelom.Locations, l => l.Name == "Jhelom Bank and Jeweler");
             Assert.Contains(jhelom.Locations, l => l.Name == "The Morning Star Inn");
-            Assert.DoesNotContain(jhelom.Categories, c => c.Name is "Banks" or "Inns");
+            Assert.Contains(jhelom.Locations, l => l.Name == "Jhelom Healer");
+            Assert.DoesNotContain(jhelom.Categories, c => c.Name is "Banks" or "Healers" or "Inns");
+
+            var yew = towns.Categories.Single(c => c.Name == "Yew");
+            Assert.Equal(["Deep Forest Healing", "Healer of Yew"], Menu(yew, "Healers").Select(l => l.Name));
 
             // Old Magincia's shops are loaded only before ML, and its bank then replaces the menu's own "Bank" entry.
             var magincia = towns.Categories.Single(c => c.Name == "Magincia");
