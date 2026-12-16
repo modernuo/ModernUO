@@ -8,9 +8,13 @@ namespace Server.Gumps;
 public class GoGump : DynamicGump
 {
     private const int EntryWidth = 180;
-    private const int EntryCount = 15;
+    private const int EntryCount = 6;
 
     private const int TotalWidth = OffsetSize + EntryWidth + OffsetSize + SetWidth + OffsetSize;
+
+    // [<] text [>] rows: the text sits between the two arrow cells.
+    private const int ArrowTextX = PrevWidth + OffsetSize + TextOffsetX;
+    private const int ArrowTextWidth = TotalWidth - PrevWidth - NextWidth - OffsetSize * 4 - TextOffsetX;
 
     private GoCategory _node;
     private int _page;
@@ -87,25 +91,34 @@ public class GoGump : DynamicGump
         return null;
     }
 
+    // [<] Facet [>] steps through the facets; a submenu adds [Back] Name; [<] 1 / 2 [>] pages a long menu.
     protected override void BuildLayout(ref DynamicGumpBuilder builder)
     {
-        var count = Math.Clamp(_node.Categories.Length + _node.Locations.Length - _page * EntryCount, 0, EntryCount);
+        var totalEntryCount = _node.Categories.Length + _node.Locations.Length;
+        var pageCount = Math.Max(1, (totalEntryCount + EntryCount - 1) / EntryCount);
+        var count = Math.Clamp(totalEntryCount - _page * EntryCount, 0, EntryCount);
+        var hasBack = _node.Parent != null;
+        var hasPages = pageCount > 1;
 
         builder.AddPage();
 
-        builder.AddPropsFrame(TotalWidth, count + 2, out var x, out var y);
-        AddFacetRow(ref builder, ref x, ref y, StepFacet(_tree.Map, 1) != null);
-        PropsLayout.NextRow(ref x, ref y);
+        builder.AddPropsFrame(TotalWidth, 1 + (hasBack ? 1 : 0) + count + (hasPages ? 1 : 0), out var x, out var y);
 
-        builder.AddPropsHeaderWithBack(
-            TotalWidth, ref x, ref y, _node.Name,
-            _node.Parent != null, (int)Buttons.Back,
-            _page > 0, (int)Buttons.PreviousPage,
-            (_page + 1) * EntryCount < _node.Categories.Length + _node.Locations.Length, (int)Buttons.NextPage,
-            nextType: GumpButtonType.Reply, nextParam: 1
-        );
+        var canSwitch = StepFacet(_tree.Map, 1) != null;
+        AddArrowRow(ref builder, x, y, canSwitch, Buttons.PreviousFacet, canSwitch, Buttons.NextFacet);
+        builder.AddHtml(x + ArrowTextX, y, ArrowTextWidth, EntryHeight, _tree.Map.Name, align: TextAlignment.Center);
 
-        var totalEntryCount = _node.Categories.Length + _node.Locations.Length;
+        if (hasBack)
+        {
+            PropsLayout.NextRow(ref x, ref y);
+            var titleWidth = TotalWidth - PrevWidth - OffsetSize * 3;
+
+            builder.AddImageTiled(x, y, PrevWidth, EntryHeight, HeaderGumpID);
+            builder.AddButton(x + PrevOffsetX, y + PrevOffsetY, PrevButtonID1, PrevButtonID2, (int)Buttons.Back);
+            x += PrevWidth + OffsetSize;
+            builder.AddImageTiled(x, y, titleWidth, EntryHeight, EntryGumpID);
+            builder.AddHtml(x + TextOffsetX, y, titleWidth - TextOffsetX, EntryHeight, _node.Name, align: TextAlignment.Center);
+        }
 
         for (int i = 0, index = _page * EntryCount; i < EntryCount && index < totalEntryCount; ++i, ++index)
         {
@@ -117,28 +130,36 @@ public class GoGump : DynamicGump
 
             builder.AddPropsEntryButton(ref x, ref y, EntryWidth, name, true, index + (int)Buttons.FirstEntry);
         }
+
+        if (hasPages)
+        {
+            PropsLayout.NextRow(ref x, ref y);
+            AddArrowRow(ref builder, x, y, _page > 0, Buttons.PreviousPage, _page + 1 < pageCount, Buttons.NextPage);
+            builder.AddHtml(
+                x + ArrowTextX, y, ArrowTextWidth, EntryHeight, $"{_page + 1} / {pageCount}", align: TextAlignment.Center
+            );
+        }
     }
 
-    // [<] Facet [>]
-    private void AddFacetRow(ref DynamicGumpBuilder builder, ref int x, ref int y, bool canSwitch)
+    // The arrows and the text cell between them; the caller writes the text at ArrowTextX.
+    private static void AddArrowRow(
+        ref DynamicGumpBuilder builder, int x, int y, bool hasPrevious, Buttons previous, bool hasNext, Buttons next
+    )
     {
-        var nameWidth = TotalWidth - PrevWidth - NextWidth - OffsetSize * 4;
-
         builder.AddImageTiled(x, y, PrevWidth, EntryHeight, HeaderGumpID);
-        if (canSwitch)
+        if (hasPrevious)
         {
-            builder.AddButton(x + PrevOffsetX, y + PrevOffsetY, PrevButtonID1, PrevButtonID2, (int)Buttons.PreviousFacet);
+            builder.AddButton(x + PrevOffsetX, y + PrevOffsetY, PrevButtonID1, PrevButtonID2, (int)previous);
         }
 
         x += PrevWidth + OffsetSize;
-        builder.AddImageTiled(x, y, nameWidth, EntryHeight, EntryGumpID);
-        builder.AddHtml(x + TextOffsetX, y, nameWidth - TextOffsetX, EntryHeight, _tree.Map.Name, align: TextAlignment.Center);
+        builder.AddImageTiled(x, y, ArrowTextWidth + TextOffsetX, EntryHeight, EntryGumpID);
 
-        x += nameWidth + OffsetSize;
+        x += ArrowTextWidth + TextOffsetX + OffsetSize;
         builder.AddImageTiled(x, y, NextWidth, EntryHeight, HeaderGumpID);
-        if (canSwitch)
+        if (hasNext)
         {
-            builder.AddButton(x + NextOffsetX, y + NextOffsetY, NextButtonID1, NextButtonID2, (int)Buttons.NextFacet);
+            builder.AddButton(x + NextOffsetX, y + NextOffsetY, NextButtonID1, NextButtonID2, (int)next);
         }
     }
 
