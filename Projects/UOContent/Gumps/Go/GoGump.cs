@@ -7,7 +7,7 @@ namespace Server.Gumps;
 
 public class GoGump : DynamicGump
 {
-    private const int EntryWidth = 180;
+    private const int EntryWidth = 320;
     private const int EntryCount = 15;
 
     private const int TotalWidth = OffsetSize + EntryWidth + OffsetSize + SetWidth + OffsetSize;
