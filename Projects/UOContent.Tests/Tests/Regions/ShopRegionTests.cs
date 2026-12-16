@@ -49,7 +49,7 @@ public class ShopRegionTests : IDisposable
     [Fact]
     public void Find_InsideShop_ReturnsShop_AndParentIsTown()
     {
-        var found = ShopRegion.Find(new Point3D(2015, 2015, 0), Map.Trammel);
+        var found = Region.Find(new Point3D(2015, 2015, 0), Map.Trammel).GetRegion<ShopRegion>();
 
         Assert.Same(_shop, found);
         Assert.Same(_town, found.Parent);
@@ -59,7 +59,7 @@ public class ShopRegionTests : IDisposable
     [Fact]
     public void Find_OutsideShop_InsideTown_ReturnsNull()
     {
-        Assert.Null(ShopRegion.Find(new Point3D(2050, 2050, 0), Map.Trammel));
+        Assert.Null(Region.Find(new Point3D(2050, 2050, 0), Map.Trammel).GetRegion<ShopRegion>());
         Assert.Same(_town, Region.Find(new Point3D(2050, 2050, 0), Map.Trammel));
     }
 
@@ -150,7 +150,7 @@ public class ShopRegionTests : IDisposable
             var hall = Assert.IsType<BuildingRegion>(Region.Find("ShopRegionTests Hall", Map.Trammel));
             Assert.Same(_town, hall.Parent);
             Assert.Equal(MusicName.Britain1, hall.Music);
-            Assert.Null(ShopRegion.Find(new Point3D(2045, 2045, 0), Map.Trammel));
+            Assert.Null(Region.Find(new Point3D(2045, 2045, 0), Map.Trammel).GetRegion<ShopRegion>());
             hall.Unregister();
         }
         finally
@@ -190,7 +190,7 @@ public class ShopRegionTests : IDisposable
             Assert.True(inn.NoLogoutDelay);
             Assert.Same(_town, inn.Parent);
             Assert.Equal(MusicName.Britain1, inn.Music);
-            Assert.Same(inn, ShopRegion.Find(new Point3D(2045, 2045, 0), Map.Trammel));
+            Assert.Same(inn, Region.Find(new Point3D(2045, 2045, 0), Map.Trammel).GetRegion<ShopRegion>());
             inn.Unregister();
         }
         finally

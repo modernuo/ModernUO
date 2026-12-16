@@ -24,8 +24,6 @@ public class ShopRegion : BuildingRegion
 
     public ShopKind Kind { get; set; }
 
-    public static ShopRegion Find(Point3D p, Map map) => Region.Find(p, map)?.GetRegion<ShopRegion>();
-
     /// <summary>
     /// True when a living mobile whose type is (or derives from) one of <paramref name="types"/> stands inside this shop.
     /// </summary>
