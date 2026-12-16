@@ -2079,7 +2079,9 @@
     "Parent": {"Name": "Papua", "Map": "Trammel"},
     "Name": "The Healing Hand in Papua",
     "Priority": 50,
-    "Area": [{"x1": 5731, "y1": 3215, "x2": 5740, "y2": 3228}]
+    "Area": [
+      {"x1": 5731, "y1": 3215, "z1": 11, "x2": 5740, "y2": 3228, "z2": 128}
+    ]
   },
   {
     "$type": "ShopRegion",
