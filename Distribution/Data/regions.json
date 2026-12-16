@@ -649,6 +649,7 @@
   },
   {
     "$type": "TownRegion",
+    "MaxExpansion": "SE",
     "Map": "Felucca",
     "Name": "Magincia",
     "Priority": 50,
@@ -663,7 +664,24 @@
   },
   {
     "$type": "TownRegion",
+    "MinExpansion": "ML",
+    "Map": "Felucca",
+    "Name": "Magincia",
+    "Priority": 50,
+    "GuardsDisabled": true,
+    "Area": [
+      {"x1": 3649, "y1": 2256, "x2": 3703, "y2": 2303},
+      {"x1": 3680, "y1": 2045, "x2": 3752, "y2": 2274},
+      {"x1": 3653, "y1": 2046, "x2": 3804, "y2": 2274},
+      {"x1": 3652, "y1": 2094, "x2": 3812, "y2": 2274}
+    ],
+    "GoLocation": {"x": 3714, "y": 2220, "z": 20},
+    "Music": "Magincia"
+  },
+  {
+    "$type": "TownRegion",
     "NoLogoutDelay": true,
+    "MaxExpansion": "SE",
     "Map": "Felucca",
     "Parent": { "Name": "Magincia", "Map": "Felucca" },
     "Priority": 50,
@@ -2292,6 +2310,7 @@
   },
   {
     "$type": "TownRegion",
+    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Name": "Magincia",
     "Priority": 50,
@@ -2306,7 +2325,24 @@
   },
   {
     "$type": "TownRegion",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Name": "Magincia",
+    "Priority": 50,
+    "GuardsDisabled": true,
+    "Area": [
+      {"x1": 3649, "y1": 2256, "x2": 3703, "y2": 2303},
+      {"x1": 3680, "y1": 2045, "x2": 3752, "y2": 2274},
+      {"x1": 3653, "y1": 2046, "x2": 3804, "y2": 2274},
+      {"x1": 3652, "y1": 2094, "x2": 3812, "y2": 2274}
+    ],
+    "GoLocation": {"x": 3714, "y": 2220, "z": 20},
+    "Music": "Magincia"
+  },
+  {
+    "$type": "TownRegion",
     "NoLogoutDelay": true,
+    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": { "Name": "Magincia", "Map": "Trammel" },
     "Priority": 50,

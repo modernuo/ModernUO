@@ -199,23 +199,6 @@
   },
   {
     "$type": "Spawner",
-    "guid": "09169e10-d045-41c3-9c74-7bca043adb3c",
-    "name": "Spawner (125)",
-    "location": [3554, 1202, 0],
-    "map": "Trammel",
-    "count": 2,
-    "minDelay": "00:05:00",
-    "maxDelay": "00:10:00",
-    "team": 0,
-    "homeRange": 0,
-    "walkingRange": 5,
-    "entries": [
-      { "name": "Blacksmith", "maxCount": 1, "probability": 100 },
-      { "name": "BlacksmithGuildmaster", "maxCount": 1, "probability": 100 }
-    ]
-  },
-  {
-    "$type": "Spawner",
     "guid": "0929d639-9f70-42aa-b714-608c783bb2df",
     "name": "Spawner (125)",
     "location": [3778, 1172, 0],
@@ -467,7 +450,7 @@
     "$type": "Spawner",
     "guid": "1b6c520f-c677-481b-9a8e-fa2ab5658a16",
     "name": "Spawner (125)",
-    "location": [2731, 2192, 0],
+    "location": [2731, 2187, 0],
     "map": "Trammel",
     "count": 2,
     "minDelay": "00:05:00",
@@ -5239,7 +5222,7 @@
     "$type": "Spawner",
     "guid": "fb0032c9-6652-41c4-b15b-8a3f64aa3968",
     "name": "Spawner (125)",
-    "location": [5225, 4000, 38],
+    "location": [5226, 4004, 37],
     "map": "Trammel",
     "count": 2,
     "minDelay": "00:05:00",
