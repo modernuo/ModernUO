@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public Balron() : base(AIType.AI_Mage)
         {
-            Name = NameList.RandomName("balron");
+            Name ??= NameList.RandomName("balron");
             Body = 40;
             BaseSoundID = 357;
 

@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public Pixie() : base(AIType.AI_Mage, FightMode.Evil)
         {
-            Name = NameList.RandomName("pixie");
+            Name ??= NameList.RandomName("pixie");
             Body = 128;
             BaseSoundID = 0x467;
 

@@ -673,15 +673,16 @@ namespace Server.Mobiles
             SpeechHue = Utility.RandomDyedHue();
             Hue = Race.Human.RandomSkinHue();
 
+            // Name reads DefaultName when unset, so a vendor with a DefaultName keeps it.
             if (Female = GetGender())
             {
                 Body = 0x191;
-                Name = NameList.RandomName("female");
+                Name ??= NameList.RandomName("female");
             }
             else
             {
                 Body = 0x190;
-                Name = NameList.RandomName("male");
+                Name ??= NameList.RandomName("male");
             }
         }
 
