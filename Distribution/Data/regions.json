@@ -423,17 +423,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": {"Name": "Wind", "Map": "Felucca"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 5159, "y1": 15, "x2": 5184, "y2": 24},
-      {"x1": 5175, "y1": 24, "x2": 5184, "y2": 32}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Serpent's Hold",
     "Priority": 50,
@@ -1697,17 +1686,6 @@
     ],
     "GoLocation": {"x": 5223, "y": 190, "z": 5},
     "Music": "Wind"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": {"Name": "Wind", "Map": "Trammel"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 5159, "y1": 15, "x2": 5184, "y2": 24},
-      {"x1": 5175, "y1": 24, "x2": 5184, "y2": 32}
-    ]
   },
   {
     "$type": "TownRegion",
