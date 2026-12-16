@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public Centaur() : base(AIType.AI_Melee, FightMode.Aggressor)
         {
-            Name = NameList.RandomName("centaur");
+            Name ??= NameList.RandomName("centaur");
             Body = 101;
             BaseSoundID = 679;
 

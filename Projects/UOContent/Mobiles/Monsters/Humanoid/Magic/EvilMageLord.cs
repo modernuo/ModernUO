@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public EvilMageLord() : base(AIType.AI_Mage)
         {
-            Name = NameList.RandomName("evil mage lord");
+            Name ??= NameList.RandomName("evil mage lord");
             if (Core.UOR)
             {
                 Body = Utility.Random(125, 2);
