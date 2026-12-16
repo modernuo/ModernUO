@@ -973,7 +973,7 @@
     "Parent": {"Name": "Haven Island", "Map": "Trammel"},
     "Name": "Haven Island Mage",
     "Priority": 50,
-    "Area": [{"x1": 3490, "y1": 2409, "x2": 3517, "y2": 2435}],
+    "Area": [{"x1": 3490, "y1": 2409, "x2": 3516, "y2": 2435}],
     "GoLocation": {"x": 3503, "y": 2432, "z": 50}
   },
   {
