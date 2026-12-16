@@ -58,8 +58,9 @@ public class ShopRegionDataTests
                 {
                     // Stacked buildings are bounded to their floor (z2 exclusive).
                     var p = new Point3D(rect.Start.X, rect.Start.Y, Math.Clamp(0, rect.Start.Z, rect.End.Z - 1));
+                    // A shop inside a building, such as an abbey's inn, may hold the corner tile.
                     var found = Region.Find(p, building.Map)?.GetRegion<BuildingRegion>();
-                    if (found != building)
+                    if (found != building && found?.IsChildOf(building) != true)
                     {
                         problems.Add($"{building.Name} ({building.Map}) at {p}: found {found?.Name ?? "no building"}");
                     }

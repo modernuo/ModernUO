@@ -98,5 +98,148 @@
     "Name": "Twin Oaks Inn",
     "Priority": 48,
     "Area": [{"x1": 1546, "y1": 1037, "x2": 1566, "y2": 1056}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Agra-Char-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 803, "y1": 581, "x2": 828, "y2": 591},
+      {"x1": 803, "y1": 591, "x2": 813, "y2": 606}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "In-Mani-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 852, "y1": 581, "x2": 877, "y2": 591},
+      {"x1": 867, "y1": 591, "x2": 877, "y2": 606}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Ben-In-Lem in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [
+      {"x1": 819, "y1": 597, "x2": 837, "y2": 607},
+      {"x1": 819, "y1": 607, "x2": 831, "y2": 608},
+      {"x1": 819, "y1": 608, "x2": 829, "y2": 615}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Atri-Aur in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [
+      {"x1": 843, "y1": 597, "x2": 861, "y2": 607},
+      {"x1": 849, "y1": 607, "x2": 861, "y2": 608},
+      {"x1": 851, "y1": 608, "x2": 861, "y2": 615}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Skis-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 877, "y1": 605, "x2": 901, "y2": 606},
+      {"x1": 876, "y1": 606, "x2": 901, "y2": 615},
+      {"x1": 891, "y1": 615, "x2": 901, "y2": 630}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Scribe",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Librum in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [{"x1": 856, "y1": 621, "x2": 882, "y2": 631}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Scribe",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Librum in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [{"x1": 856, "y1": 653, "x2": 882, "y2": 663}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Ben-In-Lem in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 819, "y1": 669, "x2": 829, "y2": 676},
+      {"x1": 819, "y1": 676, "x2": 831, "y2": 677},
+      {"x1": 819, "y1": 677, "x2": 837, "y2": 687}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Atri-Aur in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 851, "y1": 669, "x2": 861, "y2": 677},
+      {"x1": 843, "y1": 677, "x2": 861, "y2": 687}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Aglo-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 803, "y1": 678, "x2": 813, "y2": 693},
+      {"x1": 803, "y1": 693, "x2": 828, "y2": 694},
+      {"x1": 803, "y1": 694, "x2": 827, "y2": 703}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Klar-Lap-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 867, "y1": 678, "x2": 877, "y2": 693},
+      {"x1": 852, "y1": 693, "x2": 877, "y2": 694},
+      {"x1": 853, "y1": 694, "x2": 877, "y2": 703}
+    ]
   }
 ]

@@ -86,6 +86,17 @@
   {
     "$type": "GuildHallRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Name": "Pirate's Den",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2655, "y1": 2183, "x2": 2664, "y2": 2208},
+      {"x1": 2647, "y1": 2191, "x2": 2655, "y2": 2200}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Brothers in Arms",
     "Priority": 50,

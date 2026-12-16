@@ -3,11 +3,60 @@
     "$type": "BuildingRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Britain",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1496, "y1": 1511, "x2": 1512, "y2": 1512},
+      {"x1": 1495, "y1": 1512, "x2": 1512, "y2": 1528}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Britannia Animal Care",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1507, "y1": 1559, "x2": 1516, "y2": 1576},
+      {"x1": 1503, "y1": 1563, "x2": 1516, "y2": 1576}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "The King's Men Theater",
     "Priority": 50,
     "Area": [
       {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
       {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Britain 2",
+    "Priority": 50,
+    "Area": [{"x1": 1623, "y1": 1655, "x2": 1640, "y2": 1672}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Buccaneer's Bath",
+    "Priority": 50,
+    "Area": [{"x1": 2658, "y1": 2079, "x2": 2680, "y2": 2096}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Jhelom",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1407, "y1": 3695, "x2": 1432, "y2": 3704},
+      {"x1": 1407, "y1": 3704, "x2": 1424, "y2": 3720}
     ]
   },
   {
@@ -23,6 +72,31 @@
   },
   {
     "$type": "BuildingRegion",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3711, "y1": 2167, "x2": 3728, "y2": 2176},
+      {"x1": 3711, "y1": 2176, "x2": 3721, "y2": 2184}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Moonglow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4475, "y1": 1129, "x2": 4478, "y2": 1130},
+      {"x1": 4475, "y1": 1130, "x2": 4477, "y2": 1133},
+      {"x1": 4467, "y1": 1133, "x2": 4477, "y2": 1134},
+      {"x1": 4468, "y1": 1134, "x2": 4477, "y2": 1135}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
@@ -32,6 +106,17 @@
       {"x1": 3409, "y1": 2597, "x2": 3421, "y2": 2606},
       {"x1": 3407, "y1": 2606, "x2": 3419, "y2": 2607},
       {"x1": 3407, "y1": 2606, "x2": 3415, "y2": 2612}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Nujel'm",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3759, "y1": 1183, "x2": 3784, "y2": 1196},
+      {"x1": 3759, "y1": 1196, "x2": 3772, "y2": 1208}
     ]
   },
   {
@@ -53,6 +138,27 @@
   {
     "$type": "BuildingRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Trinsic",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1873, "y1": 2833, "x2": 1882, "y2": 2846},
+      {"x1": 1881, "y1": 2826, "x2": 1902, "y2": 2842},
+      {"x1": 1890, "y1": 2826, "x2": 1895, "y2": 2843},
+      {"x1": 1901, "y1": 2833, "x2": 1910, "y2": 2846}
+    ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Vesper",
+    "Priority": 50,
+    "Area": [{"x1": 2839, "y1": 927, "x2": 2848, "y2": 936}]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
     "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "Empath Abbey",
     "Priority": 50,
@@ -61,5 +167,13 @@
       {"x1": 647, "y1": 807, "x2": 672, "y2": 832},
       {"x1": 623, "y1": 815, "x2": 648, "y2": 856}
     ]
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Counselor's Guild in Yew",
+    "Priority": 50,
+    "Area": [{"x1": 607, "y1": 975, "x2": 624, "y2": 984}]
   }
 ]

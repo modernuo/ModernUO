@@ -88,7 +88,7 @@
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The Sorcerer's Delight",
     "Priority": 50,
-    "Area": [{"x1": 1483, "y1": 1543, "x2": 1500, "y2": 1560}]
+    "Area": [{"x1": 1483, "y1": 1543, "x2": 1500, "y2": 1572}]
   },
   {
     "$type": "ShopRegion",
@@ -1287,6 +1287,15 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Painter",
+    "Map": "Felucca",
+    "Parent": {"Name": "Moonglow", "Map": "Felucca"},
+    "Name": "Moonglow Academy of Arts",
+    "Priority": 50,
+    "Area": [{"x1": 4519, "y1": 1063, "x2": 4528, "y2": 1072}]
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Healer",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
@@ -1548,6 +1557,15 @@
       {"x1": 3607, "y1": 2463, "x2": 3616, "y2": 2471},
       {"x1": 3607, "y1": 2471, "x2": 3624, "y2": 2480}
     ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Painter",
+    "Map": "Felucca",
+    "Parent": {"Name": "Ocllo", "Map": "Felucca"},
+    "Name": "Paint and More",
+    "Priority": 50,
+    "Area": [{"x1": 3639, "y1": 2501, "x2": 3648, "y2": 2512}]
   },
   {
     "$type": "ShopRegion",
@@ -2460,6 +2478,27 @@
       {"x1": 2871, "y1": 671, "x2": 2896, "y2": 680},
       {"x1": 2871, "y1": 680, "x2": 2888, "y2": 696}
     ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Beekeeper",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Busy Bees",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2951, "y1": 695, "x2": 2960, "y2": 703},
+      {"x1": 2951, "y1": 703, "x2": 2968, "y2": 712}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Painter",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Colored Canvas",
+    "Priority": 50,
+    "Area": [{"x1": 2903, "y1": 703, "x2": 2912, "y2": 720}]
   },
   {
     "$type": "ShopRegion",
