@@ -951,8 +951,8 @@
       {"x1": 3663, "y1": 2639, "x2": 3672, "y2": 2647},
       {"x1": 3663, "y1": 2647, "x2": 3680, "y2": 2656}
     ],
-    "Music": "Tavern01",
-    "GoLocation": {"x": 3668, "y": 2653, "z": 0}
+    "GoLocation": {"x": 3668, "y": 2653, "z": 0},
+    "Music": "Tavern01"
   },
   {
     "$type": "ShopRegion",
@@ -1770,12 +1770,12 @@
     "Kind": "Bank",
     "Map": "Trammel",
     "Parent": {"Name": "Moonglow", "Map": "Trammel"},
-    "Name": "First Bank of Moonglow and Tinkersguild",
+    "Name": "First Bank of Moonglow and Tinkers Guild",
     "Priority": 50,
     "Area": [
       {"x1": 4462, "y1": 1151, "x2": 4468, "y2": 1168},
       {"x1": 4475, "y1": 1151, "x2": 4481, "y2": 1168},
-      {"x1": 4468, "y1": 1155, "x2": 4475, "y2": 1176}
+      {"x1": 4468, "y1": 1155, "x2": 4476, "y2": 1176}
     ],
     "GoLocation": {"x": 4472, "y": 1174, "z": 0}
   },
@@ -2998,10 +2998,10 @@
     "Name": "The Bubbling Brew",
     "Priority": 50,
     "Area": [
-      {"x1": 2879, "y1": 647, "x2": 2896, "y2": 655},
-      {"x1": 2877, "y1": 655, "x2": 2896, "y2": 664}
+      {"x1": 2879, "y1": 647, "x2": 2896, "y2": 656},
+      {"x1": 2887, "y1": 655, "x2": 2896, "y2": 664}
     ],
-    "GoLocation": {"x": 2879, "y": 660, "z": 0}
+    "GoLocation": {"x": 2883, "y": 653, "z": 0}
   },
   {
     "$type": "ShopRegion",
@@ -3268,14 +3268,26 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Vesper Tavern",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2850, "y1": 987, "z1": -21, "x2": 2863, "y2": 1005, "z2": 0}
+    ],
+    "GoLocation": {"x": 2860, "y": 989, "z": -21}
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Tanner",
     "Map": "Trammel",
     "Parent": {"Name": "Vesper", "Map": "Trammel"},
     "Name": "Tanner's Shop",
     "Priority": 50,
     "Area": [
-      {"x1": 2850, "y1": 987, "x2": 2863, "y2": 996},
-      {"x1": 2850, "y1": 996, "x2": 2871, "y2": 1005}
+      {"x1": 2854, "y1": 988, "z1": 0, "x2": 2863, "y2": 1005, "z2": 128},
+      {"x1": 2862, "y1": 996, "z1": 0, "x2": 2871, "y2": 1005, "z2": 128}
     ],
     "GoLocation": {"x": 2860, "y": 991, "z": 0}
   },
