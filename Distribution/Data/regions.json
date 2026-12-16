@@ -2597,7 +2597,7 @@
     "Name": "Gypsy Camp 1",
     "Priority": 50,
     "Area": [{"x1": 1494, "y1": 601, "x2": 1528, "y2": 633}],
-    "GoLocation": {"x": 1508, "y": 620, "z": 0}
+    "GoLocation": {"x": 1508, "y": 620, "z": -21}
   },
   {
     "$type": "BaseRegion",
@@ -2605,7 +2605,7 @@
     "Name": "Gypsy Camp 2",
     "Priority": 48,
     "Area": [{"x1": 1592, "y1": 528, "x2": 1632, "y2": 568}],
-    "GoLocation": {"x": 1612, "y": 548, "z": 0}
+    "GoLocation": {"x": 1612, "y": 548, "z": -15}
   },
   {
     "$type": "BaseRegion",
@@ -2621,7 +2621,7 @@
     "Name": "Gypsy Camp 3",
     "Priority": 50,
     "Area": [{"x1": 928, "y1": 408, "x2": 968, "y2": 448}],
-    "GoLocation": {"x": 948, "y": 428, "z": 0}
+    "GoLocation": {"x": 948, "y": 428, "z": -80}
   },
   {
     "$type": "BaseRegion",
@@ -2640,7 +2640,7 @@
       {"x1": 1216, "y1": 520, "x2": 1240, "y2": 568},
       {"x1": 1248, "y1": 568, "x2": 1264, "y2": 592}
     ],
-    "GoLocation": {"x": 1228, "y": 544, "z": 0}
+    "GoLocation": {"x": 1228, "y": 544, "z": -16}
   },
   {
     "$type": "BaseRegion",
@@ -2648,7 +2648,7 @@
     "Name": "Gypsy Camp 6",
     "Priority": 50,
     "Area": [{"x1": 1376, "y1": 416, "x2": 1408, "y2": 448}],
-    "GoLocation": {"x": 1392, "y": 432, "z": 0}
+    "GoLocation": {"x": 1392, "y": 433, "z": -13}
   },
   {
     "$type": "BaseRegion",
