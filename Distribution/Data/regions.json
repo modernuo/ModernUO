@@ -3751,7 +3751,7 @@
   },
   {
     "$type": "BaseRegion",
-    "Name": "Medusas Lair",
+    "Name": "Medusa's Lair",
     "Map": "TerMur",
     "Parent": { "Name": "Abyss", "Map": "TerMur" },
     "Priority": 100,
