@@ -2586,7 +2586,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Ilshenar",
-    "Name": "Gypsy Camp",
+    "Name": "Gypsy Camp 7",
     "Priority": 50,
     "Area": [{"x1": 480, "y1": 520, "x2": 536, "y2": 568}],
     "GoLocation": {"x": 504, "y": 536, "z": -60}
