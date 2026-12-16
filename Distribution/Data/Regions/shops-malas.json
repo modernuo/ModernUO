@@ -69,7 +69,7 @@
     "Area": [
       {"x1": 984, "y1": 515, "z1": -128, "x2": 996, "y2": 525, "z2": -30}
     ],
-    "GoLocation": {"x": 993, "y": 517, "z": -50}
+    "GoLocation": {"x": 991, "y": 519, "z": -50}
   },
   {
     "$type": "ShopRegion",
@@ -79,7 +79,7 @@
     "Name": "Luna Healer",
     "Priority": 50,
     "Area": [{"x1": 947, "y1": 517, "x2": 954, "y2": 523}],
-    "GoLocation": {"x": 953, "y": 519, "z": -58}
+    "GoLocation": {"x": 950, "y": 520, "z": -53}
   },
   {
     "$type": "ShopRegion",
@@ -89,7 +89,7 @@
     "Name": "Luna Healer 2",
     "Priority": 50,
     "Area": [{"x1": 1026, "y1": 517, "x2": 1033, "y2": 523}],
-    "GoLocation": {"x": 1027, "y": 519, "z": -53}
+    "GoLocation": {"x": 1029, "y": 520, "z": -53}
   },
   {
     "$type": "ShopRegion",
