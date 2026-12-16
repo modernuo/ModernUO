@@ -37,13 +37,32 @@
     "Name": "Mibu Blacksmith",
     "Priority": 50,
     "Area": [
-      {"x1": 763, "y1": 1242, "x2": 781, "y2": 1244},
-      {"x1": 783, "y1": 1242, "x2": 787, "y2": 1244},
-      {"x1": 763, "y1": 1244, "x2": 787, "y2": 1255},
-      {"x1": 773, "y1": 1255, "x2": 787, "y2": 1260},
-      {"x1": 775, "y1": 1260, "x2": 787, "y2": 1262},
-      {"x1": 773, "y1": 1262, "x2": 787, "y2": 1267}
+      {"x1": 763, "y1": 1242, "x2": 787, "y2": 1255},
+      {"x1": 773, "y1": 1255, "x2": 787, "y2": 1267}
     ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bard",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Rokuon Cultural Center and Shops",
+    "Priority": 50,
+    "Area": [
+      {"x1": 664, "y1": 1244, "x2": 696, "y2": 1262},
+      {"x1": 675, "y1": 1262, "x2": 696, "y2": 1280},
+      {"x1": 664, "y1": 1262, "x2": 665, "y2": 1280},
+      {"x1": 665, "y1": 1262, "z1": -128, "x2": 675, "y2": 1280, "z2": 40}
+    ]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Koku Kitchen",
+    "Priority": 50,
+    "Area": [{"x1": 698, "y1": 1244, "x2": 710, "y2": 1281}]
   },
   {
     "$type": "ShopRegion",
@@ -52,7 +71,18 @@
     "Parent": {"Name": "Zento", "Map": "Tokuno"},
     "Name": "Bank of Zento",
     "Priority": 50,
-    "Area": [{"x1": 728, "y1": 1248, "x2": 735, "y2": 1255}]
+    "Area": [{"x1": 727, "y1": 1247, "x2": 745, "y2": 1265}]
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Tokuno",
+    "Parent": {"Name": "Zento", "Map": "Tokuno"},
+    "Name": "Rokuon Cultural Center and Shops Shipwright",
+    "Priority": 50,
+    "Area": [
+      {"x1": 665, "y1": 1262, "z1": 40, "x2": 675, "y2": 1280, "z2": 128}
+    ]
   },
   {
     "$type": "ShopRegion",
