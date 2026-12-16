@@ -206,6 +206,9 @@ public class Region : IComparable<Region>, IValueLinkListNode<Region>
     [JsonConverter(typeof(RegionByNameConverter))]
     public Region Parent { get; private set; }
 
+    // A region file names its parent, which may be in a file read later; the loader sets it once every file is read.
+    internal void ResolveParent(Region parent) => Parent = parent;
+
     public List<Region> Children { get; } = new();
 
     public Rectangle3D[] Area { get; }

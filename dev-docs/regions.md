@@ -223,9 +223,11 @@ Both the **current** region and the **destination** region are checked by `Spell
 ## JSON Region Loading
 
 Regions are defined in `Distribution/Data/regions.json` and loaded at startup by `RegionJsonSerializer.LoadRegions()`.
-After `regions.json` it loads every `Distribution/Data/Regions/*.json`, in ordinal file-name order. Parents are found by
-name while loading, so a file may only name parents from `regions.json`, from itself, or from a file earlier in that
-order. A shard can add its own regions in a new file instead of editing `regions.json`.
+After `regions.json` it reads every `Distribution/Data/Regions/*.json`, in ordinal file-name order. Parents are found by
+name once every file is read, so a file may name a parent from any file; parents register before their children. When
+two regions on a map share a name, a child's parent is the first one in that order. A missing parent or a parent cycle
+stops startup before any region registers. A shard can add its own regions in a new file instead of editing
+`regions.json`.
 
 ### JSON Schema
 
