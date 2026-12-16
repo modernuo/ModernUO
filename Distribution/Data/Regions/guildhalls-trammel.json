@@ -86,6 +86,19 @@
   },
   {
     "$type": "GuildHallRegion",
+    "RuneName": "The Haven Thieves' Guild",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Haven Thieves' Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2503, "x2": 3704, "y2": 2512},
+      {"x1": 3687, "y1": 2511, "x2": 3696, "y2": 2520}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
     "RuneName": "the Bardic Guild in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -95,6 +108,19 @@
     "Area": [
       {"x1": 3655, "y1": 2527, "x2": 3679, "y2": 2536},
       {"x1": 3671, "y1": 2536, "x2": 3679, "y2": 2544}
+    ]
+  },
+  {
+    "$type": "GuildHallRegion",
+    "RuneName": "the Woodsman in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Woodsman in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3735, "y1": 2679, "x2": 3752, "y2": 2688},
+      {"x1": 3735, "y1": 2687, "x2": 3744, "y2": 2696}
     ]
   },
   {

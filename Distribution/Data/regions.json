@@ -1423,20 +1423,7 @@
     "Music": "Ocllo"
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Woodsman in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Haven", "Map": "Trammel"},
-    "Name": "the Woodsman in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3736, "y1": 2680, "x2": 3744, "y2": 2696},
-      {"x1": 3744, "y1": 2680, "x2": 3752, "y2": 2688}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1445,7 +1432,7 @@
     "Area": [{"x1": 3728, "y1": 2632, "x2": 3736, "y2": 2640}]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1454,7 +1441,7 @@
     "Area": [{"x1": 3704, "y1": 2584, "x2": 3712, "y2": 2592}]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1463,7 +1450,7 @@
     "Area": [{"x1": 3736, "y1": 2561, "x2": 3744, "y2": 2568}]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "Uzeraan's Mansion",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1478,46 +1465,7 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Uzeraan's Mansion", "Map": "Trammel"},
-    "Priority": 50,
-    "Area": [
-      {"x1": 3592, "y1": 2595, "x2": 3612, "y2": 2599},
-      {"x1": 3595, "y1": 2599, "x2": 3612, "y2": 2602},
-      {"x1": 3595, "y1": 2602, "x2": 3607, "y2": 2607}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Haven Thieves' Guild",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Haven", "Map": "Trammel"},
-    "Name": "The Haven Thieves' Guild",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3688, "y1": 2504, "x2": 3696, "y2": 2520},
-      {"x1": 3696, "y1": 2504, "x2": 3704, "y2": 2512}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Gentle Rest Inn in New Haven",
-    "NoLogoutDelay": true,
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Haven", "Map": "Trammel"},
-    "Name": "The Gentle Rest Inn in New Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3493, "y1": 2513, "x2": 3509, "y2": 2520},
-      {"x1": 3503, "y1": 2513, "x2": 3510, "y2": 2529}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the Proving Grounds in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1530,17 +1478,7 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bullseye Marksmen in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Haven", "Map": "Trammel"},
-    "Name": "the Bullseye Marksmen in Haven",
-    "Priority": 50,
-    "Area": [{"x1": 3742, "y1": 2575, "x2": 3750, "y2": 2586}]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the docks in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -1554,7 +1492,7 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the Mystic Mines of Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
