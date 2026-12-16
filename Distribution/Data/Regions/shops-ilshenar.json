@@ -53,6 +53,42 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Mage",
+    "Priority": 50,
+    "Area": [{"x1": 1501, "y1": 606, "x2": 1510, "y2": 614}],
+    "GoLocation": {"x": 1505, "y": 611, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Armorer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1495, "y1": 613, "x2": 1501, "y2": 614},
+      {"x1": 1495, "y1": 614, "x2": 1502, "y2": 625}
+    ],
+    "GoLocation": {"x": 1499, "y": 619, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1513, "y1": 616, "x2": 1522, "y2": 623},
+      {"x1": 1517, "y1": 622, "x2": 1527, "y2": 631}
+    ],
+    "GoLocation": {"x": 1515, "y": 621, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Provisioner",
     "Map": "Ilshenar",
     "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
