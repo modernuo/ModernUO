@@ -76,12 +76,13 @@ public static class GoLocations
 
     /// <summary>
     /// Lists the loaded shops, guild halls and named buildings under the area that holds them: shops in a "Shops" menu,
-    /// guild halls in a "Guild Halls" menu, buildings in the area's own list. Built from the regions actually loaded,
-    /// so out-of-era shops never appear.
+    /// guild halls in a "Guild Halls" menu, buildings and libraries in the area's own list. An area's inn or bank goes in
+    /// its own list too, or, when it has several, in an "Inns" or "Banks" menu. Built from the regions actually loaded,
+    /// so out-of-era shops never appear, and an area's hand-written entry inside a loaded building gives way to it.
     /// </summary>
     internal static void AddBuildings(GoCategory root, Map map)
     {
-        var byArea = new Dictionary<GoCategory, (List<GoLocation> Shops, List<GoLocation> Halls, List<GoLocation> Buildings)>();
+        var byArea = new Dictionary<GoCategory, AreaLists>();
 
         foreach (var region in Region.Regions)
         {
@@ -99,34 +100,71 @@ public static class GoLocations
             var category = area?.Name == null ? root : FindArea(root, area.Name);
             if (!byArea.TryGetValue(category, out var lists))
             {
-                byArea[category] = lists = ([], [], []);
+                byArea[category] = lists = new AreaLists();
             }
 
             var list = region switch
             {
+                ShopRegion { Kind: ShopKind.Inn } => lists.Inns,
+                ShopRegion { Kind: ShopKind.Bank } => lists.Banks,
+                ShopRegion { Kind: ShopKind.Library } => lists.Buildings,
                 ShopRegion => lists.Shops,
                 GuildHallRegion => lists.Halls,
                 _ => lists.Buildings
             };
             list.Add(new GoLocation { Name = region.Name, Location = region.GoLocation });
+            lists.Regions.Add(region);
         }
 
-        foreach (var (category, (shops, halls, buildings)) in byArea)
+        foreach (var (category, lists) in byArea)
         {
-            var added = new List<GoCategory>(2);
-            if (shops.Count > 0)
-            {
-                added.Add(new GoCategory { Name = "Shops", Locations = Sorted(shops), Categories = [] });
-            }
-
-            if (halls.Count > 0)
-            {
-                added.Add(new GoCategory { Name = "Guild Halls", Locations = Sorted(halls), Categories = [] });
-            }
+            var added = new List<GoCategory>(4);
+            AddMenu(added, lists.Banks, "Banks", lists.Buildings);
+            AddMenu(added, lists.Inns, "Inns", lists.Buildings);
+            AddMenu(added, lists.Shops, "Shops", null);
+            AddMenu(added, lists.Halls, "Guild Halls", null);
 
             category.Categories = [..category.Categories ?? [], ..added];
-            category.Locations = [..category.Locations ?? [], ..Sorted(buildings)];
+            category.Locations = [..WithoutBuildings(category.Locations, lists.Regions), ..Sorted(lists.Buildings)];
         }
+    }
+
+    // A lone entry goes in the area's own list when one is given; otherwise the entries get their own menu.
+    private static void AddMenu(List<GoCategory> menus, List<GoLocation> locations, string name, List<GoLocation> single)
+    {
+        if (locations.Count == 1 && single != null)
+        {
+            single.Add(locations[0]);
+        }
+        else if (locations.Count > 0)
+        {
+            menus.Add(new GoCategory { Name = name, Locations = Sorted(locations), Categories = [] });
+        }
+    }
+
+    // A hand-written entry for a building that is loaded is dropped: the building's own entry replaces it.
+    private static List<GoLocation> WithoutBuildings(GoLocation[] locations, List<Region> buildings)
+    {
+        var kept = new List<GoLocation>(locations?.Length ?? 0);
+        foreach (var location in locations ?? [])
+        {
+            if (!buildings.Exists(b => b.Contains(location.Location)))
+            {
+                kept.Add(location);
+            }
+        }
+
+        return kept;
+    }
+
+    private sealed class AreaLists
+    {
+        public readonly List<Region> Regions = [];
+        public readonly List<GoLocation> Shops = [];
+        public readonly List<GoLocation> Halls = [];
+        public readonly List<GoLocation> Inns = [];
+        public readonly List<GoLocation> Banks = [];
+        public readonly List<GoLocation> Buildings = [];
     }
 
     private static GoLocation[] Sorted(List<GoLocation> locations)

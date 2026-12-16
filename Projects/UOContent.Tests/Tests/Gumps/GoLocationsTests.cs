@@ -51,10 +51,23 @@ public class GoLocationsTests
             Assert.Equal(shops.Order(StringComparer.OrdinalIgnoreCase), shops);
             Assert.All(Shops(britain), l => Assert.NotEqual(Point3D.Zero, l.Location));
 
-            // Old Magincia's shops are loaded only before ML.
+            // Several banks or inns get a menu; a lone one, and libraries, join the town's own list.
+            Assert.Equal(["East Britain Bank", "The First Bank of Britain"], Menu(britain, "Banks").Select(l => l.Name));
+            Assert.Equal(3, Menu(britain, "Inns").Length);
+            Assert.Contains(britain.Locations, l => l.Name == "Britain Public Library");
+            Assert.DoesNotContain(Shops(britain), l => l.Name == "Britain Public Library");
+
+            var jhelom = towns.Categories.Single(c => c.Name == "Jhelom");
+            Assert.Contains(jhelom.Locations, l => l.Name == "Jhelom Bank and Jeweler");
+            Assert.Contains(jhelom.Locations, l => l.Name == "The Morning Star Inn");
+            Assert.DoesNotContain(jhelom.Categories, c => c.Name is "Banks" or "Inns");
+
+            // Old Magincia's shops are loaded only before ML, and its bank then replaces the menu's own "Bank" entry.
             var magincia = towns.Categories.Single(c => c.Name == "Magincia");
-            var hasOldShop = (magincia.Categories ?? []).Any(c => c.Name == "Shops" && c.Locations.Any(l => l.Name == "The Stag and Lion"));
+            var hasOldShop = Menu(magincia, "Shops").Any(l => l.Name == "Magincia's Magicka");
             Assert.Equal(expansion < Expansion.ML, hasOldShop);
+            Assert.Equal(expansion < Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank of New Magincia"));
+            Assert.Equal(expansion >= Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank"));
         }
         finally
         {
@@ -67,5 +80,8 @@ public class GoLocationsTests
         }
     }
 
-    private static GoLocation[] Shops(GoCategory town) => town.Categories.Single(c => c.Name == "Shops").Locations;
+    private static GoLocation[] Shops(GoCategory town) => Menu(town, "Shops");
+
+    private static GoLocation[] Menu(GoCategory town, string name) =>
+        Array.Find(town.Categories ?? [], c => c.Name == name)?.Locations ?? [];
 }
