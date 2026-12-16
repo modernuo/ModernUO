@@ -65,6 +65,14 @@ public class ShopRegionDataTests
                         problems.Add($"{building.Name} ({building.Map}) at {p}: found {found?.Name ?? "no building"}");
                     }
                 }
+
+                // [go and the Go gump's Shops menus land here.
+                var go = building.GoLocation;
+                var atGo = go == Point3D.Zero ? null : Region.Find(go, building.Map)?.GetRegion<BuildingRegion>();
+                if (atGo != building && atGo?.IsChildOf(building) != true)
+                {
+                    problems.Add($"{building.Name} ({building.Map}) GoLocation {go}: found {atGo?.Name ?? "no building"}");
+                }
             }
 
             Assert.Empty(problems);
