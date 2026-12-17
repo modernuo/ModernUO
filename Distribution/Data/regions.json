@@ -132,30 +132,8 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1492, "y1": 1602, "z1": 0, "x2": 1500, "y2": 1621, "z2": 128},
-      {"x1": 1500, "y1": 1610, "z1": 0, "x2": 1508, "y2": 1626, "z2": 128},
-      {"x1": 1576, "y1": 1584, "z1": 0, "x2": 1600, "y2": 1600, "z2": 128},
-      {"x1": 1456, "y1": 1512, "z1": 0, "x2": 1472, "y2": 1528, "z2": 128},
-      {"x1": 1472, "y1": 1512, "z1": 0, "x2": 1480, "y2": 1520, "z2": 128},
-      {"x1": 1486, "y1": 1684, "z1": 0, "x2": 1494, "y2": 1692, "z2": 128},
-      {"x1": 1494, "y1": 1676, "z1": 0, "x2": 1502, "y2": 1700, "z2": 128},
-      {"x1": 1424, "y1": 1712, "z1": 0, "x2": 1432, "y2": 1736, "z2": 128},
-      {"x1": 1432, "y1": 1712, "z1": 0, "x2": 1440, "y2": 1724, "z2": 128},
-      {"x1": 1608, "y1": 1584, "z1": 0, "x2": 1632, "y2": 1592, "z2": 128},
-      {"x1": 1616, "y1": 1576, "z1": 0, "x2": 1624, "y2": 1584, "z2": 128},
-      {"x1": 1544, "y1": 1760, "z1": 0, "x2": 1560, "y2": 1776, "z2": 128},
-      {"x1": 1560, "y1": 1760, "z1": 0, "x2": 1568, "y2": 1768, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
-    "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Wheatfield in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1120, "y1": 1776, "x2": 1152, "y2": 1808}],
@@ -164,7 +142,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Wheatfield in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1184, "y1": 1808, "x2": 1216, "y2": 1840}],
@@ -173,7 +151,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Wheatfield in Britain 3",
     "Priority": 50,
     "Area": [{"x1": 1216, "y1": 1872, "x2": 1248, "y2": 1904}],
@@ -182,7 +160,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Carrot Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1208, "y1": 1712, "x2": 1224, "y2": 1736}],
@@ -191,7 +169,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "An Onion Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1224, "y1": 1712, "x2": 1240, "y2": 1736}],
@@ -200,7 +178,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Cabbage Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1176, "y1": 1672, "x2": 1192, "y2": 1695}],
@@ -209,7 +187,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Turnip Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1192, "y1": 1672, "x2": 1208, "y2": 1696}],
@@ -218,7 +196,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Wheatfield in Britain 4",
     "Priority": 50,
     "Area": [{"x1": 1104, "y1": 1608, "x2": 1136, "y2": 1640}],
@@ -227,7 +205,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Wheatfield in Britain 5",
     "Priority": 50,
     "Area": [{"x1": 1136, "y1": 1560, "x2": 1168, "y2": 1592}],
@@ -236,7 +214,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Turnip Field in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1208, "y1": 1592, "x2": 1224, "y2": 1616}],
@@ -245,7 +223,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Britain", "Map": "Felucca" },
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "A Carrot Field in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1224, "y1": 1592, "x2": 1240, "y2": 1616}],
@@ -275,7 +253,7 @@
   {
     "$type": "TownRegion",
     "Map": "Felucca",
-    "Parent": { "Name": "Jhelom Islands", "Map": "Felucca" },
+    "Parent": {"Name": "Jhelom Islands", "Map": "Felucca"},
     "Name": "Jhelom",
     "Priority": 50,
     "Area": [
@@ -284,19 +262,6 @@
       {"x1": 1383, "y1": 3951, "z1": -20, "x2": 1492, "y2": 4045, "z2": 128}
     ],
     "GoLocation": {"x": 1383, "y": 3815, "z": 0}
-  },
-  {
-    "$type": "NoHousingRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Jhelom", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1352, "y1": 3800, "z1": -20, "x2": 1368, "y2": 3832, "z2": 128},
-      {"x1": 1368, "y1": 3808, "z1": -20, "x2": 1376, "y2": 3824, "z2": 128},
-      {"x1": 1432, "y1": 3768, "z1": -20, "x2": 1464, "y2": 3776, "z2": 128},
-      {"x1": 1440, "y1": 3776, "z1": -20, "x2": 1464, "y2": 3784, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -314,18 +279,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Minoc", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2457, "y1": 397, "x2": 2497, "y2": 405},
-      {"x1": 2465, "y1": 405, "x2": 2473, "y2": 413},
-      {"x1": 2481, "y1": 405, "x2": 2489, "y2": 413}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Ocllo",
     "Priority": 50,
@@ -338,18 +291,6 @@
     ],
     "GoLocation": {"x": 3650, "y": 2519, "z": 0},
     "Music": "Ocllo"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Ocllo", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3664, "y1": 2608, "x2": 3680, "y2": 2624},
-      {"x1": 3664, "y1": 2640, "x2": 3672, "y2": 2656},
-      {"x1": 3672, "y1": 2648, "x2": 3680, "y2": 2656}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -369,47 +310,18 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Trinsic", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1834, "y1": 2728, "x2": 1856, "y2": 2744},
-      {"x1": 2024, "y1": 2784, "x2": 2040, "y2": 2804},
-      {"x1": 2026, "y1": 2804, "x2": 2040, "y2": 2806},
-      {"x1": 2024, "y1": 2806, "x2": 2040, "y2": 2813},
-      {"x1": 1923, "y1": 2786, "x2": 1935, "y2": 2808},
-      {"x1": 1935, "y1": 2786, "x2": 1942, "y2": 2800}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Vesper",
     "Priority": 50,
     "Area": [
       {"x1": 2893, "y1": 598, "x2": 3014, "y2": 648},
+      {"x1": 2876, "y1": 635, "x2": 2901, "y2": 648},
       {"x1": 2816, "y1": 648, "x2": 3065, "y2": 1013},
       {"x1": 2734, "y1": 944, "x2": 2816, "y2": 948},
       {"x1": 2728, "y1": 948, "x2": 2816, "y2": 1001}
     ],
     "GoLocation": {"x": 2899, "y": 676, "z": 0},
     "Music": "Vesper"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Vesper", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2952, "y1": 864, "x2": 2968, "y2": 896},
-      {"x1": 2968, "y1": 872, "x2": 2976, "y2": 888},
-      {"x1": 2776, "y1": 952, "x2": 2792, "y2": 984},
-      {"x1": 2768, "y1": 960, "x2": 2776, "y2": 976},
-      {"x1": 2892, "y1": 901, "x2": 2908, "y2": 920},
-      {"x1": 2908, "y1": 904, "x2": 2916, "y2": 912}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -428,17 +340,9 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [{"x1": 600, "y1": 808, "z1": 0, "x2": 624, "y2": 832, "z2": 39}]
-  },
-  {
-    "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
     "Name": "A Field of Sheep in Yew 1",
     "Priority": 50,
     "Area": [{"x1": 664, "y1": 928, "x2": 686, "y2": 950}],
@@ -448,7 +352,7 @@
     "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
     "Name": "A Field of Sheep in Yew 2",
     "Priority": 50,
     "Area": [{"x1": 664, "y1": 1168, "x2": 686, "y2": 1190}],
@@ -458,7 +362,7 @@
     "$type": "TownRegion",
     "RuneName": "A Farm in Yew",
     "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
     "Name": "A Farm in Yew",
     "Priority": 50,
     "Area": [{"x1": 560, "y1": 1088, "x2": 582, "y2": 1110}],
@@ -468,7 +372,7 @@
     "$type": "TownRegion",
     "RuneName": "A Wheatfield in Yew",
     "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
     "Name": "A Wheatfield in Yew 1",
     "Priority": 50,
     "Area": [{"x1": 560, "y1": 1232, "x2": 576, "y2": 1248}],
@@ -478,7 +382,7 @@
     "$type": "TownRegion",
     "RuneName": "A Wheatfield in Yew",
     "Map": "Felucca",
-    "Parent": { "Name": "Yew", "Map": "Felucca" },
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
     "Name": "A Wheatfield in Yew 2",
     "Priority": 50,
     "Area": [{"x1": 368, "y1": 1176, "x2": 382, "y2": 1208}],
@@ -505,22 +409,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Wind", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 5159, "y1": 15, "x2": 5184, "y2": 24},
-      {"x1": 5159, "y1": 24, "x2": 5168, "y2": 40},
-      {"x1": 5175, "y1": 24, "x2": 5184, "y2": 32},
-      {"x1": 5212, "y1": 159, "x2": 5221, "y2": 183},
-      {"x1": 5221, "y1": 171, "x2": 5228, "y2": 183},
-      {"x1": 5206, "y1": 164, "x2": 5212, "y2": 179},
-      {"x1": 5303, "y1": 28, "x2": 5319, "y2": 42}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Serpent's Hold",
     "Priority": 50,
@@ -529,18 +417,6 @@
     ],
     "GoLocation": {"x": 3010, "y": 3371, "z": 15},
     "Music": "Serpents"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Serpent's Hold", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2960, "y1": 3400, "z1": 0, "x2": 2976, "y2": 3416, "z2": 128},
-      {"x1": 2968, "y1": 3416, "z1": 0, "x2": 2976, "y2": 3432, "z2": 128},
-      {"x1": 3008, "y1": 3450, "z1": 0, "x2": 3022, "y2": 3464, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -553,20 +429,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Skara Brae", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 600, "y1": 2232, "x2": 616, "y2": 2256},
-      {"x1": 592, "y1": 2240, "x2": 600, "y2": 2256},
-      {"x1": 616, "y1": 2240, "x2": 624, "y2": 2256},
-      {"x1": 552, "y1": 2168, "x2": 568, "y2": 2192},
-      {"x1": 568, "y1": 2168, "x2": 576, "y2": 2176}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Nujel'm",
     "Priority": 50,
@@ -575,28 +437,6 @@
     ],
     "GoLocation": {"x": 3732, "y": 1279, "z": 0},
     "Music": "Nujelm"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Nujel'm", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3736, "y1": 1184, "z1": 0, "x2": 3752, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1192, "z1": 0, "x2": 3736, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1288, "z1": 0, "x2": 3751, "y2": 1303, "z2": 128},
-      {"x1": 3728, "y1": 1303, "z1": 0, "x2": 3744, "y2": 1312, "z2": 128},
-      {"x1": 3728, "y1": 1312, "z1": 0, "x2": 3740, "y2": 1320, "z2": 128},
-      {"x1": 3728, "y1": 1320, "z1": 0, "x2": 3744, "y2": 1343, "z2": 128},
-      {"x1": 3744, "y1": 1328, "z1": 0, "x2": 3751, "y2": 1343, "z2": 128},
-      {"x1": 3760, "y1": 1216, "z1": 0, "x2": 3772, "y2": 1240, "z2": 128},
-      {"x1": 3772, "y1": 1220, "z1": 0, "x2": 3776, "y2": 1236, "z2": 128},
-      {"x1": 3776, "y1": 1224, "z1": 0, "x2": 3784, "y2": 1232, "z2": 128},
-      {"x1": 3728, "y1": 1248, "z1": 0, "x2": 3744, "y2": 1272, "z2": 128},
-      {"x1": 3744, "y1": 1264, "z1": 0, "x2": 3752, "y2": 1272, "z2": 128},
-      {"x1": 3744, "y1": 1248, "z1": 0, "x2": 3752, "y2": 1256, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -634,21 +474,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Moonglow", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 4384, "y1": 1152, "z1": 0, "x2": 4392, "y2": 1176, "z2": 128},
-      {"x1": 4392, "y1": 1160, "z1": 0, "x2": 4408, "y2": 1168, "z2": 128},
-      {"x1": 4400, "y1": 1152, "z1": 0, "x2": 4408, "y2": 1160, "z2": 128},
-      {"x1": 4480, "y1": 1056, "z1": 0, "x2": 4488, "y2": 1072, "z2": 128},
-      {"x1": 4488, "y1": 1060, "z1": 0, "x2": 4492, "y2": 1068, "z2": 128},
-      {"x1": 4476, "y1": 1060, "z1": 0, "x2": 4480, "y2": 1068, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "MaxExpansion": "SE",
     "Map": "Felucca",
     "Name": "Magincia",
@@ -680,18 +505,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "MaxExpansion": "SE",
-    "Map": "Felucca",
-    "Parent": { "Name": "Magincia", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3680, "y1": 2152, "x2": 3704, "y2": 2160},
-      {"x1": 3720, "y1": 2216, "x2": 3736, "y2": 2232}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Buccaneer's Den",
     "Priority": 50,
@@ -702,19 +515,6 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Buccaneer's Den", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
-      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
-      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
-      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
-    ]
   },
   {
     "$type": "DungeonRegion",
@@ -1039,14 +839,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Delucia", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [{"x1": 5194, "y1": 4053, "x2": 5204, "y2": 4073}]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Papua",
     "Priority": 50,
@@ -1055,14 +847,6 @@
       {"x1": 5831, "y1": 3237, "x2": 5851, "y2": 3267}
     ],
     "GoLocation": {"x": 5769, "y": 3176, "z": 0}
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Felucca",
-    "Parent": { "Name": "Papua", "Map": "Felucca" },
-    "Priority": 50,
-    "Area": [{"x1": 5757, "y1": 3150, "x2": 5781, "y2": 3174}]
   },
   {
     "$type": "NoHousingRegion",
@@ -1312,30 +1096,8 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1492, "y1": 1602, "z1": 0, "x2": 1500, "y2": 1621, "z2": 128},
-      {"x1": 1500, "y1": 1610, "z1": 0, "x2": 1508, "y2": 1626, "z2": 128},
-      {"x1": 1576, "y1": 1584, "z1": 0, "x2": 1600, "y2": 1600, "z2": 128},
-      {"x1": 1456, "y1": 1512, "z1": 0, "x2": 1472, "y2": 1528, "z2": 128},
-      {"x1": 1472, "y1": 1512, "z1": 0, "x2": 1480, "y2": 1520, "z2": 128},
-      {"x1": 1424, "y1": 1712, "z1": 0, "x2": 1432, "y2": 1736, "z2": 128},
-      {"x1": 1432, "y1": 1712, "z1": 0, "x2": 1440, "y2": 1724, "z2": 128},
-      {"x1": 1486, "y1": 1684, "z1": 0, "x2": 1494, "y2": 1692, "z2": 128},
-      {"x1": 1494, "y1": 1676, "z1": 0, "x2": 1502, "y2": 1700, "z2": 128},
-      {"x1": 1608, "y1": 1584, "z1": 0, "x2": 1632, "y2": 1592, "z2": 128},
-      {"x1": 1616, "y1": 1576, "z1": 0, "x2": 1624, "y2": 1584, "z2": 128},
-      {"x1": 1544, "y1": 1760, "z1": 0, "x2": 1560, "y2": 1776, "z2": 128},
-      {"x1": 1560, "y1": 1760, "z1": 0, "x2": 1568, "y2": 1768, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
-    "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Wheatfield in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1120, "y1": 1776, "x2": 1152, "y2": 1808}],
@@ -1344,7 +1106,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Wheatfield in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1184, "y1": 1808, "x2": 1216, "y2": 1840}],
@@ -1353,7 +1115,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Wheatfield in Britain 3",
     "Priority": 50,
     "Area": [{"x1": 1216, "y1": 1872, "x2": 1248, "y2": 1904}],
@@ -1362,7 +1124,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Carrot Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1208, "y1": 1712, "x2": 1224, "y2": 1736}],
@@ -1371,7 +1133,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "An Onion Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1224, "y1": 1712, "x2": 1240, "y2": 1736}],
@@ -1380,7 +1142,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Cabbage Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1176, "y1": 1672, "x2": 1192, "y2": 1695}],
@@ -1389,7 +1151,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Turnip Field in Britain 1",
     "Priority": 50,
     "Area": [{"x1": 1192, "y1": 1672, "x2": 1208, "y2": 1696}],
@@ -1398,7 +1160,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Wheatfield in Britain 4",
     "Priority": 50,
     "Area": [{"x1": 1104, "y1": 1608, "x2": 1136, "y2": 1640}],
@@ -1407,7 +1169,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Wheatfield in Britain 5",
     "Priority": 50,
     "Area": [{"x1": 1136, "y1": 1560, "x2": 1168, "y2": 1592}],
@@ -1416,7 +1178,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Turnip Field in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1208, "y1": 1592, "x2": 1224, "y2": 1616}],
@@ -1425,7 +1187,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Britain", "Map": "Trammel" },
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "A Carrot Field in Britain 2",
     "Priority": 50,
     "Area": [{"x1": 1224, "y1": 1592, "x2": 1240, "y2": 1616}],
@@ -1455,7 +1217,7 @@
   {
     "$type": "TownRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Jhelom Islands", "Map": "Trammel" },
+    "Parent": {"Name": "Jhelom Islands", "Map": "Trammel"},
     "Name": "Jhelom",
     "Priority": 50,
     "Area": [
@@ -1464,19 +1226,6 @@
       {"x1": 1383, "y1": 3951, "z1": -20, "x2": 1492, "y2": 4045, "z2": 128}
     ],
     "GoLocation": {"x": 1383, "y": 3815, "z": 0}
-  },
-  {
-    "$type": "NoHousingRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Jhelom", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1352, "y1": 3800, "z1": -20, "x2": 1368, "y2": 3832, "z2": 128},
-      {"x1": 1368, "y1": 3808, "z1": -20, "x2": 1376, "y2": 3824, "z2": 128},
-      {"x1": 1432, "y1": 3768, "z1": -20, "x2": 1464, "y2": 3776, "z2": 128},
-      {"x1": 1440, "y1": 3776, "z1": -20, "x2": 1464, "y2": 3784, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -1493,18 +1242,6 @@
     "Music": "Minoc"
   },
   {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Minoc", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2457, "y1": 397, "x2": 2497, "y2": 405},
-      {"x1": 2465, "y1": 405, "x2": 2473, "y2": 413},
-      {"x1": 2481, "y1": 405, "x2": 2489, "y2": 413}
-    ]
-  },
-  {
     "$type": "NoHousingRegion",
     "Map": "Trammel",
     "Name": "Haven Island",
@@ -1515,7 +1252,7 @@
   {
     "$type": "GuardedRegion",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven Island", "Map": "Trammel" },
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
     "Name": "New Haven Moongate",
     "Priority": 50,
     "Area": [{"x1": 3446, "y1": 2674, "x2": 3456, "y2": 2684}]
@@ -1525,137 +1262,31 @@
     "RuneName": "New Haven",
     "MinExpansion": "ML",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven Island", "Map": "Trammel" },
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
     "Name": "New Haven",
     "Priority": 50,
-    "Area": [{"x1": 3416, "y1": 2480, "x2": 3545, "y2": 2648}],
+    "Area": [
+      {"x1": 3416, "y1": 2480, "x2": 3545, "y2": 2648},
+      {"x1": 3407, "y1": 2597, "x2": 3416, "y2": 2612}
+    ],
     "GoLocation": {"x": 3503, "y": 2574, "z": 14},
     "Music": "Ocllo"
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Little Shop of Alchemy in New Haven",
+    "$type": "BaseRegion",
     "MinExpansion": "ML",
     "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Alchemist",
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
+    "Name": "the New Haven Farm",
     "Priority": 50,
-    "Area": [{"x1": 3457, "y1": 2563, "x2": 3466, "y2": 2572}]
+    "Area": [{"x1": 3703, "y1": 2567, "x2": 3743, "y2": 2677}]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bardic Guild in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Bard",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3410, "y1": 2598, "x2": 3419, "y2": 2607},
-      {"x1": 3419, "y1": 2599, "x2": 3421, "y2": 2606},
-      {"x1": 3408, "y1": 2607, "x2": 3415, "y2": 2612}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Warrior Guild Hall in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "Warrior's Guild Hall",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3520, "y1": 2528, "x2": 3543, "y2": 2552},
-      {"x1": 3520, "y1": 2552, "x2": 3534, "y2": 2563}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "Warrior's Guild Hall", "Map": "Trammel" },
-    "Name": "the New Haven Warrior",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3523, "y1": 2546, "x2": 3529, "y2": 2562},
-      {"x1": 3529, "y1": 2550, "x2": 3533, "y2": 2562}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "Warrior's Guild Hall", "Map": "Trammel" },
-    "Name": "the New Haven Bowyer",
-    "Priority": 50,
-    "Area": [{"x1": 3529, "y1": 2531, "x2": 3541, "y2": 2550}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "A Stitch In Time in New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Tailor",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3492, "y1": 2546, "x2": 3502, "y2": 2557},
-      {"x1": 3502, "y1": 2546, "x2": 3505, "y2": 2550}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Carpenters of New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Carpenter",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3439, "y1": 2632, "x2": 3448, "y2": 2643},
-      {"x1": 3440, "y1": 2643, "x2": 3447, "y2": 2648}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Mapmakers of New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Mapmaker",
-    "Priority": 50,
-    "Area": [{"x1": 3490, "y1": 2588, "x2": 3497, "y2": 2595}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "New Haven Magery School",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Mage",
-    "Priority": 50,
-    "Area": [{"x1": 3464, "y1": 2488, "x2": 3491, "y2": 2504}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bountiful Harvest Inn in New Haven",
-    "NoLogoutDelay": true,
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Inn",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3493, "y1": 2513, "x2": 3503, "y2": 2523},
-      {"x1": 3503, "y1": 2513, "x2": 3510, "y2": 2530}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the docks in New Haven",
     "MinExpansion": "ML",
     "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
     "Name": "the New Haven Docks",
     "Priority": 50,
     "Area": [
@@ -1665,21 +1296,11 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the First Bank of New Haven",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": { "Name": "New Haven", "Map": "Trammel" },
-    "Name": "the New Haven Bank",
-    "Priority": 50,
-    "Area": [{"x1": 3479, "y1": 2565, "x2": 3492, "y2": 2580}]
-  },
-  {
     "$type": "TownRegion",
     "RuneName": "Haven City",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven Island", "Map": "Trammel" },
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
     "Name": "Haven",
     "Priority": 50,
     "Area": [
@@ -1691,94 +1312,38 @@
     "Music": "Ocllo"
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Woodsman in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Woodsman in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3736, "y1": 2680, "x2": 3744, "y2": 2696},
-      {"x1": 3744, "y1": 2680, "x2": 3752, "y2": 2688}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Prime Cut Butcher Shop in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Prime Cut Butcher Shop in Haven",
-    "Priority": 50,
-    "Area": [{"x1": 3704, "y1": 2648, "x2": 3720, "y2": 2656}]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Priority": 50,
     "Area": [{"x1": 3728, "y1": 2632, "x2": 3736, "y2": 2640}]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Priority": 50,
     "Area": [{"x1": 3704, "y1": 2584, "x2": 3712, "y2": 2592}]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "a farm in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Priority": 50,
     "Area": [{"x1": 3736, "y1": 2561, "x2": 3744, "y2": 2568}]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "Mapmakers of Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "Mapmakers of Haven",
-    "Priority": 50,
-    "Area": [{"x1": 3624, "y1": 2632, "x2": 3640, "y2": 2640}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Haven Blacksmith",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Haven Blacksmith",
-    "Priority": 50,
-    "Area": [{"x1": 3641, "y1": 2613, "x2": 3646, "y2": 2624}]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Second Bank of Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Second Bank of Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3615, "y1": 2614, "x2": 3631, "y2": 2623},
-      {"x1": 3615, "y1": 2609, "x2": 3624, "y2": 2614}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "Uzeraan's Mansion",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "Uzeraan's Mansion",
     "Priority": 50,
     "Area": [
@@ -1789,187 +1354,11 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Uzeraan's Mansion", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3592, "y1": 2595, "x2": 3612, "y2": 2599},
-      {"x1": 3595, "y1": 2599, "x2": 3612, "y2": 2602},
-      {"x1": 3595, "y1": 2602, "x2": 3607, "y2": 2607}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Last Chance Provisioners in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "Last Chance Provisioners in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3666, "y1": 2592, "x2": 3681, "y2": 2600},
-      {"x1": 3673, "y1": 2587, "x2": 3681, "y2": 2592}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Healers of Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Healers of Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3659, "y1": 2577, "x2": 3674, "y2": 2584},
-      {"x1": 3661, "y1": 2576, "x2": 3672, "y2": 2577},
-      {"x1": 3663, "y1": 2575, "x2": 3670, "y2": 2576},
-      {"x1": 3661, "y1": 2584, "x2": 3672, "y2": 2585},
-      {"x1": 3663, "y1": 2585, "x2": 3670, "y2": 2586}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Little Shop of Magic in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Little Shop of Magic in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3623, "y1": 2565, "x2": 3642, "y2": 2577},
-      {"x1": 3623, "y1": 2577, "x2": 3628, "y2": 2581},
-      {"x1": 3637, "y1": 2577, "x2": 3642, "y2": 2581}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Shakin' Bakery in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Shakin' Bakery in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3624, "y1": 2528, "x2": 3632, "y2": 2552},
-      {"x1": 3632, "y1": 2528, "x2": 3640, "y2": 2536},
-      {"x1": 3632, "y1": 2544, "x2": 3640, "y2": 2552}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bardic Guild in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Bardic Guild in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3672, "y1": 2528, "x2": 3679, "y2": 2544},
-      {"x1": 3655, "y1": 2528, "x2": 3672, "y2": 2536}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Carpenters of Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "Carpenters of Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3632, "y1": 2496, "x2": 3648, "y2": 2504},
-      {"x1": 3640, "y1": 2504, "x2": 3648, "y2": 2512}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "Haven Clockworks and Tinker Shop",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "Haven Clockworks and Tinker Shop",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3656, "y1": 2504, "x2": 3672, "y2": 2512},
-      {"x1": 3664, "y1": 2495, "x2": 3672, "y2": 2504}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Haven Thieves' Guild",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Haven Thieves' Guild",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3688, "y1": 2504, "x2": 3696, "y2": 2520},
-      {"x1": 3696, "y1": 2504, "x2": 3704, "y2": 2512}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "A Stitch in Time in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "A Stitch in Time in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3688, "y1": 2464, "x2": 3696, "y2": 2488},
-      {"x1": 3680, "y1": 2472, "x2": 3704, "y2": 2480}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Haven Public Library",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Haven Public Library",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3608, "y1": 2464, "x2": 3616, "y2": 2480},
-      {"x1": 3616, "y1": 2472, "x2": 3624, "y2": 2480}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Gentle Rest Inn in New Haven",
-    "NoLogoutDelay": true,
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Gentle Rest Inn in New Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3493, "y1": 2513, "x2": 3509, "y2": 2520},
-      {"x1": 3503, "y1": 2513, "x2": 3510, "y2": 2529}
-    ]
-  },
-  {
-    "$type": "NoHousingRegion",
-    "RuneName": "The Albatross Bar and Grill in Haven",
-    "NoLogoutDelay": true,
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "The Albatross Bar and Grill in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3664, "y1": 2640, "x2": 3672, "y2": 2656},
-      {"x1": 3672, "y1": 2648, "x2": 3680, "y2": 2656}
-    ],
-    "Music": "Tavern01"
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the Proving Grounds in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "the Proving Grounds in Haven",
     "Priority": 50,
     "Area": [
@@ -1978,21 +1367,11 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
-    "RuneName": "the Bullseye Marksmen in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
-    "Name": "the Bullseye Marksmen in Haven",
-    "Priority": 50,
-    "Area": [{"x1": 3742, "y1": 2575, "x2": 3750, "y2": 2586}]
-  },
-  {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the docks in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "the docks in Haven",
     "Priority": 50,
     "Area": [
@@ -2002,11 +1381,11 @@
     ]
   },
   {
-    "$type": "NoHousingRegion",
+    "$type": "BaseRegion",
     "RuneName": "the Mystic Mines of Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
-    "Parent": { "Name": "Haven", "Map": "Trammel" },
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "the Mystic Mines of Haven",
     "Priority": 50,
     "Area": [{"x1": 3752, "y1": 2698, "x2": 3757, "y2": 2707}]
@@ -2029,47 +1408,18 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Trinsic", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 1834, "y1": 2728, "x2": 1856, "y2": 2744},
-      {"x1": 2024, "y1": 2784, "x2": 2040, "y2": 2804},
-      {"x1": 2026, "y1": 2804, "x2": 2040, "y2": 2806},
-      {"x1": 2024, "y1": 2806, "x2": 2040, "y2": 2813},
-      {"x1": 1923, "y1": 2786, "x2": 1935, "y2": 2808},
-      {"x1": 1935, "y1": 2786, "x2": 1942, "y2": 2800}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Vesper",
     "Priority": 50,
     "Area": [
       {"x1": 2893, "y1": 598, "x2": 3014, "y2": 648},
+      {"x1": 2876, "y1": 635, "x2": 2901, "y2": 648},
       {"x1": 2816, "y1": 648, "x2": 3065, "y2": 1013},
       {"x1": 2734, "y1": 944, "x2": 2816, "y2": 948},
       {"x1": 2728, "y1": 948, "x2": 2816, "y2": 1001}
     ],
     "GoLocation": {"x": 2899, "y": 676, "z": 0},
     "Music": "Vesper"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Vesper", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2952, "y1": 864, "x2": 2968, "y2": 896},
-      {"x1": 2968, "y1": 872, "x2": 2976, "y2": 888},
-      {"x1": 2776, "y1": 952, "x2": 2792, "y2": 984},
-      {"x1": 2768, "y1": 960, "x2": 2776, "y2": 976},
-      {"x1": 2892, "y1": 901, "x2": 2908, "y2": 920},
-      {"x1": 2908, "y1": 904, "x2": 2916, "y2": 912}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -2088,17 +1438,9 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [{"x1": 600, "y1": 808, "z1": 0, "x2": 624, "y2": 832, "z2": 39}]
-  },
-  {
-    "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "A Field of Sheep in Yew 1",
     "Priority": 50,
     "Area": [{"x1": 664, "y1": 928, "x2": 686, "y2": 950}],
@@ -2108,7 +1450,7 @@
     "$type": "TownRegion",
     "RuneName": "A Field of Sheep in Yew",
     "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "A Field of Sheep in Yew 2",
     "Priority": 50,
     "Area": [{"x1": 664, "y1": 1168, "x2": 686, "y2": 1190}],
@@ -2118,7 +1460,7 @@
     "$type": "TownRegion",
     "RuneName": "A Farm in Yew",
     "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "A Farm in Yew",
     "Priority": 50,
     "Area": [{"x1": 560, "y1": 1088, "x2": 582, "y2": 1110}],
@@ -2128,7 +1470,7 @@
     "$type": "TownRegion",
     "RuneName": "A Wheatfield in Yew",
     "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "A Wheatfield in Yew 1",
     "Priority": 50,
     "Area": [{"x1": 560, "y1": 1232, "x2": 576, "y2": 1248}],
@@ -2138,7 +1480,7 @@
     "$type": "TownRegion",
     "RuneName": "A Wheatfield in Yew",
     "Map": "Trammel",
-    "Parent": { "Name": "Yew", "Map": "Trammel" },
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
     "Name": "A Wheatfield in Yew 2",
     "Priority": 50,
     "Area": [{"x1": 368, "y1": 1176, "x2": 382, "y2": 1208}],
@@ -2165,22 +1507,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Wind", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 5159, "y1": 15, "x2": 5184, "y2": 24},
-      {"x1": 5159, "y1": 24, "x2": 5168, "y2": 40},
-      {"x1": 5175, "y1": 24, "x2": 5184, "y2": 32},
-      {"x1": 5212, "y1": 159, "x2": 5221, "y2": 183},
-      {"x1": 5221, "y1": 171, "x2": 5228, "y2": 183},
-      {"x1": 5206, "y1": 164, "x2": 5212, "y2": 179},
-      {"x1": 5303, "y1": 28, "x2": 5319, "y2": 42}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Serpent's Hold",
     "Priority": 50,
@@ -2189,18 +1515,6 @@
     ],
     "GoLocation": {"x": 3010, "y": 3371, "z": 15},
     "Music": "Serpents"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Serpent's Hold", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2960, "y1": 3400, "z1": 0, "x2": 2976, "y2": 3416, "z2": 128},
-      {"x1": 2968, "y1": 3416, "z1": 0, "x2": 2976, "y2": 3432, "z2": 128},
-      {"x1": 3008, "y1": 3450, "z1": 0, "x2": 3022, "y2": 3464, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -2213,20 +1527,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Skara Brae", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 600, "y1": 2232, "x2": 616, "y2": 2256},
-      {"x1": 592, "y1": 2240, "x2": 600, "y2": 2256},
-      {"x1": 616, "y1": 2240, "x2": 624, "y2": 2256},
-      {"x1": 552, "y1": 2168, "x2": 568, "y2": 2192},
-      {"x1": 568, "y1": 2168, "x2": 576, "y2": 2176}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Nujel'm",
     "Priority": 50,
@@ -2235,28 +1535,6 @@
     ],
     "GoLocation": {"x": 3732, "y": 1279, "z": 0},
     "Music": "Nujelm"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Nujel'm", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3736, "y1": 1184, "z1": 0, "x2": 3752, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1192, "z1": 0, "x2": 3736, "y2": 1207, "z2": 128},
-      {"x1": 3728, "y1": 1288, "z1": 0, "x2": 3751, "y2": 1303, "z2": 128},
-      {"x1": 3728, "y1": 1303, "z1": 0, "x2": 3744, "y2": 1312, "z2": 128},
-      {"x1": 3728, "y1": 1312, "z1": 0, "x2": 3740, "y2": 1320, "z2": 128},
-      {"x1": 3728, "y1": 1320, "z1": 0, "x2": 3744, "y2": 1343, "z2": 128},
-      {"x1": 3744, "y1": 1328, "z1": 0, "x2": 3751, "y2": 1343, "z2": 128},
-      {"x1": 3760, "y1": 1216, "z1": 0, "x2": 3772, "y2": 1240, "z2": 128},
-      {"x1": 3772, "y1": 1220, "z1": 0, "x2": 3776, "y2": 1236, "z2": 128},
-      {"x1": 3776, "y1": 1224, "z1": 0, "x2": 3784, "y2": 1232, "z2": 128},
-      {"x1": 3728, "y1": 1248, "z1": 0, "x2": 3744, "y2": 1272, "z2": 128},
-      {"x1": 3744, "y1": 1248, "z1": 0, "x2": 3752, "y2": 1256, "z2": 128},
-      {"x1": 3744, "y1": 1264, "z1": 0, "x2": 3752, "y2": 1272, "z2": 128}
-    ]
   },
   {
     "$type": "TownRegion",
@@ -2294,22 +1572,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Moonglow", "Map": "Trammel" },
-    "Name": "The Scholar's Inn",
-    "Priority": 50,
-    "Area": [
-      {"x1": 4384, "y1": 1152, "z1": 0, "x2": 4392, "y2": 1176, "z2": 128},
-      {"x1": 4392, "y1": 1160, "z1": 0, "x2": 4408, "y2": 1168, "z2": 128},
-      {"x1": 4400, "y1": 1152, "z1": 0, "x2": 4408, "y2": 1160, "z2": 128},
-      {"x1": 4480, "y1": 1056, "z1": 0, "x2": 4488, "y2": 1072, "z2": 128},
-      {"x1": 4488, "y1": 1060, "z1": 0, "x2": 4492, "y2": 1068, "z2": 128},
-      {"x1": 4476, "y1": 1060, "z1": 0, "x2": 4480, "y2": 1068, "z2": 128}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "MaxExpansion": "SE",
     "Map": "Trammel",
     "Name": "Magincia",
@@ -2341,18 +1603,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": { "Name": "Magincia", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 3680, "y1": 2152, "x2": 3704, "y2": 2160},
-      {"x1": 3720, "y1": 2216, "x2": 3736, "y2": 2232}
-    ]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Buccaneer's Den",
     "Priority": 50,
@@ -2363,19 +1613,6 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Buccaneer's Den", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [
-      {"x1": 2712, "y1": 2080, "x2": 2728, "y2": 2096},
-      {"x1": 2712, "y1": 2096, "x2": 2720, "y2": 2104},
-      {"x1": 2664, "y1": 2232, "x2": 2688, "y2": 2240},
-      {"x1": 2672, "y1": 2240, "x2": 2688, "y2": 2248}
-    ]
   },
   {
     "$type": "DungeonRegion",
@@ -2690,14 +1927,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Delucia", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [{"x1": 5194, "y1": 4053, "x2": 5204, "y2": 4073}]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Papua",
     "Priority": 50,
@@ -2706,14 +1935,6 @@
       {"x1": 5831, "y1": 3237, "x2": 5851, "y2": 3267}
     ],
     "GoLocation": {"x": 5769, "y": 3176, "z": 0}
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Trammel",
-    "Parent": { "Name": "Papua", "Map": "Trammel" },
-    "Priority": 50,
-    "Area": [{"x1": 5757, "y1": 3150, "x2": 5781, "y2": 3174}]
   },
   {
     "$type": "NoHousingRegion",
@@ -2950,7 +2171,7 @@
     "NoLogoutDelay": true,
     "MaxExpansion": "ML",
     "Map": "Ilshenar",
-    "Parent": { "Name": "Ver Lor Reg", "Map": "Ilshenar" },
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
     "Priority": 50,
     "Area": [{"x1": 827, "y1": 694, "x2": 853, "y2": 727}]
   },
@@ -3123,14 +2344,6 @@
   },
   {
     "$type": "BaseRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": { "Name": "Twin Oaks", "Map": "Ilshenar" },
-    "Priority": 48,
-    "Area": [{"x1": 1546, "y1": 1037, "x2": 1567, "y2": 1057}]
-  },
-  {
-    "$type": "BaseRegion",
     "Map": "Ilshenar",
     "Name": "Reg Volom",
     "Priority": 50,
@@ -3241,14 +2454,6 @@
       {"x1": 744, "y1": 1152, "x2": 792, "y2": 1176}
     ],
     "GoLocation": {"x": 818, "y": 1073, "z": -30}
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": { "Name": "Mistas", "Map": "Ilshenar" },
-    "Priority": 48,
-    "Area": [{"x1": 752, "y1": 1131, "x2": 768, "y2": 1152}]
   },
   {
     "$type": "BaseRegion",
@@ -3381,7 +2586,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Ilshenar",
-    "Name": "Gypsy Camp",
+    "Name": "Gypsy Camp 7",
     "Priority": 50,
     "Area": [{"x1": 480, "y1": 520, "x2": 536, "y2": 568}],
     "GoLocation": {"x": 504, "y": 536, "z": -60}
@@ -3391,8 +2596,8 @@
     "Map": "Ilshenar",
     "Name": "Gypsy Camp 1",
     "Priority": 50,
-    "Area": [{"x1": 1480, "y1": 600, "x2": 1536, "y2": 640}],
-    "GoLocation": {"x": 1508, "y": 620, "z": 0}
+    "Area": [{"x1": 1494, "y1": 601, "x2": 1528, "y2": 633}],
+    "GoLocation": {"x": 1508, "y": 620, "z": -21}
   },
   {
     "$type": "BaseRegion",
@@ -3400,15 +2605,7 @@
     "Name": "Gypsy Camp 2",
     "Priority": 48,
     "Area": [{"x1": 1592, "y1": 528, "x2": 1632, "y2": 568}],
-    "GoLocation": {"x": 1612, "y": 548, "z": 0}
-  },
-  {
-    "$type": "BaseRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": { "Name": "Gypsy Camp 2", "Map": "Ilshenar" },
-    "Priority": 48,
-    "Area": [{"x1": 1617, "y1": 546, "x2": 1629, "y2": 554}]
+    "GoLocation": {"x": 1612, "y": 548, "z": -15}
   },
   {
     "$type": "BaseRegion",
@@ -3424,7 +2621,7 @@
     "Name": "Gypsy Camp 3",
     "Priority": 50,
     "Area": [{"x1": 928, "y1": 408, "x2": 968, "y2": 448}],
-    "GoLocation": {"x": 948, "y": 428, "z": 0}
+    "GoLocation": {"x": 948, "y": 428, "z": -80}
   },
   {
     "$type": "BaseRegion",
@@ -3443,7 +2640,7 @@
       {"x1": 1216, "y1": 520, "x2": 1240, "y2": 568},
       {"x1": 1248, "y1": 568, "x2": 1264, "y2": 592}
     ],
-    "GoLocation": {"x": 1228, "y": 544, "z": 0}
+    "GoLocation": {"x": 1228, "y": 544, "z": -16}
   },
   {
     "$type": "BaseRegion",
@@ -3451,7 +2648,7 @@
     "Name": "Gypsy Camp 6",
     "Priority": 50,
     "Area": [{"x1": 1376, "y1": 416, "x2": 1408, "y2": 448}],
-    "GoLocation": {"x": 1392, "y": 432, "z": 0}
+    "GoLocation": {"x": 1392, "y": 433, "z": -13}
   },
   {
     "$type": "BaseRegion",
@@ -3486,22 +2683,6 @@
       {"x1": 1184, "y1": 336, "x2": 1248, "y2": 392}
     ],
     "GoLocation": {"x": 908, "y": 312, "z": 0}
-  },
-  {
-    "$type": "BaseRegion",
-    "Map": "Ilshenar",
-    "Name": "Vinculum Inn",
-    "Priority": 50,
-    "Area": [{"x1": 658, "y1": 654, "x2": 671, "y2": 678}],
-    "GoLocation": {"x": 656, "y": 666, "z": -36}
-  },
-  {
-    "$type": "BaseRegion",
-    "NoLogoutDelay": true,
-    "Map": "Ilshenar",
-    "Parent": { "Name": "Vinculum Inn", "Map": "Ilshenar" },
-    "Priority": 50,
-    "Area": [{"x1": 658, "y1": 654, "x2": 671, "y2": 678}]
   },
   {
     "$type": "NoHousingRegion",
@@ -3542,14 +2723,6 @@
   },
   {
     "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Malas",
-    "Parent": { "Name": "Luna", "Map": "Malas" },
-    "Priority": 50,
-    "Area": [{"x1": 986, "y1": 509, "x2": 1004, "y2": 530}]
-  },
-  {
-    "$type": "TownRegion",
     "Map": "Malas",
     "Name": "Umbra",
     "Priority": 50,
@@ -3559,14 +2732,6 @@
       {"x1": 2004, "y1": 1413, "x2": 2040, "y2": 1419}
     ],
     "GoLocation": {"x": 2049, "y": 1344, "z": -85}
-  },
-  {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Malas",
-    "Parent": { "Name": "Umbra", "Map": "Malas" },
-    "Priority": 50,
-    "Area": [{"x1": 2031, "y1": 1311, "x2": 2046, "y2": 1325}]
   },
   {
     "$type": "DungeonRegion",
@@ -3638,19 +2803,6 @@
     "GoLocation": {"x": 961, "y": 637, "z": -90}
   },
   {
-    "$type": "BaseRegion",
-    "NoLogoutDelay": true,
-    "Map": "Malas",
-    "Name": "Hanse's Hostel",
-    "Priority": 50,
-    "Area": [
-      {"x1": 1049, "y1": 1420, "x2": 1062, "y2": 1445},
-      {"x1": 1062, "y1": 1420, "x2": 1065, "y2": 1431},
-      {"x1": 1062, "y1": 1439, "x2": 1065, "y2": 1445}
-    ],
-    "GoLocation": {"x": 1063, "y": 1435, "z": -90}
-  },
-  {
     "$type": "DungeonRegion",
     "Entrance": {"x": 259, "y": 783, "z": 0},
     "Map": "Malas",
@@ -3714,14 +2866,6 @@
     "Music": "Zento"
   },
   {
-    "$type": "TownRegion",
-    "NoLogoutDelay": true,
-    "Map": "Tokuno",
-    "Parent": { "Name": "Zento", "Map": "Tokuno" },
-    "Priority": 50,
-    "Area": [{"x1": 674, "y1": 1203, "x2": 699, "y2": 1219}]
-  },
-  {
     "$type": "NoHousingRegion",
     "Map": "Tokuno",
     "Name": "Fan Dancer's Dojo",
@@ -3734,8 +2878,8 @@
     "Map": "Tokuno",
     "Name": "Bushido Dojo",
     "Priority": 50,
-    "Area": [{ "x1": 283, "y1": 361, "x2": 351, "y2": 463 }],
-    "GoLocation": { "x": 320, "y": 408, "z": 32 }
+    "Area": [{"x1": 283, "y1": 361, "x2": 351, "y2": 463}],
+    "GoLocation": {"x": 320, "y": 408, "z": 32}
   },
   {
     "$type": "DungeonRegion",
@@ -3744,108 +2888,108 @@
     "Priority": 50,
     "Music": "StygianAbyss",
     "Area": [
-      { "x1": 301, "y1": 328, "x2": 1076, "y2": 802 },
-      { "x1": 780, "y1": 32, "x2": 1076, "y2": 328 },
-      { "x1": 436, "y1": 802, "x2": 740, "y2": 980 },
-      { "x1": 754, "y1": 881, "x2": 862, "y2": 974 },
-      { "x1": 756, "y1": 1049, "x2": 860, "y2": 1142 },
-      { "x1": 756, "y1": 1214, "x2": 861, "y2": 1313 },
-      { "x1": 0, "y1": 684, "x2": 134, "y2": 860 },
-      { "x1": 0, "y1": 485, "x2": 134, "y2": 647 },
-      { "x1": 0, "y1": 286, "x2": 137, "y2": 445 },
-      { "x1": 254, "y1": 70, "x2": 500, "y2": 253 }
+      {"x1": 301, "y1": 328, "x2": 1076, "y2": 802},
+      {"x1": 780, "y1": 32, "x2": 1076, "y2": 328},
+      {"x1": 436, "y1": 802, "x2": 740, "y2": 980},
+      {"x1": 754, "y1": 881, "x2": 862, "y2": 974},
+      {"x1": 756, "y1": 1049, "x2": 860, "y2": 1142},
+      {"x1": 756, "y1": 1214, "x2": 861, "y2": 1313},
+      {"x1": 0, "y1": 684, "x2": 134, "y2": 860},
+      {"x1": 0, "y1": 485, "x2": 134, "y2": 647},
+      {"x1": 0, "y1": 286, "x2": 137, "y2": 445},
+      {"x1": 254, "y1": 70, "x2": 500, "y2": 253}
     ],
-    "GoLocation": { "x": 946, "y": 72, "z": 72 }
+    "GoLocation": {"x": 946, "y": 72, "z": 72}
   },
   {
     "$type": "BaseRegion",
     "Name": "Abyssal Lair",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 931, "y1": 314, "x2": 1031, "y2": 454 }],
-    "GoLocation": { "x": 985, "y": 366, "z": -11 }
+    "Area": [{"x1": 931, "y1": 314, "x2": 1031, "y2": 454}],
+    "GoLocation": {"x": 985, "y": 366, "z": -11}
   },
   {
     "$type": "BaseRegion",
     "Name": "Medusa's Lair",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 100,
     "Area": [
-      { "x1": 764, "y1": 894, "x2": 833, "y2": 983 },
-      { "x1": 816, "y1": 749, "x2": 829, "y2": 765 }
+      {"x1": 764, "y1": 894, "x2": 833, "y2": 983},
+      {"x1": 816, "y1": 749, "x2": 829, "y2": 765}
     ],
-    "GoLocation": { "x": 771, "y": 928, "z": 0 }
+    "GoLocation": {"x": 771, "y": 928, "z": 0}
   },
   {
     "$type": "BaseRegion",
     "Name": "NPC Encampment",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 100,
-    "LogoutDelay": false,
+    "NoLogoutDelay": true,
     "GuardsDisabled": true,
-    "Area": [{ "x1": 1087, "y1": 1127, "z1": -42, "x2": 1096, "y2": 1133, "z2": 128 }],
-    "GoLocation": { "x": 1090, "y": 1130, "z": -42 },
-    "Entrance": { "x": 1090, "y": 1132 }
+    "Area": [
+      {"x1": 1087, "y1": 1127, "z1": -42, "x2": 1096, "y2": 1133, "z2": 128}
+    ],
+    "GoLocation": {"x": 1090, "y": 1130, "z": -42},
+    "Entrance": {"x": 1090, "y": 1132}
   },
   {
     "$type": "BaseRegion",
     "Name": "Cavern of the Discarded",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [
-      {"x1": 887, "y1": 475, "x2": 1000, "y2": 575}
-    ],
-    "GoLocation": { "x": 912, "y": 501, "z": -12 }
+    "Area": [{"x1": 887, "y1": 475, "x2": 1000, "y2": 575}],
+    "GoLocation": {"x": 912, "y": 501, "z": -12}
   },
   {
     "$type": "BaseRegion",
     "Name": "Chamber of Virtue",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 739, "y1": 465, "x2": 760, "y2": 486 }],
-    "GoLocation": { "x": 747, "y": 474, "z": -17 }
+    "Area": [{"x1": 739, "y1": 465, "x2": 760, "y2": 486}],
+    "GoLocation": {"x": 747, "y": 474, "z": -17}
   },
   {
     "$type": "BaseRegion",
     "Name": "Crimson Veins",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 931, "y1": 135, "x2": 996, "y2": 200 }],
-    "GoLocation": { "x": 974, "y": 164, "z": -11 }
+    "Area": [{"x1": 931, "y1": 135, "x2": 996, "y2": 200}],
+    "GoLocation": {"x": 974, "y": 164, "z": -11}
   },
   {
     "$type": "BaseRegion",
     "Name": "Enslaved Goblins",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
     "Area": [
       {"x1": 538, "y1": 806, "x2": 613, "y2": 856},
       {"x1": 570, "y1": 773, "x2": 613, "y2": 857},
       {"x1": 539, "y1": 790, "x2": 614, "y2": 840}
     ],
-    "GoLocation": { "x": 581, "y": 815, "z": -45 }
+    "GoLocation": {"x": 581, "y": 815, "z": -45}
   },
   {
     "$type": "BaseRegion",
     "Name": "Fairy Dragon Lair",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 849, "y1": 254, "x2": 916, "y2": 297 }],
-    "GoLocation": { "x": 888, "y": 277, "z": 3 }
+    "Area": [{"x1": 849, "y1": 254, "x2": 916, "y2": 297}],
+    "GoLocation": {"x": 888, "y": 277, "z": 3}
   },
   {
     "$type": "BaseRegion",
     "Name": "Fire Temple Ruins",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
     "Area": [
       {"x1": 474, "y1": 766, "x2": 563, "y2": 789},
@@ -3853,102 +2997,102 @@
       {"x1": 485, "y1": 760, "x2": 563, "y2": 789},
       {"x1": 495, "y1": 750, "x2": 572, "y2": 782}
     ],
-    "GoLocation": { "x": 519, "y": 765, "z": -92 }
+    "GoLocation": {"x": 519, "y": 765, "z": -92}
   },
   {
     "$type": "BaseRegion",
     "Name": "Fractured City",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
     "Area": [
-      { "x1": 664, "y1": 439, "x2": 731, "y2": 527 },
-      { "x1": 726, "y1": 505, "x2": 771, "y2": 527 },
-      { "x1": 712, "y1": 402, "x2": 820, "y2": 460 },
-      { "x1": 720, "y1": 504, "x2": 746, "y2": 527 },
-      { "x1": 771, "y1": 460, "x2": 810, "y2": 518 },
-      { "x1": 808, "y1": 480, "x2": 820, "y2": 512 }
+      {"x1": 664, "y1": 439, "x2": 731, "y2": 527},
+      {"x1": 726, "y1": 505, "x2": 771, "y2": 527},
+      {"x1": 712, "y1": 402, "x2": 820, "y2": 460},
+      {"x1": 720, "y1": 504, "x2": 746, "y2": 527},
+      {"x1": 771, "y1": 460, "x2": 810, "y2": 518},
+      {"x1": 808, "y1": 480, "x2": 820, "y2": 512}
     ],
-    "GoLocation": { "x": 780, "y": 445, "z": -15 }
+    "GoLocation": {"x": 780, "y": 445, "z": -15}
   },
   {
     "$type": "BaseRegion",
     "Name": "Lands of the Lich",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
     "Area": [
-      { "x1": 499, "y1": 575, "x2": 570, "y2": 695 },
-      { "x1": 554, "y1": 600, "x2": 628, "y2": 642 }
+      {"x1": 499, "y1": 575, "x2": 570, "y2": 695},
+      {"x1": 554, "y1": 600, "x2": 628, "y2": 642}
     ],
-    "GoLocation": { "x": 538, "y": 656, "z": 8 }
+    "GoLocation": {"x": 538, "y": 656, "z": 8}
   },
   {
     "$type": "BaseRegion",
     "Name": "Lava Caldera",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 553, "y1": 860, "x2": 639, "y2": 948 }],
-    "GoLocation": { "x": 587, "y": 895, "z": -73 }
+    "Area": [{"x1": 553, "y1": 860, "x2": 639, "y2": 948}],
+    "GoLocation": {"x": 587, "y": 895, "z": -73}
   },
   {
     "$type": "BaseRegion",
     "Name": "Passage of Tears",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 638, "y1": 530, "x2": 738, "y2": 635 }],
-    "GoLocation": { "x": 685, "y": 579, "z": -15 }
+    "Area": [{"x1": 638, "y1": 530, "x2": 738, "y2": 635}],
+    "GoLocation": {"x": 685, "y": 579, "z": -15}
   },
   {
     "$type": "BaseRegion",
     "Name": "Secret Garden",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 413, "y1": 678, "x2": 489, "y2": 749 }],
-    "GoLocation": { "x": 462, "y": 719, "z": 22 }
+    "Area": [{"x1": 413, "y1": 678, "x2": 489, "y2": 749}],
+    "GoLocation": {"x": 462, "y": 719, "z": 22}
   },
   {
     "$type": "BaseRegion",
     "Name": "Serpents Lair",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
     "Area": [
-      { "x1": 681, "y1": 679, "x2": 849, "y2": 790 },
-      { "x1": 703, "y1": 656, "x2": 850, "y2": 789 },
-      { "x1": 785, "y1": 640, "x2": 850, "y2": 775 }
+      {"x1": 681, "y1": 679, "x2": 849, "y2": 790},
+      {"x1": 703, "y1": 656, "x2": 850, "y2": 789},
+      {"x1": 785, "y1": 640, "x2": 850, "y2": 775}
     ],
-    "GoLocation": { "x": 711, "y": 720, "z": -11 }
+    "GoLocation": {"x": 711, "y": 720, "z": -11}
   },
   {
     "$type": "BaseRegion",
     "Name": "Silver Sapling",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 311, "y1": 582, "x2": 379, "y2": 650 }],
-    "GoLocation": { "x": 341, "y": 619, "z": 26 }
+    "Area": [{"x1": 311, "y1": 582, "x2": 379, "y2": 650}],
+    "GoLocation": {"x": 341, "y": 619, "z": 26}
   },
   {
     "$type": "BaseRegion",
     "Name": "Skeletal Dragon",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 643, "y1": 809, "x2": 698, "y2": 872 }],
-    "GoLocation": { "x": 675, "y": 828, "z": -109 }
+    "Area": [{"x1": 643, "y1": 809, "x2": 698, "y2": 872}],
+    "GoLocation": {"x": 675, "y": 828, "z": -109}
   },
   {
     "$type": "BaseRegion",
     "Name": "Sutek the Mage",
     "Map": "TerMur",
-    "Parent": { "Name": "Abyss", "Map": "TerMur" },
+    "Parent": {"Name": "Abyss", "Map": "TerMur"},
     "Priority": 50,
-    "Area": [{ "x1": 901, "y1": 574, "x2": 954, "y2": 614 }],
-    "GoLocation": { "x": 924, "y": 595, "z": -14 }
+    "Area": [{"x1": 901, "y1": 574, "x2": 954, "y2": 614}],
+    "GoLocation": {"x": 924, "y": 595, "z": -14}
   },
   {
     "$type": "DungeonRegion",
@@ -3956,16 +3100,16 @@
     "Map": "TerMur",
     "Priority": 50,
     "Music": "HumanLevel",
-    "Area": [{ "x1": 898, "y1": 808, "x2": 1280, "y2": 1231 }],
-    "GoLocation": { "x": 1128, "y": 1207, "z": -2 }
+    "Area": [{"x1": 898, "y1": 808, "x2": 1280, "y2": 1231}],
+    "GoLocation": {"x": 1128, "y": 1207, "z": -2}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Atoll Bend",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 1027, "y1": 3311, "x2": 1224, "y2": 3514 }],
-    "GoLocation": { "x": 1118, "y": 3408, "z": -42 }
+    "Area": [{"x1": 1027, "y1": 3311, "x2": 1224, "y2": 3514}],
+    "GoLocation": {"x": 1118, "y": 3408, "z": -42}
   },
   {
     "$type": "DungeonRegion",
@@ -3973,32 +3117,32 @@
     "Map": "TerMur",
     "Priority": 50,
     "rune": "Chicken Chase",
-    "Area": [{ "x1": 448, "y1": 3352, "x2": 613, "y2": 3480 }],
-    "GoLocation": { "x": 560, "y": 3412, "z": 37 }
+    "Area": [{"x1": 448, "y1": 3352, "x2": 613, "y2": 3480}],
+    "GoLocation": {"x": 560, "y": 3412, "z": 37}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Fishermans Reach",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 547, "y1": 2835, "x2": 745, "y2": 3102 }],
-    "GoLocation": { "x": 631, "y": 3035, "z": 36 }
+    "Area": [{"x1": 547, "y1": 2835, "x2": 745, "y2": 3102}],
+    "GoLocation": {"x": 631, "y": 3035, "z": 36}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Gated Isle",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 603, "y1": 3836, "x2": 815, "y2": 4043 }],
-    "GoLocation": { "x": 703, "y": 3934, "z": -31 }
+    "Area": [{"x1": 603, "y1": 3836, "x2": 815, "y2": 4043}],
+    "GoLocation": {"x": 703, "y": 3934, "z": -31}
   },
   {
     "$type": "DungeonRegion",
     "Name": "High Plain",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 748, "y1": 2843, "x2": 981, "y2": 3050 }],
-    "GoLocation": { "x": 863, "y": 2931, "z": 38 }
+    "Area": [{"x1": 748, "y1": 2843, "x2": 981, "y2": 3050}],
+    "GoLocation": {"x": 863, "y": 2931, "z": 38}
   },
   {
     "$type": "BaseRegion",
@@ -4006,24 +3150,24 @@
     "Map": "TerMur",
     "Priority": 50,
     "Music": "Holycity",
-    "Area": [{ "x1": 922, "y1": 3838, "x2": 1071, "y2": 3965 }],
-    "GoLocation": { "x": 997, "y": 3869, "z": -42 }
+    "Area": [{"x1": 922, "y1": 3838, "x2": 1071, "y2": 3965}],
+    "GoLocation": {"x": 997, "y": 3869, "z": -42}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Kepetch Waste",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 356, "y1": 3143, "x2": 523, "y2": 3224 }],
-    "GoLocation": { "x": 447, "y": 3188, "z": 20 }
+    "Area": [{"x1": 356, "y1": 3143, "x2": 523, "y2": 3224}],
+    "GoLocation": {"x": 447, "y": 3188, "z": 20}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Lost Settlement",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 454, "y1": 3708, "x2": 648, "y2": 3957 }],
-    "GoLocation": { "x": 526, "y": 3822, "z": -44 }
+    "Area": [{"x1": 454, "y1": 3708, "x2": 648, "y2": 3957}],
+    "GoLocation": {"x": 526, "y": 3822, "z": -44}
   },
   {
     "$type": "GuardedRegion",
@@ -4031,8 +3175,8 @@
     "Map": "TerMur",
     "Priority": 50,
     "Area": [
-      { "x1": 852, "y1": 3525, "x2": 867, "y2": 3540 },
-      { "x1": 925, "y1": 3988, "x2": 940, "y2": 4003 }
+      {"x1": 852, "y1": 3525, "x2": 867, "y2": 3540},
+      {"x1": 925, "y1": 3988, "x2": 940, "y2": 4003}
     ]
   },
   {
@@ -4040,8 +3184,8 @@
     "Name": "Northern Steppes",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 694, "y1": 3020, "x2": 954, "y2": 3148 }],
-    "GoLocation": { "x": 822, "y": 3063, "z": 61 }
+    "Area": [{"x1": 694, "y1": 3020, "x2": 954, "y2": 3148}],
+    "GoLocation": {"x": 822, "y": 3063, "z": 61}
   },
   {
     "$type": "DungeonRegion",
@@ -4049,12 +3193,12 @@
     "Map": "TerMur",
     "Priority": 50,
     "Area": [
-      { "x1": 712, "y1": 3765, "x2": 879, "y2": 3829 },
-      { "x1": 728, "y1": 3809, "x2": 839, "y2": 3923 },
-      { "x1": 769, "y1": 3721, "x2": 972, "y2": 3768 },
-      { "x1": 808, "y1": 3692, "x2": 930, "y2": 3732 }
+      {"x1": 712, "y1": 3765, "x2": 879, "y2": 3829},
+      {"x1": 728, "y1": 3809, "x2": 839, "y2": 3923},
+      {"x1": 769, "y1": 3721, "x2": 972, "y2": 3768},
+      {"x1": 808, "y1": 3692, "x2": 930, "y2": 3732}
     ],
-    "GoLocation": { "x": 816, "y": 3778, "z": -42 }
+    "GoLocation": {"x": 816, "y": 3778, "z": -42}
   },
   {
     "$type": "TownRegion",
@@ -4062,28 +3206,17 @@
     "Map": "TerMur",
     "Priority": 50,
     "Music": "RoyalCity",
-    "Area": [{ "x1": 624, "y1": 3296, "x2": 927, "y2": 3583 }],
-    "GoLocation": { "x": 750, "y": 3440, "z": -20 }
+    "Area": [{"x1": 624, "y1": 3296, "x2": 927, "y2": 3583}],
+    "GoLocation": {"x": 750, "y": 3440, "z": -20}
   },
   {
     "$type": "BaseRegion",
     "Name": "Queen's Palace",
     "Map": "TerMur",
-    "Parent": { "Name": "Royal City", "Map": "TerMur" },
+    "Parent": {"Name": "Royal City", "Map": "TerMur"},
     "Music": "QueenPalace",
-    "Area": [{ "x1": 717, "y1": 3339, "x2": 785, "y2": 3412 }],
-    "GoLocation": { "x": 748, "y": 3357, "z": 55 }
-  },
-  {
-    "$type": "BaseRegion",
-    "Name": "Royal City Inn",
-    "Map": "TerMur",
-    "Parent": { "Name": "Royal City", "Map": "TerMur" },
-    "LogoutDelay": false,
-    "Area": [
-      { "x1": 724, "y1": 3463, "x2": 761, "y2": 3483 },
-      { "x1": 747, "y1": 3480, "x2": 760, "y2": 3493 }
-    ]
+    "Area": [{"x1": 717, "y1": 3339, "x2": 785, "y2": 3412}],
+    "GoLocation": {"x": 748, "y": 3357, "z": 55}
   },
   {
     "$type": "DungeonRegion",
@@ -4091,26 +3224,26 @@
     "Map": "TerMur",
     "Priority": 50,
     "Area": [
-      { "x1": 632, "y1": 3233, "x2": 808, "y2": 3268 },
-      { "x1": 753, "y1": 3161, "x2": 990, "y2": 3292 }
+      {"x1": 632, "y1": 3233, "x2": 808, "y2": 3268},
+      {"x1": 753, "y1": 3161, "x2": 990, "y2": 3292}
     ],
-    "GoLocation": { "x": 711, "y": 3255, "z": -42 }
+    "GoLocation": {"x": 711, "y": 3255, "z": -42}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Slith Valley",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 1028, "y1": 3263, "x2": 1221, "y2": 3404 }],
-    "GoLocation": { "x": 1078, "y": 3331, "z": -42 }
+    "Area": [{"x1": 1028, "y1": 3263, "x2": 1221, "y2": 3404}],
+    "GoLocation": {"x": 1078, "y": 3331, "z": -42}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Spider Island",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 1063, "y1": 3695, "x2": 1181, "y2": 3779 }],
-    "GoLocation": { "x": 1115, "y": 3730, "z": -42 }
+    "Area": [{"x1": 1063, "y1": 3695, "x2": 1181, "y2": 3779}],
+    "GoLocation": {"x": 1115, "y": 3730, "z": -42}
   },
   {
     "$type": "DungeonRegion",
@@ -4118,8 +3251,8 @@
     "Map": "TerMur",
     "Priority": 50,
     "Music": "StygianDragon",
-    "Area": [{ "x1": 258, "y1": 90, "x2": 489, "y2": 245 }],
-    "GoLocation": { "x": 367, "y": 155, "z": 0 }
+    "Area": [{"x1": 258, "y1": 90, "x2": 489, "y2": 245}],
+    "GoLocation": {"x": 367, "y": 155, "z": 0}
   },
   {
     "$type": "DungeonRegion",
@@ -4127,11 +3260,11 @@
     "Map": "TerMur",
     "Priority": 50,
     "Area": [
-      { "x1": 632, "y1": 3830, "x2": 730, "y2": 3885 },
-      { "x1": 629, "y1": 3786, "x2": 705, "y2": 3826 },
-      { "x1": 656, "y1": 3750, "x2": 707, "y2": 3791 }
+      {"x1": 632, "y1": 3830, "x2": 730, "y2": 3885},
+      {"x1": 629, "y1": 3786, "x2": 705, "y2": 3826},
+      {"x1": 656, "y1": 3750, "x2": 707, "y2": 3791}
     ],
-    "GoLocation": { "x": 676, "y": 3831, "z": -39 }
+    "GoLocation": {"x": 676, "y": 3831, "z": -39}
   },
   {
     "$type": "DungeonRegion",
@@ -4139,41 +3272,43 @@
     "Map": "TerMur",
     "Priority": 50,
     "rune": "Toxic Desert",
-    "Area": [{ "x1": 1010, "y1": 2929, "z1": 37, "x2": 1156, "y2": 3049, "z2": 128 }],
-    "GoLocation": { "x": 1047, "y": 2980, "z": 62 },
-    "Entrance": { "x": 1051, "y": 3022 }
+    "Area": [
+      {"x1": 1010, "y1": 2929, "z1": 37, "x2": 1156, "y2": 3049, "z2": 128}
+    ],
+    "GoLocation": {"x": 1047, "y": 2980, "z": 62},
+    "Entrance": {"x": 1051, "y": 3022}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Void Island",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 314, "y1": 3473, "x2": 581, "y2": 3699 }],
-    "GoLocation": { "x": 440, "y": 3577, "z": 38 }
+    "Area": [{"x1": 314, "y1": 3473, "x2": 581, "y2": 3699}],
+    "GoLocation": {"x": 440, "y": 3577, "z": 38}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Volcano",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 298, "y1": 2895, "x2": 499, "y2": 3117 }],
-    "GoLocation": { "x": 407, "y": 3010, "z": -24 }
+    "Area": [{"x1": 298, "y1": 2895, "x2": 499, "y2": 3117}],
+    "GoLocation": {"x": 407, "y": 3010, "z": -24}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Walled Circus",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 291, "y1": 3207, "x2": 445, "y2": 3354 }],
-    "GoLocation": { "x": 370, "y": 3273, "z": 0 }
+    "Area": [{"x1": 291, "y1": 3207, "x2": 445, "y2": 3354}],
+    "GoLocation": {"x": 370, "y": 3273, "z": 0}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Waterfall Point",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 635, "y1": 2862, "x2": 731, "y2": 2926 }],
-    "GoLocation": { "x": 661, "y": 2894, "z": 39 }
+    "Area": [{"x1": 635, "y1": 2862, "x2": 731, "y2": 2926}],
+    "GoLocation": {"x": 661, "y": 2894, "z": 39}
   },
   {
     "$type": "BaseRegion",
@@ -4181,39 +3316,47 @@
     "Map": "TerMur",
     "Priority": 50,
     "Music": "CodexShrine",
-    "Area": [{ "x1": 978, "y1": 3786, "x2": 1018, "y2": 3838 }],
-    "GoLocation": { "x": 995, "y": 3806, "z": 0 }
+    "Area": [{"x1": 978, "y1": 3786, "x2": 1018, "y2": 3838}],
+    "GoLocation": {"x": 995, "y": 3806, "z": 0}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Great Ape Lair",
     "Map": "TerMur",
     "Priority": 100,
-    "Area": [{ "x1": 832, "y1": 1363, "z1": -25, "x2": 938, "y2": 1474, "z2": 128 }],
-    "GoLocation": { "x": 926, "y": 1464, "z": 0 }
+    "Area": [
+      {"x1": 832, "y1": 1363, "z1": -25, "x2": 938, "y2": 1474, "z2": 128}
+    ],
+    "GoLocation": {"x": 926, "y": 1464, "z": 0}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Zipactriotl Lair",
     "Map": "TerMur",
     "Priority": 100,
-    "Area": [{ "x1": 831, "y1": 2239, "z1": -25, "x2": 959, "y2": 2367, "z2": 128 }],
-    "GoLocation": { "x": 896, "y": 2304, "z": -19 }
+    "Area": [
+      {"x1": 831, "y1": 2239, "z1": -25, "x2": 959, "y2": 2367, "z2": 128}
+    ],
+    "GoLocation": {"x": 896, "y": 2304, "z": -19}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Myrmidex Queen Lair",
     "Map": "TerMur",
     "Priority": 100,
-    "Area": [{ "x1": 704, "y1": 2248, "z1": -25, "x2": 828, "y2": 2363, "z2": 128 }],
-    "GoLocation": { "x": 766, "y": 2306, "z": 0 }
+    "Area": [
+      {"x1": 704, "y1": 2248, "z1": -25, "x2": 828, "y2": 2363, "z2": 128}
+    ],
+    "GoLocation": {"x": 766, "y": 2306, "z": 0}
   },
   {
     "$type": "DungeonRegion",
     "Name": "Kotl City",
     "Map": "TerMur",
     "Priority": 50,
-    "Area": [{ "x1": 435, "y1": 2270, "z1": -25, "x2": 675, "y2": 2490, "z2": 128 }],
-    "GoLocation": { "x": 542, "y": 2473, "z": 0 }
+    "Area": [
+      {"x1": 435, "y1": 2270, "z1": -25, "x2": 675, "y2": 2490, "z2": 128}
+    ],
+    "GoLocation": {"x": 542, "y": 2473, "z": 0}
   }
 ]

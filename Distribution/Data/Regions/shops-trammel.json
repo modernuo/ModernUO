@@ -1,0 +1,3567 @@
+[
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "MinExpansion": "SA",
+    "Map": "Trammel",
+    "Name": "Trammel Tavern",
+    "Priority": 50,
+    "Area": [{"x1": 4539, "y1": 2297, "x2": 4548, "y2": 2309}],
+    "GoLocation": {"x": 4545, "y": 2303, "z": -1}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "MinExpansion": "SA",
+    "Map": "Trammel",
+    "Name": "Trammel Shipwright",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4559, "y1": 2297, "x2": 4571, "y2": 2298},
+      {"x1": 4558, "y1": 2298, "x2": 4571, "y2": 2304}
+    ],
+    "GoLocation": {"x": 4568, "y": 2301, "z": -2}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bard",
+    "MinExpansion": "SA",
+    "Map": "Trammel",
+    "Name": "Trammel Bard",
+    "Priority": 50,
+    "Area": [{"x1": 4550, "y1": 2305, "x2": 4556, "y2": 2312}],
+    "GoLocation": {"x": 4551, "y": 2307, "z": -2}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "MinExpansion": "SA",
+    "Map": "Trammel",
+    "Name": "Trammel Alchemist",
+    "Priority": 50,
+    "Area": [{"x1": 4536, "y1": 2315, "x2": 4543, "y2": 2328}],
+    "GoLocation": {"x": 4540, "y": 2319, "z": -1}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MinExpansion": "SA",
+    "Map": "Trammel",
+    "Name": "Trammel Bank",
+    "Priority": 50,
+    "Area": [{"x1": 4550, "y1": 2321, "x2": 4556, "y2": 2328}],
+    "GoLocation": {"x": 4551, "y": 2323, "z": -2}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The North Side Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1455, "y1": 1511, "x2": 1480, "y2": 1520},
+      {"x1": 1455, "y1": 1520, "x2": 1472, "y2": 1528}
+    ],
+    "GoLocation": {"x": 1476, "y": 1517, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Bucking Horse Stables",
+    "Priority": 50,
+    "Area": [{"x1": 1507, "y1": 1539, "x2": 1528, "y2": 1552}],
+    "GoLocation": {"x": 1517, "y": 1549, "z": 25}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Hammer and Anvil",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 1543, "x2": 1428, "y2": 1552},
+      {"x1": 1415, "y1": 1552, "x2": 1422, "y2": 1560}
+    ],
+    "GoLocation": {"x": 1425, "y": 1547, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Sorcerer's Delight",
+    "Priority": 50,
+    "Area": [{"x1": 1483, "y1": 1543, "x2": 1500, "y2": 1572}],
+    "GoLocation": {"x": 1491, "y": 1569, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Lord's Arms",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1359, "y1": 1571, "x2": 1376, "y2": 1580},
+      {"x1": 1367, "y1": 1580, "x2": 1376, "y2": 1584}
+    ],
+    "GoLocation": {"x": 1372, "y": 1581, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Quality Fletching",
+    "Priority": 50,
+    "Area": [{"x1": 1467, "y1": 1575, "x2": 1479, "y2": 1584}],
+    "GoLocation": {"x": 1475, "y": 1581, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Salty Dog",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1615, "y1": 1575, "x2": 1624, "y2": 1582},
+      {"x1": 1615, "y1": 1582, "x2": 1632, "y2": 1583},
+      {"x1": 1607, "y1": 1583, "x2": 1632, "y2": 1592}
+    ],
+    "GoLocation": {"x": 1612, "y": 1589, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Strength and Steel",
+    "Priority": 50,
+    "Area": [{"x1": 1479, "y1": 1579, "x2": 1488, "y2": 1591}],
+    "GoLocation": {"x": 1485, "y": 1589, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Britain Tailor",
+    "Priority": 50,
+    "Area": [{"x1": 1383, "y1": 1583, "x2": 1396, "y2": 1608}],
+    "GoLocation": {"x": 1386, "y": 1605, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Wayfarer's Inn",
+    "Priority": 50,
+    "Area": [{"x1": 1575, "y1": 1583, "x2": 1600, "y2": 1600}],
+    "GoLocation": {"x": 1597, "y": 1592, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Britain Public Library",
+    "Priority": 50,
+    "Area": [{"x1": 1407, "y1": 1587, "x2": 1420, "y2": 1612}],
+    "GoLocation": {"x": 1417, "y": 1597, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Saw Horse",
+    "Priority": 50,
+    "Area": [{"x1": 1427, "y1": 1591, "x2": 1440, "y2": 1600}],
+    "GoLocation": {"x": 1436, "y": 1597, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "East Britain Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1647, "y1": 1599, "x2": 1664, "y2": 1608},
+      {"x1": 1647, "y1": 1608, "x2": 1656, "y2": 1616}
+    ],
+    "GoLocation": {"x": 1653, "y": 1612, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Sweet Dreams",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1491, "y1": 1601, "x2": 1500, "y2": 1609},
+      {"x1": 1491, "y1": 1609, "x2": 1508, "y2": 1626}
+    ],
+    "GoLocation": {"x": 1495, "y": 1623, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Best Hides of Britain",
+    "Priority": 50,
+    "Area": [{"x1": 1427, "y1": 1607, "x2": 1440, "y2": 1616}],
+    "GoLocation": {"x": 1438, "y": 1613, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Good Eats",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1447, "y1": 1607, "x2": 1460, "y2": 1616},
+      {"x1": 1447, "y1": 1616, "x2": 1456, "y2": 1620}
+    ],
+    "GoLocation": {"x": 1457, "y": 1612, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Healer of Britain",
+    "Priority": 50,
+    "Area": [{"x1": 1467, "y1": 1607, "x2": 1480, "y2": 1616}],
+    "GoLocation": {"x": 1477, "y": 1612, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "A Girl's Best Friend",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1647, "y1": 1631, "x2": 1664, "y2": 1648},
+      {"x1": 1647, "y1": 1648, "x2": 1656, "y2": 1656}
+    ],
+    "GoLocation": {"x": 1653, "y": 1651, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Stables in Britain",
+    "Priority": 50,
+    "Area": [{"x1": 1383, "y1": 1639, "x2": 1394, "y2": 1664}],
+    "GoLocation": {"x": 1388, "y": 1661, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Heavy Metal Armorer",
+    "Priority": 50,
+    "Area": [{"x1": 1435, "y1": 1645, "x2": 1452, "y2": 1654}],
+    "GoLocation": {"x": 1448, "y": 1651, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Right Fit",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1543, "y1": 1647, "x2": 1552, "y2": 1655},
+      {"x1": 1559, "y1": 1647, "x2": 1568, "y2": 1655},
+      {"x1": 1543, "y1": 1655, "x2": 1568, "y2": 1664},
+      {"x1": 1555, "y1": 1664, "x2": 1557, "y2": 1665}
+    ],
+    "GoLocation": {"x": 1556, "y": 1662, "z": 26}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Incantations & Enchantments",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1583, "y1": 1647, "x2": 1608, "y2": 1656},
+      {"x1": 1583, "y1": 1656, "x2": 1600, "y2": 1664}
+    ],
+    "GoLocation": {"x": 1592, "y": 1661, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Ethereal Goods",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1495, "y1": 1655, "x2": 1508, "y2": 1664},
+      {"x1": 1508, "y1": 1657, "x2": 1509, "y2": 1660},
+      {"x1": 1495, "y1": 1664, "x2": 1504, "y2": 1668}
+    ],
+    "GoLocation": {"x": 1505, "y": 1658, "z": 27}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Britain's Premier Provisioners and Fish Shoppe",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1463, "y1": 1663, "x2": 1488, "y2": 1670},
+      {"x1": 1463, "y1": 1670, "x2": 1472, "y2": 1676},
+      {"x1": 1479, "y1": 1670, "x2": 1488, "y2": 1676}
+    ],
+    "GoLocation": {"x": 1476, "y": 1667, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The First Bank of Britain",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1423, "y1": 1674, "x2": 1432, "y2": 1682},
+      {"x1": 1423, "y1": 1682, "x2": 1442, "y2": 1693}
+    ],
+    "GoLocation": {"x": 1439, "y": 1690, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Blue Boar",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1493, "y1": 1675, "x2": 1502, "y2": 1700},
+      {"x1": 1485, "y1": 1683, "x2": 1493, "y2": 1692}
+    ],
+    "GoLocation": {"x": 1499, "y": 1687, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Premier Gems",
+    "Priority": 50,
+    "Area": [{"x1": 1449, "y1": 1677, "x2": 1458, "y2": 1694}],
+    "GoLocation": {"x": 1455, "y": 1681, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Lord's Clothiers",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1465, "y1": 1683, "x2": 1478, "y2": 1692},
+      {"x1": 1465, "y1": 1692, "x2": 1474, "y2": 1696}
+    ],
+    "GoLocation": {"x": 1471, "y": 1693, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Artistic Armor",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1631, "y1": 1687, "x2": 1640, "y2": 1712},
+      {"x1": 1639, "y1": 1695, "x2": 1648, "y2": 1704}
+    ],
+    "GoLocation": {"x": 1637, "y": 1690, "z": 36}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Profuse Provisions",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1599, "y1": 1703, "x2": 1616, "y2": 1712},
+      {"x1": 1599, "y1": 1712, "x2": 1608, "y2": 1720}
+    ],
+    "GoLocation": {"x": 1603, "y": 1717, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Cat's Lair",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1423, "y1": 1711, "x2": 1440, "y2": 1724},
+      {"x1": 1423, "y1": 1724, "x2": 1432, "y2": 1736}
+    ],
+    "GoLocation": {"x": 1429, "y": 1731, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The First Library of Britain",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1491, "y1": 1712, "x2": 1500, "y2": 1724},
+      {"x1": 1493, "y1": 1724, "x2": 1497, "y2": 1725}
+    ],
+    "GoLocation": {"x": 1495, "y": 1724, "z": 3}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Cleaver",
+    "Priority": 50,
+    "Area": [{"x1": 1447, "y1": 1719, "x2": 1464, "y2": 1728}],
+    "GoLocation": {"x": 1452, "y": 1725, "z": 6}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Oaken Oar",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1411, "y1": 1743, "x2": 1424, "y2": 1751},
+      {"x1": 1411, "y1": 1751, "x2": 1432, "y2": 1760}
+    ],
+    "GoLocation": {"x": 1421, "y": 1748, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Sosarian Steeds",
+    "Priority": 50,
+    "Area": [{"x1": 1287, "y1": 1751, "x2": 1304, "y2": 1784}],
+    "GoLocation": {"x": 1301, "y": 1761, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "The Unicorn's Horn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1543, "y1": 1759, "x2": 1568, "y2": 1768},
+      {"x1": 1543, "y1": 1768, "x2": 1560, "y2": 1776}
+    ],
+    "GoLocation": {"x": 1551, "y": 1773, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Britain", "Map": "Trammel"},
+    "Name": "Britain Mage 2",
+    "Priority": 50,
+    "Area": [{"x1": 1399, "y1": 1799, "x2": 1408, "y2": 1808}],
+    "GoLocation": {"x": 1403, "y": 1805, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Cutlass Smithing",
+    "Priority": 50,
+    "Area": [{"x1": 2631, "y1": 2079, "x2": 2640, "y2": 2088}],
+    "GoLocation": {"x": 2636, "y": 2085, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "The Peg Leg Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2711, "y1": 2079, "x2": 2728, "y2": 2096},
+      {"x1": 2711, "y1": 2095, "x2": 2720, "y2": 2104}
+    ],
+    "GoLocation": {"x": 2716, "y": 2101, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Violente Woodworks",
+    "Priority": 50,
+    "Area": [{"x1": 2623, "y1": 2095, "x2": 2632, "y2": 2104}],
+    "GoLocation": {"x": 2629, "y": 2101, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Healer of Buccaneer's Den",
+    "Priority": 50,
+    "Area": [{"x1": 2703, "y1": 2127, "x2": 2712, "y2": 2152}],
+    "GoLocation": {"x": 2708, "y": 2149, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Buccaneer's Den Leatherworks",
+    "Priority": 50,
+    "Area": [{"x1": 2703, "y1": 2175, "x2": 2712, "y2": 2184}],
+    "GoLocation": {"x": 2709, "y": 2179, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Bank",
+    "Priority": 50,
+    "Area": [{"x1": 2727, "y1": 2183, "x2": 2736, "y2": 2192}],
+    "GoLocation": {"x": 2731, "y": 2189, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "The Pirate's Plunder",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2663, "y1": 2231, "x2": 2688, "y2": 2240},
+      {"x1": 2671, "y1": 2239, "x2": 2688, "y2": 2248}
+    ],
+    "GoLocation": {"x": 2685, "y": 2236, "z": 2}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
+    "Name": "Pirates Provisioner",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2727, "y1": 2247, "x2": 2744, "y2": 2256},
+      {"x1": 2727, "y1": 2256, "x2": 2736, "y2": 2264}
+    ],
+    "GoLocation": {"x": 2741, "y": 2252, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Cove", "Map": "Trammel"},
+    "Name": "The Warrior's Supplies",
+    "Priority": 50,
+    "Area": [{"x1": 2207, "y1": 1163, "x2": 2224, "y2": 1172}],
+    "GoLocation": {"x": 2221, "y": 1168, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Cove", "Map": "Trammel"},
+    "Name": "Farmers' Market",
+    "Priority": 50,
+    "Area": [{"x1": 2211, "y1": 1183, "x2": 2220, "y2": 1200}],
+    "GoLocation": {"x": 2217, "y": 1190, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Cove", "Map": "Trammel"},
+    "Name": "The Healing Hand in Cove",
+    "Priority": 50,
+    "Area": [{"x1": 2239, "y1": 1223, "x2": 2248, "y2": 1240}],
+    "GoLocation": {"x": 2245, "y": 1230, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Ye Olde Eleventh Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5268, "y1": 3970, "x2": 5278, "y2": 3976},
+      {"x1": 5261, "y1": 3976, "x2": 5278, "y2": 3988}
+    ],
+    "GoLocation": {"x": 5273, "y": 3985, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Hut o' Magics",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5294, "y1": 3973, "x2": 5298, "y2": 3983},
+      {"x1": 5293, "y1": 3974, "x2": 5299, "y2": 3982},
+      {"x1": 5292, "y1": 3975, "x2": 5300, "y2": 3981},
+      {"x1": 5291, "y1": 3976, "x2": 5301, "y2": 3980},
+      {"x1": 5284, "y1": 3976, "x2": 5288, "y2": 3986},
+      {"x1": 5283, "y1": 3977, "x2": 5289, "y2": 3985},
+      {"x1": 5282, "y1": 3978, "x2": 5290, "y2": 3984},
+      {"x1": 5281, "y1": 3979, "x2": 5291, "y2": 3983}
+    ],
+    "GoLocation": {"x": 5287, "y": 3983, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Delucia Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5182, "y1": 3987, "x2": 5195, "y2": 3994},
+      {"x1": 5183, "y1": 3986, "x2": 5195, "y2": 3995},
+      {"x1": 5184, "y1": 3985, "x2": 5194, "y2": 3996},
+      {"x1": 5185, "y1": 3984, "x2": 5193, "y2": 3997},
+      {"x1": 5186, "y1": 3983, "x2": 5192, "y2": 3998},
+      {"x1": 5189, "y1": 3980, "x2": 5196, "y2": 3993},
+      {"x1": 5188, "y1": 3981, "x2": 5197, "y2": 3992},
+      {"x1": 5187, "y1": 3982, "x2": 5198, "y2": 3992},
+      {"x1": 5186, "y1": 3983, "x2": 5199, "y2": 3991},
+      {"x1": 5185, "y1": 3984, "x2": 5200, "y2": 3990}
+    ],
+    "GoLocation": {"x": 5196, "y": 3989, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Stables",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5290, "y1": 3995, "x2": 5296, "y2": 4000},
+      {"x1": 5290, "y1": 4000, "x2": 5304, "y2": 4016}
+    ],
+    "GoLocation": {"x": 5293, "y": 3998, "z": 40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Zoot's Hammer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5222, "y1": 4001, "x2": 5232, "y2": 4007},
+      {"x1": 5223, "y1": 4007, "x2": 5232, "y2": 4008}
+    ],
+    "GoLocation": {"x": 5227, "y": 4005, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "The Supply Depot",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5212, "y1": 4006, "x2": 5222, "y2": 4007},
+      {"x1": 5212, "y1": 4007, "x2": 5223, "y2": 4008},
+      {"x1": 5212, "y1": 4008, "x2": 5224, "y2": 4018}
+    ],
+    "GoLocation": {"x": 5218, "y": 4015, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "Delucia Tailor",
+    "Priority": 50,
+    "Area": [{"x1": 5229, "y1": 4013, "x2": 5238, "y2": 4028}],
+    "GoLocation": {"x": 5233, "y": 4025, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Delucia", "Map": "Trammel"},
+    "Name": "The Barely Inn",
+    "Priority": 50,
+    "Area": [{"x1": 5194, "y1": 4053, "x2": 5204, "y2": 4073}],
+    "GoLocation": {"x": 5201, "y": 4062, "z": 37}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Empath Abbey", "Map": "Trammel"},
+    "Name": "Empath Abbey Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 807, "x2": 608, "y2": 824},
+      {"x1": 599, "y1": 823, "x2": 624, "y2": 832},
+      {"x1": 615, "y1": 807, "x2": 624, "y2": 816},
+      {"x1": 647, "y1": 807, "x2": 656, "y2": 816},
+      {"x1": 647, "y1": 823, "x2": 672, "y2": 832},
+      {"x1": 663, "y1": 807, "x2": 672, "y2": 824}
+    ],
+    "GoLocation": {"x": 605, "y": 811, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "RuneName": "the Haven Public Library",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Haven Public Library",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3607, "y1": 2463, "x2": 3616, "y2": 2471},
+      {"x1": 3607, "y1": 2471, "x2": 3624, "y2": 2480}
+    ],
+    "GoLocation": {"x": 3620, "y": 2477, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "RuneName": "A Stitch in Time in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "A Stitch in Time in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2463, "x2": 3696, "y2": 2488},
+      {"x1": 3679, "y1": 2471, "x2": 3704, "y2": 2480}
+    ],
+    "GoLocation": {"x": 3683, "y": 2477, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "RuneName": "Carpenters of Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "Carpenters of Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3631, "y1": 2495, "x2": 3648, "y2": 2504},
+      {"x1": 3639, "y1": 2504, "x2": 3648, "y2": 2512}
+    ],
+    "GoLocation": {"x": 3643, "y": 2509, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "RuneName": "Haven Clockworks and Tinker Shop",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "Haven Clockworks and Tinker Shop",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3663, "y1": 2495, "x2": 3672, "y2": 2503},
+      {"x1": 3655, "y1": 2503, "x2": 3672, "y2": 2512}
+    ],
+    "GoLocation": {"x": 3668, "y": 2509, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "RuneName": "The Shakin' Bakery in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Shakin' Bakery in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3623, "y1": 2527, "x2": 3640, "y2": 2536},
+      {"x1": 3623, "y1": 2536, "x2": 3632, "y2": 2543},
+      {"x1": 3623, "y1": 2543, "x2": 3640, "y2": 2552}
+    ],
+    "GoLocation": {"x": 3629, "y": 2540, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "RuneName": "The Little Shop of Magic in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Little Shop of Magic in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3622, "y1": 2565, "x2": 3643, "y2": 2577},
+      {"x1": 3622, "y1": 2565, "x2": 3629, "y2": 2581},
+      {"x1": 3636, "y1": 2565, "x2": 3643, "y2": 2581},
+      {"x1": 3623, "y1": 2564, "x2": 3628, "y2": 2582},
+      {"x1": 3637, "y1": 2564, "x2": 3642, "y2": 2582}
+    ],
+    "GoLocation": {"x": 3632, "y": 2574, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "RuneName": "the Healers of Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Healers of Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3662, "y1": 2574, "x2": 3670, "y2": 2586},
+      {"x1": 3660, "y1": 2575, "x2": 3672, "y2": 2585},
+      {"x1": 3658, "y1": 2576, "x2": 3674, "y2": 2584}
+    ],
+    "GoLocation": {"x": 3665, "y": 2583, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "RuneName": "the Bullseye Marksmen in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Bullseye Marksmen in Haven",
+    "Priority": 50,
+    "Area": [{"x1": 3742, "y1": 2575, "x2": 3750, "y2": 2586}],
+    "GoLocation": {"x": 3744, "y": 2575, "z": 40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "RuneName": "Last Chance Provisioners in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "Last Chance Provisioners in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3672, "y1": 2586, "x2": 3681, "y2": 2591},
+      {"x1": 3665, "y1": 2591, "x2": 3681, "y2": 2600}
+    ],
+    "GoLocation": {"x": 3673, "y": 2597, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Bountiful Harvest Inn",
+    "Priority": 50,
+    "Area": [{"x1": 3663, "y1": 2607, "x2": 3680, "y2": 2624}],
+    "GoLocation": {"x": 3668, "y": 2621, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "RuneName": "the Second Bank of Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Second Bank of Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3615, "y1": 2609, "x2": 3624, "y2": 2614},
+      {"x1": 3615, "y1": 2614, "x2": 3631, "y2": 2623}
+    ],
+    "GoLocation": {"x": 3621, "y": 2612, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "RuneName": "The Haven Blacksmith",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Haven Blacksmith",
+    "Priority": 50,
+    "Area": [{"x1": 3640, "y1": 2613, "x2": 3646, "y2": 2624}],
+    "GoLocation": {"x": 3643, "y": 2615, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "RuneName": "Mapmakers of Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "Mapmakers of Haven",
+    "Priority": 50,
+    "Area": [{"x1": 3623, "y1": 2631, "x2": 3640, "y2": 2640}],
+    "GoLocation": {"x": 3636, "y": 2638, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "RuneName": "The Albatross Bar and Grill in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "The Albatross Bar and Grill in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3663, "y1": 2639, "x2": 3672, "y2": 2647},
+      {"x1": 3663, "y1": 2647, "x2": 3680, "y2": 2656}
+    ],
+    "GoLocation": {"x": 3668, "y": 2653, "z": 0},
+    "Music": "Tavern01"
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "RuneName": "the Prime Cut Butcher Shop in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Prime Cut Butcher Shop in Haven",
+    "Priority": 50,
+    "Area": [{"x1": 3703, "y1": 2647, "x2": 3720, "y2": 2656}],
+    "GoLocation": {"x": 3717, "y": 2651, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven Island", "Map": "Trammel"},
+    "Name": "Haven Island Mage",
+    "Priority": 50,
+    "Area": [{"x1": 3490, "y1": 2409, "x2": 3516, "y2": 2435}],
+    "GoLocation": {"x": 3503, "y": 2432, "z": 50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "First Defense",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1391, "y1": 3695, "x2": 1400, "y2": 3720},
+      {"x1": 1383, "y1": 3703, "x2": 1391, "y2": 3712}
+    ],
+    "GoLocation": {"x": 1387, "y": 3709, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Second Skin",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1431, "y1": 3711, "x2": 1456, "y2": 3720},
+      {"x1": 1431, "y1": 3720, "x2": 1448, "y2": 3728}
+    ],
+    "GoLocation": {"x": 1445, "y": 3723, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Baker's Dozen",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1351, "y1": 3727, "x2": 1368, "y2": 3736},
+      {"x1": 1359, "y1": 3736, "x2": 1368, "y2": 3744}
+    ],
+    "GoLocation": {"x": 1365, "y": 3735, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Sailor's Keeper",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1447, "y1": 3735, "x2": 1464, "y2": 3744},
+      {"x1": 1447, "y1": 3744, "x2": 1456, "y2": 3752}
+    ],
+    "GoLocation": {"x": 1451, "y": 3749, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Deadly Intentions",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1343, "y1": 3751, "x2": 1368, "y2": 3760},
+      {"x1": 1351, "y1": 3760, "x2": 1368, "y2": 3768}
+    ],
+    "GoLocation": {"x": 1365, "y": 3754, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom Bank and Jeweler",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1311, "y1": 3767, "x2": 1328, "y2": 3776},
+      {"x1": 1311, "y1": 3776, "x2": 1320, "y2": 3784}
+    ],
+    "GoLocation": {"x": 1324, "y": 3774, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom Library",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1375, "y1": 3767, "x2": 1400, "y2": 3776},
+      {"x1": 1375, "y1": 3776, "x2": 1392, "y2": 3784}
+    ],
+    "GoLocation": {"x": 1397, "y": 3772, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1407, "y1": 3767, "x2": 1424, "y2": 3784},
+      {"x1": 1407, "y1": 3784, "x2": 1416, "y2": 3792}
+    ],
+    "GoLocation": {"x": 1412, "y": 3789, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "The Horse's Head",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1431, "y1": 3767, "x2": 1464, "y2": 3776},
+      {"x1": 1439, "y1": 3776, "x2": 1464, "y2": 3784}
+    ],
+    "GoLocation": {"x": 1436, "y": 3773, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Adventurer's Needle in Jhelom",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1343, "y1": 3775, "x2": 1368, "y2": 3784},
+      {"x1": 1351, "y1": 3784, "x2": 1360, "y2": 3792}
+    ],
+    "GoLocation": {"x": 1357, "y": 3789, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Needful Things",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1431, "y1": 3791, "x2": 1448, "y2": 3800},
+      {"x1": 1439, "y1": 3800, "x2": 1448, "y2": 3808}
+    ],
+    "GoLocation": {"x": 1436, "y": 3797, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "The Morning Star Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1351, "y1": 3799, "x2": 1368, "y2": 3832},
+      {"x1": 1368, "y1": 3807, "x2": 1376, "y2": 3824}
+    ],
+    "GoLocation": {"x": 1372, "y": 3821, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Gadgets and Things",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1391, "y1": 3799, "x2": 1416, "y2": 3808},
+      {"x1": 1391, "y1": 3808, "x2": 1408, "y2": 3816}
+    ],
+    "GoLocation": {"x": 1405, "y": 3811, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "From Tree to Yew",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1423, "y1": 3815, "x2": 1440, "y2": 3824},
+      {"x1": 1431, "y1": 3824, "x2": 1440, "y2": 3832}
+    ],
+    "GoLocation": {"x": 1427, "y": 3821, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Farmer's Market in Jhelom",
+    "Priority": 50,
+    "Area": [{"x1": 1383, "y1": 3823, "x2": 1400, "y2": 3832}],
+    "GoLocation": {"x": 1388, "y": 3829, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Warrior's Bounty",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1407, "y1": 3847, "x2": 1432, "y2": 3856},
+      {"x1": 1415, "y1": 3856, "x2": 1424, "y2": 3864}
+    ],
+    "GoLocation": {"x": 1427, "y": 3853, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom Armory",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1439, "y1": 3847, "x2": 1464, "y2": 3856},
+      {"x1": 1447, "y1": 3856, "x2": 1464, "y2": 3864}
+    ],
+    "GoLocation": {"x": 1452, "y": 3861, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Call to Arms",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1471, "y1": 3847, "x2": 1488, "y2": 3864},
+      {"x1": 1471, "y1": 3864, "x2": 1480, "y2": 3872}
+    ],
+    "GoLocation": {"x": 1474, "y": 3869, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom Mage",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 3975, "x2": 1432, "y2": 3984},
+      {"x1": 1423, "y1": 3984, "x2": 1432, "y2": 3992}
+    ],
+    "GoLocation": {"x": 1428, "y": 3989, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "The Pearl of Jhelom",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1439, "y1": 3975, "x2": 1456, "y2": 3984},
+      {"x1": 1439, "y1": 3984, "x2": 1448, "y2": 3992}
+    ],
+    "GoLocation": {"x": 1444, "y": 3989, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Jhelom's Fine Tailoring",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1447, "y1": 3999, "x2": 1464, "y2": 4008},
+      {"x1": 1447, "y1": 4008, "x2": 1456, "y2": 4016}
+    ],
+    "GoLocation": {"x": 1460, "y": 4005, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Finest Cuts",
+    "Priority": 50,
+    "Area": [{"x1": 1447, "y1": 4023, "x2": 1464, "y2": 4032}],
+    "GoLocation": {"x": 1461, "y": 4026, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "The Tic - Toc Shop",
+    "Priority": 50,
+    "Area": [{"x1": 3711, "y1": 2119, "x2": 3728, "y2": 2136}],
+    "GoLocation": {"x": 3715, "y": 2133, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Bank of New Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3727, "y1": 2143, "x2": 3744, "y2": 2152},
+      {"x1": 3727, "y1": 2152, "x2": 3736, "y2": 2160}
+    ],
+    "GoLocation": {"x": 3728, "y": 2157, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "The Stag and Lion",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3679, "y1": 2151, "x2": 3704, "y2": 2160},
+      {"x1": 3687, "y1": 2151, "x2": 3704, "y2": 2172},
+      {"x1": 3695, "y1": 2151, "x2": 3704, "y2": 2176}
+    ],
+    "GoLocation": {"x": 3701, "y": 2163, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "The Bread Basket",
+    "Priority": 50,
+    "Area": [{"x1": 3679, "y1": 2167, "x2": 3687, "y2": 2176}],
+    "GoLocation": {"x": 3683, "y": 2173, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "The Family Jewels",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3655, "y1": 2175, "x2": 3672, "y2": 2184},
+      {"x1": 3655, "y1": 2184, "x2": 3665, "y2": 2191},
+      {"x1": 3655, "y1": 2191, "x2": 3672, "y2": 2200}
+    ],
+    "GoLocation": {"x": 3662, "y": 2187, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Healer of Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2207, "x2": 3695, "y2": 2211},
+      {"x1": 3689, "y1": 2211, "x2": 3695, "y2": 2231},
+      {"x1": 3687, "y1": 2213, "x2": 3689, "y2": 2230},
+      {"x1": 3679, "y1": 2223, "x2": 3687, "y2": 2231}
+    ],
+    "GoLocation": {"x": 3688, "y": 2227, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Magincia's Magicka",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3695, "y1": 2207, "x2": 3712, "y2": 2216},
+      {"x1": 3695, "y1": 2216, "x2": 3710, "y2": 2223},
+      {"x1": 3695, "y1": 2223, "x2": 3712, "y2": 2232}
+    ],
+    "GoLocation": {"x": 3707, "y": 2219, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Great Horns Tavern",
+    "Priority": 50,
+    "Area": [{"x1": 3719, "y1": 2215, "x2": 3736, "y2": 2232}],
+    "GoLocation": {"x": 3733, "y": 2230, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Baker's Dozen in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3751, "y1": 2215, "x2": 3768, "y2": 2225},
+      {"x1": 3751, "y1": 2225, "x2": 3760, "y2": 2232}
+    ],
+    "GoLocation": {"x": 3753, "y": 2218, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "Stitchin' Time",
+    "Priority": 50,
+    "Area": [{"x1": 3660, "y1": 2227, "x2": 3672, "y2": 2240}],
+    "GoLocation": {"x": 3669, "y": 2233, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Magincia", "Map": "Trammel"},
+    "Name": "The Furled Sail",
+    "Priority": 50,
+    "Area": [{"x1": 3663, "y1": 2247, "x2": 3672, "y2": 2261}],
+    "GoLocation": {"x": 3667, "y": 2258, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "Stables in Minoc",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2514, "y1": 370, "x2": 2525, "y2": 372},
+      {"x1": 2529, "y1": 370, "x2": 2539, "y2": 372},
+      {"x1": 2514, "y1": 372, "x2": 2539, "y2": 379}
+    ],
+    "GoLocation": {"x": 2527, "y": 376, "z": 23}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Barnacle",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2456, "y1": 396, "x2": 2497, "y2": 405},
+      {"x1": 2464, "y1": 405, "x2": 2473, "y2": 413},
+      {"x1": 2480, "y1": 405, "x2": 2489, "y2": 413}
+    ],
+    "GoLocation": {"x": 2477, "y": 402, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Slaughtered Cow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2431, "y1": 399, "x2": 2440, "y2": 407},
+      {"x1": 2431, "y1": 407, "x2": 2448, "y2": 416}
+    ],
+    "GoLocation": {"x": 2444, "y": 413, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Old Miners' Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2447, "y1": 423, "x2": 2464, "y2": 432},
+      {"x1": 2447, "y1": 432, "x2": 2456, "y2": 440}
+    ],
+    "GoLocation": {"x": 2461, "y": 429, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "Gears and Gadgets",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2449, "y1": 449, "x2": 2474, "y2": 458},
+      {"x1": 2457, "y1": 458, "x2": 2466, "y2": 466}
+    ],
+    "GoLocation": {"x": 2470, "y": 455, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Oak Throne",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2505, "y1": 465, "x2": 2514, "y2": 473},
+      {"x1": 2505, "y1": 473, "x2": 2522, "y2": 482}
+    ],
+    "GoLocation": {"x": 2514, "y": 479, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Stretched Hide",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2511, "y1": 519, "x2": 2528, "y2": 528},
+      {"x1": 2519, "y1": 528, "x2": 2528, "y2": 536}
+    ],
+    "GoLocation": {"x": 2525, "y": 533, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bard",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Mysitcal Lute",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2415, "y1": 543, "x2": 2424, "y2": 551},
+      {"x1": 2415, "y1": 551, "x2": 2432, "y2": 560}
+    ],
+    "GoLocation": {"x": 2424, "y": 557, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "Bank of Minoc",
+    "Priority": 50,
+    "Area": [{"x1": 2495, "y1": 543, "x2": 2512, "y2": 560}],
+    "GoLocation": {"x": 2504, "y": 557, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Survival Shop",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2519, "y1": 543, "x2": 2536, "y2": 552},
+      {"x1": 2527, "y1": 552, "x2": 2536, "y2": 560}
+    ],
+    "GoLocation": {"x": 2531, "y": 557, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Forgery",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2464, "y1": 552, "x2": 2473, "y2": 560},
+      {"x1": 2464, "y1": 560, "x2": 2481, "y2": 569}
+    ],
+    "GoLocation": {"x": 2473, "y": 566, "z": 5}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "Warriors' Battle Gear",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2521, "y1": 569, "x2": 2538, "y2": 578},
+      {"x1": 2529, "y1": 578, "x2": 2538, "y2": 586}
+    ],
+    "GoLocation": {"x": 2527, "y": 575, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Minoc", "Map": "Trammel"},
+    "Name": "The Healing Hand in Minoc",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2569, "y1": 586, "x2": 2578, "y2": 594},
+      {"x1": 2569, "y1": 594, "x2": 2586, "y2": 603}
+    ],
+    "GoLocation": {"x": 2577, "y": 600, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Mage's Bread",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4383, "y1": 1055, "x2": 4392, "y2": 1063},
+      {"x1": 4383, "y1": 1063, "x2": 4400, "y2": 1072}
+    ],
+    "GoLocation": {"x": 4391, "y": 1069, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "the Scholar's Goods",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4407, "y1": 1055, "x2": 4416, "y2": 1072},
+      {"x1": 4416, "y1": 1059, "x2": 4424, "y2": 1068}
+    ],
+    "GoLocation": {"x": 4421, "y": 1064, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Scholars Cut",
+    "Priority": 50,
+    "Area": [{"x1": 4447, "y1": 1055, "x2": 4464, "y2": 1072}],
+    "GoLocation": {"x": 4456, "y": 1069, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Moonglow Student Hostel",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4475, "y1": 1059, "x2": 4492, "y2": 1068},
+      {"x1": 4479, "y1": 1055, "x2": 4488, "y2": 1072}
+    ],
+    "GoLocation": {"x": 4485, "y": 1069, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Painter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Moonglow Academy of Arts",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4519, "y1": 1055, "x2": 4536, "y2": 1064},
+      {"x1": 4519, "y1": 1063, "x2": 4528, "y2": 1072}
+    ],
+    "GoLocation": {"x": 4525, "y": 1066, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Moonglow Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4383, "y1": 1079, "x2": 4400, "y2": 1088},
+      {"x1": 4383, "y1": 1088, "x2": 4392, "y2": 1096}
+    ],
+    "GoLocation": {"x": 4397, "y": 1085, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "the Mage's Seat",
+    "Priority": 50,
+    "Area": [{"x1": 4407, "y1": 1079, "x2": 4424, "y2": 1096}],
+    "GoLocation": {"x": 4416, "y": 1093, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Moonglow's Finest Alchemy",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4446, "y1": 1079, "x2": 4465, "y2": 1088},
+      {"x1": 4446, "y1": 1088, "x2": 4452, "y2": 1096},
+      {"x1": 4459, "y1": 1088, "x2": 4465, "y2": 1096}
+    ],
+    "GoLocation": {"x": 4455, "y": 1085, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Farmer's Market in Moonglow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4471, "y1": 1079, "x2": 4488, "y2": 1088},
+      {"x1": 4475, "y1": 1088, "x2": 4484, "y2": 1092}
+    ],
+    "GoLocation": {"x": 4480, "y": 1089, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "The Mighty Axe",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4383, "y1": 1103, "x2": 4392, "y2": 1111},
+      {"x1": 4383, "y1": 1111, "x2": 4400, "y2": 1120}
+    ],
+    "GoLocation": {"x": 4397, "y": 1117, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Moonglow Reagent Shop",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4407, "y1": 1107, "x2": 4424, "y2": 1116},
+      {"x1": 4411, "y1": 1103, "x2": 4420, "y2": 1120}
+    ],
+    "GoLocation": {"x": 4421, "y": 1112, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Herbal Splendor",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4407, "y1": 1127, "x2": 4424, "y2": 1136},
+      {"x1": 4407, "y1": 1136, "x2": 4416, "y2": 1144}
+    ],
+    "GoLocation": {"x": 4421, "y": 1133, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "the Fatted Calf",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4383, "y1": 1129, "x2": 4400, "y2": 1138},
+      {"x1": 4391, "y1": 1138, "x2": 4400, "y2": 1146}
+    ],
+    "GoLocation": {"x": 4397, "y": 1134, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "The Scholar's Inn in Moonglow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4383, "y1": 1151, "x2": 4392, "y2": 1176},
+      {"x1": 4399, "y1": 1151, "x2": 4408, "y2": 1159},
+      {"x1": 4392, "y1": 1159, "x2": 4408, "y2": 1168}
+    ],
+    "GoLocation": {"x": 4404, "y": 1165, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "Second Defense Armory",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4435, "y1": 1151, "x2": 4444, "y2": 1159},
+      {"x1": 4431, "y1": 1159, "x2": 4448, "y2": 1168}
+    ],
+    "GoLocation": {"x": 4440, "y": 1165, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Moonglow", "Map": "Trammel"},
+    "Name": "First Bank of Moonglow and Tinkers Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4462, "y1": 1151, "x2": 4468, "y2": 1168},
+      {"x1": 4475, "y1": 1151, "x2": 4481, "y2": 1168},
+      {"x1": 4467, "y1": 1155, "x2": 4476, "y2": 1176}
+    ],
+    "GoLocation": {"x": 4472, "y": 1174, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Magery School",
+    "Priority": 50,
+    "Area": [{"x1": 3463, "y1": 2487, "x2": 3491, "y2": 2504}],
+    "GoLocation": {"x": 3486, "y": 2501, "z": 52}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "RuneName": "the Bountiful Harvest Inn in New Haven",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Gentle Rest",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3492, "y1": 2512, "x2": 3510, "y2": 2523},
+      {"x1": 3502, "y1": 2523, "x2": 3510, "y2": 2530}
+    ],
+    "GoLocation": {"x": 3506, "y": 2524, "z": 27}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Herbalist",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3465, "y1": 2516, "x2": 3473, "y2": 2517},
+      {"x1": 3465, "y1": 2517, "x2": 3475, "y2": 2524}
+    ],
+    "GoLocation": {"x": 3472, "y": 2519, "z": 48}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Springs n Things",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3454, "y1": 2522, "x2": 3464, "y2": 2527},
+      {"x1": 3454, "y1": 2527, "x2": 3462, "y2": 2532}
+    ],
+    "GoLocation": {"x": 3458, "y": 2529, "z": 53}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Librium Arcanos",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3466, "y1": 2525, "x2": 3478, "y2": 2530},
+      {"x1": 3466, "y1": 2530, "x2": 3476, "y2": 2533}
+    ],
+    "GoLocation": {"x": 3475, "y": 2527, "z": 48}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Reagent Shop",
+    "Priority": 50,
+    "Area": [{"x1": 3492, "y1": 2525, "x2": 3500, "y2": 2536}],
+    "GoLocation": {"x": 3497, "y": 2534, "z": 27}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Scribe",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Ink and Quill",
+    "Priority": 50,
+    "Area": [{"x1": 3477, "y1": 2531, "x2": 3484, "y2": 2537}],
+    "GoLocation": {"x": 3481, "y": 2533, "z": 38}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Forge and Anvil",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3472, "y1": 2537, "x2": 3480, "y2": 2543},
+      {"x1": 3466, "y1": 2534, "x2": 3473, "y2": 2543}
+    ],
+    "GoLocation": {"x": 3469, "y": 2540, "z": 36}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "RuneName": "A Stitch In Time in New Haven",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Finely Woven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3491, "y1": 2545, "x2": 3504, "y2": 2553},
+      {"x1": 3491, "y1": 2553, "x2": 3502, "y2": 2557}
+    ],
+    "GoLocation": {"x": 3497, "y": 2554, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Bag of Many Things",
+    "Priority": 50,
+    "Area": [{"x1": 3504, "y1": 2545, "x2": 3512, "y2": 2557}],
+    "GoLocation": {"x": 3508, "y": 2554, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Lion's Den",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3439, "y1": 2547, "x2": 3449, "y2": 2564},
+      {"x1": 3439, "y1": 2563, "x2": 3445, "y2": 2571},
+      {"x1": 3432, "y1": 2563, "x2": 3440, "y2": 2573},
+      {"x1": 3448, "y1": 2547, "z1": 55, "x2": 3451, "y2": 2564, "z2": 128}
+    ],
+    "GoLocation": {"x": 3445, "y": 2561, "z": 35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Healers of New Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3462, "y1": 2554, "x2": 3469, "y2": 2555},
+      {"x1": 3459, "y1": 2555, "x2": 3469, "y2": 2563}
+    ],
+    "GoLocation": {"x": 3466, "y": 2559, "z": 35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "RuneName": "The Little Shop of Alchemy in New Haven",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "The Bottled Imp",
+    "Priority": 50,
+    "Area": [{"x1": 3456, "y1": 2563, "x2": 3466, "y2": 2572}],
+    "GoLocation": {"x": 3463, "y": 2567, "z": 35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "RuneName": "the First Bank of New Haven",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Bank",
+    "Priority": 50,
+    "Area": [{"x1": 3478, "y1": 2564, "x2": 3492, "y2": 2580}],
+    "GoLocation": {"x": 3489, "y": 2571, "z": 21}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Bakery",
+    "Priority": 50,
+    "Area": [{"x1": 3459, "y1": 2572, "x2": 3469, "y2": 2582}],
+    "GoLocation": {"x": 3466, "y": 2577, "z": 35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Bit and Bridle",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3522, "y1": 2573, "x2": 3538, "y2": 2579},
+      {"x1": 3522, "y1": 2579, "x2": 3528, "y2": 2580}
+    ],
+    "GoLocation": {"x": 3524, "y": 2577, "z": 7}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "RuneName": "Mapmakers of New Haven",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "New Haven Bay Port Authority",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3490, "y1": 2587, "x2": 3497, "y2": 2588},
+      {"x1": 3489, "y1": 2588, "x2": 3497, "y2": 2595}
+    ],
+    "GoLocation": {"x": 3494, "y": 2589, "z": 35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "Thick Hide",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3443, "y1": 2600, "x2": 3450, "y2": 2601},
+      {"x1": 3442, "y1": 2601, "x2": 3450, "y2": 2612},
+      {"x1": 3450, "y1": 2606, "x2": 3451, "y2": 2607}
+    ],
+    "GoLocation": {"x": 3448, "y": 2606, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "The West Mill",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3438, "y1": 2631, "x2": 3448, "y2": 2643},
+      {"x1": 3439, "y1": 2643, "x2": 3447, "y2": 2648}
+    ],
+    "GoLocation": {"x": 3444, "y": 2645, "z": 28}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Jewel of the Isle",
+    "Priority": 50,
+    "Area": [{"x1": 3767, "y1": 1165, "x2": 3784, "y2": 1176}],
+    "GoLocation": {"x": 3778, "y": 1173, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujelm Butcher",
+    "Priority": 50,
+    "Area": [{"x1": 3551, "y1": 1167, "x2": 3560, "y2": 1175}],
+    "GoLocation": {"x": 3557, "y": 1172, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujelm Tannery",
+    "Priority": 50,
+    "Area": [{"x1": 3543, "y1": 1175, "x2": 3552, "y2": 1184}],
+    "GoLocation": {"x": 3549, "y": 1180, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujelm Blacksmith",
+    "Priority": 50,
+    "Area": [{"x1": 3543, "y1": 1184, "x2": 3552, "y2": 1192}],
+    "GoLocation": {"x": 3549, "y": 1188, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujelm Bowry",
+    "Priority": 50,
+    "Area": [{"x1": 3543, "y1": 1192, "x2": 3551, "y2": 1200}],
+    "GoLocation": {"x": 3548, "y": 1197, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Seaborne Ships",
+    "Priority": 50,
+    "Area": [{"x1": 3695, "y1": 1207, "x2": 3704, "y2": 1224}],
+    "GoLocation": {"x": 3701, "y": 1215, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Mystical Spirits",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3759, "y1": 1215, "x2": 3772, "y2": 1240},
+      {"x1": 3772, "y1": 1219, "x2": 3776, "y2": 1236},
+      {"x1": 3776, "y1": 1223, "x2": 3784, "y2": 1232}
+    ],
+    "GoLocation": {"x": 3781, "y": 1227, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "The Silver Bow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3727, "y1": 1247, "x2": 3744, "y2": 1264},
+      {"x1": 3743, "y1": 1247, "x2": 3752, "y2": 1256},
+      {"x1": 3727, "y1": 1263, "x2": 3752, "y2": 1272}
+    ],
+    "GoLocation": {"x": 3748, "y": 1253, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Tailor of the Isle",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3759, "y1": 1247, "x2": 3772, "y2": 1255},
+      {"x1": 3759, "y1": 1255, "x2": 3776, "y2": 1259},
+      {"x1": 3759, "y1": 1259, "x2": 3780, "y2": 1263},
+      {"x1": 3759, "y1": 1263, "x2": 3784, "y2": 1272}
+    ],
+    "GoLocation": {"x": 3781, "y": 1267, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Restful Slumber",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3727, "y1": 1303, "x2": 3744, "y2": 1328},
+      {"x1": 3727, "y1": 1287, "z1": -4, "x2": 3752, "y2": 1304, "z2": 20},
+      {"x1": 3727, "y1": 1327, "z1": -4, "x2": 3752, "y2": 1344, "z2": 20}
+    ],
+    "GoLocation": {"x": 3737, "y": 1316, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Bank of Nujelm",
+    "Priority": 50,
+    "Area": [{"x1": 3759, "y1": 1311, "x2": 3768, "y2": 1328}],
+    "GoLocation": {"x": 3765, "y": 1315, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Ye Olde Loan & Savings",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5659, "y1": 3122, "z1": 13, "x2": 5680, "y2": 3139, "z2": 128}
+    ],
+    "GoLocation": {"x": 5676, "y": 3136, "z": 14}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Strange Rocks",
+    "Priority": 50,
+    "Area": [{"x1": 5653, "y1": 3142, "x2": 5670, "y2": 3155}],
+    "GoLocation": {"x": 5667, "y": 3149, "z": 13}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Just Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5756, "y1": 3149, "z1": 14, "x2": 5788, "y2": 3174, "z2": 128}
+    ],
+    "GoLocation": {"x": 5770, "y": 3171, "z": 14}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Tricks of the Trade",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5723, "y1": 3183, "x2": 5736, "y2": 3203},
+      {"x1": 5736, "y1": 3187, "x2": 5740, "y2": 3200}
+    ],
+    "GoLocation": {"x": 5730, "y": 3200, "z": 9}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Nature's Best Baked Goods",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5741, "y1": 3188, "z1": 15, "x2": 5761, "y2": 3201, "z2": 128},
+      {"x1": 5741, "y1": 3200, "z1": 15, "x2": 5750, "y2": 3207, "z2": 128}
+    ],
+    "GoLocation": {"x": 5745, "y": 3204, "z": 16}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Reagent Shoppe",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5710, "y1": 3195, "x2": 5719, "y2": 3208},
+      {"x1": 5706, "y1": 3203, "x2": 5711, "y2": 3208}
+    ],
+    "GoLocation": {"x": 5716, "y": 3206, "z": 11}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Carpentry House",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5686, "y1": 3203, "z1": 10, "x2": 5695, "y2": 3213, "z2": 128},
+      {"x1": 5694, "y1": 3203, "z1": 10, "x2": 5703, "y2": 3216, "z2": 128}
+    ],
+    "GoLocation": {"x": 5700, "y": 3211, "z": 11}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Healing Hand in Papua",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5731, "y1": 3215, "z1": 10, "x2": 5740, "y2": 3228, "z2": 128}
+    ],
+    "GoLocation": {"x": 5737, "y": 3218, "z": 11}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Tinker's Paradise",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5722, "y1": 3239, "z1": 15, "x2": 5732, "y2": 3249, "z2": 128}
+    ],
+    "GoLocation": {"x": 5727, "y": 3246, "z": 16}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Cobbler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Adventure Outfitters",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5732, "y1": 3257, "z1": 14, "x2": 5743, "y2": 3265, "z2": 128},
+      {"x1": 5732, "y1": 3265, "z1": 14, "x2": 5740, "y2": 3272, "z2": 128}
+    ],
+    "GoLocation": {"x": 5737, "y": 3268, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Pier 39",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5795, "y1": 3264, "x2": 5816, "y2": 3277},
+      {"x1": 5798, "y1": 3277, "x2": 5813, "y2": 3281}
+    ],
+    "GoLocation": {"x": 5813, "y": 3268, "z": 11}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Papua Tailor",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5749, "y1": 3267, "z1": 15, "x2": 5756, "y2": 3277, "z2": 128}
+    ],
+    "GoLocation": {"x": 5754, "y": 3270, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Southside Butchery",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5695, "y1": 3274, "z1": 14, "x2": 5703, "y2": 3283, "z2": 128},
+      {"x1": 5689, "y1": 3283, "z1": 14, "x2": 5703, "y2": 3288, "z2": 128}
+    ],
+    "GoLocation": {"x": 5698, "y": 3285, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "Southside Stables",
+    "Priority": 50,
+    "Area": [{"x1": 5665, "y1": 3282, "x2": 5678, "y2": 3291}],
+    "GoLocation": {"x": 5675, "y": 3285, "z": 12}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Weaponsmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Papua", "Map": "Trammel"},
+    "Name": "The Revenge Shoppe",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5792, "y1": 3286, "z1": 10, "x2": 5798, "y2": 3295, "z2": 128},
+      {"x1": 5792, "y1": 3294, "z1": 10, "x2": 5817, "y2": 3307, "z2": 128},
+      {"x1": 5808, "y1": 3286, "z1": 10, "x2": 5817, "y2": 3295, "z2": 128}
+    ],
+    "GoLocation": {"x": 5795, "y": 3290, "z": 11}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Plenty O' Dough",
+    "Priority": 50,
+    "Area": [{"x1": 2968, "y1": 3351, "x2": 2984, "y2": 3360}],
+    "GoLocation": {"x": 2976, "y": 3357, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Spells",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2999, "y1": 3351, "z1": 11, "x2": 3008, "y2": 3360, "z2": 35}
+    ],
+    "GoLocation": {"x": 3004, "y": 3357, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Britannian Herbs",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3008, "y1": 3351, "z1": 11, "x2": 3016, "y2": 3360, "z2": 35}
+    ],
+    "GoLocation": {"x": 3012, "y": 3357, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Silver Serpent Bows",
+    "Priority": 50,
+    "Area": [{"x1": 3047, "y1": 3359, "x2": 3056, "y2": 3376}],
+    "GoLocation": {"x": 3052, "y": 3373, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Supplies",
+    "Priority": 50,
+    "Area": [{"x1": 2999, "y1": 3383, "x2": 3016, "y2": 3392}],
+    "GoLocation": {"x": 3014, "y": 3388, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "The Broken Arrow Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2959, "y1": 3399, "x2": 2976, "y2": 3416},
+      {"x1": 2967, "y1": 3416, "x2": 2976, "y2": 3432}
+    ],
+    "GoLocation": {"x": 2973, "y": 3408, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Hold Blacksmith",
+    "Priority": 50,
+    "Area": [{"x1": 2999, "y1": 3399, "x2": 3016, "y2": 3416}],
+    "GoLocation": {"x": 3007, "y": 3413, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Hold Healer",
+    "Priority": 50,
+    "Area": [{"x1": 2991, "y1": 3423, "x2": 3000, "y2": 3440}],
+    "GoLocation": {"x": 2996, "y": 3437, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Arms",
+    "Priority": 50,
+    "Area": [{"x1": 3007, "y1": 3423, "x2": 3024, "y2": 3440}],
+    "GoLocation": {"x": 3021, "y": 3432, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Fisherman's Brew",
+    "Priority": 50,
+    "Area": [{"x1": 3007, "y1": 3449, "x2": 3022, "y2": 3464}],
+    "GoLocation": {"x": 3013, "y": 3461, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Hold Bank",
+    "Priority": 50,
+    "Area": [{"x1": 2869, "y1": 3461, "x2": 2890, "y2": 3482}],
+    "GoLocation": {"x": 2887, "y": 3476, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Hold Stablery",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3023, "y1": 3463, "x2": 3042, "y2": 3471},
+      {"x1": 3023, "y1": 3463, "x2": 3040, "y2": 3480}
+    ],
+    "GoLocation": {"x": 3039, "y": 3466, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent Hold Meats",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2903, "y1": 3479, "x2": 2920, "y2": 3488},
+      {"x1": 2903, "y1": 3488, "x2": 2912, "y2": 3496}
+    ],
+    "GoLocation": {"x": 2908, "y": 3493, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Silver Serpent Tailors",
+    "Priority": 50,
+    "Area": [{"x1": 2871, "y1": 3495, "x2": 2888, "y2": 3512}],
+    "GoLocation": {"x": 2885, "y": 3504, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Tinker of the Isle",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2935, "y1": 3495, "x2": 2944, "y2": 3503},
+      {"x1": 2927, "y1": 3503, "x2": 2944, "y2": 3512}
+    ],
+    "GoLocation": {"x": 2933, "y": 3509, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
+    "Name": "Serpent's Hold Stablery 2",
+    "Priority": 50,
+    "Area": [{"x1": 2895, "y1": 3511, "x2": 2912, "y2": 3519}],
+    "GoLocation": {"x": 2909, "y": 3516, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Beasts of Burden",
+    "Priority": 50,
+    "Area": [
+      {"x1": 567, "y1": 2111, "x2": 576, "y2": 2119},
+      {"x1": 567, "y1": 2119, "x2": 584, "y2": 2128}
+    ],
+    "GoLocation": {"x": 580, "y": 2125, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Bank of Skara Brae",
+    "Priority": 50,
+    "Area": [
+      {"x1": 583, "y1": 2135, "x2": 592, "y2": 2143},
+      {"x1": 583, "y1": 2143, "x2": 600, "y2": 2152}
+    ],
+    "GoLocation": {"x": 597, "y": 2149, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Mystic Treasures",
+    "Priority": 50,
+    "Area": [
+      {"x1": 655, "y1": 2135, "x2": 672, "y2": 2144},
+      {"x1": 663, "y1": 2144, "x2": 672, "y2": 2152}
+    ],
+    "GoLocation": {"x": 658, "y": 2141, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Farmer's Market in Skara Brae",
+    "Priority": 50,
+    "Area": [{"x1": 607, "y1": 2151, "x2": 616, "y2": 2168}],
+    "GoLocation": {"x": 613, "y": 2156, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Builders' Delight",
+    "Priority": 50,
+    "Area": [
+      {"x1": 623, "y1": 2151, "x2": 640, "y2": 2168},
+      {"x1": 623, "y1": 2168, "x2": 632, "y2": 2176}
+    ],
+    "GoLocation": {"x": 635, "y": 2165, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Weaponsmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Gore Galore",
+    "Priority": 50,
+    "Area": [
+      {"x1": 647, "y1": 2151, "x2": 656, "y2": 2159},
+      {"x1": 647, "y1": 2159, "x2": 664, "y2": 2168}
+    ],
+    "GoLocation": {"x": 650, "y": 2165, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "More Than Just Mail",
+    "Priority": 50,
+    "Area": [
+      {"x1": 583, "y1": 2159, "x2": 600, "y2": 2168},
+      {"x1": 583, "y1": 2168, "x2": 592, "y2": 2176}
+    ],
+    "GoLocation": {"x": 590, "y": 2172, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "The Shattered Skull",
+    "Priority": 50,
+    "Area": [
+      {"x1": 551, "y1": 2167, "x2": 576, "y2": 2176},
+      {"x1": 551, "y1": 2176, "x2": 568, "y2": 2192}
+    ],
+    "GoLocation": {"x": 565, "y": 2180, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Mages' Menagerie",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 2175, "x2": 616, "y2": 2184},
+      {"x1": 599, "y1": 2184, "x2": 608, "y2": 2192}
+    ],
+    "GoLocation": {"x": 611, "y": 2181, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Shear Pleasure",
+    "Priority": 50,
+    "Area": [
+      {"x1": 639, "y1": 2175, "x2": 656, "y2": 2184},
+      {"x1": 647, "y1": 2184, "x2": 656, "y2": 2192}
+    ],
+    "GoLocation": {"x": 650, "y": 2189, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Bountiful Meats",
+    "Priority": 50,
+    "Area": [{"x1": 575, "y1": 2183, "x2": 592, "y2": 2192}],
+    "GoLocation": {"x": 580, "y": 2189, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "On Guard Armory",
+    "Priority": 50,
+    "Area": [
+      {"x1": 623, "y1": 2183, "x2": 632, "y2": 2191},
+      {"x1": 615, "y1": 2191, "x2": 640, "y2": 2200}
+    ],
+    "GoLocation": {"x": 629, "y": 2187, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Bloody Bowman",
+    "Priority": 50,
+    "Area": [
+      {"x1": 583, "y1": 2199, "x2": 608, "y2": 2208},
+      {"x1": 583, "y1": 2208, "x2": 600, "y2": 2216}
+    ],
+    "GoLocation": {"x": 595, "y": 2213, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Healer of Skara Brae",
+    "Priority": 50,
+    "Area": [
+      {"x1": 615, "y1": 2207, "x2": 632, "y2": 2215},
+      {"x1": 607, "y1": 2215, "x2": 632, "y2": 2224}
+    ],
+    "GoLocation": {"x": 624, "y": 2221, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Sundry Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 575, "y1": 2223, "x2": 592, "y2": 2232},
+      {"x1": 575, "y1": 2232, "x2": 584, "y2": 2240}
+    ],
+    "GoLocation": {"x": 589, "y": 2227, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "The Falconer's Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 2231, "x2": 616, "y2": 2239},
+      {"x1": 591, "y1": 2239, "x2": 624, "y2": 2256}
+    ],
+    "GoLocation": {"x": 613, "y": 2235, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
+    "Name": "Superior Ships",
+    "Priority": 50,
+    "Area": [
+      {"x1": 591, "y1": 2271, "x2": 608, "y2": 2280},
+      {"x1": 599, "y1": 2280, "x2": 608, "y2": 2288}
+    ],
+    "GoLocation": {"x": 605, "y": 2275, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Shining Path Armory",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1883, "y1": 2643, "x2": 1909, "y2": 2660},
+      {"x1": 1891, "y1": 2660, "x2": 1900, "y2": 2664}
+    ],
+    "GoLocation": {"x": 1896, "y": 2661, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Trinsic Royal Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1887, "y1": 2679, "x2": 1904, "y2": 2687},
+      {"x1": 1879, "y1": 2687, "x2": 1904, "y2": 2696}
+    ],
+    "GoLocation": {"x": 1901, "y": 2688, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Paladin's Library",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1991, "y1": 2714, "x2": 2015, "y2": 2724},
+      {"x1": 1995, "y1": 2724, "x2": 2011, "y2": 2728}
+    ],
+    "GoLocation": {"x": 2003, "y": 2725, "z": 30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "The Travellers Inn",
+    "Priority": 50,
+    "Area": [{"x1": 1833, "y1": 2727, "x2": 1856, "y2": 2744}],
+    "GoLocation": {"x": 1844, "y": 2741, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Trinsic Stablery",
+    "Priority": 50,
+    "Area": [{"x1": 1817, "y1": 2729, "x2": 1828, "y2": 2744}],
+    "GoLocation": {"x": 1825, "y": 2735, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Honorable Arms",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1928, "y1": 2768, "x2": 1945, "y2": 2776},
+      {"x1": 1933, "y1": 2757, "x2": 1950, "y2": 2772}
+    ],
+    "GoLocation": {"x": 1935, "y": 2773, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "The Rusty Anchor",
+    "Priority": 50,
+    "Area": [{"x1": 2023, "y1": 2783, "x2": 2040, "y2": 2813}],
+    "GoLocation": {"x": 2033, "y": 2810, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Brittania Provisions",
+    "Priority": 50,
+    "Area": [{"x1": 1843, "y1": 2785, "x2": 1862, "y2": 2800}],
+    "GoLocation": {"x": 1854, "y": 2797, "z": -8}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "The Keg and Anchor",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1924, "y1": 2785, "x2": 1942, "y2": 2800},
+      {"x1": 1923, "y1": 2800, "x2": 1935, "y2": 2808}
+    ],
+    "GoLocation": {"x": 1939, "y": 2794, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Baked Delights",
+    "Priority": 50,
+    "Area": [{"x1": 1876, "y1": 2799, "x2": 1891, "y2": 2814}],
+    "GoLocation": {"x": 1885, "y": 2811, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "First Trinsic Stablery",
+    "Priority": 50,
+    "Area": [{"x1": 2005, "y1": 2799, "x2": 2023, "y2": 2813}],
+    "GoLocation": {"x": 2007, "y": 2806, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "The Pearl of Trinsic",
+    "Priority": 50,
+    "Area": [{"x1": 1891, "y1": 2801, "x2": 1906, "y2": 2814}],
+    "GoLocation": {"x": 1899, "y": 2811, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Trinsic Healer",
+    "Priority": 50,
+    "Area": [{"x1": 1906, "y1": 2801, "x2": 1923, "y2": 2813}],
+    "GoLocation": {"x": 1916, "y": 2810, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Bank of Brittania : Trinsic Branch",
+    "Priority": 50,
+    "Area": [{"x1": 1808, "y1": 2818, "x2": 1819, "y2": 2839}],
+    "GoLocation": {"x": 1816, "y": 2822, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Trinsic Provisioner",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1846, "y1": 2818, "x2": 1859, "y2": 2823},
+      {"x1": 1839, "y1": 2823, "x2": 1867, "y2": 2837}
+    ],
+    "GoLocation": {"x": 1853, "y": 2834, "z": 10}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Adventurer's Clothing",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1975, "y1": 2828, "x2": 1986, "y2": 2835},
+      {"x1": 1975, "y1": 2835, "x2": 1994, "y2": 2846}
+    ],
+    "GoLocation": {"x": 1988, "y": 2843, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Sons of the Sea",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2019, "y1": 2831, "x2": 2037, "y2": 2856},
+      {"x1": 2019, "y1": 2856, "x2": 2032, "y2": 2870}
+    ],
+    "GoLocation": {"x": 2034, "y": 2846, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "Trinsic Fine Skins",
+    "Priority": 50,
+    "Area": [{"x1": 1984, "y1": 2857, "x2": 1997, "y2": 2877}],
+    "GoLocation": {"x": 1994, "y": 2868, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Trinsic", "Map": "Trammel"},
+    "Name": "The Trinsic Cut",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1984, "y1": 2878, "x2": 2000, "y2": 2893},
+      {"x1": 1984, "y1": 2893, "x2": 1995, "y2": 2902}
+    ],
+    "GoLocation": {"x": 1997, "y": 2885, "z": 5}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Spinning Wheel in Vesper",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2951, "y1": 615, "x2": 2976, "y2": 624},
+      {"x1": 2951, "y1": 624, "x2": 2968, "y2": 632}
+    ],
+    "GoLocation": {"x": 2972, "y": 621, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Adventurers Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2975, "y1": 631, "x2": 3000, "y2": 640},
+      {"x1": 2983, "y1": 640, "x2": 3000, "y2": 648}
+    ],
+    "GoLocation": {"x": 2980, "y": 637, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Bubbling Brew",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2879, "y1": 647, "x2": 2896, "y2": 656},
+      {"x1": 2887, "y1": 655, "x2": 2896, "y2": 664}
+    ],
+    "GoLocation": {"x": 2883, "y": 653, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Circles of Magic",
+    "Priority": 50,
+    "Area": [{"x1": 2911, "y1": 663, "x2": 2928, "y2": 680}],
+    "GoLocation": {"x": 2916, "y": 677, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Mint of Vesper",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2871, "y1": 671, "x2": 2896, "y2": 680},
+      {"x1": 2871, "y1": 680, "x2": 2888, "y2": 696}
+    ],
+    "GoLocation": {"x": 2893, "y": 676, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Beekeeper",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Busy Bees",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2951, "y1": 695, "x2": 2960, "y2": 703},
+      {"x1": 2951, "y1": 703, "x2": 2968, "y2": 712}
+    ],
+    "GoLocation": {"x": 2955, "y": 709, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Painter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Colored Canvas",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2895, "y1": 703, "x2": 2904, "y2": 712},
+      {"x1": 2903, "y1": 703, "x2": 2912, "y2": 720}
+    ],
+    "GoLocation": {"x": 2907, "y": 717, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Shimmering Jewel",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2871, "y1": 711, "x2": 2880, "y2": 719},
+      {"x1": 2871, "y1": 719, "x2": 2888, "y2": 728}
+    ],
+    "GoLocation": {"x": 2885, "y": 723, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Twisted Oven",
+    "Priority": 50,
+    "Area": [{"x1": 2991, "y1": 759, "x2": 3008, "y2": 768}],
+    "GoLocation": {"x": 2999, "y": 765, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Farmer's Market in Vesper",
+    "Priority": 50,
+    "Area": [{"x1": 3015, "y1": 759, "x2": 3032, "y2": 768}],
+    "GoLocation": {"x": 3023, "y": 765, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Butcher's Knife",
+    "Priority": 50,
+    "Area": [{"x1": 2983, "y1": 775, "x2": 3000, "y2": 784}],
+    "GoLocation": {"x": 2997, "y": 779, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Fisherman's Wharf",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3007, "y1": 775, "x2": 3024, "y2": 784},
+      {"x1": 3011, "y1": 784, "x2": 3016, "y2": 785}
+    ],
+    "GoLocation": {"x": 3021, "y": 779, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Gadget's Corner",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2887, "y1": 783, "x2": 2904, "y2": 792},
+      {"x1": 2895, "y1": 792, "x2": 2904, "y2": 800}
+    ],
+    "GoLocation": {"x": 2901, "y": 796, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Warrior's Companion",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2831, "y1": 791, "x2": 2848, "y2": 800},
+      {"x1": 2831, "y1": 800, "x2": 2840, "y2": 807},
+      {"x1": 2831, "y1": 807, "x2": 2848, "y2": 816}
+    ],
+    "GoLocation": {"x": 2837, "y": 803, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Hammer and Nail",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2911, "y1": 791, "x2": 2928, "y2": 800},
+      {"x1": 2911, "y1": 800, "x2": 2920, "y2": 808}
+    ],
+    "GoLocation": {"x": 2915, "y": 805, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Ranger's Tool",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2854, "y1": 799, "x2": 2860, "y2": 807},
+      {"x1": 2854, "y1": 807, "x2": 2869, "y2": 816}
+    ],
+    "GoLocation": {"x": 2857, "y": 804, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Majestic Boat",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2991, "y1": 807, "x2": 3008, "y2": 816},
+      {"x1": 2991, "y1": 816, "x2": 3000, "y2": 824}
+    ],
+    "GoLocation": {"x": 2995, "y": 821, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Magician's Friend",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2983, "y1": 831, "x2": 3000, "y2": 840},
+      {"x1": 2991, "y1": 840, "x2": 3000, "y2": 848}
+    ],
+    "GoLocation": {"x": 2997, "y": 835, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Ironworks",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2855, "y1": 847, "x2": 2872, "y2": 856},
+      {"x1": 2863, "y1": 856, "x2": 2872, "y2": 864}
+    ],
+    "GoLocation": {"x": 2859, "y": 853, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Healer of Vesper",
+    "Priority": 50,
+    "Area": [{"x1": 2911, "y1": 847, "x2": 2928, "y2": 864}],
+    "GoLocation": {"x": 2925, "y": 855, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Spinning Wheel in Vesper 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2831, "y1": 863, "x2": 2848, "y2": 872},
+      {"x1": 2831, "y1": 872, "x2": 2840, "y2": 879},
+      {"x1": 2831, "y1": 879, "x2": 2848, "y2": 888}
+    ],
+    "GoLocation": {"x": 2837, "y": 876, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Vesper Youth Hostel",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2951, "y1": 863, "x2": 2968, "y2": 896},
+      {"x1": 2968, "y1": 871, "x2": 2976, "y2": 888}
+    ],
+    "GoLocation": {"x": 2973, "y": 879, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Marsh Hall",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2891, "y1": 900, "x2": 2908, "y2": 920},
+      {"x1": 2908, "y1": 903, "x2": 2916, "y2": 912}
+    ],
+    "GoLocation": {"x": 2913, "y": 907, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Ironwood Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2775, "y1": 951, "x2": 2792, "y2": 984},
+      {"x1": 2767, "y1": 959, "x2": 2775, "y2": 976}
+    ],
+    "GoLocation": {"x": 2771, "y": 973, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Tanner's Shop Basement Speakeasy",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2850, "y1": 987, "z1": -21, "x2": 2863, "y2": 1005, "z2": 0}
+    ],
+    "GoLocation": {"x": 2856, "y": 995, "z": -21}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "Tanner's Shop",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2854, "y1": 988, "z1": 0, "x2": 2863, "y2": 1005, "z2": 128},
+      {"x1": 2862, "y1": 996, "z1": 0, "x2": 2871, "y2": 1005, "z2": 128}
+    ],
+    "GoLocation": {"x": 2860, "y": 991, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Seeker's Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5159, "y1": 15, "x2": 5184, "y2": 24},
+      {"x1": 5159, "y1": 24, "x2": 5168, "y2": 40},
+      {"x1": 5175, "y1": 24, "x2": 5184, "y2": 32}
+    ],
+    "GoLocation": {"x": 5165, "y": 37, "z": 17}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Bunkhouse",
+    "Priority": 50,
+    "Area": [{"x1": 5303, "y1": 28, "x2": 5319, "y2": 42}],
+    "GoLocation": {"x": 5307, "y": 39, "z": 40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Mage's Appetite",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5345, "y1": 48, "x2": 5354, "y2": 52},
+      {"x1": 5340, "y1": 52, "x2": 5358, "y2": 57},
+      {"x1": 5342, "y1": 57, "x2": 5358, "y2": 61},
+      {"x1": 5345, "y1": 61, "x2": 5353, "y2": 64}
+    ],
+    "GoLocation": {"x": 5349, "y": 61, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Windy Alchemy",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5143, "y1": 52, "x2": 5159, "y2": 67},
+      {"x1": 5143, "y1": 67, "x2": 5152, "y2": 87}
+    ],
+    "GoLocation": {"x": 5149, "y": 79, "z": 25}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Wind Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5340, "y1": 71, "x2": 5354, "y2": 79},
+      {"x1": 5340, "y1": 79, "x2": 5351, "y2": 84},
+      {"x1": 5340, "y1": 84, "x2": 5348, "y2": 88}
+    ],
+    "GoLocation": {"x": 5345, "y": 86, "z": 25}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Windy Clothes",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5196, "y1": 83, "x2": 5209, "y2": 90},
+      {"x1": 5196, "y1": 90, "x2": 5206, "y2": 95},
+      {"x1": 5196, "y1": 95, "x2": 5201, "y2": 98}
+    ],
+    "GoLocation": {"x": 5203, "y": 92, "z": 5}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "The Alchemist of Wind",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5298, "y1": 86, "x2": 5311, "y2": 94},
+      {"x1": 5290, "y1": 88, "x2": 5299, "y2": 101}
+    ],
+    "GoLocation": {"x": 5307, "y": 91, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Mages' Things",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5148, "y1": 90, "z1": -128, "x2": 5167, "y2": 101, "z2": 25},
+      {"x1": 5150, "y1": 101, "z1": -128, "x2": 5158, "y2": 108, "z2": 25}
+    ],
+    "GoLocation": {"x": 5155, "y": 103, "z": 5}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Reagent",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Magical Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5208, "y1": 110, "x2": 5219, "y2": 114},
+      {"x1": 5208, "y1": 114, "x2": 5223, "y2": 124}
+    ],
+    "GoLocation": {"x": 5215, "y": 121, "z": 1}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Wind Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5257, "y1": 122, "x2": 5272, "y2": 130},
+      {"x1": 5257, "y1": 130, "x2": 5267, "y2": 137},
+      {"x1": 5257, "y1": 137, "x2": 5263, "y2": 140}
+    ],
+    "GoLocation": {"x": 5264, "y": 133, "z": 20}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "The Learned Mage",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5232, "y1": 134, "x2": 5241, "y2": 139},
+      {"x1": 5232, "y1": 139, "x2": 5242, "y2": 142},
+      {"x1": 5232, "y1": 142, "x2": 5244, "y2": 155}
+    ],
+    "GoLocation": {"x": 5238, "y": 152, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Windy Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5212, "y1": 159, "z1": -128, "x2": 5221, "y2": 164, "z2": 25},
+      {"x1": 5206, "y1": 164, "z1": -128, "x2": 5221, "y2": 179, "z2": 25},
+      {"x1": 5216, "y1": 171, "z1": -128, "x2": 5228, "y2": 183, "z2": 25}
+    ],
+    "GoLocation": {"x": 5224, "y": 180, "z": 5}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Library",
+    "Map": "Trammel",
+    "Parent": {"Name": "Wind", "Map": "Trammel"},
+    "Name": "Seat of Knowledge",
+    "Priority": 50,
+    "Area": [
+      {"x1": 5236, "y1": 171, "z1": -128, "x2": 5249, "y2": 184, "z2": 36},
+      {"x1": 5240, "y1": 184, "z1": -128, "x2": 5249, "y2": 193, "z2": 36}
+    ],
+    "GoLocation": {"x": 5246, "y": 185, "z": 15}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Healer of Yew",
+    "Priority": 50,
+    "Area": [{"x1": 527, "y1": 959, "x2": 544, "y2": 976}],
+    "GoLocation": {"x": 541, "y": 967, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "The Sturdy Bow",
+    "Priority": 50,
+    "Area": [{"x1": 559, "y1": 959, "x2": 576, "y2": 976}],
+    "GoLocation": {"x": 567, "y": 973, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tanner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "The Tanned Hide",
+    "Priority": 50,
+    "Area": [{"x1": 511, "y1": 983, "x2": 520, "y2": 1000}],
+    "GoLocation": {"x": 517, "y": 987, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "The Jolly Baker",
+    "Priority": 50,
+    "Area": [{"x1": 551, "y1": 983, "x2": 560, "y2": 1000}],
+    "GoLocation": {"x": 555, "y": 997, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Butcher",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Yew's Finest Cuts",
+    "Priority": 50,
+    "Area": [{"x1": 527, "y1": 1007, "x2": 544, "y2": 1016}],
+    "GoLocation": {"x": 541, "y": 1011, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Carpenter",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Bloody Thumb Woodworks",
+    "Priority": 50,
+    "Area": [{"x1": 559, "y1": 1007, "x2": 576, "y2": 1016}],
+    "GoLocation": {"x": 573, "y": 1011, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Shipwright",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Great Oak Vessels",
+    "Priority": 50,
+    "Area": [
+      {"x1": 623, "y1": 1031, "x2": 640, "y2": 1040},
+      {"x1": 631, "y1": 1040, "x2": 640, "y2": 1048}
+    ],
+    "GoLocation": {"x": 627, "y": 1037, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Deep Forest Healing",
+    "Priority": 50,
+    "Area": [
+      {"x1": 639, "y1": 1079, "x2": 656, "y2": 1088},
+      {"x1": 639, "y1": 1088, "x2": 648, "y2": 1096}
+    ],
+    "GoLocation": {"x": 645, "y": 1091, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bowyer",
+    "Map": "Trammel",
+    "Parent": {"Name": "Yew", "Map": "Trammel"},
+    "Name": "Great Oak Bowyer",
+    "Priority": 50,
+    "Area": [{"x1": 615, "y1": 1143, "x2": 632, "y2": 1152}],
+    "GoLocation": {"x": 619, "y": 1149, "z": 0}
+  }
+]

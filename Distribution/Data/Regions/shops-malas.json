@@ -1,0 +1,313 @@
+[
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Malas",
+    "Name": "Hanse's Hostel",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1049, "y1": 1420, "x2": 1065, "y2": 1431},
+      {"x1": 1049, "y1": 1431, "x2": 1062, "y2": 1439},
+      {"x1": 1049, "y1": 1439, "x2": 1065, "y2": 1445}
+    ],
+    "GoLocation": {"x": 1059, "y": 1435, "z": -85}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Proud Bridle",
+    "Priority": 50,
+    "Area": [{"x1": 1021, "y1": 491, "x2": 1033, "y2": 503}],
+    "GoLocation": {"x": 1023, "y": 500, "z": -70}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Shining Blades",
+    "Priority": 50,
+    "Area": [
+      {"x1": 972, "y1": 508, "z1": -128, "x2": 980, "y2": 518, "z2": -30}
+    ],
+    "GoLocation": {"x": 978, "y": 515, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Open Market",
+    "Priority": 50,
+    "Area": [
+      {"x1": 980, "y1": 508, "z1": -128, "x2": 1000, "y2": 515, "z2": -30}
+    ],
+    "GoLocation": {"x": 997, "y": 512, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Hardwoods and More",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1000, "y1": 508, "z1": -128, "x2": 1007, "y2": 518, "z2": -30}
+    ],
+    "GoLocation": {"x": 1002, "y": 515, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Luna Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 984, "y1": 515, "z1": -128, "x2": 996, "y2": 525, "z2": -30}
+    ],
+    "GoLocation": {"x": 991, "y": 519, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Luna Healer",
+    "Priority": 50,
+    "Area": [{"x1": 947, "y1": 517, "x2": 954, "y2": 523}],
+    "GoLocation": {"x": 950, "y": 520, "z": -53}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Luna Healer 2",
+    "Priority": 50,
+    "Area": [{"x1": 1026, "y1": 517, "x2": 1033, "y2": 523}],
+    "GoLocation": {"x": 1029, "y": 520, "z": -53}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Clothier's Colors",
+    "Priority": 50,
+    "Area": [
+      {"x1": 972, "y1": 522, "z1": -128, "x2": 980, "y2": 533, "z2": -30}
+    ],
+    "GoLocation": {"x": 978, "y": 524, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Paladin's Stopover",
+    "Priority": 50,
+    "Area": [
+      {"x1": 989, "y1": 522, "z1": -30, "x2": 1005, "y2": 532, "z2": 127},
+      {"x1": 1004, "y1": 529, "z1": -30, "x2": 1006, "y2": 532, "z2": 127},
+      {"x1": 985, "y1": 524, "z1": -30, "x2": 990, "y2": 532, "z2": 127}
+    ],
+    "GoLocation": {"x": 1002, "y": 524, "z": -30}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Malas",
+    "Parent": {"Name": "Luna", "Map": "Malas"},
+    "Name": "Sage's Refuge",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1000, "y1": 522, "z1": -128, "x2": 1007, "y2": 533, "z2": -30}
+    ],
+    "GoLocation": {"x": 1002, "y": 524, "z": -50}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tinker",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Warped Woodworks",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2059, "y1": 1278, "x2": 2068, "y2": 1281},
+      {"x1": 2057, "y1": 1281, "x2": 2072, "y2": 1290},
+      {"x1": 2061, "y1": 1290, "x2": 2071, "y2": 1293},
+      {"x1": 2063, "y1": 1293, "x2": 2069, "y2": 1297}
+    ],
+    "GoLocation": {"x": 2066, "y": 1294, "z": -75}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Stable",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Critter Pens",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1996, "y1": 1310, "x2": 2001, "y2": 1311},
+      {"x1": 1990, "y1": 1311, "x2": 2004, "y2": 1316},
+      {"x1": 1988, "y1": 1316, "x2": 2003, "y2": 1322},
+      {"x1": 1989, "y1": 1322, "x2": 2002, "y2": 1324},
+      {"x1": 1989, "y1": 1324, "x2": 1994, "y2": 1326}
+    ],
+    "GoLocation": {"x": 1991, "y": 1323, "z": -90}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Wailing Banshee Inn",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2032, "y1": 1310, "x2": 2047, "y2": 1326},
+      {"x1": 2031, "y1": 1311, "x2": 2032, "y2": 1325},
+      {"x1": 2031, "y1": 1310, "z1": -65, "x2": 2032, "y2": 1326, "z2": 128}
+    ],
+    "GoLocation": {"x": 2044, "y": 1315, "z": -85}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Gravedigger's Apparatus",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2008, "y1": 1320, "x2": 2013, "y2": 1325},
+      {"x1": 2008, "y1": 1329, "x2": 2015, "y2": 1334},
+      {"x1": 2009, "y1": 1322, "x2": 2015, "y2": 1336},
+      {"x1": 2009, "y1": 1324, "x2": 2023, "y2": 1331},
+      {"x1": 2019, "y1": 1320, "x2": 2023, "y2": 1336},
+      {"x1": 2019, "y1": 1320, "x2": 2024, "y2": 1325},
+      {"x1": 2019, "y1": 1328, "x2": 2024, "y2": 1334},
+      {"x1": 2008, "y1": 1321, "x2": 2014, "y2": 1325},
+      {"x1": 2018, "y1": 1321, "x2": 2023, "y2": 1331}
+    ],
+    "GoLocation": {"x": 2016, "y": 1329, "z": -80}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Darkweave",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2072, "y1": 1327, "x2": 2091, "y2": 1337},
+      {"x1": 2074, "y1": 1324, "x2": 2091, "y2": 1327},
+      {"x1": 2076, "y1": 1322, "x2": 2091, "y2": 1324},
+      {"x1": 2078, "y1": 1320, "x2": 2091, "y2": 1322},
+      {"x1": 2081, "y1": 1318, "x2": 2091, "y2": 1320}
+    ],
+    "GoLocation": {"x": 2080, "y": 1334, "z": -75}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Umbra Bank",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2041, "y1": 1339, "x2": 2055, "y2": 1349},
+      {"x1": 2043, "y1": 1337, "x2": 2054, "y2": 1350},
+      {"x1": 2042, "y1": 1349, "x2": 2052, "y2": 1351}
+    ],
+    "GoLocation": {"x": 2052, "y": 1344, "z": -83}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tavern",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Skeleton Swill",
+    "Priority": 50,
+    "Area": [{"x1": 2025, "y1": 1349, "x2": 2030, "y2": 1359}],
+    "GoLocation": {"x": 2025, "y": 1351, "z": -90}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Baker",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Ghast Refectory",
+    "Priority": 50,
+    "Area": [{"x1": 2013, "y1": 1350, "x2": 2023, "y2": 1359}],
+    "GoLocation": {"x": 2018, "y": 1352, "z": -90}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Blacksmith",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Armoury of Souls",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1974, "y1": 1365, "x2": 1989, "y2": 1373},
+      {"x1": 1976, "y1": 1363, "x2": 1988, "y2": 1375},
+      {"x1": 1979, "y1": 1359, "x2": 1985, "y2": 1376},
+      {"x1": 1982, "y1": 1358, "x2": 1989, "y2": 1373},
+      {"x1": 1979, "y1": 1359, "x2": 1992, "y2": 1365},
+      {"x1": 1977, "y1": 1361, "x2": 1993, "y2": 1365},
+      {"x1": 1975, "y1": 1363, "x2": 1991, "y2": 1370}
+    ],
+    "GoLocation": {"x": 1990, "y": 1363, "z": -80}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Bloodletter's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2067, "y1": 1369, "x2": 2076, "y2": 1373},
+      {"x1": 2066, "y1": 1370, "x2": 2067, "y2": 1380},
+      {"x1": 2064, "y1": 1371, "x2": 2066, "y2": 1378},
+      {"x1": 2067, "y1": 1373, "x2": 2078, "y2": 1380},
+      {"x1": 2065, "y1": 1378, "x2": 2066, "y2": 1379},
+      {"x1": 2067, "y1": 1380, "x2": 2077, "y2": 1381}
+    ],
+    "GoLocation": {"x": 2075, "y": 1376, "z": -75}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Necromancer Amphitheater",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2017, "y1": 1371, "x2": 2028, "y2": 1376},
+      {"x1": 2017, "y1": 1376, "x2": 2036, "y2": 1395}
+    ],
+    "GoLocation": {"x": 2034, "y": 1386, "z": -75}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "Map": "Malas",
+    "Parent": {"Name": "Umbra", "Map": "Malas"},
+    "Name": "Lich's Hoard",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2047, "y1": 1392, "x2": 2055, "y2": 1393},
+      {"x1": 2044, "y1": 1393, "x2": 2056, "y2": 1398},
+      {"x1": 2044, "y1": 1398, "x2": 2058, "y2": 1404},
+      {"x1": 2049, "y1": 1404, "x2": 2057, "y2": 1405},
+      {"x1": 2050, "y1": 1405, "x2": 2054, "y2": 1406}
+    ],
+    "GoLocation": {"x": 2053, "y": 1394, "z": -90}
+  }
+]

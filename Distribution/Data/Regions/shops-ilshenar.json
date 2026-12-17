@@ -1,0 +1,300 @@
+[
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 678, "y1": 297, "x2": 688, "y2": 301},
+      {"x1": 679, "y1": 296, "x2": 687, "y2": 302},
+      {"x1": 680, "y1": 295, "x2": 686, "y2": 303},
+      {"x1": 681, "y1": 294, "x2": 685, "y2": 304}
+    ],
+    "GoLocation": {"x": 683, "y": 301, "z": -41}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 567, "y1": 534, "x2": 577, "y2": 538},
+      {"x1": 568, "y1": 533, "x2": 576, "y2": 539},
+      {"x1": 569, "y1": 532, "x2": 575, "y2": 540},
+      {"x1": 570, "y1": 531, "x2": 574, "y2": 541}
+    ],
+    "GoLocation": {"x": 573, "y": 538, "z": -69}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Name": "Ilshenar Healer 3",
+    "Priority": 50,
+    "Area": [
+      {"x1": 279, "y1": 536, "x2": 289, "y2": 540},
+      {"x1": 280, "y1": 535, "x2": 288, "y2": 541},
+      {"x1": 281, "y1": 534, "x2": 287, "y2": 542},
+      {"x1": 282, "y1": 533, "x2": 286, "y2": 543}
+    ],
+    "GoLocation": {"x": 286, "y": 538, "z": -24}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Name": "Vinculum Inn",
+    "Priority": 50,
+    "Area": [{"x1": 657, "y1": 653, "x2": 672, "y2": 679}],
+    "GoLocation": {"x": 659, "y": 667, "z": -35}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Mage",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Mage",
+    "Priority": 50,
+    "Area": [{"x1": 1501, "y1": 606, "x2": 1510, "y2": 614}],
+    "GoLocation": {"x": 1505, "y": 611, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Armorer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1495, "y1": 613, "x2": 1501, "y2": 614},
+      {"x1": 1495, "y1": 614, "x2": 1502, "y2": 625}
+    ],
+    "GoLocation": {"x": 1499, "y": 619, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 1", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 1 Healer",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1513, "y1": 616, "x2": 1522, "y2": 623},
+      {"x1": 1517, "y1": 622, "x2": 1527, "y2": 631}
+    ],
+    "GoLocation": {"x": 1515, "y": 621, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Provisioner",
+    "Priority": 48,
+    "Area": [{"x1": 1595, "y1": 533, "x2": 1604, "y2": 544}],
+    "GoLocation": {"x": 1600, "y": 541, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Inn",
+    "Priority": 48,
+    "Area": [{"x1": 1615, "y1": 545, "x2": 1629, "y2": 554}],
+    "GoLocation": {"x": 1620, "y": 551, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Gypsy Camp 2", "Map": "Ilshenar"},
+    "Name": "Gypsy Camp 2 Bank",
+    "Priority": 48,
+    "Area": [{"x1": 1607, "y1": 550, "x2": 1613, "y2": 561}],
+    "GoLocation": {"x": 1610, "y": 555, "z": -19}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Mistas", "Map": "Ilshenar"},
+    "Name": "Mistas Inn",
+    "Priority": 48,
+    "Area": [
+      {"x1": 751, "y1": 1130, "x2": 768, "y2": 1152},
+      {"x1": 755, "y1": 1151, "z1": -9, "x2": 784, "y2": 1170, "z2": 128}
+    ],
+    "GoLocation": {"x": 765, "y": 1140, "z": -29}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Inn",
+    "NoLogoutDelay": true,
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Twin Oaks", "Map": "Ilshenar"},
+    "Name": "Twin Oaks Inn",
+    "Priority": 48,
+    "Area": [{"x1": 1546, "y1": 1037, "x2": 1566, "y2": 1056}],
+    "GoLocation": {"x": 1563, "y": 1047, "z": -7}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Agra-Char-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 803, "y1": 581, "x2": 828, "y2": 591},
+      {"x1": 803, "y1": 591, "x2": 813, "y2": 606}
+    ],
+    "GoLocation": {"x": 820, "y": 588, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Healer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "In-Mani-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 852, "y1": 581, "x2": 877, "y2": 591},
+      {"x1": 867, "y1": 591, "x2": 877, "y2": 606}
+    ],
+    "GoLocation": {"x": 859, "y": 588, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Ben-In-Lem in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [
+      {"x1": 819, "y1": 597, "x2": 837, "y2": 607},
+      {"x1": 819, "y1": 607, "x2": 831, "y2": 608},
+      {"x1": 819, "y1": 608, "x2": 829, "y2": 615}
+    ],
+    "GoLocation": {"x": 832, "y": 604, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Atri-Aur in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [
+      {"x1": 843, "y1": 597, "x2": 861, "y2": 607},
+      {"x1": 849, "y1": 607, "x2": 861, "y2": 608},
+      {"x1": 851, "y1": 608, "x2": 861, "y2": 615}
+    ],
+    "GoLocation": {"x": 847, "y": 604, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Tailor",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Skis-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 877, "y1": 605, "x2": 901, "y2": 606},
+      {"x1": 876, "y1": 606, "x2": 901, "y2": 615},
+      {"x1": 891, "y1": 615, "x2": 901, "y2": 630}
+    ],
+    "GoLocation": {"x": 883, "y": 612, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Scribe",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Librum in Ver Lor Reg",
+    "Priority": 50,
+    "Area": [{"x1": 856, "y1": 621, "x2": 882, "y2": 631}],
+    "GoLocation": {"x": 862, "y": 628, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Scribe",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Librum in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [{"x1": 856, "y1": 653, "x2": 882, "y2": 663}],
+    "GoLocation": {"x": 862, "y": 655, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Ben-In-Lem in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 819, "y1": 669, "x2": 829, "y2": 676},
+      {"x1": 819, "y1": 676, "x2": 831, "y2": 677},
+      {"x1": 819, "y1": 677, "x2": 837, "y2": 687}
+    ],
+    "GoLocation": {"x": 832, "y": 679, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Bank",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Atri-Aur in Ver Lor Reg 2",
+    "Priority": 50,
+    "Area": [
+      {"x1": 851, "y1": 669, "x2": 861, "y2": 677},
+      {"x1": 843, "y1": 677, "x2": 861, "y2": 687}
+    ],
+    "GoLocation": {"x": 847, "y": 679, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Armorer",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Aglo-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 803, "y1": 678, "x2": 813, "y2": 693},
+      {"x1": 803, "y1": 693, "x2": 828, "y2": 694},
+      {"x1": 803, "y1": 694, "x2": 827, "y2": 703}
+    ],
+    "GoLocation": {"x": 819, "y": 695, "z": -40}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Jeweler",
+    "MaxExpansion": "ML",
+    "Map": "Ilshenar",
+    "Parent": {"Name": "Ver Lor Reg", "Map": "Ilshenar"},
+    "Name": "Klar-Lap-In-Lem",
+    "Priority": 50,
+    "Area": [
+      {"x1": 867, "y1": 678, "x2": 877, "y2": 693},
+      {"x1": 852, "y1": 693, "x2": 877, "y2": 694},
+      {"x1": 853, "y1": 694, "x2": 877, "y2": 703}
+    ],
+    "GoLocation": {"x": 860, "y": 695, "z": -40}
+  }
+]

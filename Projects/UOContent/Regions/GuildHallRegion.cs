@@ -3,7 +3,8 @@ using System.Text.Json.Serialization;
 namespace Server.Regions;
 
 /// <summary>
-/// A guild hall inside a town. Not a shop, though vendors may stand in it.
+/// A guild hall inside a town. Not a shop: for a repair deed, vendors inside it count under the town's rules, as
+/// vendors in the street do.
 /// </summary>
 public class GuildHallRegion : BuildingRegion
 {

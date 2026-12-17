@@ -1,0 +1,398 @@
+[
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Name": "Rangers' Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 735, "y1": 2135, "x2": 760, "y2": 2152},
+      {"x1": 743, "y1": 2152, "x2": 752, "y2": 2160}
+    ],
+    "GoLocation": {"x": 748, "y": 2157, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Lord British's Conservatory of Music",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1435, "y1": 1546, "x2": 1447, "y2": 1567},
+      {"x1": 1447, "y1": 1547, "x2": 1475, "y2": 1560},
+      {"x1": 1463, "y1": 1560, "x2": 1475, "y2": 1567}
+    ],
+    "GoLocation": {"x": 1456, "y": 1557, "z": 30}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Cavalry Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1575, "y1": 1551, "x2": 1600, "y2": 1560},
+      {"x1": 1575, "y1": 1560, "x2": 1592, "y2": 1568}
+    ],
+    "GoLocation": {"x": 1589, "y": 1564, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "The Miners' Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1415, "y1": 1575, "x2": 1432, "y2": 1584}],
+    "GoLocation": {"x": 1427, "y": 1581, "z": 30}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Merchants' Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1467, "y1": 1591, "x2": 1484, "y2": 1600}],
+    "GoLocation": {"x": 1475, "y": 1597, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "The Tinkers' Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1421, "y1": 1646, "x2": 1432, "y2": 1666}],
+    "GoLocation": {"x": 1429, "y": 1659, "z": 10}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Artists' Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1439, "y1": 1659, "x2": 1455, "y2": 1670}],
+    "GoLocation": {"x": 1446, "y": 1667, "z": 10}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Warriors' Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1331, "y1": 1739, "x2": 1340, "y2": 1748},
+      {"x1": 1335, "y1": 1727, "x2": 1352, "y2": 1744}
+    ],
+    "GoLocation": {"x": 1344, "y": 1741, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Britain's Blacksmith Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1343, "y1": 1767, "x2": 1360, "y2": 1790}],
+    "GoLocation": {"x": 1357, "y": 1778, "z": 15}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Name": "Pirate's Den",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2655, "y1": 2183, "x2": 2664, "y2": 2208},
+      {"x1": 2647, "y1": 2191, "x2": 2655, "y2": 2200}
+    ],
+    "GoLocation": {"x": 2661, "y": 2194, "z": 4}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Brothers in Arms",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1351, "y1": 3695, "x2": 1376, "y2": 3712},
+      {"x1": 1359, "y1": 3712, "x2": 1368, "y2": 3720}
+    ],
+    "GoLocation": {"x": 1365, "y": 3716, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Ocean's Treasure",
+    "Priority": 50,
+    "Area": [{"x1": 1431, "y1": 3735, "x2": 1440, "y2": 3760}],
+    "GoLocation": {"x": 1437, "y": 3747, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Hand of Death",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1431, "y1": 3863, "x2": 1440, "y2": 3871},
+      {"x1": 1423, "y1": 3871, "x2": 1448, "y2": 3888}
+    ],
+    "GoLocation": {"x": 1437, "y": 3866, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Magincia Miner's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3663, "y1": 2127, "x2": 3672, "y2": 2152},
+      {"x1": 3655, "y1": 2135, "x2": 3664, "y2": 2144}
+    ],
+    "GoLocation": {"x": 3669, "y": 2135, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Merchants' Guild in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3687, "y1": 2247, "x2": 3704, "y2": 2256},
+      {"x1": 3695, "y1": 2239, "x2": 3712, "y2": 2253}
+    ],
+    "GoLocation": {"x": 3709, "y": 2242, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Fishermen's Guild & Supplies",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3679, "y1": 2247, "x2": 3687, "y2": 2256},
+      {"x1": 3679, "y1": 2256, "x2": 3688, "y2": 2261}
+    ],
+    "GoLocation": {"x": 3683, "y": 2258, "z": 20}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Minoc", "Map": "Felucca"},
+    "Name": "The New World Order",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2471, "y1": 423, "x2": 2488, "y2": 432},
+      {"x1": 2479, "y1": 432, "x2": 2488, "y2": 440}
+    ],
+    "GoLocation": {"x": 2485, "y": 437, "z": 15}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Minoc", "Map": "Felucca"},
+    "Name": "The Golden Pick Axe",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2495, "y1": 423, "x2": 2512, "y2": 435},
+      {"x1": 2495, "y1": 435, "x2": 2501, "y2": 440},
+      {"x1": 2506, "y1": 435, "x2": 2512, "y2": 440}
+    ],
+    "GoLocation": {"x": 2504, "y": 432, "z": 15}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Minoc", "Map": "Felucca"},
+    "Name": "The Matewan",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2442, "y1": 482, "x2": 2467, "y2": 491},
+      {"x1": 2450, "y1": 474, "x2": 2459, "y2": 499}
+    ],
+    "GoLocation": {"x": 2456, "y": 495, "z": 15}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Moonglow", "Map": "Felucca"},
+    "Name": "Encyclopedia Magicka in Moonglow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4533, "y1": 855, "x2": 4558, "y2": 864},
+      {"x1": 4541, "y1": 847, "x2": 4550, "y2": 872}
+    ],
+    "GoLocation": {"x": 4545, "y": 869, "z": 30}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Moonglow", "Map": "Felucca"},
+    "Name": "Illusionist's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4615, "y1": 1199, "x2": 4632, "y2": 1208},
+      {"x1": 4623, "y1": 1208, "x2": 4632, "y2": 1216}
+    ],
+    "GoLocation": {"x": 4629, "y": 1203, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Moonglow", "Map": "Felucca"},
+    "Name": "Sorcerer's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4671, "y1": 1406, "x2": 4696, "y2": 1415},
+      {"x1": 4679, "y1": 1415, "x2": 4688, "y2": 1423}
+    ],
+    "GoLocation": {"x": 4684, "y": 1420, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
+    "Name": "Bardic Guild in Nujel'm",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3735, "y1": 1183, "x2": 3752, "y2": 1207},
+      {"x1": 3727, "y1": 1191, "x2": 3752, "y2": 1207}
+    ],
+    "GoLocation": {"x": 3740, "y": 1204, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Ocllo", "Map": "Felucca"},
+    "Name": "Sorcerers' Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3623, "y1": 2527, "x2": 3640, "y2": 2536},
+      {"x1": 3623, "y1": 2536, "x2": 3632, "y2": 2543},
+      {"x1": 3623, "y1": 2543, "x2": 3640, "y2": 2552}
+    ],
+    "GoLocation": {"x": 3629, "y": 2540, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Ocllo", "Map": "Felucca"},
+    "Name": "Bardic Guild in Ocllo",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3655, "y1": 2527, "x2": 3679, "y2": 2536},
+      {"x1": 3671, "y1": 2536, "x2": 3679, "y2": 2544}
+    ],
+    "GoLocation": {"x": 3661, "y": 2533, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Serpent Warrior's",
+    "Priority": 50,
+    "Area": [{"x1": 3047, "y1": 3383, "x2": 3064, "y2": 3408}],
+    "GoLocation": {"x": 3056, "y": 3405, "z": 15}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae", "Map": "Felucca"},
+    "Name": "Rangers' Guild in Skara Brae",
+    "Priority": 50,
+    "Area": [
+      {"x1": 551, "y1": 2135, "x2": 568, "y2": 2160},
+      {"x1": 568, "y1": 2143, "x2": 576, "y2": 2152}
+    ],
+    "GoLocation": {"x": 573, "y": 2148, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "Tinkers Guild",
+    "Priority": 50,
+    "Area": [{"x1": 1837, "y1": 2672, "x2": 1863, "y2": 2688}],
+    "GoLocation": {"x": 1858, "y": 2685, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "Encyclopedia Magicka in Trinsic",
+    "Priority": 50,
+    "Area": [{"x1": 1836, "y1": 2700, "x2": 1852, "y2": 2720}],
+    "GoLocation": {"x": 1849, "y": 2712, "z": 10}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "Brotherhood of Trinsic",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1931, "y1": 2721, "x2": 1944, "y2": 2735},
+      {"x1": 1935, "y1": 2735, "x2": 1942, "y2": 2742},
+      {"x1": 1931, "y1": 2742, "x2": 1944, "y2": 2753}
+    ],
+    "GoLocation": {"x": 1939, "y": 2738, "z": 10}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "Trinsic Training Hall",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2023, "y1": 2735, "x2": 2040, "y2": 2743},
+      {"x1": 2015, "y1": 2743, "x2": 2040, "y2": 2752}
+    ],
+    "GoLocation": {"x": 2018, "y": 2749, "z": 30}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Ore of Vesper",
+    "Priority": 50,
+    "Area": [{"x1": 2847, "y1": 727, "x2": 2864, "y2": 744}],
+    "GoLocation": {"x": 2861, "y": 735, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Musician's Hall",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2879, "y1": 735, "x2": 2904, "y2": 744},
+      {"x1": 2879, "y1": 744, "x2": 2896, "y2": 752}
+    ],
+    "GoLocation": {"x": 2901, "y": 739, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Fishermen's Guild",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2951, "y1": 807, "x2": 2968, "y2": 815},
+      {"x1": 2951, "y1": 815, "x2": 2976, "y2": 824}
+    ],
+    "GoLocation": {"x": 2973, "y": 819, "z": 0}
+  },
+  {
+    "$type": "GuildHallRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Champions of Light",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2831, "y1": 895, "x2": 2848, "y2": 920},
+      {"x1": 2848, "y1": 903, "x2": 2856, "y2": 912}
+    ],
+    "GoLocation": {"x": 2853, "y": 907, "z": 0}
+  }
+]

@@ -2,7 +2,7 @@
   "name": "Ilshenar",
   "categories": [
     {
-      "name": "Cities",
+      "name": "Towns",
       "categories": [
         { "name": "Ancient Citadel", "locations": [{ "name": "Entrance", "location": [1518, 568, -14] }] },
         {
@@ -18,6 +18,18 @@
         { "name": "Reg Volom", "locations": [{ "name": "Central Area", "location": [1362, 1073, -13] }] },
         { "name": "Savage Camp", "locations": [{ "name": "Central Area", "location": [1251, 743, -80] }] },
         { "name": "Terort Skitas", "locations": [{ "name": "Entrance", "location": [567, 437, 21] }] }
+      ]
+    },
+    {
+      "name": "Camps",
+      "categories": [
+        { "name": "Gypsy Camp 1", "locations": [{ "name": "Center", "location": [1508, 620, -21] }] },
+        { "name": "Gypsy Camp 2", "locations": [{ "name": "Center", "location": [1612, 548, -15] }] },
+        { "name": "Gypsy Camp 3", "locations": [{ "name": "Center", "location": [948, 428, -80] }] },
+        { "name": "Gypsy Camp 4", "locations": [{ "name": "Center", "location": [860, 464, 0] }] },
+        { "name": "Gypsy Camp 5", "locations": [{ "name": "Center", "location": [1228, 544, -16] }] },
+        { "name": "Gypsy Camp 6", "locations": [{ "name": "Center", "location": [1392, 433, -13] }] },
+        { "name": "Gypsy Camp 7", "locations": [{ "name": "Center", "location": [504, 536, -60] }] }
       ]
     },
     {

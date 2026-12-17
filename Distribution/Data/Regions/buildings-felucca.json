@@ -1,0 +1,222 @@
+[
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Britain",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1496, "y1": 1511, "x2": 1512, "y2": 1512},
+      {"x1": 1495, "y1": 1512, "x2": 1512, "y2": 1528}
+    ],
+    "GoLocation": {"x": 1504, "y": 1525, "z": 40}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Britannia Animal Care",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1507, "y1": 1559, "x2": 1516, "y2": 1576},
+      {"x1": 1503, "y1": 1563, "x2": 1516, "y2": 1576}
+    ],
+    "GoLocation": {"x": 1506, "y": 1573, "z": 20}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "The King's Men Theater",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
+      {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
+    ],
+    "GoLocation": {"x": 1457, "y": 1597, "z": 20}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Britain 2",
+    "Priority": 50,
+    "Area": [{"x1": 1623, "y1": 1655, "x2": 1640, "y2": 1672}],
+    "GoLocation": {"x": 1632, "y": 1669, "z": 15}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Britain", "Map": "Felucca"},
+    "Name": "Sage Advice",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1567, "y1": 1695, "x2": 1584, "y2": 1712},
+      {"x1": 1567, "y1": 1711, "x2": 1576, "y2": 1720}
+    ],
+    "GoLocation": {"x": 1571, "y": 1717, "z": 35}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
+    "Name": "Buccaneer's Bath",
+    "Priority": 50,
+    "Area": [{"x1": 2658, "y1": 2079, "x2": 2680, "y2": 2096}],
+    "GoLocation": {"x": 2668, "y": 2093, "z": 5}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Jhelom",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1407, "y1": 3695, "x2": 1432, "y2": 3704},
+      {"x1": 1407, "y1": 3704, "x2": 1424, "y2": 3720}
+    ],
+    "GoLocation": {"x": 1428, "y": 3701, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Jhelom", "Map": "Felucca"},
+    "Name": "Performing Arts Centre",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 3999, "x2": 1432, "y2": 4024},
+      {"x1": 1431, "y1": 4007, "x2": 1440, "y2": 4016}
+    ],
+    "GoLocation": {"x": 1437, "y": 4012, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "MaxExpansion": "SE",
+    "Map": "Felucca",
+    "Parent": {"Name": "Magincia", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Magincia",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3711, "y1": 2167, "x2": 3728, "y2": 2176},
+      {"x1": 3711, "y1": 2176, "x2": 3721, "y2": 2184}
+    ],
+    "GoLocation": {"x": 3718, "y": 2181, "z": 20}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Moonglow", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Moonglow",
+    "Priority": 50,
+    "Area": [
+      {"x1": 4467, "y1": 1117, "x2": 4476, "y2": 1134},
+      {"x1": 4475, "y1": 1121, "x2": 4484, "y2": 1130},
+      {"x1": 4483, "y1": 1117, "x2": 4492, "y2": 1134}
+    ],
+    "GoLocation": {"x": 4479, "y": 1127, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Nujel'm",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3759, "y1": 1183, "x2": 3784, "y2": 1196},
+      {"x1": 3759, "y1": 1196, "x2": 3772, "y2": 1208}
+    ],
+    "GoLocation": {"x": 3778, "y": 1193, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
+    "Name": "Public Smithing",
+    "Priority": 50,
+    "Area": [{"x1": 3551, "y1": 1199, "x2": 3560, "y2": 1208}],
+    "GoLocation": {"x": 3555, "y": 1201, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
+    "Name": "Nujel'm Theater",
+    "Priority": 50,
+    "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}],
+    "GoLocation": {"x": 3749, "y": 1237, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Ocllo", "Map": "Felucca"},
+    "Name": "First Academy of Music",
+    "Priority": 50,
+    "Area": [{"x1": 3671, "y1": 2471, "x2": 3682, "y2": 2480}],
+    "GoLocation": {"x": 3677, "y": 2477, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Serpent's Hold",
+    "Priority": 50,
+    "Area": [{"x1": 2933, "y1": 3341, "x2": 2968, "y2": 3368}],
+    "GoLocation": {"x": 2965, "y": 3364, "z": 15}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Skara Brae",
+    "Priority": 50,
+    "Area": [
+      {"x1": 607, "y1": 2119, "x2": 632, "y2": 2136},
+      {"x1": 615, "y1": 2111, "x2": 624, "y2": 2144}
+    ],
+    "GoLocation": {"x": 620, "y": 2141, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Trinsic", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Trinsic",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1873, "y1": 2833, "x2": 1882, "y2": 2846},
+      {"x1": 1881, "y1": 2826, "x2": 1902, "y2": 2842},
+      {"x1": 1901, "y1": 2833, "x2": 1910, "y2": 2846}
+    ],
+    "GoLocation": {"x": 1892, "y": 2839, "z": 31}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Vesper",
+    "Priority": 50,
+    "Area": [{"x1": 2839, "y1": 927, "x2": 2848, "y2": 936}],
+    "GoLocation": {"x": 2845, "y": 932, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
+    "Name": "Empath Abbey",
+    "Priority": 50,
+    "Area": [
+      {"x1": 599, "y1": 807, "x2": 624, "y2": 832},
+      {"x1": 647, "y1": 807, "x2": 672, "y2": 832},
+      {"x1": 623, "y1": 815, "x2": 648, "y2": 856}
+    ],
+    "GoLocation": {"x": 635, "y": 853, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "Map": "Felucca",
+    "Parent": {"Name": "Yew", "Map": "Felucca"},
+    "Name": "Counselor's Guild in Yew",
+    "Priority": 50,
+    "Area": [{"x1": 607, "y1": 975, "x2": 624, "y2": 984}],
+    "GoLocation": {"x": 615, "y": 981, "z": 0}
+  }
+]
