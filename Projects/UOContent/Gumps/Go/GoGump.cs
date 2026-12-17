@@ -18,6 +18,8 @@ public class GoGump : DynamicGump
     private const int IconOffsetX = 0;
     private const int IconOffsetY = 0;
 
+    private const int ParentColor = 0x2E4A7A;
+
     private const int ArrowTextX = PrevWidth + OffsetSize + TextOffsetX;
     private const int ArrowTextWidth = TotalWidth - PrevWidth - NextWidth - OffsetSize * 4 - TextOffsetX;
 
@@ -130,7 +132,21 @@ public class GoGump : DynamicGump
             builder.AddButton(x + PrevOffsetX, y + PrevOffsetY, PrevButtonID1, PrevButtonID2, (int)Buttons.Back);
             x += PrevWidth + OffsetSize;
             builder.AddImageTiled(x, y, titleWidth, EntryHeight, EntryGumpID);
-            builder.AddHtml(x + TextOffsetX, y, titleWidth - TextOffsetX, EntryHeight, _node.Name, align: TextAlignment.Center);
+
+            // Parent > Name, except directly under the facet, whose name is already on the row above.
+            var parent = _node.Parent;
+            if (parent.Parent != null)
+            {
+                builder.AddHtml(
+                    x + TextOffsetX, y, titleWidth - TextOffsetX, EntryHeight,
+                    $"<BASEFONT COLOR=#{ParentColor:X6}>{parent.Name}</BASEFONT> > {_node.Name}",
+                    align: TextAlignment.Center
+                );
+            }
+            else
+            {
+                builder.AddHtml(x + TextOffsetX, y, titleWidth - TextOffsetX, EntryHeight, _node.Name, align: TextAlignment.Center);
+            }
         }
 
         var previousHeight = EntryHeight;
@@ -162,8 +178,14 @@ public class GoGump : DynamicGump
         }
     }
 
+    // The facet's own menu lists categories, not buildings, so it never draws the sign column.
     private bool HasIcons()
     {
+        if (_node.Parent == null)
+        {
+            return false;
+        }
+
         var categories = _node.Categories;
         var end = Math.Min((_page + 1) * EntryCount, categories.Length + _node.Locations.Length);
         for (var i = _page * EntryCount; i < end; i++)

@@ -2,9 +2,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Tavern",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Trammel",
-    "Name": "Trammel Tavern",
+    "Parent": {"Name": "Floating Emporium", "Map": "Trammel"},
+    "Name": "Floating Emporium Tavern",
     "Priority": 50,
     "Area": [{"x1": 4539, "y1": 2297, "x2": 4548, "y2": 2309}],
     "GoLocation": {"x": 4545, "y": 2303, "z": -1}
@@ -12,9 +13,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Shipwright",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Trammel",
-    "Name": "Trammel Shipwright",
+    "Parent": {"Name": "Floating Emporium", "Map": "Trammel"},
+    "Name": "Floating Emporium Shipwright",
     "Priority": 50,
     "Area": [
       {"x1": 4559, "y1": 2297, "x2": 4571, "y2": 2298},
@@ -25,9 +27,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Bard",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Trammel",
-    "Name": "Trammel Bard",
+    "Parent": {"Name": "Floating Emporium", "Map": "Trammel"},
+    "Name": "Floating Emporium Bard",
     "Priority": 50,
     "Area": [{"x1": 4550, "y1": 2305, "x2": 4556, "y2": 2312}],
     "GoLocation": {"x": 4551, "y": 2307, "z": -2}
@@ -35,9 +38,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Reagent",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Trammel",
-    "Name": "Trammel Alchemist",
+    "Parent": {"Name": "Floating Emporium", "Map": "Trammel"},
+    "Name": "Floating Emporium Alchemist",
     "Priority": 50,
     "Area": [{"x1": 4536, "y1": 2315, "x2": 4543, "y2": 2328}],
     "GoLocation": {"x": 4540, "y": 2319, "z": -1}
@@ -45,9 +49,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Bank",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Trammel",
-    "Name": "Trammel Bank",
+    "Parent": {"Name": "Floating Emporium", "Map": "Trammel"},
+    "Name": "Floating Emporium Bank",
     "Priority": 50,
     "Area": [{"x1": 4550, "y1": 2321, "x2": 4556, "y2": 2328}],
     "GoLocation": {"x": 4551, "y": 2323, "z": -2}
@@ -489,13 +494,16 @@
   },
   {
     "$type": "ShopRegion",
-    "Kind": "Mage",
+    "Kind": "Theatre",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
-    "Name": "Britain Mage 2",
+    "Name": "The King's Men Theater",
     "Priority": 50,
-    "Area": [{"x1": 1399, "y1": 1799, "x2": 1408, "y2": 1808}],
-    "GoLocation": {"x": 1403, "y": 1805, "z": 0}
+    "Area": [
+      {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
+      {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
+    ],
+    "GoLocation": {"x": 1457, "y": 1597, "z": 20}
   },
   {
     "$type": "ShopRegion",
@@ -1257,6 +1265,19 @@
     "Priority": 50,
     "Area": [{"x1": 1447, "y1": 4023, "x2": 1464, "y2": 4032}],
     "GoLocation": {"x": 1461, "y": 4026, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
+    "Map": "Trammel",
+    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
+    "Name": "Performing Arts Centre",
+    "Priority": 50,
+    "Area": [
+      {"x1": 1415, "y1": 3999, "x2": 1432, "y2": 4024},
+      {"x1": 1431, "y1": 4007, "x2": 1440, "y2": 4016}
+    ],
+    "GoLocation": {"x": 1437, "y": 4012, "z": 0}
   },
   {
     "$type": "ShopRegion",
@@ -2035,6 +2056,21 @@
   },
   {
     "$type": "ShopRegion",
+    "Kind": "Theatre",
+    "MinExpansion": "ML",
+    "Map": "Trammel",
+    "Parent": {"Name": "New Haven", "Map": "Trammel"},
+    "Name": "The Proscenium",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3409, "y1": 2597, "x2": 3421, "y2": 2606},
+      {"x1": 3407, "y1": 2606, "x2": 3419, "y2": 2607},
+      {"x1": 3407, "y1": 2606, "x2": 3415, "y2": 2612}
+    ],
+    "GoLocation": {"x": 3418, "y": 2602, "z": 55}
+  },
+  {
+    "$type": "ShopRegion",
     "Kind": "Jeweler",
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
@@ -2162,6 +2198,16 @@
     "Priority": 50,
     "Area": [{"x1": 3759, "y1": 1311, "x2": 3768, "y2": 1328}],
     "GoLocation": {"x": 3765, "y": 1315, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
+    "Map": "Trammel",
+    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
+    "Name": "Nujel'm Theater",
+    "Priority": 50,
+    "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}],
+    "GoLocation": {"x": 3749, "y": 1237, "z": 0}
   },
   {
     "$type": "ShopRegion",
@@ -3218,11 +3264,23 @@
     "Name": "The Spinning Wheel in Vesper 2",
     "Priority": 50,
     "Area": [
-      {"x1": 2831, "y1": 863, "x2": 2848, "y2": 872},
-      {"x1": 2831, "y1": 872, "x2": 2840, "y2": 879},
+      {"x1": 2835, "y1": 871, "x2": 2839, "y2": 879},
       {"x1": 2831, "y1": 879, "x2": 2848, "y2": 888}
     ],
     "GoLocation": {"x": 2837, "y": 876, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Trammel",
+    "Parent": {"Name": "Vesper", "Map": "Trammel"},
+    "Name": "The Adventurer's Friend",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2831, "y1": 863, "x2": 2848, "y2": 871},
+      {"x1": 2831, "y1": 871, "x2": 2835, "y2": 879}
+    ],
+    "GoLocation": {"x": 2843, "y": 867, "z": 0}
   },
   {
     "$type": "ShopRegion",

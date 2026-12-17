@@ -21,4 +21,6 @@ public class GuildHallRegion : BuildingRegion
         : base(name, map, parent, priority, area)
     {
     }
+
+    public GuildHallKind Kind { get; set; }
 }
