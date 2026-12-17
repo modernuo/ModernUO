@@ -24,19 +24,6 @@
     "GoLocation": {"x": 1506, "y": 1573, "z": 20}
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Theatre",
-    "Map": "Trammel",
-    "Parent": {"Name": "Britain", "Map": "Trammel"},
-    "Name": "The King's Men Theater",
-    "Priority": 50,
-    "Area": [
-      {"x1": 1439, "y1": 1575, "x2": 1460, "y2": 1584},
-      {"x1": 1447, "y1": 1584, "x2": 1460, "y2": 1600}
-    ],
-    "GoLocation": {"x": 1457, "y": 1597, "z": 20}
-  },
-  {
     "$type": "BuildingRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
@@ -79,19 +66,6 @@
     "GoLocation": {"x": 1428, "y": 3701, "z": 0}
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Theatre",
-    "Map": "Trammel",
-    "Parent": {"Name": "Jhelom", "Map": "Trammel"},
-    "Name": "Performing Arts Centre",
-    "Priority": 50,
-    "Area": [
-      {"x1": 1415, "y1": 3999, "x2": 1432, "y2": 4024},
-      {"x1": 1431, "y1": 4007, "x2": 1440, "y2": 4016}
-    ],
-    "GoLocation": {"x": 1437, "y": 4012, "z": 0}
-  },
-  {
     "$type": "BuildingRegion",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -118,21 +92,6 @@
     "GoLocation": {"x": 4479, "y": 1127, "z": 0}
   },
   {
-    "$type": "ShopRegion",
-    "Kind": "Theatre",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "The Proscenium",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3409, "y1": 2597, "x2": 3421, "y2": 2606},
-      {"x1": 3407, "y1": 2606, "x2": 3419, "y2": 2607},
-      {"x1": 3407, "y1": 2606, "x2": 3415, "y2": 2612}
-    ],
-    "GoLocation": {"x": 3418, "y": 2602, "z": 55}
-  },
-  {
     "$type": "BuildingRegion",
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
@@ -152,16 +111,6 @@
     "Priority": 50,
     "Area": [{"x1": 3551, "y1": 1199, "x2": 3560, "y2": 1208}],
     "GoLocation": {"x": 3555, "y": 1201, "z": 0}
-  },
-  {
-    "$type": "ShopRegion",
-    "Kind": "Theatre",
-    "Map": "Trammel",
-    "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
-    "Name": "Nujel'm Theater",
-    "Priority": 50,
-    "Area": [{"x1": 3727, "y1": 1215, "x2": 3752, "y2": 1240}],
-    "GoLocation": {"x": 3749, "y": 1237, "z": 0}
   },
   {
     "$type": "BuildingRegion",
