@@ -52,6 +52,14 @@ public class ShopRegionDataTests
                 }
             }
 
+            foreach (var hall in added.OfType<GuildHallRegion>())
+            {
+                if (hall.Kind == GuildHallKind.Unknown)
+                {
+                    problems.Add($"{hall.Name} ({hall.Map}) has no kind");
+                }
+            }
+
             foreach (var building in added.OfType<BuildingRegion>())
             {
                 foreach (var rect in building.Area)

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Server;
 using Server.Gumps;
+using Server.Items;
 using Server.Json;
 using Server.Regions;
 using Xunit;
@@ -63,6 +64,13 @@ public class GoLocationsTests
             Assert.Contains(jhelom.Locations, l => l.Name == "Jhelom Healer");
             Assert.DoesNotContain(jhelom.Categories, c => c.Name is "Banks" or "Healers" or "Inns");
 
+            // A theatre is not a shop: it joins the town's own list with its sign.
+            var theatre = jhelom.Locations.Single(l => l.Name == "Performing Arts Centre");
+            Assert.Equal(0xB95 + 2 * (int)SignType.Theatre + (int)SignFacing.North, theatre.ItemID);
+            Assert.DoesNotContain(Shops(jhelom), l => l.Name == "Performing Arts Centre");
+            var nujelm = towns.Categories.Single(c => c.Name == "Nujel'm");
+            Assert.Equal(theatre.ItemID, nujelm.Locations.Single(l => l.Name == "Nujel'm Theater").ItemID);
+
             var yew = towns.Categories.Single(c => c.Name == "Yew");
             Assert.Equal(["Deep Forest Healing", "Healer of Yew"], Menu(yew, "Healers").Select(l => l.Name));
 
@@ -72,6 +80,18 @@ public class GoLocationsTests
             Assert.Equal(expansion < Expansion.ML, hasOldShop);
             Assert.Equal(expansion < Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank of New Magincia"));
             Assert.Equal(expansion >= Expansion.ML, magincia.Locations.Any(l => l.Name == "Bank"));
+
+            // A town's outskirts share its menu instead of adding a town of their own.
+            var skaraBrae = towns.Categories.Single(c => c.Name == "Skara Brae");
+            var halls = Menu(skaraBrae, "Guild Halls");
+            Assert.Contains(halls, l => l.Name == "Rangers' Guild in Skara Brae Outskirts");
+            Assert.DoesNotContain(towns.Categories, c => c.Name == "Skara Brae Outskirts");
+            Assert.DoesNotContain(root.Locations ?? [], l => l.Name.StartsWith("Rangers'", StringComparison.Ordinal));
+
+            // Every guild hall shows its guild's sign.
+            var archers = 0xB95 + 2 * (int)SignType.ArchersGuild + (int)SignFacing.North;
+            Assert.All(halls, l => Assert.Equal(archers, l.ItemID));
+            Assert.All(towns.Categories.SelectMany(t => Menu(t, "Guild Halls")), l => Assert.NotEqual(0, l.ItemID));
 
             // An area outside "Towns" keeps its own menu: a camp's shops join it under "Camps".
             var ilshenar = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "ilshenar.json"));

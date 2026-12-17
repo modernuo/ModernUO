@@ -24,7 +24,8 @@
     "GoLocation": {"x": 1506, "y": 1573, "z": 20}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The King's Men Theater",
@@ -78,7 +79,8 @@
     "GoLocation": {"x": 1428, "y": 3701, "z": 0}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Performing Arts Centre",
@@ -137,7 +139,8 @@
     "GoLocation": {"x": 3555, "y": 1201, "z": 0}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Felucca",
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
     "Name": "Nujel'm Theater",

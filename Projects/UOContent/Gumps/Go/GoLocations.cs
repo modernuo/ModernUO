@@ -108,12 +108,17 @@ public static class GoLocations
                 ShopRegion { Kind: ShopKind.Inn } => lists.Inns,
                 ShopRegion { Kind: ShopKind.Bank } => lists.Banks,
                 ShopRegion { Kind: ShopKind.Healer } => lists.Healers,
-                ShopRegion { Kind: ShopKind.Library } => lists.Buildings,
+                ShopRegion { Kind: ShopKind.Library or ShopKind.Theatre } => lists.Buildings,
                 ShopRegion => lists.Shops,
                 GuildHallRegion => lists.Halls,
                 _ => lists.Buildings
             };
-            var itemID = region is ShopRegion shop ? SignItemID(shop.Kind) : 0;
+            var itemID = region switch
+            {
+                ShopRegion shop => SignItemID(shop.Kind),
+                GuildHallRegion hall => SignItemID(hall.Kind),
+                _ => 0
+            };
             list.Add(new GoLocation { Name = region.Name, Location = region.GoLocation, ItemID = itemID });
             lists.Regions.Add(region);
         }
@@ -198,8 +203,31 @@ public static class GoLocations
             ShopKind.Tailor => Sign(SignType.Tailor),
             ShopKind.Tanner => Sign(SignType.WoodenSign),
             ShopKind.Tavern => Sign(SignType.Tavern),
+            ShopKind.Theatre => Sign(SignType.Theatre),
             ShopKind.Tinker => Sign(SignType.Tinker),
             ShopKind.Weaponsmith => Sign(SignType.Blacksmith),
+            _ => 0
+        };
+
+    private static int SignItemID(GuildHallKind kind) =>
+        kind switch
+        {
+            GuildHallKind.Armaments => Sign(SignType.ArmamentsGuild),
+            GuildHallKind.Bardic => Sign(SignType.BardicGuild),
+            GuildHallKind.Blacksmiths => Sign(SignType.BlacksmithsGuild),
+            GuildHallKind.Cavalry => Sign(SignType.CavalryGuild),
+            GuildHallKind.Fishermen => Sign(SignType.FishermensGuild),
+            GuildHallKind.Illusionists => Sign(SignType.IllusionistGuild),
+            GuildHallKind.Mages => Sign(SignType.MagesGuild),
+            GuildHallKind.Merchants => Sign(SignType.MerchantsGuild),
+            GuildHallKind.Miners => Sign(SignType.MinersGuild),
+            GuildHallKind.Rangers => Sign(SignType.ArchersGuild),
+            GuildHallKind.Rogues => Sign(SignType.RoguesGuild),
+            GuildHallKind.Sorcerers => Sign(SignType.SorcerersGuild),
+            GuildHallKind.Thieves => Sign(SignType.ThievesGuild),
+            GuildHallKind.Tinkers => Sign(SignType.TinkersGuild),
+            GuildHallKind.Warriors => Sign(SignType.WarriorsGuild),
+            GuildHallKind.Weapons => Sign(SignType.WeaponsGuild),
             _ => 0
         };
 
@@ -239,6 +267,13 @@ public static class GoLocations
 
             var key = Normalize(r.Name);
             var match = (towns != null ? Find(towns, key) : null) ?? Find(root, key);
+
+            // A town's outskirts lie outside the guarded town, so they cannot be its child region; they share its menu.
+            if (match == null && key.EndsWith(OutskirtsKey, StringComparison.Ordinal) && key.Length > OutskirtsKey.Length)
+            {
+                key = key[..^OutskirtsKey.Length];
+                match = (towns != null ? Find(towns, key) : null) ?? Find(root, key);
+            }
             if (match != null)
             {
                 return match;
@@ -273,6 +308,8 @@ public static class GoLocations
 
         return null;
     }
+
+    private const string OutskirtsKey = "outskirts";
 
     private static string Normalize(string name)
     {

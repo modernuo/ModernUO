@@ -2,9 +2,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Tavern",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Felucca",
-    "Name": "Felucca Tavern",
+    "Parent": {"Name": "Floating Emporium", "Map": "Felucca"},
+    "Name": "Floating Emporium Tavern",
     "Priority": 50,
     "Area": [{"x1": 4539, "y1": 2297, "x2": 4548, "y2": 2309}],
     "GoLocation": {"x": 4545, "y": 2303, "z": -1}
@@ -12,9 +13,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Shipwright",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Felucca",
-    "Name": "Felucca Shipwright",
+    "Parent": {"Name": "Floating Emporium", "Map": "Felucca"},
+    "Name": "Floating Emporium Shipwright",
     "Priority": 50,
     "Area": [
       {"x1": 4559, "y1": 2297, "x2": 4571, "y2": 2298},
@@ -25,9 +27,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Bard",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Felucca",
-    "Name": "Felucca Bard",
+    "Parent": {"Name": "Floating Emporium", "Map": "Felucca"},
+    "Name": "Floating Emporium Bard",
     "Priority": 50,
     "Area": [{"x1": 4550, "y1": 2305, "x2": 4556, "y2": 2312}],
     "GoLocation": {"x": 4551, "y": 2307, "z": -2}
@@ -35,9 +38,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Reagent",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Felucca",
-    "Name": "Felucca Alchemist",
+    "Parent": {"Name": "Floating Emporium", "Map": "Felucca"},
+    "Name": "Floating Emporium Alchemist",
     "Priority": 50,
     "Area": [{"x1": 4536, "y1": 2315, "x2": 4543, "y2": 2328}],
     "GoLocation": {"x": 4540, "y": 2319, "z": -1}
@@ -45,9 +49,10 @@
   {
     "$type": "ShopRegion",
     "Kind": "Bank",
-    "MinExpansion": "SA",
+    "MinExpansion": "HS",
     "Map": "Felucca",
-    "Name": "Felucca Bank",
+    "Parent": {"Name": "Floating Emporium", "Map": "Felucca"},
+    "Name": "Floating Emporium Bank",
     "Priority": 50,
     "Area": [{"x1": 4550, "y1": 2321, "x2": 4556, "y2": 2328}],
     "GoLocation": {"x": 4551, "y": 2323, "z": -2}
@@ -486,16 +491,6 @@
       {"x1": 1543, "y1": 1768, "x2": 1560, "y2": 1776}
     ],
     "GoLocation": {"x": 1551, "y": 1773, "z": 10}
-  },
-  {
-    "$type": "ShopRegion",
-    "Kind": "Mage",
-    "Map": "Felucca",
-    "Parent": {"Name": "Britain", "Map": "Felucca"},
-    "Name": "Britain Mage 2",
-    "Priority": 50,
-    "Area": [{"x1": 1399, "y1": 1799, "x2": 1408, "y2": 1808}],
-    "GoLocation": {"x": 1403, "y": 1805, "z": 0}
   },
   {
     "$type": "ShopRegion",
@@ -2898,11 +2893,23 @@
     "Name": "The Spinning Wheel in Vesper 2",
     "Priority": 50,
     "Area": [
-      {"x1": 2831, "y1": 863, "x2": 2848, "y2": 872},
-      {"x1": 2831, "y1": 872, "x2": 2840, "y2": 879},
+      {"x1": 2835, "y1": 871, "x2": 2839, "y2": 879},
       {"x1": 2831, "y1": 879, "x2": 2848, "y2": 888}
     ],
     "GoLocation": {"x": 2837, "y": 876, "z": 0}
+  },
+  {
+    "$type": "ShopRegion",
+    "Kind": "Provisioner",
+    "Map": "Felucca",
+    "Parent": {"Name": "Vesper", "Map": "Felucca"},
+    "Name": "The Adventurer's Friend",
+    "Priority": 50,
+    "Area": [
+      {"x1": 2831, "y1": 863, "x2": 2848, "y2": 871},
+      {"x1": 2831, "y1": 871, "x2": 2835, "y2": 879}
+    ],
+    "GoLocation": {"x": 2843, "y": 867, "z": 0}
   },
   {
     "$type": "ShopRegion",

@@ -1,8 +1,10 @@
 [
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rangers",
     "Map": "Trammel",
-    "Name": "Rangers' Guild",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
+    "Name": "Rangers' Guild in Skara Brae Outskirts",
     "Priority": 50,
     "Area": [
       {"x1": 735, "y1": 2135, "x2": 760, "y2": 2152},
@@ -12,6 +14,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Lord British's Conservatory of Music",
@@ -25,6 +28,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Cavalry",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Cavalry Guild",
@@ -37,6 +41,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "The Miners' Guild",
@@ -46,6 +51,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Merchants",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Merchants' Guild",
@@ -55,6 +61,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Tinkers",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "The Tinkers' Guild",
@@ -64,6 +71,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rogues",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Artists' Guild",
@@ -73,6 +81,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Warriors' Guild",
@@ -85,6 +94,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Blacksmiths",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "Britain's Blacksmith Guild",
@@ -94,6 +104,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Thieves",
     "Map": "Trammel",
     "Parent": {"Name": "Buccaneer's Den", "Map": "Trammel"},
     "Name": "Pirate's Den",
@@ -106,6 +117,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Thieves",
     "RuneName": "The Haven Thieves' Guild",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -120,6 +132,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "RuneName": "the Bardic Guild in Haven",
     "MaxExpansion": "SE",
     "Map": "Trammel",
@@ -134,20 +147,7 @@
   },
   {
     "$type": "GuildHallRegion",
-    "RuneName": "the Woodsman in Haven",
-    "MaxExpansion": "SE",
-    "Map": "Trammel",
-    "Parent": {"Name": "Haven", "Map": "Trammel"},
-    "Name": "the Woodsman in Haven",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3735, "y1": 2679, "x2": 3752, "y2": 2688},
-      {"x1": 3735, "y1": 2687, "x2": 3744, "y2": 2696}
-    ],
-    "GoLocation": {"x": 3738, "y": 2681, "z": 40}
-  },
-  {
-    "$type": "GuildHallRegion",
+    "Kind": "Weapons",
     "Map": "Trammel",
     "Parent": {"Name": "Jhelom", "Map": "Trammel"},
     "Name": "Brothers in Arms",
@@ -160,6 +160,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "Map": "Trammel",
     "Parent": {"Name": "Jhelom", "Map": "Trammel"},
     "Name": "Ocean's Treasure",
@@ -169,6 +170,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Jhelom", "Map": "Trammel"},
     "Name": "Hand of Death",
@@ -181,6 +183,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Magincia", "Map": "Trammel"},
@@ -194,6 +197,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Merchants",
     "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Magincia", "Map": "Trammel"},
@@ -207,6 +211,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Magincia", "Map": "Trammel"},
@@ -220,6 +225,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Minoc", "Map": "Trammel"},
     "Name": "The New World Order",
@@ -232,6 +238,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Armaments",
     "Map": "Trammel",
     "Parent": {"Name": "Minoc", "Map": "Trammel"},
     "Name": "The Golden Pick Axe",
@@ -245,6 +252,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Trammel",
     "Parent": {"Name": "Minoc", "Map": "Trammel"},
     "Name": "The Matewan",
@@ -257,6 +265,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Mages",
     "Map": "Trammel",
     "Parent": {"Name": "Moonglow", "Map": "Trammel"},
     "Name": "Encyclopedia Magicka in Moonglow",
@@ -269,6 +278,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Illusionists",
     "Map": "Trammel",
     "Parent": {"Name": "Moonglow", "Map": "Trammel"},
     "Name": "Illusionist's Guild",
@@ -281,6 +291,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Sorcerers",
     "Map": "Trammel",
     "Parent": {"Name": "Moonglow", "Map": "Trammel"},
     "Name": "Sorcerer's Guild",
@@ -293,6 +304,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
@@ -306,6 +318,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
     "Name": "Bardic Guild in Nujel'm",
@@ -318,6 +331,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Serpent's Hold", "Map": "Trammel"},
     "Name": "Serpent Warrior's",
@@ -327,9 +341,10 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rangers",
     "Map": "Trammel",
     "Parent": {"Name": "Skara Brae", "Map": "Trammel"},
-    "Name": "Rangers' Guild in Skara Brae",
+    "Name": "Rangers' Guild",
     "Priority": 50,
     "Area": [
       {"x1": 551, "y1": 2135, "x2": 568, "y2": 2160},
@@ -339,6 +354,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Tinkers",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Tinkers Guild",
@@ -348,6 +364,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Mages",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Encyclopedia Magicka in Trinsic",
@@ -357,6 +374,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Brotherhood of Trinsic",
@@ -370,6 +388,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Trinsic", "Map": "Trammel"},
     "Name": "Trinsic Training Hall",
@@ -382,6 +401,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Trammel",
     "Parent": {"Name": "Vesper", "Map": "Trammel"},
     "Name": "The Ore of Vesper",
@@ -391,6 +411,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Trammel",
     "Parent": {"Name": "Vesper", "Map": "Trammel"},
     "Name": "The Musician's Hall",
@@ -403,6 +424,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "Map": "Trammel",
     "Parent": {"Name": "Vesper", "Map": "Trammel"},
     "Name": "The Fishermen's Guild",
@@ -415,6 +437,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Trammel",
     "Parent": {"Name": "Vesper", "Map": "Trammel"},
     "Name": "The Champions of Light",

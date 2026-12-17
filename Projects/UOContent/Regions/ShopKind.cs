@@ -30,7 +30,7 @@ public enum ShopKind
     Tailor,
     Tanner,
     Tavern,
+    Theatre,
     Tinker,
-    Veterinarian,
     Weaponsmith
 }

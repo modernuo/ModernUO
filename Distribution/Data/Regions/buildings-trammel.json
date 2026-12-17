@@ -24,7 +24,8 @@
     "GoLocation": {"x": 1506, "y": 1573, "z": 20}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Trammel",
     "Parent": {"Name": "Britain", "Map": "Trammel"},
     "Name": "The King's Men Theater",
@@ -78,7 +79,8 @@
     "GoLocation": {"x": 1428, "y": 3701, "z": 0}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Trammel",
     "Parent": {"Name": "Jhelom", "Map": "Trammel"},
     "Name": "Performing Arts Centre",
@@ -116,7 +118,8 @@
     "GoLocation": {"x": 4479, "y": 1127, "z": 0}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "MinExpansion": "ML",
     "Map": "Trammel",
     "Parent": {"Name": "New Haven", "Map": "Trammel"},
@@ -151,7 +154,8 @@
     "GoLocation": {"x": 3555, "y": 1201, "z": 0}
   },
   {
-    "$type": "BuildingRegion",
+    "$type": "ShopRegion",
+    "Kind": "Theatre",
     "Map": "Trammel",
     "Parent": {"Name": "Nujel'm", "Map": "Trammel"},
     "Name": "Nujel'm Theater",
@@ -223,5 +227,19 @@
     "Priority": 50,
     "Area": [{"x1": 607, "y1": 975, "x2": 624, "y2": 984}],
     "GoLocation": {"x": 615, "y": 981, "z": 0}
+  },
+  {
+    "$type": "BuildingRegion",
+    "RuneName": "the Woodsman in Haven",
+    "MaxExpansion": "SE",
+    "Map": "Trammel",
+    "Parent": {"Name": "Haven", "Map": "Trammel"},
+    "Name": "the Woodsman in Haven",
+    "Priority": 50,
+    "Area": [
+      {"x1": 3735, "y1": 2679, "x2": 3752, "y2": 2688},
+      {"x1": 3735, "y1": 2687, "x2": 3744, "y2": 2696}
+    ],
+    "GoLocation": {"x": 3738, "y": 2681, "z": 40}
   }
 ]

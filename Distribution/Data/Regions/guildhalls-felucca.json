@@ -1,8 +1,10 @@
 [
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rangers",
     "Map": "Felucca",
-    "Name": "Rangers' Guild",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
+    "Name": "Rangers' Guild in Skara Brae Outskirts",
     "Priority": 50,
     "Area": [
       {"x1": 735, "y1": 2135, "x2": 760, "y2": 2152},
@@ -12,6 +14,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Lord British's Conservatory of Music",
@@ -25,6 +28,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Cavalry",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Cavalry Guild",
@@ -37,6 +41,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The Miners' Guild",
@@ -46,6 +51,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Merchants",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Merchants' Guild",
@@ -55,6 +61,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Tinkers",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "The Tinkers' Guild",
@@ -64,6 +71,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rogues",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Artists' Guild",
@@ -73,6 +81,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Warriors' Guild",
@@ -85,6 +94,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Blacksmiths",
     "Map": "Felucca",
     "Parent": {"Name": "Britain", "Map": "Felucca"},
     "Name": "Britain's Blacksmith Guild",
@@ -94,6 +104,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Thieves",
     "Map": "Felucca",
     "Parent": {"Name": "Buccaneer's Den", "Map": "Felucca"},
     "Name": "Pirate's Den",
@@ -106,6 +117,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Weapons",
     "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Brothers in Arms",
@@ -118,6 +130,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Ocean's Treasure",
@@ -127,6 +140,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Jhelom", "Map": "Felucca"},
     "Name": "Hand of Death",
@@ -139,6 +153,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "MaxExpansion": "SE",
     "Map": "Felucca",
     "Parent": {"Name": "Magincia", "Map": "Felucca"},
@@ -152,6 +167,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Merchants",
     "MaxExpansion": "SE",
     "Map": "Felucca",
     "Parent": {"Name": "Magincia", "Map": "Felucca"},
@@ -165,6 +181,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "MaxExpansion": "SE",
     "Map": "Felucca",
     "Parent": {"Name": "Magincia", "Map": "Felucca"},
@@ -178,6 +195,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Minoc", "Map": "Felucca"},
     "Name": "The New World Order",
@@ -190,6 +208,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Armaments",
     "Map": "Felucca",
     "Parent": {"Name": "Minoc", "Map": "Felucca"},
     "Name": "The Golden Pick Axe",
@@ -203,6 +222,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Felucca",
     "Parent": {"Name": "Minoc", "Map": "Felucca"},
     "Name": "The Matewan",
@@ -215,6 +235,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Mages",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Encyclopedia Magicka in Moonglow",
@@ -227,6 +248,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Illusionists",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Illusionist's Guild",
@@ -239,6 +261,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Sorcerers",
     "Map": "Felucca",
     "Parent": {"Name": "Moonglow", "Map": "Felucca"},
     "Name": "Sorcerer's Guild",
@@ -251,6 +274,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Felucca",
     "Parent": {"Name": "Nujel'm", "Map": "Felucca"},
     "Name": "Bardic Guild in Nujel'm",
@@ -263,6 +287,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Sorcerers",
     "Map": "Felucca",
     "Parent": {"Name": "Ocllo", "Map": "Felucca"},
     "Name": "Sorcerers' Guild",
@@ -276,6 +301,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Felucca",
     "Parent": {"Name": "Ocllo", "Map": "Felucca"},
     "Name": "Bardic Guild in Ocllo",
@@ -288,6 +314,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Serpent's Hold", "Map": "Felucca"},
     "Name": "Serpent Warrior's",
@@ -297,9 +324,10 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Rangers",
     "Map": "Felucca",
     "Parent": {"Name": "Skara Brae", "Map": "Felucca"},
-    "Name": "Rangers' Guild in Skara Brae",
+    "Name": "Rangers' Guild",
     "Priority": 50,
     "Area": [
       {"x1": 551, "y1": 2135, "x2": 568, "y2": 2160},
@@ -309,6 +337,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Tinkers",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Tinkers Guild",
@@ -318,6 +347,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Mages",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Encyclopedia Magicka in Trinsic",
@@ -327,6 +357,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Brotherhood of Trinsic",
@@ -340,6 +371,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Trinsic", "Map": "Felucca"},
     "Name": "Trinsic Training Hall",
@@ -352,6 +384,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Miners",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
     "Name": "The Ore of Vesper",
@@ -361,6 +394,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Bardic",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
     "Name": "The Musician's Hall",
@@ -373,6 +407,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Fishermen",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
     "Name": "The Fishermen's Guild",
@@ -385,6 +420,7 @@
   },
   {
     "$type": "GuildHallRegion",
+    "Kind": "Warriors",
     "Map": "Felucca",
     "Parent": {"Name": "Vesper", "Map": "Felucca"},
     "Name": "The Champions of Light",

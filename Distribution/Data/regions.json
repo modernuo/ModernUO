@@ -428,6 +428,14 @@
     "Music": "Skarabra"
   },
   {
+    "$type": "BaseRegion",
+    "Map": "Felucca",
+    "Name": "Skara Brae Outskirts",
+    "Priority": 50,
+    "Area": [{"x1": 704, "y1": 2112, "x2": 920, "y2": 2408}],
+    "GoLocation": {"x": 746, "y": 2165, "z": 0}
+  },
+  {
     "$type": "TownRegion",
     "Map": "Felucca",
     "Name": "Nujel'm",
@@ -515,6 +523,15 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
+  },
+  {
+    "$type": "BaseRegion",
+    "MinExpansion": "HS",
+    "Map": "Felucca",
+    "Name": "Floating Emporium",
+    "Priority": 50,
+    "Area": [{"x1": 4529, "y1": 2297, "x2": 4575, "y2": 2409}],
+    "GoLocation": {"x": 4551, "y": 2333, "z": -2}
   },
   {
     "$type": "DungeonRegion",
@@ -923,6 +940,7 @@
     "$type": "BaseRegion",
     "RuneName": "A Wheatfield in Skara Brae",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Wheatfield in Skara Brae 1",
     "Priority": 50,
     "Area": [{"x1": 796, "y1": 2152, "x2": 832, "y2": 2176}],
@@ -931,6 +949,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Carrot Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2251, "x2": 832, "y2": 2259}],
@@ -939,6 +958,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "An Onion Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2261, "x2": 832, "y2": 2269}],
@@ -947,6 +967,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Cabbage Field in Skara Brae 1",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2271, "x2": 832, "y2": 2279}],
@@ -955,6 +976,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Cabbage Field in Skara Brae 2",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2281, "x2": 832, "y2": 2289}],
@@ -963,6 +985,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Wheatfield in Skara Brae 2",
     "Priority": 50,
     "Area": [{"x1": 835, "y1": 2344, "x2": 851, "y2": 2360}],
@@ -971,6 +994,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Felucca",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Felucca"},
     "Name": "A Cotton Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2344, "x2": 832, "y2": 2368}],
@@ -1526,6 +1550,14 @@
     "Music": "Skarabra"
   },
   {
+    "$type": "BaseRegion",
+    "Map": "Trammel",
+    "Name": "Skara Brae Outskirts",
+    "Priority": 50,
+    "Area": [{"x1": 704, "y1": 2112, "x2": 920, "y2": 2408}],
+    "GoLocation": {"x": 746, "y": 2165, "z": 0}
+  },
+  {
     "$type": "TownRegion",
     "Map": "Trammel",
     "Name": "Nujel'm",
@@ -1613,6 +1645,15 @@
     ],
     "GoLocation": {"x": 2706, "y": 2163, "z": 0},
     "Music": "Bucsden"
+  },
+  {
+    "$type": "BaseRegion",
+    "MinExpansion": "HS",
+    "Map": "Trammel",
+    "Name": "Floating Emporium",
+    "Priority": 50,
+    "Area": [{"x1": 4529, "y1": 2297, "x2": 4575, "y2": 2409}],
+    "GoLocation": {"x": 4551, "y": 2333, "z": -2}
   },
   {
     "$type": "DungeonRegion",
@@ -2011,6 +2052,7 @@
     "$type": "BaseRegion",
     "RuneName": "A Wheatfield in Skara Brae",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Wheatfield in Skara Brae 1",
     "Priority": 50,
     "Area": [{"x1": 796, "y1": 2152, "x2": 832, "y2": 2176}],
@@ -2019,6 +2061,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Carrot Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2251, "x2": 832, "y2": 2259}],
@@ -2027,6 +2070,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "An Onion Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2261, "x2": 832, "y2": 2269}],
@@ -2035,6 +2079,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Cabbage Field in Skara Brae 1",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2271, "x2": 832, "y2": 2279}],
@@ -2043,6 +2088,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Cabbage Field in Skara Brae 2",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2281, "x2": 832, "y2": 2289}],
@@ -2051,6 +2097,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Wheatfield in Skara Brae 2",
     "Priority": 50,
     "Area": [{"x1": 835, "y1": 2344, "x2": 851, "y2": 2360}],
@@ -2059,6 +2106,7 @@
   {
     "$type": "BaseRegion",
     "Map": "Trammel",
+    "Parent": {"Name": "Skara Brae Outskirts", "Map": "Trammel"},
     "Name": "A Cotton Field in Skara Brae",
     "Priority": 50,
     "Area": [{"x1": 816, "y1": 2344, "x2": 832, "y2": 2368}],
