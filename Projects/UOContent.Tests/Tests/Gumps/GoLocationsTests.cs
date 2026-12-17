@@ -79,6 +79,13 @@ public class GoLocationsTests
             var camp = ilshenar.Categories.Single(c => c.Name == "Camps").Categories.Single(c => c.Name == "Gypsy Camp 1");
             Assert.Contains(camp.Locations, l => l.Name == "Gypsy Camp 1 Healer");
             Assert.DoesNotContain(ilshenar.Categories.Single(c => c.Name == "Towns").Categories, c => c.Name.StartsWith("Gypsy"));
+
+            // Haven before ML and New Haven from ML on both join their island's menu.
+            var trammel = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "trammel.json"));
+            GoLocations.AddBuildings(trammel, Map.Trammel);
+            var trammelTowns = trammel.Categories.Single(c => c.Name == "Towns");
+            Assert.NotEmpty(Shops(trammelTowns.Categories.Single(c => c.Name == "Haven Island")));
+            Assert.DoesNotContain(trammelTowns.Categories, c => c.Name is "Haven" or "New Haven");
         }
         finally
         {

@@ -14,7 +14,7 @@ public class GoGump : DynamicGump
 
     // Shop signs are drawn in a column of their own; tune these to the sign art.
     private const int IconWidth = 44;
-    private const int IconRowHeight = 44;
+    private const int IconRowHeight = 34;
     private const int IconOffsetX = 0;
     private const int IconOffsetY = 0;
 
@@ -107,7 +107,7 @@ public class GoGump : DynamicGump
 
         builder.AddPage();
 
-        // A page with a shop on it draws every entry tall enough for the shop signs.
+        // A page with a sign on it draws every entry tall enough for the signs.
         var rowHeight = HasIcons() ? IconRowHeight : EntryHeight;
         var totalHeight = OffsetSize + (EntryHeight + OffsetSize) * (1 + (hasBack ? 1 : 0) + (hasPages ? 1 : 0)) +
                           (rowHeight + OffsetSize) * count;
@@ -142,7 +142,8 @@ public class GoGump : DynamicGump
             var buttonId = index + (int)Buttons.FirstEntry;
             if (index < _node.Categories.Length)
             {
-                AddEntry(ref builder, x, y, rowHeight, _node.Categories[index].Name, 0, buttonId);
+                var category = _node.Categories[index];
+                AddEntry(ref builder, x, y, rowHeight, category.Name, category.ItemID, buttonId);
             }
             else
             {
@@ -163,12 +164,12 @@ public class GoGump : DynamicGump
 
     private bool HasIcons()
     {
-        var locations = _node.Locations;
-        var start = Math.Max(_page * EntryCount - _node.Categories.Length, 0);
-        var end = Math.Min((_page + 1) * EntryCount - _node.Categories.Length, locations.Length);
-        for (var i = start; i < end; i++)
+        var categories = _node.Categories;
+        var end = Math.Min((_page + 1) * EntryCount, categories.Length + _node.Locations.Length);
+        for (var i = _page * EntryCount; i < end; i++)
         {
-            if (locations[i].ItemID != 0)
+            var itemID = i < categories.Length ? categories[i].ItemID : _node.Locations[i - categories.Length].ItemID;
+            if (itemID != 0)
             {
                 return true;
             }
@@ -177,7 +178,7 @@ public class GoGump : DynamicGump
         return false;
     }
 
-    // [Icon] Name [>], or Name [>] on a page without shops.
+    // [Icon] Name [>], or Name [>] on a page without signs.
     private static void AddEntry(ref DynamicGumpBuilder builder, int x, int y, int height, string name, int itemID, int buttonId)
     {
         var nameWidth = EntryWidth;

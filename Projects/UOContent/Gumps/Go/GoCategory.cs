@@ -11,4 +11,7 @@ public class GoCategory
     [JsonPropertyName("categories")] public GoCategory[] Categories { get; set; }
 
     [JsonPropertyName("name")] public string Name { get; set; }
+
+    /// <summary>The sign drawn beside the menu's entry, or 0.</summary>
+    [JsonIgnore] public int ItemID { get; set; }
 }

@@ -97,7 +97,7 @@ public static class GoLocations
                 area = area.Parent;
             }
 
-            var category = area?.Name == null ? root : FindArea(root, area.Name);
+            var category = area?.Name == null ? root : FindArea(root, area);
             if (!byArea.TryGetValue(category, out var lists))
             {
                 byArea[category] = lists = new AreaLists();
@@ -121,19 +121,22 @@ public static class GoLocations
         foreach (var (category, lists) in byArea)
         {
             var added = new List<GoCategory>(5);
-            AddMenu(added, lists.Banks, "Banks", lists.Buildings);
-            AddMenu(added, lists.Healers, "Healers", lists.Buildings);
-            AddMenu(added, lists.Inns, "Inns", lists.Buildings);
-            AddMenu(added, lists.Shops, "Shops", null);
-            AddMenu(added, lists.Halls, "Guild Halls", null);
+            AddMenu(added, lists.Banks, "Banks", lists.Buildings, SignItemID(ShopKind.Bank));
+            AddMenu(added, lists.Healers, "Healers", lists.Buildings, SignItemID(ShopKind.Healer));
+            AddMenu(added, lists.Inns, "Inns", lists.Buildings, SignItemID(ShopKind.Inn));
+            AddMenu(added, lists.Shops, "Shops", null, 0);
+            AddMenu(added, lists.Halls, "Guild Halls", null, 0);
 
             category.Categories = [..category.Categories ?? [], ..added];
             category.Locations = [..WithoutBuildings(category.Locations, lists.Regions), ..Sorted(lists.Buildings)];
         }
     }
 
-    // A lone entry joins single when given; otherwise the entries get their own menu.
-    private static void AddMenu(List<GoCategory> menus, List<GoLocation> locations, string name, List<GoLocation> single)
+    // A lone entry joins single when given; otherwise the entries get their own menu. A menu with a sign of its own
+    // shows it on the menu's entry, not on every entry inside.
+    private static void AddMenu(
+        List<GoCategory> menus, List<GoLocation> locations, string name, List<GoLocation> single, int itemID
+    )
     {
         if (locations.Count == 1 && single != null)
         {
@@ -141,7 +144,15 @@ public static class GoLocations
         }
         else if (locations.Count > 0)
         {
-            menus.Add(new GoCategory { Name = name, Locations = Sorted(locations), Categories = [] });
+            if (itemID != 0)
+            {
+                for (var i = 0; i < locations.Count; i++)
+                {
+                    locations[i].ItemID = 0;
+                }
+            }
+
+            menus.Add(new GoCategory { Name = name, Locations = Sorted(locations), Categories = [], ItemID = itemID });
         }
     }
 
@@ -215,18 +226,27 @@ public static class GoLocations
     /// The menu for an area such as a town, matched by name ignoring case, spaces and apostrophes ("Serpents Hold" is
     /// "Serpent's Hold"), under "Towns" first, then anywhere. Without one, a category is added under "Towns" or the root.
     /// </summary>
-    private static GoCategory FindArea(GoCategory root, string name)
+    // The menu for the area or its nearest parent with one, so an era's town (New Haven) joins its island's menu.
+    private static GoCategory FindArea(GoCategory root, Region area)
     {
-        var key = Normalize(name);
         var towns = Array.Find(root.Categories ?? [], c => c.Name == "Towns");
-        var found = (towns != null ? Find(towns, key) : null) ?? Find(root, key);
-        if (found != null)
+        for (var r = area; r != null; r = r.Parent)
         {
-            return found;
+            if (r.Name == null)
+            {
+                continue;
+            }
+
+            var key = Normalize(r.Name);
+            var match = (towns != null ? Find(towns, key) : null) ?? Find(root, key);
+            if (match != null)
+            {
+                return match;
+            }
         }
 
         var parent = towns ?? root;
-        found = new GoCategory { Name = name, Categories = [], Locations = [] };
+        var found = new GoCategory { Name = area.Name, Categories = [], Locations = [] };
         parent.Categories = [..parent.Categories ?? [], found];
         return found;
     }
