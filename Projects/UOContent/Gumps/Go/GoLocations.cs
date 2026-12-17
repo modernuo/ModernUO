@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Server.Items;
 using Server.Json;
 using Server.Logging;
 using Server.Regions;
@@ -112,7 +113,8 @@ public static class GoLocations
                 GuildHallRegion => lists.Halls,
                 _ => lists.Buildings
             };
-            list.Add(new GoLocation { Name = region.Name, Location = region.GoLocation });
+            var itemID = region is ShopRegion shop ? SignItemID(shop.Kind) : 0;
+            list.Add(new GoLocation { Name = region.Name, Location = region.GoLocation, ItemID = itemID });
             lists.Regions.Add(region);
         }
 
@@ -156,6 +158,41 @@ public static class GoLocations
 
         return kept;
     }
+
+    // The north-facing sign shown beside a shop's entry.
+    private static int SignItemID(ShopKind kind) =>
+        kind switch
+        {
+            ShopKind.Armorer => Sign(SignType.Armourer),
+            ShopKind.Baker => Sign(SignType.Bakery),
+            ShopKind.Bank => Sign(SignType.Bank),
+            ShopKind.Bard => Sign(SignType.Bard),
+            ShopKind.Beekeeper => 0xC43,
+            ShopKind.Blacksmith => Sign(SignType.Blacksmith),
+            ShopKind.Bowyer => Sign(SignType.Bowyer),
+            ShopKind.Butcher => Sign(SignType.Butcher),
+            ShopKind.Carpenter => Sign(SignType.Woodworker),
+            ShopKind.Cobbler => Sign(SignType.Provisioner),
+            ShopKind.Healer => Sign(SignType.Healer),
+            ShopKind.Inn => Sign(SignType.Inn),
+            ShopKind.Jeweler => Sign(SignType.Jeweler),
+            ShopKind.Library => Sign(SignType.Library),
+            ShopKind.Mage => Sign(SignType.Mage),
+            ShopKind.Painter => Sign(SignType.Painter),
+            ShopKind.Provisioner => Sign(SignType.Provisioner),
+            ShopKind.Reagent => Sign(SignType.ReagentShop),
+            ShopKind.Scribe => Sign(SignType.Library),
+            ShopKind.Shipwright => Sign(SignType.Shipwright),
+            ShopKind.Stable => Sign(SignType.Stables),
+            ShopKind.Tailor => Sign(SignType.Tailor),
+            ShopKind.Tanner => Sign(SignType.WoodenSign),
+            ShopKind.Tavern => Sign(SignType.Tavern),
+            ShopKind.Tinker => Sign(SignType.Tinker),
+            ShopKind.Weaponsmith => Sign(SignType.Blacksmith),
+            _ => 0
+        };
+
+    private static int Sign(SignType type) => 0xB95 + 2 * (int)type + (int)SignFacing.North;
 
     private sealed class AreaLists
     {

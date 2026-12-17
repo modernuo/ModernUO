@@ -12,6 +12,12 @@ public class GoGump : DynamicGump
 
     private const int TotalWidth = OffsetSize + EntryWidth + OffsetSize + SetWidth + OffsetSize;
 
+    // Shop signs are drawn in a column of their own; tune these to the sign art.
+    private const int IconWidth = 44;
+    private const int IconRowHeight = 44;
+    private const int IconOffsetX = 0;
+    private const int IconOffsetY = 0;
+
     private const int ArrowTextX = PrevWidth + OffsetSize + TextOffsetX;
     private const int ArrowTextWidth = TotalWidth - PrevWidth - NextWidth - OffsetSize * 4 - TextOffsetX;
 
@@ -101,7 +107,15 @@ public class GoGump : DynamicGump
 
         builder.AddPage();
 
-        builder.AddPropsFrame(TotalWidth, 1 + (hasBack ? 1 : 0) + count + (hasPages ? 1 : 0), out var x, out var y);
+        // A page with a shop on it draws every entry tall enough for the shop signs.
+        var rowHeight = HasIcons() ? IconRowHeight : EntryHeight;
+        var totalHeight = OffsetSize + (EntryHeight + OffsetSize) * (1 + (hasBack ? 1 : 0) + (hasPages ? 1 : 0)) +
+                          (rowHeight + OffsetSize) * count;
+
+        builder.AddBackground(0, 0, BorderSize + TotalWidth + BorderSize, BorderSize + totalHeight + BorderSize, BackGumpID);
+        builder.AddImageTiled(BorderSize, BorderSize, TotalWidth, totalHeight, OffsetGumpID);
+        var x = BorderSize + OffsetSize;
+        var y = BorderSize + OffsetSize;
 
         var canSwitch = StepFacet(_tree.Map, 1) != null;
         AddArrowRow(ref builder, x, y, canSwitch, Buttons.PreviousFacet, canSwitch, Buttons.NextFacet);
@@ -119,25 +133,74 @@ public class GoGump : DynamicGump
             builder.AddHtml(x + TextOffsetX, y, titleWidth - TextOffsetX, EntryHeight, _node.Name, align: TextAlignment.Center);
         }
 
+        var previousHeight = EntryHeight;
         for (int i = 0, index = _page * EntryCount; i < EntryCount && index < totalEntryCount; ++i, ++index)
         {
-            PropsLayout.NextRow(ref x, ref y);
+            PropsLayout.NextRow(ref x, ref y, previousHeight);
+            previousHeight = rowHeight;
 
-            var name = index >= _node.Categories.Length
-                ? _node.Locations[index - _node.Categories.Length].Name
-                : _node.Categories[index].Name;
-
-            builder.AddPropsEntryButton(ref x, ref y, EntryWidth, name, true, index + (int)Buttons.FirstEntry);
+            var buttonId = index + (int)Buttons.FirstEntry;
+            if (index < _node.Categories.Length)
+            {
+                AddEntry(ref builder, x, y, rowHeight, _node.Categories[index].Name, 0, buttonId);
+            }
+            else
+            {
+                var location = _node.Locations[index - _node.Categories.Length];
+                AddEntry(ref builder, x, y, rowHeight, location.Name, location.ItemID, buttonId);
+            }
         }
 
         if (hasPages)
         {
-            PropsLayout.NextRow(ref x, ref y);
+            PropsLayout.NextRow(ref x, ref y, previousHeight);
             AddArrowRow(ref builder, x, y, _page > 0, Buttons.PreviousPage, _page + 1 < pageCount, Buttons.NextPage);
             builder.AddHtml(
                 x + ArrowTextX, y, ArrowTextWidth, EntryHeight, $"{_page + 1} / {pageCount}", align: TextAlignment.Center
             );
         }
+    }
+
+    private bool HasIcons()
+    {
+        var locations = _node.Locations;
+        var start = Math.Max(_page * EntryCount - _node.Categories.Length, 0);
+        var end = Math.Min((_page + 1) * EntryCount - _node.Categories.Length, locations.Length);
+        for (var i = start; i < end; i++)
+        {
+            if (locations[i].ItemID != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // [Icon] Name [>], or Name [>] on a page without shops.
+    private static void AddEntry(ref DynamicGumpBuilder builder, int x, int y, int height, string name, int itemID, int buttonId)
+    {
+        var nameWidth = EntryWidth;
+        var textY = y + (height - EntryHeight) / 2;
+
+        if (height == IconRowHeight)
+        {
+            builder.AddImageTiled(x, y, IconWidth, height, EntryGumpID);
+            if (itemID != 0)
+            {
+                builder.AddItem(x + IconOffsetX, y + IconOffsetY, itemID);
+            }
+
+            x += IconWidth + OffsetSize;
+            nameWidth -= IconWidth + OffsetSize;
+        }
+
+        builder.AddImageTiled(x, y, nameWidth, height, EntryGumpID);
+        builder.AddLabelCropped(x + TextOffsetX, textY, nameWidth - TextOffsetX, EntryHeight, TextHue, name);
+        x += nameWidth + OffsetSize;
+
+        builder.AddImageTiled(x, y, SetWidth, height, SetGumpID);
+        builder.AddButton(x + SetOffsetX, textY + SetOffsetY, SetButtonID1, SetButtonID2, buttonId);
     }
 
     // [<] cell [>]; the caller writes the cell's text at ArrowTextX.
