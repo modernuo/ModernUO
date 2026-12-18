@@ -287,15 +287,18 @@ public static class TextEncoding
             }
         }
 
-        return string.Create(
-            bytes.Length,
-            bytes,
-            static (chars, b) =>
-            {
-                Encoding.Latin1.GetChars(b, chars);
-                PatchCp1252(chars);
-            }
-        );
+        return string.Create(bytes.Length, bytes, static (chars, b) => GetCharsCp1252(b, chars));
+    }
+
+    /// <summary>
+    /// Decodes Windows-1252 <paramref name="bytes"/> into <paramref name="destination"/> (at least bytes.Length chars)
+    /// without filtering, and returns the char count, which is always bytes.Length.
+    /// </summary>
+    public static int GetCharsCp1252(ReadOnlySpan<byte> bytes, Span<char> destination)
+    {
+        var chars = destination[..Encoding.Latin1.GetChars(bytes, destination)];
+        PatchCp1252(chars);
+        return chars.Length;
     }
 
     // Cp1252 is Latin1 except at 0x80-0x9F, so decode as Latin1 and remap the C1 chars that widening left behind.

@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Server.Text;
 
 namespace Server;
 
@@ -407,13 +408,7 @@ public static class TileData
             }
 
             Span<char> chars = stackalloc char[bytes.Length];
-            for (var i = 0; i < bytes.Length; i++)
-            {
-                // ASCII decoding: anything above 0x7F was never valid in a tile name and decodes as '?'.
-                chars[i] = bytes[i] < 0x80 ? (char)bytes[i] : '?';
-            }
-
-            return Get(chars);
+            return Get(chars[..TextEncoding.GetCharsCp1252(bytes, chars)]);
         }
 
         public string GetUtf8(ReadOnlySpan<byte> utf8)
