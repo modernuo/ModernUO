@@ -15,24 +15,42 @@
 
 using System;
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using Server.Buffers;
 using Server.Compression;
+using Server.Logging;
 
 namespace Server;
 
+/// <summary>
+/// Multi component lists by multi id. The components of every multi are loaded into one table (from
+/// MultiCollection.uop or multi.idx/multi.mul); a <see cref="MultiComponentList"/> is built for an id the
+/// first time it is asked for, so a shard pays only for the multis it uses.
+/// </summary>
 public static class MultiData
 {
+    private const int MaxMultis = 0x4000;
+
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(MultiData));
+
     public static string HousingUOPPath { get; private set; }
     public static UOPEntry HousingEntry { get; private set; }
+
+    private static MultiTileEntry[] _entries = [];
+
+    // Per multi id: the first entry and the count; a count of 0 is no such multi.
+    private static readonly (int Start, int Count)[] _index = new (int, int)[MaxMultis];
+    private static readonly MultiComponentList[] _components = new MultiComponentList[MaxMultis];
 
     public static void Configure()
     {
         var multiUOPPath = Core.FindDataFile("MultiCollection.uop", false);
 
-        if (File.Exists(multiUOPPath))
+        if (multiUOPPath != null)
         {
             LoadUOP(multiUOPPath);
             return;
@@ -47,10 +65,23 @@ public static class MultiData
         LoadMul(postHSMulFormat);
     }
 
-    private static readonly Dictionary<int, MultiComponentList> _components = new();
+    public static MultiComponentList GetComponents(int multiID)
+    {
+        var id = multiID & 0x3FFF;
+        var components = _components[id];
+        if (components != null)
+        {
+            return components;
+        }
 
-    public static MultiComponentList GetComponents(int multiID) =>
-        _components.TryGetValue(multiID & 0x3FFF, out var mcl) ? mcl : MultiComponentList.Empty;
+        var (start, count) = _index[id];
+        if (count == 0)
+        {
+            return MultiComponentList.Empty;
+        }
+
+        return _components[id] = MultiComponentList.FromEntries(_entries.AsSpan(start, count));
+    }
 
     /// <summary>
     /// Registers a footprint without multi files, for hosts that generate their own (tests).
@@ -58,113 +89,184 @@ public static class MultiData
     internal static void SetComponents(int multiID, MultiComponentList components) =>
         _components[multiID & 0x3FFF] = components;
 
-    private static void LoadUOP(string path)
+    private static void SetEntries(List<MultiTileEntry> entries, (int Start, int Count)[] index)
+    {
+        _entries = entries.ToArray();
+        Array.Copy(index, _index, MaxMultis);
+        Array.Clear(_components);
+    }
+
+    private static Dictionary<int, UOPEntry> ReadUOPIndexes(string path, out UOPEntry housing)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
 
         var housingHash = UOPFiles.HashLittle2("build/multicollection/housing.bin");
         var additionalHashes = new Dictionary<ulong, UOPEntry> { [housingHash] = default };
+        var entries = UOPFiles.ReadUOPIndexes(stream, ".bin", 0x10000, 4, 6, additionalHashes);
+        housing = additionalHashes[housingHash];
+        return entries;
+    }
 
-        var uopEntries = UOPFiles.ReadUOPIndexes(stream, ".bin", 0x10000, 4, 6, additionalHashes);
+    private static void LoadUOP(string path)
+    {
+        var uopEntries = ReadUOPIndexes(path, out var housing);
 
-        var compressionBuffer = STArrayPool<byte>.Shared.Rent(0x10000);
-        var buffer = STArrayPool<byte>.Shared.Rent(0x10000);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var entries = new List<MultiTileEntry>();
+        var index = new (int, int)[MaxMultis];
+        byte[] stored = null;
+        byte[] unpacked = null;
 
-        foreach (var (i, entry) in uopEntries)
+        try
         {
-            stream.Seek(entry.Offset, SeekOrigin.Begin);
-
-            Span<byte> data;
-
-            if (entry.Compressed)
+            foreach (var (i, entry) in uopEntries)
             {
-                if (stream.Read(buffer.AsSpan( 0, entry.CompressedSize)) != entry.CompressedSize)
+                if (i >= MaxMultis)
                 {
-                    throw new FileLoadException($"Error loading file {stream.Name}.");
+                    continue;
                 }
 
-                var decompressedSize = entry.Size;
-                if (Deflate.Standard.Unpack(compressionBuffer, buffer, out var bytesDecompressed) != IGzipResult.Success
-                    || decompressedSize != bytesDecompressed)
+                var storedSize = entry.Compressed ? entry.CompressedSize : entry.Size;
+                if (stored == null || stored.Length < storedSize)
                 {
-                    throw new FileLoadException($"Error loading file {stream.Name}. Failed to unpack entry {i}.");
+                    if (stored != null)
+                    {
+                        STArrayPool<byte>.Shared.Return(stored);
+                    }
+
+                    stored = STArrayPool<byte>.Shared.Rent(storedSize);
                 }
 
-                data = compressionBuffer.AsSpan(0, decompressedSize);
-            }
-            else
-            {
-                data = buffer.AsSpan(0, entry.Size);
-            }
+                stream.Seek(entry.Offset, SeekOrigin.Begin);
+                stream.ReadExactly(stored.AsSpan(0, storedSize));
 
-            var tileList = new List<MultiTileEntry>();
-
-            var reader = new SpanReader(data);
-
-            reader.Seek(4, SeekOrigin.Begin); // Skip the first 4 bytes
-            var count = reader.ReadUInt32LE();
-
-            for (uint t = 0; t < count; t++)
-            {
-                var itemId = reader.ReadUInt16LE();
-                var x = reader.ReadInt16LE();
-                var y = reader.ReadInt16LE();
-                var z = reader.ReadInt16LE();
-                var flagValue = reader.ReadUInt16LE();
-
-                var tileFlag = flagValue switch
+                Span<byte> data;
+                if (entry.Compressed)
                 {
-                    1   => TileFlag.None,
-                    257 => TileFlag.Generic,
-                    _   => TileFlag.Background // 0
-                };
+                    if (unpacked == null || unpacked.Length < entry.Size)
+                    {
+                        if (unpacked != null)
+                        {
+                            STArrayPool<byte>.Shared.Return(unpacked);
+                        }
 
-                var clilocsCount = reader.ReadUInt32LE();
-                var skip = (int)Math.Min(clilocsCount, int.MaxValue) * 4; // bypass binary block
-                reader.Seek(skip, SeekOrigin.Current);
+                        unpacked = STArrayPool<byte>.Shared.Rent(entry.Size);
+                    }
 
-                tileList.Add(new MultiTileEntry(itemId, x, y, z, tileFlag));
+                    var dest = unpacked.AsSpan(0, entry.Size);
+                    if (Deflate.Standard.Unpack(dest, stored.AsSpan(0, storedSize), out var bytesDecompressed) != IGzipResult.Success
+                        || bytesDecompressed != entry.Size)
+                    {
+                        throw new FileLoadException($"Error loading file {path}. Failed to unpack entry {i}.");
+                    }
+
+                    data = dest;
+                }
+                else
+                {
+                    data = stored.AsSpan(0, storedSize);
+                }
+
+                var reader = new SpanReader(data);
+
+                reader.Seek(4, SeekOrigin.Begin); // Skip the first 4 bytes
+                var count = reader.ReadUInt32LE();
+                var start = entries.Count;
+
+                for (uint t = 0; t < count; t++)
+                {
+                    var itemId = reader.ReadUInt16LE();
+                    var x = reader.ReadInt16LE();
+                    var y = reader.ReadInt16LE();
+                    var z = reader.ReadInt16LE();
+                    var flagValue = reader.ReadUInt16LE();
+
+                    var tileFlag = flagValue switch
+                    {
+                        1   => TileFlag.None,
+                        257 => TileFlag.Generic,
+                        _   => TileFlag.Background // 0
+                    };
+
+                    var clilocsCount = reader.ReadUInt32LE();
+                    var skip = (int)Math.Min(clilocsCount, int.MaxValue) * 4; // bypass binary block
+                    reader.Seek(skip, SeekOrigin.Current);
+
+                    entries.Add(new MultiTileEntry(itemId, x, y, z, tileFlag));
+                }
+
+                index[i] = (start, entries.Count - start);
+            }
+        }
+        finally
+        {
+            if (stored != null)
+            {
+                STArrayPool<byte>.Shared.Return(stored);
             }
 
-            _components[i] = new MultiComponentList(tileList);
+            if (unpacked != null)
+            {
+                STArrayPool<byte>.Shared.Return(unpacked);
+            }
         }
 
-        STArrayPool<byte>.Shared.Return(buffer);
-        STArrayPool<byte>.Shared.Return(compressionBuffer);
+        SetEntries(entries, index);
 
-        if (additionalHashes.TryGetValue(housingHash, out var housingEntry) && housingEntry.Size > 0)
+        if (housing.Size > 0)
         {
             HousingUOPPath = path;
-            HousingEntry = housingEntry;
+            HousingEntry = housing;
         }
     }
 
     private static void LoadMul(bool postHSMulFormat)
     {
-        var idxPath = Core.FindDataFile("multi.idx");
-        var mulPath = Core.FindDataFile("multi.mul");
+        var idx = File.ReadAllBytes(Core.FindDataFile("multi.idx"));
+        var mul = File.ReadAllBytes(Core.FindDataFile("multi.mul"));
+        var entrySize = postHSMulFormat ? 16 : 12;
 
-        using var idx = new FileStream(idxPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var idxReader = new BinaryReader(idx);
-
-        using var stream = new FileStream(mulPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var bin = new BinaryReader(stream);
-
-        var count = (int)(idx.Length / 12);
+        var entries = new List<MultiTileEntry>();
+        var index = new (int, int)[MaxMultis];
+        var count = Math.Min(idx.Length / 12, MaxMultis);
         for (var i = 0; i < count; i++)
         {
-            var lookup = idxReader.ReadInt32();
-            var length = idxReader.ReadInt32();
-            idx.Seek(4, SeekOrigin.Current); // Extra
+            var lookup = BinaryPrimitives.ReadInt32LittleEndian(idx.AsSpan(i * 12));
+            var length = BinaryPrimitives.ReadInt32LittleEndian(idx.AsSpan(i * 12 + 4));
 
             if (lookup < 0 || length <= 0)
             {
                 continue;
             }
 
-            bin.BaseStream.Seek(lookup, SeekOrigin.Begin);
-            _components[i] = new MultiComponentList(bin, length, postHSMulFormat);
+            var components = length / entrySize;
+            if (lookup + (long)components * entrySize > mul.Length)
+            {
+                logger.Warning("Multi {Id} lies outside multi.mul and will not load", i);
+                continue;
+            }
+
+            var start = entries.Count;
+            for (var c = 0; c < components; c++)
+            {
+                var e = mul.AsSpan(lookup + c * entrySize, entrySize);
+                entries.Add(
+                    new MultiTileEntry(
+                        BinaryPrimitives.ReadUInt16LittleEndian(e),
+                        BinaryPrimitives.ReadInt16LittleEndian(e[2..]),
+                        BinaryPrimitives.ReadInt16LittleEndian(e[4..]),
+                        BinaryPrimitives.ReadInt16LittleEndian(e[6..]),
+                        postHSMulFormat
+                            ? (TileFlag)BinaryPrimitives.ReadUInt64LittleEndian(e[8..])
+                            : (TileFlag)BinaryPrimitives.ReadUInt32LittleEndian(e[8..])
+                    )
+                );
+            }
+
+            index[i] = (start, components);
         }
+
+        SetEntries(entries, index);
     }
 }
 
@@ -270,54 +372,26 @@ public sealed class MultiComponentList
             }
         }
 
-        var tiles = new TileList[Width][];
-        Tiles = new StaticTile[Width][][];
-
-        for (var x = 0; x < Width; ++x)
-        {
-            tiles[x] = new TileList[Height];
-            Tiles[x] = new StaticTile[Height][];
-
-            for (var y = 0; y < Height; ++y)
-            {
-                tiles[x][y] = new TileList();
-            }
-        }
-
-        for (var i = 0; i < allTiles.Length; ++i)
-        {
-            if (i == 0 || allTiles[i].Flags != 0)
-            {
-                var xOffset = allTiles[i].OffsetX + Center.m_X;
-                var yOffset = allTiles[i].OffsetY + Center.m_Y;
-
-                tiles[xOffset][yOffset].Add(allTiles[i].ItemId, (sbyte)allTiles[i].OffsetZ);
-            }
-        }
-
-        for (var x = 0; x < Width; ++x)
-        {
-            for (var y = 0; y < Height; ++y)
-            {
-                Tiles[x][y] = tiles[x][y].ToArray();
-            }
-        }
+        Tiles = BuildTiles(allTiles, Center, Width, Height);
     }
 
-    public MultiComponentList(BinaryReader reader, int length, bool postHSFormat)
+    public MultiComponentList(List<MultiTileEntry> list) : this(CollectionsMarshal.AsSpan(list), true)
     {
-        var count = length / (postHSFormat ? 16 : 12);
-        var allTiles = List = new MultiTileEntry[count];
+    }
 
-        for (var i = 0; i < count; ++i)
+    public static MultiComponentList FromEntries(ReadOnlySpan<MultiTileEntry> entries) => new(entries, true);
+
+    /// <summary>
+    /// A footprint from its entries. The first entry and every entry with flags count; an entry without flags after
+    /// the first is a fixture that takes no space.
+    /// </summary>
+    private MultiComponentList(ReadOnlySpan<MultiTileEntry> entries, bool _)
+    {
+        List = entries.ToArray();
+
+        for (var i = 0; i < entries.Length; ++i)
         {
-            allTiles[i].ItemId = reader.ReadUInt16();
-            allTiles[i].OffsetX = reader.ReadInt16();
-            allTiles[i].OffsetY = reader.ReadInt16();
-            allTiles[i].OffsetZ = reader.ReadInt16();
-            allTiles[i].Flags = postHSFormat ? (TileFlag)reader.ReadUInt64() : (TileFlag)reader.ReadUInt32();
-
-            var e = allTiles[i];
+            ref readonly var e = ref entries[i];
 
             if (i == 0 || e.Flags != 0)
             {
@@ -346,112 +420,46 @@ public sealed class MultiComponentList
         Center = new Point2D(-m_Min.m_X, -m_Min.m_Y);
         Width = m_Max.m_X - m_Min.m_X + 1;
         Height = m_Max.m_Y - m_Min.m_Y + 1;
-
-        var tiles = new TileList[Width][];
-        Tiles = new StaticTile[Width][][];
-
-        for (var i = 0; i < allTiles.Length; ++i)
-        {
-            if (i == 0 || allTiles[i].Flags != 0)
-            {
-                var xOffset = allTiles[i].OffsetX + Center.m_X;
-                var yOffset = allTiles[i].OffsetY + Center.m_Y;
-
-                tiles[xOffset] ??= new TileList[Height];
-                Tiles[xOffset] ??= new StaticTile[Height][];
-
-                tiles[xOffset][yOffset] ??= new TileList();
-                tiles[xOffset][yOffset].Add(allTiles[i].ItemId, (sbyte)allTiles[i].OffsetZ);
-            }
-        }
-
-        for (var x = 0; x < Width; ++x)
-        {
-            Tiles[x] ??= new StaticTile[Height][];
-            for (var y = 0; y < Height; ++y)
-            {
-                var tileList = tiles[x]?[y];
-                Tiles[x][y] = tileList?.ToArray() ?? Array.Empty<StaticTile>();
-            }
-        }
+        Tiles = BuildTiles(entries, Center, Width, Height);
     }
 
-    public MultiComponentList(List<MultiTileEntry> list)
+    // [x][y] cell arrays of the entries that count (see the span constructor), in entry order; empty cells share one array.
+    private static StaticTile[][][] BuildTiles(ReadOnlySpan<MultiTileEntry> entries, Point2D center, int width, int height)
     {
-        var allTiles = List = new MultiTileEntry[list.Count];
-
-        for (var i = 0; i < list.Count; ++i)
+        var counts = new int[width * height];
+        for (var i = 0; i < entries.Length; ++i)
         {
-            allTiles[i].ItemId = list[i].ItemId;
-            allTiles[i].OffsetX = list[i].OffsetX;
-            allTiles[i].OffsetY = list[i].OffsetY;
-            allTiles[i].OffsetZ = list[i].OffsetZ;
-
-            allTiles[i].Flags = list[i].Flags;
-
-            var e = allTiles[i];
-
+            ref readonly var e = ref entries[i];
             if (i == 0 || e.Flags != 0)
             {
-                if (e.OffsetX < m_Min.m_X)
-                {
-                    m_Min.m_X = e.OffsetX;
-                }
-
-                if (e.OffsetY < m_Min.m_Y)
-                {
-                    m_Min.m_Y = e.OffsetY;
-                }
-
-                if (e.OffsetX > m_Max.m_X)
-                {
-                    m_Max.m_X = e.OffsetX;
-                }
-
-                if (e.OffsetY > m_Max.m_Y)
-                {
-                    m_Max.m_Y = e.OffsetY;
-                }
+                counts[(e.OffsetX + center.m_X) * height + e.OffsetY + center.m_Y]++;
             }
         }
 
-        Center = new Point2D(-m_Min.m_X, -m_Min.m_Y);
-        Width = m_Max.m_X - m_Min.m_X + 1;
-        Height = m_Max.m_Y - m_Min.m_Y + 1;
-
-        var tiles = new TileList[Width][];
-        Tiles = new StaticTile[Width][][];
-
-        for (var x = 0; x < Width; ++x)
+        var tiles = new StaticTile[width][][];
+        for (var x = 0; x < width; ++x)
         {
-            tiles[x] = new TileList[Height];
-            Tiles[x] = new StaticTile[Height][];
-
-            for (var y = 0; y < Height; ++y)
+            var column = tiles[x] = new StaticTile[height][];
+            for (var y = 0; y < height; ++y)
             {
-                tiles[x][y] = new TileList();
+                var n = counts[x * height + y];
+                column[y] = n == 0 ? [] : new StaticTile[n];
+                counts[x * height + y] = 0;
             }
         }
 
-        for (var i = 0; i < allTiles.Length; ++i)
+        for (var i = 0; i < entries.Length; ++i)
         {
-            if (i == 0 || allTiles[i].Flags != 0)
+            ref readonly var e = ref entries[i];
+            if (i == 0 || e.Flags != 0)
             {
-                var xOffset = allTiles[i].OffsetX + Center.m_X;
-                var yOffset = allTiles[i].OffsetY + Center.m_Y;
-                var itemID = (allTiles[i].ItemId & TileData.MaxItemValue) | 0x10000;
-
-                tiles[xOffset][yOffset].Add((ushort)itemID, (sbyte)allTiles[i].OffsetZ);
+                var x = e.OffsetX + center.m_X;
+                var y = e.OffsetY + center.m_Y;
+                tiles[x][y][counts[x * height + y]++] = new StaticTile(e.ItemId, (sbyte)e.OffsetZ);
             }
         }
 
-        for (var x = 0; x < Width; ++x)
-        {
-            for (var y = 0; y < Height; ++y)
-            {
-                Tiles[x][y] = tiles[x][y].ToArray();
-            }
-        }
+        return tiles;
     }
 
     private MultiComponentList()
