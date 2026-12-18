@@ -36,8 +36,8 @@ public class DoorDataTests : IDisposable
             "britannia.json",
             """
             {
-              "scan": [[250, 750, 775, 1330]],
-              "exclude": [[1343, 1743, 1345, 1744]],
+              "scan": [{ "x1": 250, "y1": 750, "x2": 775, "y2": 1330 }],
+              "exclude": [{ "x1": 1343, "y1": 1743, "x2": 1345, "y2": 1744 }],
               "doors": [
                 {
                   "type": "MetalDoor",
@@ -94,8 +94,7 @@ public class DoorDataTests : IDisposable
         var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
 
         Assert.Contains("malas.json", ex.Message);
-        Assert.Contains("NoSuchDoor", ex.Message);
-        Assert.Contains("0", ex.Message);
+        Assert.Contains("doors[0]", ex.Message);
     }
 
     [Fact]
@@ -115,7 +114,8 @@ public class DoorDataTests : IDisposable
         );
 
         var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
-        Assert.Contains("Sideways", ex.Message);
+        Assert.Contains("malas.json", ex.Message);
+        Assert.Contains("doors[0].props.Facing", ex.Message);
     }
 
     [Fact]

@@ -34,8 +34,8 @@ scan from placing a door at that spot on Trammel.
 
 ```json
 {
-  "scan": [[250, 750, 775, 1330]],
-  "exclude": [[1343, 1743, 1345, 1744]],
+  "scan": [{"x1": 250, "y1": 750, "x2": 775, "y2": 1330}],
+  "exclude": [{"x1": 1343, "y1": 1743, "x2": 1345, "y2": 1744}],
   "doors": [
     {
       "type": "SecretStoneDoor3",
@@ -49,13 +49,16 @@ scan from placing a door at that spot on Trammel.
 
 | Field | Meaning |
 |---|---|
-| `scan` | Rectangles `[x1, y1, x2, y2]` the frame scan covers. `x2`, `y2` are exclusive. |
-| `exclude` | Rectangles `[x1, y1, x2, y2]` where the scan places nothing. `x2`, `y2` are exclusive. |
+| `scan` | Rectangles the frame scan covers. `x2`, `y2` are exclusive. |
+| `exclude` | Rectangles where the scan places nothing. `x2`, `y2` are exclusive. |
 | `doors[].type` | A `BaseDoor` type name. |
 | `doors[].props.Facing` | A `DoorFacing` name. Default `WestCW`. |
 | `doors[].props.Hue` | Default 0: the door's own hue. |
 | `doors[].at` | `[x, y, z]` points; one door at each. |
 | `doors[].note` | Free text, ignored. |
+
+The files are read with `JsonConfig`, so a rectangle may take any `Rectangle2D` form, such as `[x, y, w, h]` or
+`{"x": 0, "y": 0, "w": 10, "h": 10}`; the stock files use `x1`/`y1`/`x2`/`y2`.
 
 A file that fails to load (bad JSON, unknown type or facing, malformed rectangle or point) stops `[DoorGen` before it
 places anything, and the message names the file and the record.
@@ -66,7 +69,7 @@ Tokuno and Ter Mur have no scan areas yet.
 
 - **Missing, wrong type, wrong facing or wrong Z** (a frame that sits off the ground, a door the scan cannot recognize):
   add an override to `doors`. It replaces whatever the scan would put there.
-- **A door where there should be none:** add a one-tile `exclude` rectangle, `[x, y, x + 1, y + 1]`.
+- **A door where there should be none:** add a one-tile `exclude` rectangle, `[x, y, 1, 1]`.
 
 Then run `[DoorGen` again: only the changed spots change.
 
