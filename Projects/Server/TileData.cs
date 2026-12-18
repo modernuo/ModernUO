@@ -14,6 +14,8 @@
  *************************************************************************/
 
 using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -300,23 +302,33 @@ public static class TileData
         Load();
     }
 
-    internal static unsafe void Load()
+    /// <summary>The tiledata.mul the tables were loaded from, or null.</summary>
+    public static string SourcePath { get; private set; }
+
+    internal static void Load()
     {
         var filePath = Core.FindDataFile("tiledata.mul");
+        LoadMul(File.ReadAllBytes(filePath));
+        SourcePath = filePath;
 
-        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var bin = new BinaryReader(fs);
+        MaxLandValue = LandTable.Length - 1;
+        MaxItemValue = ItemTable.Length - 1;
+    }
 
+    private const int NameLength = 20;
+
+    private static void LoadMul(ReadOnlySpan<byte> file)
+    {
         bool is64BitFlags;
         const int landLength = 0x4000;
         int itemLength;
 
-        if (fs.Length >= 3188736) // 7.0.9.0
+        if (file.Length >= 3188736) // 7.0.9.0
         {
             is64BitFlags = true;
             itemLength = 0x10000;
         }
-        else if (fs.Length >= 1644544) // 7.0.0.0
+        else if (file.Length >= 1644544) // 7.0.0.0
         {
             is64BitFlags = false;
             itemLength = 0x8000;
@@ -327,58 +339,104 @@ public static class TileData
             itemLength = 0x4000;
         }
 
-        Span<byte> buffer = stackalloc byte[20];
+        var flagSize = is64BitFlags ? 8 : 4;
+        var landSize = flagSize + 2 + NameLength;
+        var itemSize = flagSize + 13 + NameLength;
+        var names = new NameCache();
+        var at = 0;
 
         for (var i = 0; i < landLength; i++)
         {
             if (is64BitFlags ? i == 1 || i > 0 && (i & 0x1F) == 0 : (i & 0x1F) == 0)
             {
-                bin.ReadInt32(); // header
+                at += 4; // header
             }
 
-            var flags = (TileFlag)(is64BitFlags ? bin.ReadUInt64() : bin.ReadUInt32());
-            bin.ReadInt16(); // skip 2 bytes -- textureID
+            var entry = file.Slice(at, landSize);
+            at += landSize;
 
-            bin.Read(buffer);
-            var terminator = buffer.IndexOfTerminator(1);
-            var name = Encoding.ASCII.GetString(buffer[..(terminator < 0 ? buffer.Length : terminator)]);
-            LandTable[i] = new LandData(name.Intern(), flags);
+            var flags = (TileFlag)(is64BitFlags
+                ? BinaryPrimitives.ReadUInt64LittleEndian(entry)
+                : BinaryPrimitives.ReadUInt32LittleEndian(entry));
+            // texture id (2 bytes) is skipped
+            LandTable[i] = new LandData(names.Get(entry.Slice(flagSize + 2, NameLength)), flags);
         }
 
         for (var i = 0; i < itemLength; i++)
         {
             if ((i & 0x1F) == 0)
             {
-                bin.ReadInt32(); // header
+                at += 4; // header
             }
 
-            var flags = (TileFlag)(is64BitFlags ? bin.ReadUInt64() : bin.ReadUInt32());
-            int weight = bin.ReadByte();
-            int quality = bin.ReadByte();
-            int animation = bin.ReadUInt16();
-            bin.ReadByte();
-            int quantity = bin.ReadByte();
-            bin.ReadInt32();
-            bin.ReadByte();
-            int value = bin.ReadByte();
-            int height = bin.ReadByte();
+            var entry = file.Slice(at, itemSize);
+            at += itemSize;
 
-            bin.Read(buffer);
-            var terminator = buffer.IndexOfTerminator(1);
-            var name = Encoding.ASCII.GetString(buffer[..(terminator < 0 ? buffer.Length : terminator)]);
+            var flags = (TileFlag)(is64BitFlags
+                ? BinaryPrimitives.ReadUInt64LittleEndian(entry)
+                : BinaryPrimitives.ReadUInt32LittleEndian(entry));
+            var e = entry[flagSize..];
+
+            // weight, quality, misc u16, unknown, quantity, animation u16, unknown, hue, stacking offset, value, height
             ItemTable[i] = new ItemData(
-                name.Intern(),
+                names.Get(e.Slice(13, NameLength)),
                 flags,
-                weight,
-                quality,
-                animation,
-                quantity,
-                value,
-                height
+                e[0],
+                e[1],
+                BinaryPrimitives.ReadUInt16LittleEndian(e[2..]),
+                e[5],
+                e[11],
+                e[12]
             );
         }
+    }
 
-        MaxLandValue = LandTable.Length - 1;
-        MaxItemValue = ItemTable.Length - 1;
+    // Tile names repeat heavily; one string per distinct name.
+    private sealed class NameCache
+    {
+        private readonly Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> _lookup =
+            new Dictionary<string, string>(4096).GetAlternateLookup<ReadOnlySpan<char>>();
+
+        public string Get(ReadOnlySpan<byte> field)
+        {
+            var terminator = field.IndexOf((byte)0);
+            var bytes = terminator < 0 ? field : field[..terminator];
+            if (bytes.IsEmpty)
+            {
+                return "";
+            }
+
+            Span<char> chars = stackalloc char[bytes.Length];
+            for (var i = 0; i < bytes.Length; i++)
+            {
+                // ASCII decoding: anything above 0x7F was never valid in a tile name and decodes as '?'.
+                chars[i] = bytes[i] < 0x80 ? (char)bytes[i] : '?';
+            }
+
+            return Get(chars);
+        }
+
+        public string GetUtf8(ReadOnlySpan<byte> utf8)
+        {
+            if (utf8.IsEmpty)
+            {
+                return "";
+            }
+
+            Span<char> chars = stackalloc char[utf8.Length];
+            var n = Encoding.UTF8.GetChars(utf8, chars);
+            return Get(chars[..n]);
+        }
+
+        private string Get(ReadOnlySpan<char> chars)
+        {
+            if (!_lookup.TryGetValue(chars, out var name))
+            {
+                name = new string(chars);
+                _lookup[chars] = name;
+            }
+
+            return name;
+        }
     }
 }
