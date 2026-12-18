@@ -15,7 +15,7 @@ public class NewHavenEscortRegionTests
     [Fact]
     public void EveryNewHavenEscort_HasItsDestinationRegion()
     {
-        var data = Path.Combine(Core.BaseDirectory, "Data");
+        var data = ContentPacks.RootDirectory;
         Assert.True(Directory.Exists(data), data);
 
         var before = new HashSet<Region>(Region.Regions, ReferenceEqualityComparer.Instance);
@@ -25,10 +25,7 @@ public class NewHavenEscortRegionTests
 
         try
         {
-            foreach (var file in RegionJsonSerializer.GetRegionFiles(data))
-            {
-                RegionJsonSerializer.LoadRegionFile(file);
-            }
+            RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected));
 
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();
             var names = added.Where(r => r.Map == Map.Trammel).Select(r => r.Name).ToHashSet();

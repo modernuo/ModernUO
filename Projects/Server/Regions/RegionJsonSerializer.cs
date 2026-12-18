@@ -74,26 +74,23 @@ public static class RegionJsonSerializer
     }
 
     /// <summary>
-    /// Region files in load order: <c>regions.json</c>, then <c>Regions/*.json</c> by ordinal file name.
-    /// Parents are resolved once every file is read, so the order only decides which of two same-named regions a
-    /// child's parent refers to: the first one loaded.
+    /// Region files in load order: <c>&lt;pack&gt;/regions/*.json</c> for each pack in the given order, by ordinal file
+    /// name within a pack. Parents are resolved once every file is read, so the order only decides which of two
+    /// same-named regions a child's parent refers to: the first one loaded.
     /// </summary>
-    internal static List<string> GetRegionFiles(string dataDirectory)
+    internal static List<string> GetRegionFiles(string rootDirectory, IReadOnlyList<string> packs)
     {
         var files = new List<string>();
 
-        var root = Path.Join(dataDirectory, "regions.json");
-        if (File.Exists(root))
+        for (var i = 0; i < packs.Count; i++)
         {
-            files.Add(root);
-        }
-
-        var folder = Path.Join(dataDirectory, "Regions");
-        if (Directory.Exists(folder))
-        {
-            var extra = Directory.GetFiles(folder, "*.json");
-            Array.Sort(extra, StringComparer.Ordinal);
-            files.AddRange(extra);
+            var folder = Path.Join(rootDirectory, packs[i], "regions");
+            if (Directory.Exists(folder))
+            {
+                var packFiles = Directory.GetFiles(folder, "*.json");
+                Array.Sort(packFiles, StringComparer.Ordinal);
+                files.AddRange(packFiles);
+            }
         }
 
         return files;
@@ -219,7 +216,7 @@ public static class RegionJsonSerializer
 
         var stopwatch = Stopwatch.StartNew();
 
-        var count = LoadRegionFiles(GetRegionFiles(Path.Join(Core.BaseDirectory, "Data")));
+        var count = LoadRegionFiles(GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected));
 
         stopwatch.Stop();
 
