@@ -39,8 +39,14 @@ internal sealed unsafe class MulMapSource : MapSource
     private readonly MappedFile _index;
     private readonly MappedFile _statics;
 
-    // Indexed by chunk number; a missing chunk has Offset 0. Null for a .mul map.
-    private readonly UOPEntry[] _uopChunks;
+    // Land by 4096-block chunk, the unit map UOPs are addressed in; a .mul map is cut into the same chunks.
+    private readonly struct LandChunk(byte* first, int blocks)
+    {
+        public readonly byte* First = first; // the chunk's first block, past its 4-byte header
+        public readonly int Blocks = blocks; // whole blocks the file holds for this chunk
+    }
+
+    private readonly LandChunk[] _landChunks;
     private readonly int _regionsY;
     private readonly StaticRegion[] _regions;
     private ulong _fingerprint;
@@ -51,11 +57,47 @@ internal sealed unsafe class MulMapSource : MapSource
         : base(blockWidth, blockHeight)
     {
         _map = map;
-        _uopChunks = uopChunks;
+        _landChunks = BuildLandChunks(map, uopChunks, blockWidth * blockHeight);
         _index = index;
         _statics = statics;
         _regionsY = (blockHeight + RegionBlocks - 1) >> RegionShift;
         _regions = new StaticRegion[((blockWidth + RegionBlocks - 1) >> RegionShift) * _regionsY];
+    }
+
+    private static LandChunk[] BuildLandChunks(MappedFile map, UOPEntry[] uopChunks, int blocks)
+    {
+        if (map == null)
+        {
+            return [];
+        }
+
+        var chunks = new LandChunk[(blocks + UopBlocksPerChunk - 1) >> UopChunkShift];
+        for (var i = 0; i < chunks.Length; i++)
+        {
+            long offset, size;
+            if (uopChunks == null)
+            {
+                offset = (long)i * UopBlocksPerChunk * LandBlockSize;
+                size = map.Length - offset;
+            }
+            else if (i < uopChunks.Length && uopChunks[i].Offset != 0)
+            {
+                offset = uopChunks[i].Offset;
+                size = Math.Min(uopChunks[i].Size, map.Length - offset);
+            }
+            else
+            {
+                continue;
+            }
+
+            var whole = (int)Math.Clamp(size / LandBlockSize, 0, Math.Min(UopBlocksPerChunk, blocks - i * UopBlocksPerChunk));
+            if (whole > 0)
+            {
+                chunks[i] = new LandChunk(map.Pointer + offset + 4, whole);
+            }
+        }
+
+        return chunks;
     }
 
     public bool HasLand => _map != null;
@@ -120,53 +162,36 @@ internal sealed unsafe class MulMapSource : MapSource
         return new MulMapSource(blockWidth, blockHeight, map, uopChunks, index, statics);
     }
 
-    // Byte offset of a block's 192 bytes of land in the mapped file, or -1 when the file has no such block.
+    // A land block's first tile, or null when the files do not hold the block.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private long LandOffset(int bx, int by)
+    private LandTile* LandBlock(int bx, int by)
     {
-        if (_map == null)
+        var block = bx * BlockHeight + by;
+        var chunks = _landChunks;
+        var chunk = block >> UopChunkShift;
+        if ((uint)chunk < (uint)chunks.Length)
         {
-            return -1;
-        }
-
-        var block = (long)bx * BlockHeight + by;
-        long offset;
-        if (_uopChunks == null)
-        {
-            offset = block * LandBlockSize;
-        }
-        else
-        {
-            // Clients address map UOPs as fixed chunks of 4096 blocks, by chunk number.
-            var chunk = block >> UopChunkShift;
-            if (chunk >= _uopChunks.Length)
+            ref readonly var c = ref chunks[chunk];
+            var inChunk = block & (UopBlocksPerChunk - 1);
+            if (inChunk < c.Blocks)
             {
-                return -1;
+                return (LandTile*)(c.First + (long)inChunk * LandBlockSize);
             }
-
-            ref readonly var entry = ref _uopChunks[chunk];
-            var blockInChunk = (int)(block & (UopBlocksPerChunk - 1));
-            if (entry.Offset == 0 || (blockInChunk + 1) * LandBlockSize > entry.Size)
-            {
-                return -1;
-            }
-
-            offset = entry.Offset + (long)blockInChunk * LandBlockSize;
         }
 
-        return offset + LandBlockSize <= _map.Length ? offset + 4 : -1;
+        return null;
     }
 
     public override LandTile GetLandTile(int x, int y)
     {
-        var offset = LandOffset(x >> 3, y >> 3);
-        return offset < 0 ? default : ((LandTile*)(_map.Pointer + offset))[((y & 7) << 3) + (x & 7)];
+        var block = LandBlock(x >> 3, y >> 3);
+        return block == null ? default : block[((y & 7) << 3) + (x & 7)];
     }
 
     public override ReadOnlySpan<LandTile> GetLandBlock(int bx, int by)
     {
-        var offset = LandOffset(bx, by);
-        return offset < 0 ? InvalidLandBlock : new ReadOnlySpan<LandTile>(_map.Pointer + offset, 64);
+        var block = LandBlock(bx, by);
+        return block == null ? InvalidLandBlock : new ReadOnlySpan<LandTile>(block, 64);
     }
 
     public override StaticTile[] GetStatics(int x, int y, out int start, out int end)

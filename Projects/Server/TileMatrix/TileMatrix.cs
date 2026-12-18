@@ -32,6 +32,13 @@ public class TileMatrix
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(TileMatrix));
 
     private readonly MapSource _source;
+
+    // The same source when it is MUL/UOP, so the hot lookups call the sealed type directly.
+    private readonly MulMapSource _mul;
+
+    // The blocks the source covers, clamped to the map; 0 without a source.
+    private readonly int _sourceBlocksX;
+    private readonly int _sourceBlocksY;
     private readonly Map _map;
     private readonly StaticTile[][][] _emptyStaticBlock;
 
@@ -86,6 +93,12 @@ public class TileMatrix
         {
             var mapFileIndex = Pre6000ClientSupport && mapID == 1 ? 0 : fileIndex;
             _source = OpenSource(mapFileIndex, BlockWidth, BlockHeight);
+            _mul = _source as MulMapSource;
+            if (_source != null)
+            {
+                _sourceBlocksX = Math.Min(_source.BlockWidth, BlockWidth);
+                _sourceBlocksY = Math.Min(_source.BlockHeight, BlockHeight);
+            }
         }
 
         Patch = new TileMatrixPatch(this, fileIndex);
@@ -175,6 +188,11 @@ public class TileMatrix
     internal StaticTile[] GetStaticCell(int x, int y, out int start, out int end)
     {
         int bx = x >> SectorShift, by = y >> SectorShift;
+        if ((uint)bx < (uint)_sourceBlocksX && (uint)by < (uint)_sourceBlocksY && !IsSet(_staticOverridden, bx * BlockHeight + by))
+        {
+            return _mul != null ? _mul.GetStatics(x, y, out start, out end) : _source.GetStatics(x, y, out start, out end);
+        }
+
         if (InBounds(bx, by))
         {
             if (IsSet(_staticOverridden, bx * BlockHeight + by))
@@ -252,6 +270,11 @@ public class TileMatrix
     public LandTile GetLandTile(int x, int y)
     {
         int bx = x >> SectorShift, by = y >> SectorShift;
+        if ((uint)bx < (uint)_sourceBlocksX && (uint)by < (uint)_sourceBlocksY && !IsSet(_landOverridden, bx * BlockHeight + by))
+        {
+            return _mul != null ? _mul.GetLandTile(x, y) : _source.GetLandTile(x, y);
+        }
+
         if (!InBounds(bx, by))
         {
             return default;
