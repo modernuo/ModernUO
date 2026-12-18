@@ -13,7 +13,8 @@ public static class DoorPlacer
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(DoorPlacer));
 
-    // Closed item ID per door type and facing: BaseDoor does not keep its facing, but each facing has its own closed ID.
+    // Closed item ID per door type and facing: BaseDoor does not keep its facing, but each facing has its own
+    // closed ID.
     private static readonly Dictionary<(Type, DoorFacing), int> _closedIds = [];
 
     private enum Outcome
