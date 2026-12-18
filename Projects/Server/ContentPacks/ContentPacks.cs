@@ -35,6 +35,9 @@ public static class ContentPacks
 
     private static string[] _selected;
 
+    // Load runs in ConfigurePrompts, before logging starts; its messages are written in Configure.
+    private static readonly List<Action> _pendingLogs = [];
+
     internal static string RootDirectoryOverride { get; set; }
 
     public static string RootDirectory =>
@@ -108,7 +111,7 @@ public static class ContentPacks
         var packs = Discover(rootDirectory);
         if (packs.Count == 0)
         {
-            logger.Error("No content packs found in {Directory}", rootDirectory);
+            _pendingLogs.Add(() => logger.Error("No content packs found in {Directory}", rootDirectory));
         }
 
         var created = !File.Exists(configurationPath);
@@ -122,10 +125,13 @@ public static class ContentPacks
 
             if (created)
             {
-                logger.Information(
-                    "Content pack selection created at {Path} with defaults: {Packs}",
-                    configurationPath,
-                    SelectedNames(packs, selection)
+                var defaults = SelectedNames(packs, selection);
+                _pendingLogs.Add(
+                    () => logger.Information(
+                        "Content pack selection created at {Path} with defaults: {Packs}",
+                        configurationPath,
+                        defaults
+                    )
                 );
             }
             else
@@ -139,7 +145,7 @@ public static class ContentPacks
                     }
                 }
 
-                logger.Information("New content packs added with defaults: {Packs}", added);
+                _pendingLogs.Add(() => logger.Information("New content packs added with defaults: {Packs}", added));
             }
         }
 
@@ -160,20 +166,36 @@ public static class ContentPacks
 
         if (unknown.Count > 0)
         {
-            logger.Warning("{Path} names packs that are not installed: {Packs}", configurationPath, unknown);
-        }
-
-        _selected = SelectedNames(packs, selection);
-
-        if (selection.GeneratedWith != null && !new HashSet<string>(selection.GeneratedWith).SetEquals(_selected))
-        {
-            logger.Warning(
-                "World was generated with packs {GeneratedWith}; selection is now {Selected}. " +
-                "Placed content does not follow the selection.",
-                selection.GeneratedWith,
-                _selected
+            _pendingLogs.Add(
+                () => logger.Warning("{Path} names packs that are not installed: {Packs}", configurationPath, unknown)
             );
         }
+
+        var selected = SelectedNames(packs, selection);
+        _selected = selected;
+
+        var generatedWith = selection.GeneratedWith;
+        if (generatedWith != null && !new HashSet<string>(generatedWith).SetEquals(selected))
+        {
+            _pendingLogs.Add(
+                () => logger.Warning(
+                    "World was generated with packs {GeneratedWith}; selection is now {Selected}. " +
+                    "Placed content does not follow the selection.",
+                    generatedWith,
+                    selected
+                )
+            );
+        }
+    }
+
+    public static void Configure()
+    {
+        for (var i = 0; i < _pendingLogs.Count; i++)
+        {
+            _pendingLogs[i]();
+        }
+
+        _pendingLogs.Clear();
     }
 
     /// <summary>Every subfolder of <paramref name="rootDirectory"/> with a <c>pack.json</c>, in pack order.</summary>
@@ -247,6 +269,7 @@ public static class ContentPacks
     internal static void Reset()
     {
         _selected = null;
+        _pendingLogs.Clear();
         RootDirectoryOverride = null;
     }
 
