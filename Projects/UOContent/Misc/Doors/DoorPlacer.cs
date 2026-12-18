@@ -133,7 +133,7 @@ public static class DoorPlacer
 
         if (match != null)
         {
-            // One door per spot: earlier generators stacked a second door on some tiles.
+            // One door per spot: worlds where DoorGen and Decorate both ran have two doors on some tiles.
             for (var i = 0; i < existing.Count; i++)
             {
                 if (existing[i] != match)

@@ -60,8 +60,9 @@ public static class DoorPlanner
     public const int SameSpotZ = 16;
 
     /// <summary>
-    /// The doors one facet file places: its override doors, then what the frame scan finds in its scan areas, minus
-    /// scanned doors in an excluded area or at an override's spot. A double door is skipped whole when either half is.
+    /// The doors a map's door data places (see <see cref="DoorData.ForMap"/>): its override doors, then what the frame
+    /// scan finds in its scan areas, minus scanned doors in an excluded area or at an override's spot. A double door is
+    /// skipped whole when either half is.
     /// </summary>
     public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Plan(DoorFacetData data, IStaticSource statics)
     {
