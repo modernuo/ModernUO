@@ -71,7 +71,9 @@ public static class DoorPlanner
         for (var i = 0; i < data.Doors.Length; i++)
         {
             var o = data.Doors[i];
-            doors.Add(new PlannedDoor(o.Type, o.Facing, o.Hue, o.Location, PlannedDoorSource.Override, 0, o.Location.Z));
+            doors.Add(
+                new PlannedDoor(o.Type, o.Facing, o.Hue, o.Location, PlannedDoorSource.Override, 0, o.Location.Z)
+            );
         }
 
         var tiles = new List<(int Id, int Z)>();
