@@ -114,6 +114,19 @@ public static class ContentPacks
             _pendingLogs.Add(() => logger.Error("No content packs found in {Directory}", rootDirectory));
         }
 
+        var legacy = FindLegacyPaths(Path.GetDirectoryName(rootDirectory));
+        if (legacy.Count > 0)
+        {
+            _pendingLogs.Add(
+                () => logger.Warning(
+                    "These files are no longer loaded: {Paths}. " +
+                    "Move them into a pack's regions/ or locations/ folder under {Directory}.",
+                    legacy,
+                    rootDirectory
+                )
+            );
+        }
+
         var created = !File.Exists(configurationPath);
         var selection = created ? new ContentPackSelection() : Read<ContentPackSelection>(configurationPath);
         selection.Packs ??= [];
@@ -196,6 +209,35 @@ public static class ContentPacks
         }
 
         _pendingLogs.Clear();
+    }
+
+    /// <summary>
+    /// Region and Go location files in the pre-pack layout under <paramref name="dataDirectory"/>. Nothing reads them,
+    /// so a shard that kept custom files there would silently lose those regions and Go entries.
+    /// </summary>
+    internal static List<string> FindLegacyPaths(string dataDirectory)
+    {
+        var legacy = new List<string>();
+
+        var regionsFile = Path.Join(dataDirectory, "regions.json");
+        if (File.Exists(regionsFile))
+        {
+            legacy.Add(regionsFile);
+        }
+
+        var regionsFolder = Path.Join(dataDirectory, "Regions");
+        if (Directory.Exists(regionsFolder))
+        {
+            legacy.Add(regionsFolder);
+        }
+
+        var locationsFolder = Path.Join(dataDirectory, "Locations");
+        if (Directory.Exists(locationsFolder))
+        {
+            legacy.Add(locationsFolder);
+        }
+
+        return legacy;
     }
 
     /// <summary>Every subfolder of <paramref name="rootDirectory"/> with a <c>pack.json</c>, in pack order.</summary>

@@ -151,6 +151,24 @@ public class ContentPacksTests : IDisposable
     }
 
     [Fact]
+    public void FindLegacyPaths_OldRegionAndLocationFiles_AreReported()
+    {
+        File.WriteAllText(Path.Combine(_dir, "regions.json"), "[]");
+        Directory.CreateDirectory(Path.Combine(_dir, "Regions"));
+        Directory.CreateDirectory(Path.Combine(_dir, "Locations"));
+
+        var legacy = ContentPacks.FindLegacyPaths(_dir);
+
+        Assert.Equal(
+            [Path.Join(_dir, "regions.json"), Path.Join(_dir, "Regions"), Path.Join(_dir, "Locations")],
+            legacy
+        );
+    }
+
+    [Fact]
+    public void FindLegacyPaths_NoneLeft_ReturnsEmpty() => Assert.Empty(ContentPacks.FindLegacyPaths(_dir));
+
+    [Fact]
     public void Order_BaseFirstThenOrdinal() =>
         Assert.Equal(["base", "B", "a"], ContentPacks.Order(["a", "base", "B"]));
 
