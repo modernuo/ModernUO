@@ -44,6 +44,7 @@ public static class JsonConfig
         options.Converters.Add(new JsonStringEnumConverter());
         options.Converters.Add(new MapConverterFactory());
         options.Converters.Add(new Point3DConverterFactory());
+        options.Converters.Add(new Rectangle2DConverterFactory());
         options.Converters.Add(new Rectangle3DConverterFactory());
         options.Converters.Add(new TimeSpanConverterFactory());
         options.Converters.Add(new IPEndPointConverterFactory());
