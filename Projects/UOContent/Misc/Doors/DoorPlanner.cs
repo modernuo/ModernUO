@@ -61,8 +61,9 @@ public static class DoorPlanner
 
     /// <summary>
     /// The doors a map's door data places (see <see cref="DoorData.ForMap"/>): its override doors, then what the frame
-    /// scan finds in its scan areas, minus scanned doors in an excluded area or at an override's spot. A double door is
-    /// skipped whole when either half is.
+    /// scan finds in its scan areas, minus scanned doors in an excluded area or at an override's spot. A double door
+    /// with an excluded half is skipped whole; one with a half under an override keeps its other half as a single
+    /// door.
     /// </summary>
     public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Plan(DoorFacetData data, IStaticSource statics)
     {
@@ -207,6 +208,22 @@ public static class DoorPlanner
         {
             doors.Add(first);
             doors.Add(second);
+            return;
+        }
+
+        // An override on one half replaces only that half: the data names a different door there, while the scan's
+        // other half matches what the world has always had.
+        if (firstReason == DoorSkipReason.Override && secondReason == DoorSkipReason.None)
+        {
+            skipped.Add(new SkippedDoor(first, firstReason));
+            doors.Add(second with { PairId = 0 });
+            return;
+        }
+
+        if (secondReason == DoorSkipReason.Override && firstReason == DoorSkipReason.None)
+        {
+            doors.Add(first with { PairId = 0 });
+            skipped.Add(new SkippedDoor(second, secondReason));
             return;
         }
 

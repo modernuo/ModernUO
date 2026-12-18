@@ -156,6 +156,22 @@ public class DoorPlannerTests
     }
 
     [Fact]
+    public void Plan_PairHalfUnderOverride_OtherHalfPlacedAlone()
+    {
+        var statics = new FakeStatics().Add(10, 10, WestEast, 0).Add(13, 10, WestEast, 0);
+        var metal = new DoorOverride(typeof(MetalDoor), DoorFacing.EastCW, 0, new Point3D(12, 10, 0));
+
+        var (doors, skipped) = DoorPlanner.Plan(Data(doors: [metal]), statics);
+
+        var scanned = Assert.Single(doors, d => d.Source == PlannedDoorSource.Scan);
+        Assert.Equal(
+            (DoorFacing.WestCW, new Point3D(11, 10, 0), 0),
+            (scanned.Facing, scanned.Location, scanned.PairId)
+        );
+        Assert.Equal(new Point3D(12, 10, 0), Assert.Single(skipped).Door.Location);
+    }
+
+    [Fact]
     public void Plan_OverrideAtScannedSpot_OverrideWins()
     {
         var statics = new FakeStatics().Add(10, 10, WestEast, 0).Add(12, 10, WestEast, 0);
