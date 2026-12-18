@@ -7,7 +7,7 @@ namespace Server.Items;
 /// <summary>
 /// Places planned doors so a re-run changes nothing: a door already standing at a spot (same x, y, within
 /// <see cref="DoorPlanner.SameSpotZ"/> in Z, compared closed) is kept when it is the same type and facing, and replaced
-/// otherwise.
+/// otherwise. A spot keeps one door; any other door on it is removed.
 /// </summary>
 public static class DoorPlacer
 {
@@ -120,18 +120,34 @@ public static class DoorPlacer
             }
         }
 
+        BaseDoor match = null;
         for (var i = 0; i < existing.Count; i++)
         {
             var door = existing[i];
             if (door.GetType() == planned.Type && door.ClosedId == closedId)
             {
-                if (planned.Hue != 0)
-                {
-                    door.Hue = planned.Hue;
-                }
-
-                return (door, Outcome.Kept);
+                match = door;
+                break;
             }
+        }
+
+        if (match != null)
+        {
+            // One door per spot: earlier generators stacked a second door on some tiles.
+            for (var i = 0; i < existing.Count; i++)
+            {
+                if (existing[i] != match)
+                {
+                    existing[i].Delete();
+                }
+            }
+
+            if (planned.Hue != 0)
+            {
+                match.Hue = planned.Hue;
+            }
+
+            return (match, Outcome.Kept);
         }
 
         var replacing = existing.Count > 0;

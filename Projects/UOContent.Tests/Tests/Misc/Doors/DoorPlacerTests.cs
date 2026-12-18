@@ -112,6 +112,22 @@ public class DoorPlacerTests : IDisposable
     }
 
     [Fact]
+    public void Place_DuplicateAtSpot_KeepsMatchDeletesOthers()
+    {
+        // DoorGen and Decorate both placed a door at override spots, leaving two doors on one tile.
+        var scanned = new DarkWoodDoor(DoorFacing.WestCW);
+        scanned.MoveToWorld(new Point3D(X, Y, 0), Map);
+        var decorated = new MetalDoor(DoorFacing.WestCW);
+        decorated.MoveToWorld(new Point3D(X, Y, 0), Map);
+
+        var result = DoorPlacer.Place([Door(typeof(MetalDoor), DoorFacing.WestCW, X, Y)], Map);
+
+        Assert.Equal((0, 1, 0), result);
+        Assert.Same(decorated, Assert.Single(DoorsNear()));
+        Assert.True(scanned.Deleted);
+    }
+
+    [Fact]
     public void Place_DoorFarAboveInZ_NotTouched()
     {
         var upstairs = new DarkWoodDoor(DoorFacing.WestCW);
