@@ -72,7 +72,7 @@ public class LocalizationEntry
             prevIndex = match.Index + match.Length;
         }
 
-        if (prevIndex < text.Length - 1)
+        if (prevIndex < text.Length)
         {
             var substr = prevIndex == 0 ? text : text[prevIndex..];
             sb.Append(substr);
