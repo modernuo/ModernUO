@@ -13,52 +13,49 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>. *
  *************************************************************************/
 
-using Server.Logging;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Hashing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Server.Logging;
 
 namespace Server;
 
+/// <summary>
+/// A map's land and statics: its data files (<see cref="MapSource"/>, shared by every map on the same files) plus
+/// per-block overrides (diff patches, injected test terrain), which win over the files.
+/// </summary>
 public class TileMatrix
 {
     public const int SectorShift = 3;
 
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(TileMatrix));
-    private static readonly List<TileMatrix> _instances = new();
 
-    private readonly StaticTile[][][][][] _staticTiles;
-    private readonly LandTile[][][] _landTiles;
-    private readonly LandTile[] _invalidLandBlock;
-    private readonly StaticTile[][][] _emptyStaticBlock;
-    // Indexed by chunk number; a missing chunk has Offset 0.
-    private readonly UOPEntry[] _uopMapChunks;
-    private readonly int _fileIndex;
+    private readonly MapSource _source;
     private readonly Map _map;
-    private readonly int[][] _staticPatches;
-    private readonly int[][] _landPatches;
-    private readonly List<TileMatrix> _fileShare = new();
+    private readonly StaticTile[][][] _emptyStaticBlock;
+
+    // Overrides, keyed by block (x * BlockHeight + y), with a bit per block so a lookup without one costs a bit test.
+    private Dictionary<int, LandTile[]> _landOverrides;
+    private Dictionary<int, StaticTile[][][]> _staticOverrides;
+    private ulong[] _landOverridden;
+    private ulong[] _staticOverridden;
 
     public TileMatrixPatch Patch { get; }
     public int BlockWidth { get; }
     public int BlockHeight { get; }
-    public FileStream MapStream { get; }
-    public FileStream IndexStream { get; }
-    public FileStream DataStream { get; }
-    public BinaryReader IndexReader { get; }
 
     /// <summary>
-    /// XxHash3 fingerprint over the bytes of the three on-disk files for this map
-    /// (mapX.mul / .uop, staidxX.mul, staticsX.mul). The .mul format has no built-in
-    /// CRC and CentredSharp / UOFiddler rewrite these files in place, so this is the
-    /// only way to detect "client patched / mapper saved" changes that invalidate
-    /// downstream caches keyed on map data. Computed once at construction; never
-    /// changes for the lifetime of the TileMatrix.
+    /// A stable hash of the map, staidx and statics files' bytes, for caches keyed on map data. Computed on first use;
+    /// 0 without files.
     /// </summary>
-    public ulong MapFilesFingerprint { get; }
+    public ulong MapFilesFingerprint => _source?.Fingerprint ?? 0;
+
+    /// <summary>Where the map data comes from (log and diagnostics), or null for a map without files.</summary>
+    public string SourceDescription => _source?.Description;
+
+    /// <summary>Bytes of statics loaded from the files so far; shared with every map on the same files.</summary>
+    public long LoadedStaticBytes => _source?.LoadedStaticBytes ?? 0;
 
     public static bool Pre6000ClientSupport { get; private set; }
 
@@ -71,204 +68,131 @@ public class TileMatrix
 
     public TileMatrix(Map owner, int fileIndex, int mapID, int width, int height)
     {
-        lock (_instances)
-        {
-            for (var i = 0; i < _instances.Count; ++i)
-            {
-                var tm = _instances[i];
-
-                if (tm._fileIndex == fileIndex)
-                {
-                    lock (_fileShare)
-                    {
-                        lock (tm._fileShare)
-                        {
-                            tm._fileShare.Add(this);
-                            _fileShare.Add(tm);
-                        }
-                    }
-                }
-            }
-
-            _instances.Add(this);
-        }
-
-        _fileIndex = fileIndex;
         BlockWidth = width >> SectorShift;
         BlockHeight = height >> SectorShift;
-
         _map = owner;
+
+        _emptyStaticBlock = new StaticTile[8][][];
+        for (var i = 0; i < 8; ++i)
+        {
+            _emptyStaticBlock[i] = new StaticTile[8][];
+            for (var j = 0; j < 8; ++j)
+            {
+                _emptyStaticBlock[i][j] = [];
+            }
+        }
 
         if (fileIndex != 0x7F)
         {
             var mapFileIndex = Pre6000ClientSupport && mapID == 1 ? 0 : fileIndex;
-
-            var mapPath = Core.FindDataFile($"map{mapFileIndex}.mul", false);
-
-            if (mapPath != null)
-            {
-                MapStream = new FileStream(mapPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            }
-            else
-            {
-                mapPath = Core.FindDataFile($"map{mapFileIndex}LegacyMUL.uop", false);
-
-                if (mapPath != null)
-                {
-                    MapStream = new FileStream(mapPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-
-                    var uopEntries = UOPFiles.ReadUOPIndexes(MapStream, ".dat", 0x14000, 5);
-
-                    _uopMapChunks = BuildMapChunks(uopEntries, mapPath);
-                }
-                else
-                {
-                    logger.Warning("{File} was not found.", $"map{mapFileIndex}.mul");
-                }
-            }
-
-            var indexPath = Core.FindDataFile($"staidx{mapFileIndex}.mul", false);
-
-            if (indexPath != null)
-            {
-                IndexStream = new FileStream(indexPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                IndexReader = new BinaryReader(IndexStream);
-            }
-            else
-            {
-                logger.Warning("{File} was not found.", $"staidx{mapFileIndex}.mul");
-            }
-
-            var staticsPath = Core.FindDataFile($"statics{mapFileIndex}.mul", false);
-
-            if (staticsPath != null)
-            {
-                DataStream = new FileStream(staticsPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            }
-            else
-            {
-                logger.Warning("{File} was not found.", $"statics{fileIndex}.mul");
-            }
-
-            // Stream all three on-disk files through XxHash3 once. Saves + restores
-            // each stream's position so this is invisible to the rest of the constructor
-            // (UOP path has already read part of MapStream by now). Cost is ~5-10ms per
-            // map at boot — paid once, then MapFilesFingerprint is a constant.
-            MapFilesFingerprint = ComputeMapFilesFingerprint();
+            _source = OpenSource(mapFileIndex, BlockWidth, BlockHeight);
         }
-
-        _emptyStaticBlock = new StaticTile[8][][];
-
-        for (var i = 0; i < 8; ++i)
-        {
-            _emptyStaticBlock[i] = new StaticTile[8][];
-
-            for (var j = 0; j < 8; ++j)
-            {
-                _emptyStaticBlock[i][j] = new StaticTile[0];
-            }
-        }
-
-        _invalidLandBlock = new LandTile[196];
-
-        _landTiles = new LandTile[BlockWidth][][];
-        _staticTiles = new StaticTile[BlockWidth][][][][];
-        _staticPatches = new int[BlockWidth][];
-        _landPatches = new int[BlockWidth][];
 
         Patch = new TileMatrixPatch(this, fileIndex);
     }
 
-    private ulong ComputeMapFilesFingerprint()
+    private static MapSource OpenSource(int fileIndex, int blockWidth, int blockHeight)
     {
-        var hasher = HashUtility.CreateXxHash3();
-        AppendStreamFromStart(hasher, MapStream);
-        AppendStreamFromStart(hasher, IndexStream);
-        AppendStreamFromStart(hasher, DataStream);
-        return hasher.GetCurrentHashAsUInt64();
-    }
-
-    private static void AppendStreamFromStart(XxHash3 hasher, FileStream stream)
-    {
-        if (stream == null)
-        {
-            return;
-        }
-        var originalPosition = stream.Position;
-        stream.Position = 0;
-        hasher.Append(stream);
-        stream.Position = originalPosition;
+        return MapSource.GetOrCreate(
+            $"mul:{fileIndex}:{blockWidth}x{blockHeight}",
+            () => MulMapSource.Open(fileIndex, blockWidth, blockHeight)
+        );
     }
 
     public StaticTile[][][] EmptyStaticBlock => _emptyStaticBlock;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool InBounds(int bx, int by) => (uint)bx < (uint)BlockWidth && (uint)by < (uint)BlockHeight;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsSet(ulong[] bits, int block) => bits != null && (bits[block >> 6] & (1UL << block)) != 0;
+
+    private void Mark(ref ulong[] bits, int block, bool set)
+    {
+        if (set)
+        {
+            bits ??= new ulong[(BlockWidth * BlockHeight + 63) >> 6];
+            bits[block >> 6] |= 1UL << block;
+        }
+        else if (bits != null)
+        {
+            bits[block >> 6] &= ~(1UL << block);
+        }
+    }
+
+    /// <summary>
+    /// Replaces a block's statics with <paramref name="value"/> ([x][y] cell arrays), held by reference: later writes
+    /// into its cell slots show. Null puts back the block from the files.
+    /// </summary>
     public void SetStaticBlock(int x, int y, StaticTile[][][] value)
     {
-        if (x < 0 || y < 0 || x >= BlockWidth || y >= BlockHeight)
+        if (!InBounds(x, y))
         {
             return;
         }
 
-        _staticTiles[x] ??= new StaticTile[BlockHeight][][][];
-        _staticTiles[x][y] = value;
+        var block = x * BlockHeight + y;
+        if (value == null)
+        {
+            _staticOverrides?.Remove(block);
+        }
+        else
+        {
+            (_staticOverrides ??= [])[block] = value;
+        }
 
-        _staticPatches[x] ??= new int[(BlockHeight + 31) >> 5];
-        _staticPatches[x][y >> 5] |= 1 << (y & 0x1F);
+        Mark(ref _staticOverridden, block, value != null);
     }
 
+    /// <summary>
+    /// A block's statics as [x][y] cell arrays. Allocates a new block unless it is an override; for tools and tests,
+    /// not for hot paths (use <see cref="GetStaticTiles"/>).
+    /// </summary>
     public StaticTile[][][] GetStaticBlock(int x, int y)
     {
-        if (x < 0 || y < 0 || x >= BlockWidth || y >= BlockHeight)
+        if (!InBounds(x, y))
         {
             return _emptyStaticBlock;
         }
 
-        // A map without static files (tests, generated maps) serves only what was injected.
-        if (DataStream == null || IndexStream == null)
+        var block = x * BlockHeight + y;
+        if (IsSet(_staticOverridden, block))
         {
-            return _staticTiles[x]?[y] ?? _emptyStaticBlock;
+            return _staticOverrides[block];
         }
 
-        _staticTiles[x] ??= new StaticTile[BlockHeight][][][];
-
-        var tiles = _staticTiles[x][y];
-
-        if (tiles == null)
+        if (_source == null || x >= _source.BlockWidth || y >= _source.BlockHeight)
         {
-            for (var i = 0; tiles == null && i < _fileShare.Count; ++i)
+            return _emptyStaticBlock;
+        }
+
+        var statics = _source.GetBlockStatics(x, y);
+        return statics.IsEmpty ? _emptyStaticBlock : StaticRegion.ToJagged(statics);
+    }
+
+    /// <summary>The statics of cell (<paramref name="x"/>, <paramref name="y"/>): tiles[start..end).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal StaticTile[] GetStaticCell(int x, int y, out int start, out int end)
+    {
+        int bx = x >> SectorShift, by = y >> SectorShift;
+        if (InBounds(bx, by))
+        {
+            if (IsSet(_staticOverridden, bx * BlockHeight + by))
             {
-                var shared = _fileShare[i];
-
-                lock (shared)
-                {
-                    if (x < shared.BlockWidth && y < shared.BlockHeight)
-                    {
-                        var theirTiles = shared._staticTiles[x];
-
-                        if (theirTiles != null)
-                        {
-                            tiles = theirTiles[y];
-                        }
-
-                        if (tiles != null)
-                        {
-                            var theirBits = shared._staticPatches[x];
-
-                            if (theirBits != null && (theirBits[y >> 5] & (1 << (y & 0x1F))) != 0)
-                            {
-                                tiles = null;
-                            }
-                        }
-                    }
-                }
+                var cell = _staticOverrides[bx * BlockHeight + by][x & 7][y & 7];
+                start = 0;
+                end = cell.Length;
+                return cell;
             }
 
-            tiles ??= ReadStaticBlock(x, y);
-
-            _staticTiles[x][y] = tiles;
+            if (_source != null && bx < _source.BlockWidth && by < _source.BlockHeight)
+            {
+                return _source.GetStatics(x, y, out start, out end);
+            }
         }
 
-        return tiles;
+        start = end = 0;
+        return [];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -280,175 +204,71 @@ public class TileMatrix
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetMultiTiles(int x, int y) => new(_map, new Point2D(x, y), false);
 
+    /// <summary>
+    /// Replaces a block's land with <paramref name="value"/> (64 tiles, y * 8 + x), held by reference: later writes
+    /// into it show. Null puts back the block from the files.
+    /// </summary>
     public void SetLandBlock(int x, int y, LandTile[] value)
     {
-        if (x < 0 || y < 0 || x >= BlockWidth || y >= BlockHeight)
+        if (!InBounds(x, y))
         {
             return;
         }
 
-        _landTiles[x] ??= new LandTile[BlockHeight][];
-        _landTiles[x][y] = value;
+        var block = x * BlockHeight + y;
+        if (value == null)
+        {
+            _landOverrides?.Remove(block);
+        }
+        else
+        {
+            (_landOverrides ??= [])[block] = value;
+        }
 
-        _landPatches[x] ??= new int[(BlockHeight + 31) >> 5];
-        _landPatches[x][y >> 5] |= 1 << (y & 0x1F);
+        Mark(ref _landOverridden, block, value != null);
     }
 
-    public LandTile[] GetLandBlock(int x, int y)
+    /// <summary>A block's 64 land tiles (y * 8 + x); all zero outside the map or the files.</summary>
+    public ReadOnlySpan<LandTile> GetLandBlock(int x, int y)
     {
-        if (x < 0 || y < 0 || x >= BlockWidth || y >= BlockHeight)
+        if (!InBounds(x, y))
         {
-            return _invalidLandBlock;
+            return MulMapSource.InvalidLandBlock;
         }
 
-        // A map without a map file (tests, generated maps) serves only what was injected.
-        if (MapStream == null)
+        if (IsSet(_landOverridden, x * BlockHeight + y))
         {
-            return _landTiles[x]?[y] ?? _invalidLandBlock;
+            return _landOverrides[x * BlockHeight + y];
         }
 
-        _landTiles[x] ??= new LandTile[BlockHeight][];
-
-        var tiles = _landTiles[x][y];
-
-        if (tiles != null)
+        if (_source == null || x >= _source.BlockWidth || y >= _source.BlockHeight)
         {
-            return tiles;
+            return MulMapSource.InvalidLandBlock;
         }
 
-        for (var i = 0; tiles == null && i < _fileShare.Count; ++i)
-        {
-            var shared = _fileShare[i];
-
-            if (x < shared.BlockWidth && y < shared.BlockHeight)
-            {
-                var theirTiles = shared._landTiles[x];
-
-                if (theirTiles != null)
-                {
-                    tiles = theirTiles[y];
-                }
-
-                if (tiles != null)
-                {
-                    var theirBits = shared._landPatches[x];
-
-                    if (theirBits != null && (theirBits[y >> 5] & (1 << (y & 0x1F))) != 0)
-                    {
-                        tiles = null;
-                    }
-                }
-            }
-        }
-
-        tiles ??= ReadLandBlock(x, y);
-
-        _landTiles[x][y] = tiles;
-
-        return tiles;
+        return _source.GetLandBlock(x, y);
     }
 
     public LandTile GetLandTile(int x, int y)
     {
-        var tiles = GetLandBlock(x >> SectorShift, y >> SectorShift);
-
-        return tiles[((y & 0x7) << 3) + (x & 0x7)];
-    }
-
-    private TileList[][] m_Lists;
-
-    private StaticTile[] m_TileBuffer = new StaticTile[128];
-
-    private unsafe StaticTile[][][] ReadStaticBlock(int x, int y)
-    {
-        try
+        int bx = x >> SectorShift, by = y >> SectorShift;
+        if (!InBounds(bx, by))
         {
-            IndexReader.BaseStream.Seek((x * BlockHeight + y) * 12, SeekOrigin.Begin);
-
-            var lookup = IndexReader.ReadInt32();
-            var length = IndexReader.ReadInt32();
-
-            if (lookup < 0 || length <= 0)
-            {
-                return _emptyStaticBlock;
-            }
-
-            var count = length / 7;
-
-            if (count == 0)
-            {
-                return _emptyStaticBlock;
-            }
-
-            DataStream.Seek(lookup, SeekOrigin.Begin);
-
-            if (m_TileBuffer.Length < count)
-            {
-                m_TileBuffer = new StaticTile[count];
-            }
-
-            var staTiles = m_TileBuffer;
-
-            fixed (StaticTile* pTiles = staTiles)
-            {
-                // count * 7, not length: a length that is not a multiple of 7 would overrun the buffer.
-                DataStream.ReadExactly(new Span<byte>(pTiles, count * 7));
-
-                if (m_Lists == null)
-                {
-                    m_Lists = new TileList[8][];
-
-                    for (var i = 0; i < 8; ++i)
-                    {
-                        m_Lists[i] = new TileList[8];
-
-                        for (var j = 0; j < 8; ++j)
-                        {
-                            m_Lists[i][j] = new TileList();
-                        }
-                    }
-                }
-
-                var lists = m_Lists;
-
-                StaticTile* pCur = pTiles, pEnd = pTiles + count;
-
-                while (pCur < pEnd)
-                {
-                    lists[pCur->m_X & 0x7][pCur->m_Y & 0x7].Add(pCur);
-
-                    pCur = pCur + 1;
-                }
-
-                var tiles = new StaticTile[8][][];
-
-                for (var i = 0; i < 8; ++i)
-                {
-                    tiles[i] = new StaticTile[8][];
-
-                    for (var j = 0; j < 8; ++j)
-                    {
-                        tiles[i][j] = lists[i][j].ToArray();
-                    }
-                }
-
-                return tiles;
-            }
+            return default;
         }
-        catch (EndOfStreamException)
+
+        if (IsSet(_landOverridden, bx * BlockHeight + by))
         {
-            if (Core.Now >= m_NextStaticWarning)
-            {
-                logger.Warning("Static EOS for {Map} ({X}, {Y})", _map, x, y);
-                m_NextStaticWarning = Core.Now + TimeSpan.FromMinutes(1.0);
-            }
-
-            return _emptyStaticBlock;
+            return _landOverrides[bx * BlockHeight + by][((y & 0x7) << 3) + (x & 0x7)];
         }
-    }
 
-    private DateTime m_NextStaticWarning;
-    private DateTime m_NextLandWarning;
+        if (_source == null || bx >= _source.BlockWidth || by >= _source.BlockHeight)
+        {
+            return default;
+        }
+
+        return _source.GetLandTile(x, y);
+    }
 
     public static void Force()
     {
@@ -460,102 +280,12 @@ public class TileMatrix
         throw new Exception("No assemblies were loaded, therefore we cannot load TileMatrix.");
     }
 
-    private unsafe LandTile[] ReadLandBlock(int x, int y)
-    {
-        try
-        {
-            var block = (long)x * BlockHeight + y;
-            long offset;
+    internal static UOPEntry[] BuildMapChunks(Dictionary<int, UOPEntry> entries, string path = null) =>
+        MulMapSource.BuildMapChunks(entries, path);
 
-            if (_uopMapChunks != null)
-            {
-                // Clients address map UOPs as fixed chunks of 4096 blocks, by chunk number.
-                var chunk = block >> UopChunkShift;
-                var blockInChunk = (int)(block & (UopBlocksPerChunk - 1));
-
-                if (chunk >= _uopMapChunks.Length)
-                {
-                    return _invalidLandBlock;
-                }
-
-                ref readonly var entry = ref _uopMapChunks[chunk];
-                if (entry.Offset == 0 || (blockInChunk + 1) * LandBlockSize > entry.Size)
-                {
-                    return _invalidLandBlock;
-                }
-
-                offset = entry.Offset + blockInChunk * LandBlockSize + 4;
-            }
-            else
-            {
-                offset = block * LandBlockSize + 4;
-            }
-
-            MapStream.Seek(offset, SeekOrigin.Begin);
-
-            var tiles = new LandTile[64];
-
-            fixed (LandTile* pTiles = tiles)
-            {
-                MapStream.ReadExactly(new Span<byte>(pTiles, 192));
-            }
-
-            return tiles;
-        }
-        catch (Exception)
-        {
-            if (Core.Now >= m_NextLandWarning)
-            {
-                logger.Warning("Land EOS for {Map} ({X}, {Y})", _map, x, y);
-                m_NextLandWarning = Core.Now + TimeSpan.FromMinutes(1.0);
-            }
-
-            return _invalidLandBlock;
-        }
-    }
-
-    private const int LandBlockSize = 196;
-    private const int UopChunkShift = 12;
-    private const int UopBlocksPerChunk = 1 << UopChunkShift;
-
-    /// <summary>
-    /// Places a map UOP's chunks by the index in their name (<c>build/map#legacymul/########.dat</c>), as clients do.
-    /// The first int32 of a chunk is its first block's header, not an order: EA's files store the block number
-    /// there, but files from other tools can repeat it.
-    /// </summary>
-    internal static UOPEntry[] BuildMapChunks(Dictionary<int, UOPEntry> entries, string path = null)
-    {
-        var length = 0;
-        foreach (var index in entries.Keys)
-        {
-            length = Math.Max(length, index + 1);
-        }
-
-        var chunks = new UOPEntry[length];
-        foreach (var (index, entry) in entries)
-        {
-            if (entry.Compressed)
-            {
-                logger.Warning("Map chunk {Index} in {File} is compressed and will not load.", index, path);
-                continue;
-            }
-
-            chunks[index] = entry;
-        }
-
-        if (entries.Count != length)
-        {
-            logger.Warning("{File} is missing {Count} map chunks; those blocks will not load.", path, length - entries.Count);
-        }
-
-        return chunks;
-    }
-
+    // The files are shared with every map on them and stay mapped for the life of the process.
     public void Dispose()
     {
-        MapStream?.Close();
-        DataStream?.Close();
-        IndexReader?.Close();
     }
 }
 

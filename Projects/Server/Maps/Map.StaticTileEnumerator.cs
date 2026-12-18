@@ -55,6 +55,7 @@ public partial class Map
         private BaseMulti _currentMulti;
 
         private int _index;
+        private int _end;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public StaticTileEnumerator(Map map, Point2D p, bool includeStatics, bool includeMultis)
@@ -69,9 +70,8 @@ public partial class Map
 
             if (includeStatics)
             {
-                var tiles = map.Tiles.GetStaticBlock(p.X >> TileMatrix.SectorShift, p.Y >> TileMatrix.SectorShift);
-                _tiles = tiles[p.X & 0x7][p.Y & 0x7];
-                _index = -1;
+                _tiles = map.Tiles.GetStaticCell(p.X, p.Y, out var start, out _end);
+                _index = start - 1;
             }
 
             _multis = includeMultis
@@ -99,6 +99,7 @@ public partial class Map
                 {
                     _tiles = multi.Components.Tiles[offsetX][offsetY];
                     _index = -1;
+                    _end = _tiles.Length;
 
                     // A multi can have no tile at this cell; later multis in the sector still may
                     if (SetTile())
@@ -112,7 +113,7 @@ public partial class Map
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool SetTile() => _tiles != null && ++_index < _tiles.Length;
+        private bool SetTile() => _tiles != null && ++_index < _end;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool MoveNext() => _map != null && (SetTile() || SetMulti());
