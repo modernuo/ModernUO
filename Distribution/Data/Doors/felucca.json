@@ -1,0 +1,179 @@
+{
+  "doors": [
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[2783, 867, 0]],
+      "note": "Felucca/VesperGraveyard.cfg: Iron Gate right"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "SouthCW"},
+      "at": [[2783, 868, 0]],
+      "note": "Felucca/VesperGraveyard.cfg: Iron Gate left"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3690, 2508, 0]],
+      "note": "Felucca/ocllo.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [319, 791, 20],
+        [299, 764, 20],
+        [312, 783, 20],
+        [313, 791, 20],
+        [356, 839, 20],
+        [369, 903, 0],
+        [369, 867, 0]
+      ],
+      "note": "Felucca/yew.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[313, 783, 20], [357, 839, 20], [370, 903, 0], [370, 867, 0]],
+      "note": "Felucca/yew.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [289, 771, 0],
+        [289, 771, 20],
+        [343, 884, 20],
+        [367, 878, 0],
+        [371, 871, 0],
+        [327, 793, 20],
+        [343, 885, 0],
+        [351, 835, 20],
+        [367, 878, 20],
+        [343, 873, 0],
+        [367, 873, 0],
+        [367, 873, 20],
+        [343, 873, 20]
+      ],
+      "note": "Felucca/yew.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[327, 792, 20], [351, 834, 20]],
+      "note": "Felucca/yew.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [262, 769, -2],
+        [262, 769, 20],
+        [268, 769, -2],
+        [268, 769, 20],
+        [274, 769, -2],
+        [274, 769, 20],
+        [280, 769, -2],
+        [280, 769, 20],
+        [286, 769, -2],
+        [286, 769, 20]
+      ],
+      "note": "Felucca/yew.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [262, 773, -2],
+        [262, 773, 20],
+        [268, 773, -2],
+        [268, 773, 20],
+        [274, 773, -2],
+        [274, 773, 20],
+        [280, 773, -2],
+        [280, 773, 20],
+        [286, 773, -2],
+        [286, 773, 20]
+      ],
+      "note": "Felucca/yew.cfg: barred metal door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [355, 891, 0],
+        [666, 951, 0],
+        [666, 1191, 0],
+        [355, 890, 20],
+        [562, 1111, 0]
+      ],
+      "note": "Felucca/yew.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [356, 891, 0],
+        [667, 951, 0],
+        [667, 1191, 0],
+        [356, 890, 20],
+        [563, 1111, 0]
+      ],
+      "note": "Felucca/yew.cfg: wooden gate"
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "WestCW"},
+      "at": [[308, 791, 0]],
+      "note": "Felucca/yew.cfg: stone wall"
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [261, 763, 0],
+        [262, 779, 0],
+        [262, 779, 20],
+        [267, 763, 0],
+        [268, 779, 0],
+        [268, 779, 20],
+        [273, 763, 0],
+        [274, 779, 0],
+        [274, 779, 20],
+        [279, 763, 0],
+        [280, 779, 0],
+        [280, 779, 20],
+        [285, 763, 0],
+        [286, 779, 0],
+        [286, 779, 20],
+        [291, 777, 20]
+      ],
+      "note": "Felucca/yew.cfg: stone wall"
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [261, 763, 20],
+        [267, 763, 20],
+        [273, 763, 20],
+        [279, 763, 20],
+        [285, 763, 20]
+      ],
+      "note": "Felucca/yew.cfg: stone wall"
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "SouthCW"},
+      "at": [[296, 761, 20], [301, 762, 0]],
+      "note": "Felucca/yew.cfg: stone wall"
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[301, 761, 0]],
+      "note": "Felucca/yew.cfg: stone wall"
+    }
+  ]
+}

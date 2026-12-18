@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Server;
@@ -10,6 +11,9 @@ namespace UOContent.Tests.Doors;
 [Collection("Sequential UOContent Tests")]
 public class DoorDataFilesTests
 {
+    // Door placements formerly in Data/Decoration, less the RuinedMagincia ones that stay there.
+    private const int DecorationDoorCount = 1086;
+
     private static DoorFacetData Facet(string facet) =>
         DoorData.LoadAll(DoorData.DataDirectory).Single(d => d.Facet == facet);
 
@@ -129,5 +133,44 @@ public class DoorDataFilesTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void Overrides_CarryAllFormerDecorationDoors() =>
+        Assert.Equal(DecorationDoorCount, DoorData.LoadAll(DoorData.DataDirectory).Sum(d => d.Doors.Length));
+
+    [Fact]
+    public void Decoration_HasNoDoorGroupsOutsideRuinedMagincia()
+    {
+        var root = Path.Join(Core.BaseDirectory, "Data", "Decoration");
+        var found = new List<string>();
+
+        foreach (var file in Directory.GetFiles(root, "*.cfg", SearchOption.AllDirectories))
+        {
+            var folder = Path.GetFileName(Path.GetDirectoryName(file));
+            if (folder.StartsWith("RuinedMagincia", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.Length == 0 || line[0] == '#' || char.IsDigit(line[0]))
+                {
+                    continue;
+                }
+
+                var typeName = line.Split(' ')[0];
+                var type = AssemblyHandler.FindTypeByName(typeName);
+                if (type?.IsSubclassOf(typeof(BaseDoor)) == true)
+                {
+                    found.Add($"{folder}/{Path.GetFileName(file)}:{i + 1} {typeName}");
+                }
+            }
+        }
+
+        Assert.Empty(found);
     }
 }
