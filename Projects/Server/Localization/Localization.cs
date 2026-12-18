@@ -14,138 +14,112 @@
  *************************************************************************/
 
 using System;
-using System.Buffers.Binary;
 using System.Collections.Generic;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Server.Buffers;
+using Server.Logging;
 
 namespace Server;
 
 public static class Localization
 {
-    private const bool _loadLocalizationOnStartup = false;
     public const string FallbackLanguage = "enu";
 
-    private static Dictionary<int, LocalizationEntry> _fallbackEntries;
-    private static readonly Dictionary<string, Dictionary<int, LocalizationEntry>> _localizations = new();
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(Localization));
 
-    public static void Configure()
+    // A language's strings: its cliloc table (from the Cliloc.* file, loaded on first lookup), the
+    // entries made so far and added at runtime, and the numbers removed at runtime.
+    private sealed class Language
     {
-        if (_loadLocalizationOnStartup)
+        public readonly string Code;
+        public ClilocTable Table;
+        public bool Loaded;
+        public readonly Dictionary<int, LocalizationEntry> Entries = new();
+        public HashSet<int> Removed;
+
+        public Language(string code) => Code = code;
+    }
+
+    private static readonly Dictionary<string, Language> _languages = new(StringComparer.OrdinalIgnoreCase);
+
+    private static Language GetLanguage(string lang)
+    {
+        lang ??= FallbackLanguage;
+        if (!_languages.TryGetValue(lang, out var language))
         {
-            foreach (var file in Core.FindDataFileByPattern("cliloc.*"))
-            {
-                var fi = new FileInfo(file);
-                LoadClilocs(fi.Extension.ToLowerInvariant(), file);
-            }
+            language = new Language(lang.ToLowerInvariant());
+            _languages[language.Code] = language;
+        }
+
+        return language;
+    }
+
+    private static void EnsureLoaded(Language language)
+    {
+        if (language.Loaded)
+        {
+            return;
+        }
+
+        language.Loaded = true;
+        var file = Core.FindDataFile($"cliloc.{language.Code}", false);
+        if (file != null)
+        {
+            language.Table = ClilocTable.FromClientFile(file);
         }
     }
 
     public static void Add(string lang, int number, string text)
     {
-        lang = lang?.ToLower() ?? FallbackLanguage;
-        var entry = new LocalizationEntry(lang, number, text);
-        if (!_localizations.TryGetValue(lang, out var entries))
-        {
-            entries = new Dictionary<int, LocalizationEntry>();
-            _localizations[lang] = entries;
-            if (lang == FallbackLanguage)
-            {
-                _fallbackEntries ??= entries;
-            }
-        }
-
-        entries.Add(number, entry);
+        var language = GetLanguage(lang);
+        language.Entries.Add(number, new LocalizationEntry(language.Code, number, text));
+        language.Removed?.Remove(number);
     }
 
     public static bool Remove(string lang, int number)
     {
-        lang = lang?.ToLower() ?? FallbackLanguage;
-        if (!_localizations.TryGetValue(lang, out var entries) || !entries.Remove(number))
+        var language = GetLanguage(lang);
+        EnsureLoaded(language);
+
+        var removed = language.Entries.Remove(number);
+        if (language.Table?.Contains(number) == true)
+        {
+            removed |= (language.Removed ??= []).Add(number);
+        }
+
+        return removed;
+    }
+
+    /// <summary>Forgets every language; the next lookup loads the tables again.</summary>
+    public static void Clear()
+    {
+        _languages.Clear();
+    }
+
+    // The entry for number in this language alone: runtime entries, then the table.
+    private static bool TryGetOwn(Language language, int number, out LocalizationEntry entry)
+    {
+        if (language.Entries.TryGetValue(number, out entry))
+        {
+            return true;
+        }
+
+        if (language.Removed?.Contains(number) == true)
         {
             return false;
         }
 
-        // The fallback table stays registered even when empty: _fallbackEntries points at it, and a
-        // replacement created by a later Add would be invisible to fallback lookups.
-        if (entries.Count == 0 && entries != _fallbackEntries)
+        EnsureLoaded(language);
+
+        string text = null;
+        if (language.Table?.TryGetText(number, out text) != true)
         {
-            _localizations.Remove(lang);
+            return false;
         }
 
+        entry = new LocalizationEntry(language.Code, number, text);
+        language.Entries[number] = entry;
         return true;
-    }
-
-    public static void Clear()
-    {
-        _localizations.Clear();
-        _fallbackEntries = null;
-    }
-
-    public static Dictionary<int, LocalizationEntry> LoadClilocs(string lang) =>
-        LoadClilocs(lang, Core.FindDataFile($"cliloc.{lang}", false));
-
-    private static Dictionary<int, LocalizationEntry> LoadClilocs(string lang, string file)
-    {
-        lang = lang?.ToLower() ?? FallbackLanguage;
-        var entries = _localizations[lang] = new Dictionary<int, LocalizationEntry>();
-        if (lang == FallbackLanguage)
-        {
-            _fallbackEntries = entries;
-        }
-
-        if (File.Exists(file))
-        {
-            using var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Span<byte> header = stackalloc byte[6];
-            _ = fs.Read(header);
-
-            byte[] data;
-            BufferReader br;
-            if (BinaryPrimitives.ReadInt32LittleEndian(header) != 2 || BinaryPrimitives.ReadInt16LittleEndian(header[4..]) != 1)
-            {
-                // Skip header
-                fs.Position = 4;
-                data = BwtDecompress.Decompress(fs, (int)fs.Length - 4);
-                br = new BufferReader(data);
-
-                var header2 = br.ReadInt();   // Header 2
-                var header1 = br.ReadShort(); // Header 1
-
-                if (header2 != 2 || header1 != 1)
-                {
-                    throw new Exception($"Invalid cliloc header in {file}");
-                }
-            }
-            else
-            {
-                data = GC.AllocateUninitializedArray<byte>((int)fs.Length - 6);
-                _ = fs.Read(data);
-                br = new BufferReader(data);
-            }
-
-            byte[] buffer = null;
-            while (br.Position < data.Length)
-            {
-                var number = br.ReadInt();
-                var flag = br.ReadByte(); // Original, Custom, Modified
-                var length = br.ReadShort();
-
-                if (buffer == null || buffer.Length < length)
-                {
-                    buffer = GC.AllocateUninitializedArray<byte>(length);
-                }
-
-                br.Read(buffer.AsSpan(0, length));
-
-                var text = Encoding.UTF8.GetString(buffer.AsSpan(0, length));
-                entries[number] = new LocalizationEntry(lang, number, text);
-            }
-        }
-
-        return entries;
     }
 
     /// <summary>
@@ -175,22 +149,13 @@ public static class Localization
     /// <returns>True if the entry exists, otherwise false.</returns>
     public static bool TryGetLocalization(string lang, int number, out LocalizationEntry entry)
     {
-        lang = lang?.ToLower() ?? FallbackLanguage;
-        if (lang != FallbackLanguage)
+        lang ??= FallbackLanguage;
+        if (!lang.Equals(FallbackLanguage, StringComparison.OrdinalIgnoreCase) && TryGetOwn(GetLanguage(lang), number, out entry))
         {
-            if (!_localizations.TryGetValue(lang, out var entries))
-            {
-                entries = LoadClilocs(lang);
-            }
-
-            if (entries.TryGetValue(number, out entry))
-            {
-                return true;
-            }
+            return true;
         }
 
-        _fallbackEntries ??= LoadClilocs(FallbackLanguage);
-        return _fallbackEntries.TryGetValue(number, out entry);
+        return TryGetOwn(GetLanguage(FallbackLanguage), number, out entry);
     }
 
     /// <summary>
