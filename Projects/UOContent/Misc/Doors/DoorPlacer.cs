@@ -7,7 +7,8 @@ namespace Server.Items;
 /// <summary>
 /// Places planned doors so a re-run changes nothing: a door already standing at a spot (same x, y, within
 /// <see cref="DoorPlanner.SameSpotZ"/> in Z, compared closed) is kept when it is the same type and facing, and replaced
-/// otherwise. A spot keeps one door; any other door on it is removed.
+/// otherwise; a scanned door never replaces a door of another type. A spot keeps one door; any other door on it is
+/// removed.
 /// </summary>
 public static class DoorPlacer
 {
@@ -28,7 +29,6 @@ public static class DoorPlacer
     public static (int Placed, int Kept, int Replaced) Place(IReadOnlyList<PlannedDoor> doors, Map map)
     {
         int placed = 0, kept = 0, replaced = 0;
-        var existing = new List<BaseDoor>();
 
         void Count(Outcome outcome)
         {
@@ -52,22 +52,37 @@ public static class DoorPlacer
             }
         }
 
+        // Each planned door first claims the door already standing exactly where it belongs, so no other planned door
+        // at a nearby Z deletes it.
+        var claims = new BaseDoor[doors.Count];
+        var claimed = new HashSet<BaseDoor>();
+        for (var i = 0; i < doors.Count; i++)
+        {
+            var match = FindExact(doors[i], map, claimed);
+            if (match != null)
+            {
+                claims[i] = match;
+                claimed.Add(match);
+            }
+        }
+
+        var existing = new List<BaseDoor>();
         for (var i = 0; i < doors.Count; i++)
         {
             var planned = doors[i];
 
             if (planned.PairId != 0 && i + 1 < doors.Count && doors[i + 1].PairId == planned.PairId)
             {
-                var second = doors[++i];
-                var (a, aOutcome) = Resolve(planned, map, existing);
-                var (b, bOutcome) = Resolve(second, map, existing);
+                var (a, aOutcome) = Resolve(planned, claims[i], map, existing, claimed);
+                var (b, bOutcome) = Resolve(doors[i + 1], claims[i + 1], map, existing, claimed);
+                i++;
 
                 if (a == null || b == null)
                 {
                     // A double door is placed whole or not at all.
                     if (aOutcome is Outcome.Placed or Outcome.Replaced)
                     {
-                        a.Delete();
+                        Delete(a);
                     }
                     else
                     {
@@ -76,7 +91,7 @@ public static class DoorPlacer
 
                     if (bOutcome is Outcome.Placed or Outcome.Replaced)
                     {
-                        b.Delete();
+                        Delete(b);
                     }
                     else
                     {
@@ -93,10 +108,10 @@ public static class DoorPlacer
                 continue;
             }
 
-            var (door, outcome) = Resolve(planned, map, existing);
+            var (door, outcome) = Resolve(planned, claims[i], map, existing, claimed);
             Count(outcome);
 
-            if (door != null && planned.Source == PlannedDoorSource.Override && door.Link == null)
+            if (door != null && planned.Source == PlannedDoorSource.Override && !IsLinked(door))
             {
                 LinkToNeighbor(door, map);
             }
@@ -105,58 +120,91 @@ public static class DoorPlacer
         return (placed, kept, replaced);
     }
 
-    private static (BaseDoor Door, Outcome Outcome) Resolve(PlannedDoor planned, Map map, List<BaseDoor> existing)
+    /// <summary>
+    /// Deletes the scanned doors standing exactly where <paramref name="doors"/> say: a <c>DarkWoodDoor</c> of that
+    /// facing at that spot. Any other door there is left alone. Returns how many were deleted.
+    /// </summary>
+    public static int Remove(IReadOnlyList<PlannedDoor> doors, Map map)
+    {
+        var removed = 0;
+        var none = new HashSet<BaseDoor>();
+        for (var i = 0; i < doors.Count; i++)
+        {
+            var door = FindExact(doors[i], map, none);
+            if (door != null)
+            {
+                Delete(door);
+                removed++;
+            }
+        }
+
+        return removed;
+    }
+
+    private static BaseDoor FindExact(PlannedDoor planned, Map map, HashSet<BaseDoor> claimed)
+    {
+        var closedId = ClosedIdFor(planned.Type, planned.Facing);
+        foreach (var door in map.GetItemsInRange<BaseDoor>(planned.Location, 1))
+        {
+            if (door.GetType() == planned.Type && door.ClosedId == closedId &&
+                ClosedLocation(door) == planned.Location && !claimed.Contains(door))
+            {
+                return door;
+            }
+        }
+
+        return null;
+    }
+
+    private static (BaseDoor Door, Outcome Outcome) Resolve(
+        PlannedDoor planned, BaseDoor claim, Map map, List<BaseDoor> existing, HashSet<BaseDoor> claimed
+    )
     {
         var location = planned.Location;
-        var closedId = ClosedIdFor(planned.Type, planned.Facing);
+        var scanned = planned.Source == PlannedDoorSource.Scan;
 
-        existing.Clear();
         // An open door stands one tile off its closed spot.
+        existing.Clear();
+        var foreign = false;
         foreach (var door in map.GetItemsInRange<BaseDoor>(location, 1))
         {
-            if (IsAtSpot(door, location))
+            if (door == claim || claimed.Contains(door) || !IsAtSpot(door, location))
             {
-                existing.Add(door);
+                continue;
             }
+
+            // The scan places DarkWoodDoors and never removes another kind of door, as it never could before.
+            if (scanned && door.GetType() != typeof(DarkWoodDoor))
+            {
+                foreign = true;
+                continue;
+            }
+
+            existing.Add(door);
         }
 
-        BaseDoor match = null;
+        // One door per spot: worlds where DoorGen and Decorate both ran have two doors on some tiles.
         for (var i = 0; i < existing.Count; i++)
         {
-            var door = existing[i];
-            if (door.GetType() == planned.Type && door.ClosedId == closedId)
-            {
-                match = door;
-                break;
-            }
+            Delete(existing[i]);
         }
 
-        if (match != null)
+        if (claim != null)
         {
-            // One door per spot: worlds where DoorGen and Decorate both ran have two doors on some tiles.
-            for (var i = 0; i < existing.Count; i++)
-            {
-                if (existing[i] != match)
-                {
-                    existing[i].Delete();
-                }
-            }
-
             if (planned.Hue != 0)
             {
-                match.Hue = planned.Hue;
+                claim.Hue = planned.Hue;
             }
 
-            return (match, Outcome.Kept);
+            return (claim, Outcome.Kept);
         }
 
-        var replacing = existing.Count > 0;
-        for (var i = 0; i < existing.Count; i++)
+        if (foreign)
         {
-            existing[i].Delete();
+            return (null, Outcome.None);
         }
 
-        if (planned.Source == PlannedDoorSource.Scan)
+        if (scanned)
         {
             if (!map.CanFit(location.X, location.Y, location.Z, 16, false, false))
             {
@@ -183,14 +231,31 @@ public static class DoorPlacer
         }
 
         newDoor.MoveToWorld(location, map);
-        return (newDoor, replacing ? Outcome.Replaced : Outcome.Placed);
+        claimed.Add(newDoor);
+        return (newDoor, existing.Count > 0 ? Outcome.Replaced : Outcome.Placed);
     }
+
+    // BaseDoor.OnDelete clears only its own link; the partner would keep pointing at the deleted door.
+    private static void Delete(BaseDoor door)
+    {
+        if (door.Link?.Link == door)
+        {
+            door.Link.Link = null;
+        }
+
+        door.Delete();
+    }
+
+    private static bool IsLinked(BaseDoor door) => door.Link is { Deleted: false };
+
+    private static Point3D ClosedLocation(BaseDoor door) =>
+        door.Open
+            ? new Point3D(door.X - door.Offset.X, door.Y - door.Offset.Y, door.Z - door.Offset.Z)
+            : door.Location;
 
     private static bool IsAtSpot(BaseDoor door, Point3D location)
     {
-        var p = door.Open
-            ? new Point3D(door.X - door.Offset.X, door.Y - door.Offset.Y, door.Z - door.Offset.Z)
-            : door.Location;
+        var p = ClosedLocation(door);
         return p.X == location.X && p.Y == location.Y && Math.Abs(p.Z - location.Z) < DoorPlanner.SameSpotZ;
     }
 
@@ -199,7 +264,7 @@ public static class DoorPlacer
         var type = door.GetType();
         foreach (var other in map.GetItemsInRange<BaseDoor>(door.Location, 1))
         {
-            if (other != door && other.Link == null && other.Z == door.Z && other.GetType() == type)
+            if (other != door && !IsLinked(other) && other.Z == door.Z && other.GetType() == type)
             {
                 door.Link = other;
                 other.Link = door;

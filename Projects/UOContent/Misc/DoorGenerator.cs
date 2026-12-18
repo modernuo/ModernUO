@@ -343,10 +343,25 @@ public static class DoorGenerator
                 continue;
             }
 
-            var (doors, _) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
             var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
 
-            World.Broadcast(0x35, true, $"{map}: {placed} placed, {kept} kept, {replaced} replaced.");
+            var excluded = new List<PlannedDoor>();
+            for (var s = 0; s < skipped.Count; s++)
+            {
+                if (skipped[s].Reason == DoorSkipReason.Excluded)
+                {
+                    excluded.Add(skipped[s].Door);
+                }
+            }
+
+            var removed = DoorPlacer.Remove(excluded, map);
+
+            World.Broadcast(
+                0x35,
+                true,
+                $"{map}: {placed} placed, {kept} kept, {replaced} replaced, {removed} removed."
+            );
         }
 
         World.Broadcast(0x35, true, "Door generation complete.");

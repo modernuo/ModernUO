@@ -11,11 +11,14 @@ For each map, `[DoorGen`:
    between them; three tiles east, a double door. North and south frames work the same way along y. Frames match within
    1 Z. A scanned door is a `DarkWoodDoor` at the lower frame's Z.
 2. **Drops** scanned doors inside an `exclude` rectangle and scanned doors where an override door stands (same x, y,
-   less than 16 Z apart). A double door is dropped whole if either half is.
+   less than 16 Z apart). A double door with an excluded half is dropped whole; when one half is under an override, the
+   other half is kept as a single door.
 3. **Adds** the override doors from `doors`.
-4. **Places** the result. A door already at a spot (same x, y, less than 16 Z apart; an open door counts at its closed
-   position) is kept when it is the same type and facing, and replaced otherwise. A spot keeps one door: any other door on
-   it is removed. A scanned door that does not fit (`CanFit`) is not placed.
+4. **Places** the result. A door standing exactly where a planned door belongs (an open door counts at its closed
+   position) with the same type and facing is kept. Any other door at that spot (same x, y, less than 16 Z apart) is
+   replaced, so a spot keeps one door. A scanned door never replaces a door of another type, and is not placed where it
+   does not fit (`CanFit`).
+5. **Removes** the `DarkWoodDoor` a scan placed at an excluded spot.
 
 Running `[DoorGen` again changes nothing unless the data or the map changed.
 
