@@ -70,6 +70,58 @@ public static class DoorData
         return result;
     }
 
+    /// <summary>The maps <paramref name="files"/> apply to, in order of first appearance.</summary>
+    public static List<Map> MapsIn(List<DoorFacetData> files)
+    {
+        var maps = new List<Map>();
+        for (var i = 0; i < files.Count; i++)
+        {
+            var fileMaps = files[i].Maps;
+            for (var m = 0; m < fileMaps.Length; m++)
+            {
+                if (!maps.Contains(fileMaps[m]))
+                {
+                    maps.Add(fileMaps[m]);
+                }
+            }
+        }
+
+        return maps;
+    }
+
+    /// <summary>
+    /// Everything <paramref name="files"/> say about one map, as a single file: an override or exclusion in
+    /// <c>trammel.json</c> must also apply to the doors the <c>britannia.json</c> scan finds on Trammel.
+    /// </summary>
+    public static DoorFacetData ForMap(List<DoorFacetData> files, Map map)
+    {
+        var scan = new List<Rectangle2D>();
+        var exclude = new List<Rectangle2D>();
+        var doors = new List<DoorOverride>();
+
+        for (var i = 0; i < files.Count; i++)
+        {
+            var file = files[i];
+            if (Array.IndexOf(file.Maps, map) < 0)
+            {
+                continue;
+            }
+
+            scan.AddRange(file.Scan);
+            exclude.AddRange(file.Exclude);
+            doors.AddRange(file.Doors);
+        }
+
+        return new DoorFacetData
+        {
+            Facet = map.Name,
+            Maps = [map],
+            Scan = scan.ToArray(),
+            Exclude = exclude.ToArray(),
+            Doors = doors.ToArray()
+        };
+    }
+
     public static DoorFacetData Load(string path)
     {
         var facet = Path.GetFileNameWithoutExtension(path);

@@ -334,22 +334,19 @@ public static class DoorGenerator
             return;
         }
 
-        for (var i = 0; i < files.Count; i++)
+        var maps = DoorData.MapsIn(files);
+        for (var i = 0; i < maps.Count; i++)
         {
-            var data = files[i];
-            for (var m = 0; m < data.Maps.Length; m++)
+            var map = maps[i];
+            if (map == null || map == Map.Internal)
             {
-                var map = data.Maps[m];
-                if (map == null || map == Map.Internal)
-                {
-                    continue;
-                }
-
-                var (doors, _) = DoorPlanner.Plan(data, new MapStaticSource(map));
-                var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
-
-                World.Broadcast(0x35, true, $"{map}: {placed} placed, {kept} kept, {replaced} replaced.");
+                continue;
             }
+
+            var (doors, _) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
+            var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
+
+            World.Broadcast(0x35, true, $"{map}: {placed} placed, {kept} kept, {replaced} replaced.");
         }
 
         World.Broadcast(0x35, true, "Door generation complete.");
@@ -365,31 +362,28 @@ public static class DoorGenerator
         var plans = new List<(Map, List<PlannedDoor>, List<SkippedDoor>)>();
         int planned = 0, excluded = 0, overridden = 0;
 
-        for (var i = 0; i < files.Count; i++)
+        var maps = DoorData.MapsIn(files);
+        for (var i = 0; i < maps.Count; i++)
         {
-            var data = files[i];
-            for (var m = 0; m < data.Maps.Length; m++)
+            var map = maps[i];
+            if (map == null || map == Map.Internal)
             {
-                var map = data.Maps[m];
-                if (map == null || map == Map.Internal)
+                continue;
+            }
+
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
+            plans.Add((map, doors, skipped));
+            planned += doors.Count;
+
+            for (var s = 0; s < skipped.Count; s++)
+            {
+                if (skipped[s].Reason == DoorSkipReason.Excluded)
                 {
-                    continue;
+                    excluded++;
                 }
-
-                var (doors, skipped) = DoorPlanner.Plan(data, new MapStaticSource(map));
-                plans.Add((map, doors, skipped));
-                planned += doors.Count;
-
-                for (var s = 0; s < skipped.Count; s++)
+                else
                 {
-                    if (skipped[s].Reason == DoorSkipReason.Excluded)
-                    {
-                        excluded++;
-                    }
-                    else
-                    {
-                        overridden++;
-                    }
+                    overridden++;
                 }
             }
         }

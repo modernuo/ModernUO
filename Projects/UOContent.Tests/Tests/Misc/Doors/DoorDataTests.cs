@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using Server;
 using Server.Items;
@@ -156,4 +158,52 @@ public class DoorDataTests : IDisposable
     [Fact]
     public void MapsFor_Britannia_TrammelThenFelucca() =>
         Assert.Equal([Map.Trammel, Map.Felucca], DoorData.MapsFor("britannia"));
+
+    private static DoorFacetData FacetFile(
+        string facet, Rectangle2D[] scan, Rectangle2D[] exclude, params Point3D[] doors
+    ) =>
+        new()
+        {
+            Facet = facet,
+            Maps = DoorData.MapsFor(facet),
+            Scan = scan,
+            Exclude = exclude,
+            Doors = Array.ConvertAll(doors, p => new DoorOverride(typeof(MetalDoor), DoorFacing.WestCW, 0, p))
+        };
+
+    [Fact]
+    public void ForMap_MergesEveryFileForTheMap()
+    {
+        var area = new Rectangle2D(new Point2D(0, 0), new Point2D(10, 10));
+        var spot = new Rectangle2D(new Point2D(5, 5), new Point2D(6, 6));
+        List<DoorFacetData> files =
+        [
+            FacetFile("britannia", [area], [], new Point3D(1, 1, 0)),
+            FacetFile("felucca", [], [], new Point3D(2, 2, 0)),
+            FacetFile("trammel", [], [spot], new Point3D(3, 3, 0))
+        ];
+
+        var trammel = DoorData.ForMap(files, Map.Trammel);
+        var felucca = DoorData.ForMap(files, Map.Felucca);
+
+        Assert.Equal([area], trammel.Scan);
+        Assert.Equal([spot], trammel.Exclude);
+        Assert.Equal([new Point3D(1, 1, 0), new Point3D(3, 3, 0)], trammel.Doors.Select(d => d.Location));
+        Assert.Equal([Map.Trammel], trammel.Maps);
+        Assert.Equal([new Point3D(1, 1, 0), new Point3D(2, 2, 0)], felucca.Doors.Select(d => d.Location));
+        Assert.Empty(felucca.Exclude);
+    }
+
+    [Fact]
+    public void MapsIn_FirstAppearanceOrder()
+    {
+        List<DoorFacetData> files =
+        [
+            FacetFile("britannia", [], []),
+            FacetFile("ilshenar", [], []),
+            FacetFile("trammel", [], [])
+        ];
+
+        Assert.Equal([Map.Trammel, Map.Felucca, Map.Ilshenar], DoorData.MapsIn(files));
+    }
 }
