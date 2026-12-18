@@ -23,7 +23,7 @@ using Server.Buffers;
 namespace Server;
 
 /// <summary>
-/// One language's cliloc strings in one array:
+/// One language's cliloc strings in one array, the client pack's cliloc record layout:
 /// <code>
 ///   count u32, blobBytes u32
 ///   ids  i32[count]    strictly ascending

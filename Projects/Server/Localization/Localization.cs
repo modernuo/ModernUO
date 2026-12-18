@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Server.Buffers;
+using Server.ClientPacks;
 using Server.Logging;
 
 namespace Server;
@@ -27,8 +28,8 @@ public static class Localization
 
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(Localization));
 
-    // A language's strings: its cliloc table (from the Cliloc.* file, loaded on first lookup) and the entries
-    // made from it so far.
+    // A language's strings: its cliloc table (from the client pack or the Cliloc.* file, loaded on first lookup) and
+    // the entries made from it so far.
     private sealed class Language
     {
         public readonly string Code;
@@ -61,6 +62,12 @@ public static class Localization
         }
 
         language.Loaded = true;
+        if (PackClilocs.TryLoadLanguage(language.Code, out var table))
+        {
+            language.Table = table;
+            return;
+        }
+
         var file = Core.FindDataFile($"cliloc.{language.Code}", false);
         if (file != null)
         {
@@ -72,9 +79,10 @@ public static class Localization
     public static void Clear()
     {
         _languages.Clear();
+        PackClilocs.Reset();
     }
 
-    // The entry for number in this language alone: cached entries, then the table.
+    // The entry for number in this language alone: cached entries, then the shard's pack overrides, then the table.
     private static bool TryGetOwn(Language language, int number, out LocalizationEntry entry)
     {
         if (language.Entries.TryGetValue(number, out entry))
@@ -85,7 +93,7 @@ public static class Localization
         EnsureLoaded(language);
 
         string text = null;
-        if (language.Table?.TryGetText(number, out text) != true)
+        if (PackClilocs.Overrides?.TryGetText(number, out text) != true && language.Table?.TryGetText(number, out text) != true)
         {
             return false;
         }
