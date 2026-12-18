@@ -36,9 +36,6 @@ public sealed class ClilocTable
 {
     private const int HeaderBytes = 8;
 
-    /// <summary>Largest payload accepted (the largest client file, Cliloc.jpn, is about 9 MiB decoded).</summary>
-    public const int MaxBytes = 256 << 20;
-
     private readonly byte[] _data;
     private readonly int _count;
 
@@ -77,7 +74,7 @@ public sealed class ClilocTable
     /// <summary>A table from a payload in the layout above (taking ownership of it), or null when it is malformed.</summary>
     public static ClilocTable TryParse(byte[] data)
     {
-        if (data.Length < HeaderBytes || data.Length > MaxBytes)
+        if (data.Length < HeaderBytes)
         {
             return null;
         }
