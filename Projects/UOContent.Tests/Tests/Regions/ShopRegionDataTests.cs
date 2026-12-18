@@ -32,7 +32,8 @@ public class ShopRegionDataTests
 
         try
         {
-            RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected));
+            var files = RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected);
+            RegionJsonSerializer.LoadRegionFiles(files);
 
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();
             var shops = added.OfType<ShopRegion>().ToList();

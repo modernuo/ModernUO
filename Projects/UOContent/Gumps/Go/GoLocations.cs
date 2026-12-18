@@ -53,26 +53,72 @@ public static class GoLocations
 
     private static LocationTree LoadLocations(string fileName, Map map)
     {
-        var lastBranch = new Dictionary<Mobile, GoCategory>();
+        GoCategory root = null;
 
-        var path = Path.Combine($"Data/Locations/{fileName}.json");
-
-        try
+        foreach (var path in ContentPacks.GetFiles(Path.Join("locations", $"{fileName}.json")))
         {
-            var root = JsonConfig.Deserialize<GoCategory>(path);
-            if (root == null)
+            try
             {
-                throw new JsonException($"Failed to deserialize {path}.");
-            }
+                var packRoot = JsonConfig.Deserialize<GoCategory>(path);
+                if (packRoot == null)
+                {
+                    throw new JsonException($"Failed to deserialize {path}.");
+                }
 
-            AddBuildings(root, map);
-            return new LocationTree(map, lastBranch, root);
+                root = Merge(root, packRoot);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Failed to load file {Path}.", path);
+            }
         }
-        catch (Exception e)
+
+        if (root == null)
         {
-            logger.Error(e, "Failed to load file {Path}.", path);
+            logger.Warning("No Go locations for {Map}", map);
             return new LocationTree(map, [], null);
         }
+
+        AddBuildings(root, map);
+        return new LocationTree(map, [], root);
+    }
+
+    /// <summary>
+    /// Folds one pack's menu into another's: categories with the same name merge, and locations append in pack order.
+    /// </summary>
+    internal static GoCategory Merge(GoCategory into, GoCategory from)
+    {
+        if (into == null)
+        {
+            return from;
+        }
+
+        if (from.Locations is { Length: > 0 })
+        {
+            into.Locations = [..into.Locations ?? [], ..from.Locations];
+        }
+
+        if (from.Categories is { Length: > 0 })
+        {
+            var categories = new List<GoCategory>(into.Categories ?? []);
+            for (var i = 0; i < from.Categories.Length; i++)
+            {
+                var category = from.Categories[i];
+                var existing = categories.Find(c => c.Name == category.Name);
+                if (existing != null)
+                {
+                    Merge(existing, category);
+                }
+                else
+                {
+                    categories.Add(category);
+                }
+            }
+
+            into.Categories = categories.ToArray();
+        }
+
+        return into;
     }
 
     /// <summary>
