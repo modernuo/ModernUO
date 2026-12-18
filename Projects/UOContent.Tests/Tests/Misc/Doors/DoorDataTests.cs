@@ -1,0 +1,159 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using Server;
+using Server.Items;
+using Xunit;
+
+namespace UOContent.Tests.Doors;
+
+[Collection("Sequential UOContent Tests")]
+public class DoorDataTests : IDisposable
+{
+    private readonly string _dir;
+
+    public DoorDataTests()
+    {
+        _dir = Path.Combine(Path.GetTempPath(), $"muo-doors-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(_dir);
+    }
+
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    private string Write(string name, string json)
+    {
+        var path = Path.Combine(_dir, name);
+        File.WriteAllText(path, json);
+        return path;
+    }
+
+    [Fact]
+    public void Load_FullFile_ParsesAllLists()
+    {
+        var path = Write(
+            "britannia.json",
+            """
+            {
+              "scan": [[250, 750, 775, 1330]],
+              "exclude": [[1343, 1743, 1345, 1744]],
+              "doors": [
+                {
+                  "type": "MetalDoor",
+                  "props": { "Facing": "EastCCW", "Hue": 1109 },
+                  "at": [[1412, 1621, 30], [1439, 1692, 0]],
+                  "note": "metal door"
+                }
+              ]
+            }
+            """
+        );
+
+        var data = DoorData.Load(path);
+
+        Assert.Equal("britannia", data.Facet);
+        Assert.Equal([Map.Trammel, Map.Felucca], data.Maps);
+        Assert.Equal([new Rectangle2D(new Point2D(250, 750), new Point2D(775, 1330))], data.Scan);
+        Assert.Equal([new Rectangle2D(new Point2D(1343, 1743), new Point2D(1345, 1744))], data.Exclude);
+        Assert.Equal(2, data.Doors.Length);
+        Assert.Equal(
+            new DoorOverride(typeof(MetalDoor), DoorFacing.EastCCW, 1109, new Point3D(1412, 1621, 30)),
+            data.Doors[0]
+        );
+        Assert.Equal(new Point3D(1439, 1692, 0), data.Doors[1].Location);
+    }
+
+    [Fact]
+    public void Load_NoProps_FacingWestCWHueZero()
+    {
+        var path = Write("malas.json", """{ "doors": [{ "type": "DarkWoodDoor", "at": [[1, 2, 3]] }] }""");
+
+        var door = Assert.Single(DoorData.Load(path).Doors);
+
+        Assert.Equal(DoorFacing.WestCW, door.Facing);
+        Assert.Equal(0, door.Hue);
+    }
+
+    [Fact]
+    public void Load_EmptyObject_AllListsEmpty()
+    {
+        var data = DoorData.Load(Write("ilshenar.json", "{}"));
+
+        Assert.Empty(data.Scan);
+        Assert.Empty(data.Exclude);
+        Assert.Empty(data.Doors);
+        Assert.Equal([Map.Ilshenar], data.Maps);
+    }
+
+    [Fact]
+    public void Load_UnknownType_ThrowsWithPathAndIndex()
+    {
+        var path = Write("malas.json", """{ "doors": [{ "type": "NoSuchDoor", "at": [[1, 2, 3]] }] }""");
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+
+        Assert.Contains("malas.json", ex.Message);
+        Assert.Contains("NoSuchDoor", ex.Message);
+        Assert.Contains("0", ex.Message);
+    }
+
+    [Fact]
+    public void Load_NonDoorType_Throws()
+    {
+        var path = Write("malas.json", """{ "doors": [{ "type": "Static", "at": [[1, 2, 3]] }] }""");
+
+        Assert.Throws<JsonException>(() => DoorData.Load(path));
+    }
+
+    [Fact]
+    public void Load_UnknownFacing_Throws()
+    {
+        var path = Write(
+            "malas.json",
+            """{ "doors": [{ "type": "MetalDoor", "props": { "Facing": "Sideways" }, "at": [[1, 2, 3]] }] }"""
+        );
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains("Sideways", ex.Message);
+    }
+
+    [Fact]
+    public void Load_BadRectangle_Throws()
+    {
+        var path = Write("malas.json", """{ "scan": [[1, 2, 3]] }""");
+
+        Assert.Throws<JsonException>(() => DoorData.Load(path));
+    }
+
+    [Fact]
+    public void Load_MalformedJson_ThrowsWithPath()
+    {
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(Write("malas.json", "{")));
+
+        Assert.Contains("malas.json", ex.Message);
+    }
+
+    [Fact]
+    public void Load_UnknownFacet_Throws()
+    {
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(Write("moon.json", "{}")));
+
+        Assert.Contains("moon", ex.Message);
+    }
+
+    [Fact]
+    public void LoadAll_MissingDirectory_ReturnsEmpty() =>
+        Assert.Empty(DoorData.LoadAll(Path.Combine(_dir, "nope")));
+
+    [Fact]
+    public void LoadAll_OrdinalByFileName()
+    {
+        Write("malas.json", "{}");
+        Write("britannia.json", "{}");
+
+        Assert.Equal(["britannia", "malas"], DoorData.LoadAll(_dir).ConvertAll(d => d.Facet));
+    }
+
+    [Fact]
+    public void MapsFor_Britannia_TrammelThenFelucca() =>
+        Assert.Equal([Map.Trammel, Map.Felucca], DoorData.MapsFor("britannia"));
+}
