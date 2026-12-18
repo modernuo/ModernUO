@@ -6,7 +6,7 @@ This document covers ModernUO's region system: spatial areas on the map that con
 
 Regions are named, polygonal volumes on a map. When a mobile enters a region, the server calls that region's virtual hooks to control behavior. Regions are hierarchical — a child region inherits its parent's behavior and can selectively override it.
 
-Regions are loaded from `Data/regions.json` at startup via polymorphic JSON deserialization, but they can also be created **dynamically** at runtime (e.g., house regions, champion spawn areas).
+Regions are loaded from the selected [content packs](content-packs.md) (`Data/ContentPacks/<pack>/regions/*.json`) at startup via polymorphic JSON deserialization, but they can also be created **dynamically** at runtime (e.g., house regions, champion spawn areas).
 
 ## Class Hierarchy
 
@@ -222,12 +222,14 @@ Both the **current** region and the **destination** region are checked by `Spell
 
 ## JSON Region Loading
 
-Regions are defined in `Distribution/Data/regions.json` and loaded at startup by `RegionJsonSerializer.LoadRegions()`.
-After `regions.json` it reads every `Distribution/Data/Regions/*.json`, in ordinal file-name order. Parents are found by
+Regions are defined in `Distribution/Data/ContentPacks/<pack>/regions/*.json` and loaded at startup by
+`RegionJsonSerializer.LoadRegions()`. It reads each selected content pack in `ContentPacks.Selected` order (`base`
+first), and the files within a pack in ordinal file-name order. Stock regions live in
+`Distribution/Data/ContentPacks/base/regions/`. Parents are found by
 name once every file is read, so a file may name a parent from any file; parents register before their children. When
 two regions on a map share a name, a child's parent is the first one in that order. A missing parent or a parent cycle
 stops startup before any region registers. A shard can add its own regions in a new file instead of editing
-`regions.json`.
+the stock files.
 
 ### JSON Schema
 
@@ -468,7 +470,7 @@ This makes the champion spawn region a child of whatever region it's placed in (
 
 ### Specialized Regions (Registered for JSON)
 
-These are used in `regions.json` for specific areas and can serve as references for custom regions:
+These are used in the stock region files for specific areas and can serve as references for custom regions:
 
 | Type | Purpose |
 |---|---|
@@ -580,4 +582,4 @@ public override void SpellDamageScalar(Mobile caster, Mobile target, ref double 
 | `Projects/UOContent/Engines/CannedEvil/ChampionSpawn.cs` | Dynamic region lifecycle example |
 | `Projects/UOContent/Multis/Houses/BaseHouse.cs` | House region lifecycle example |
 | `Projects/UOContent/Spells/Base/SpellHelper.cs` | Travel check dispatch |
-| `Distribution/Data/regions.json` | Static region definitions |
+| `Distribution/Data/ContentPacks/base/regions/` | Static region definitions |
