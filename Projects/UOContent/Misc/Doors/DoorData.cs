@@ -154,14 +154,22 @@ public static class DoorData
                 throw new JsonException($"{path}: expected an object.");
             }
 
-            return new DoorFacetData
+            try
             {
-                Facet = facet,
-                Maps = maps,
-                Scan = ReadRectangles(root, "scan", path),
-                Exclude = ReadRectangles(root, "exclude", path),
-                Doors = ReadDoors(root, path)
-            };
+                return new DoorFacetData
+                {
+                    Facet = facet,
+                    Maps = maps,
+                    Scan = ReadRectangles(root, "scan", path),
+                    Exclude = ReadRectangles(root, "exclude", path),
+                    Doors = ReadDoors(root, path)
+                };
+            }
+            catch (Exception e) when (e is InvalidOperationException or FormatException)
+            {
+                // A value of the wrong JSON kind, such as a hex string where a number belongs.
+                throw new JsonException($"{path}: {e.Message}", e);
+            }
         }
     }
 
@@ -201,50 +209,67 @@ public static class DoorData
         var index = 0;
         foreach (var record in list.EnumerateArray())
         {
-            var typeName = record.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null;
-            var type = typeName == null ? null : AssemblyHandler.FindTypeByName(typeName);
-            if (type == null || type.IsAbstract || !type.IsSubclassOf(typeof(BaseDoor)))
+            try
             {
-                throw new JsonException($"{path}: doors[{index}] type '{typeName}' is not a door type.");
+                ReadDoor(record, path, index, doors);
             }
-
-            var facing = DoorFacing.WestCW;
-            var hue = 0;
-            if (record.TryGetProperty("props", out var props))
+            catch (Exception e) when (e is InvalidOperationException or FormatException)
             {
-                if (props.TryGetProperty("Facing", out var facingElement) &&
-                    !Enum.TryParse(facingElement.GetString(), true, out facing))
-                {
-                    throw new JsonException(
-                        $"{path}: doors[{index}] Facing '{facingElement.GetString()}' is not a door facing."
-                    );
-                }
-
-                if (props.TryGetProperty("Hue", out var hueElement))
-                {
-                    hue = hueElement.GetInt32();
-                }
-            }
-
-            if (!record.TryGetProperty("at", out var at) || at.ValueKind != JsonValueKind.Array)
-            {
-                throw new JsonException($"{path}: doors[{index}] has no 'at' list.");
-            }
-
-            foreach (var point in at.EnumerateArray())
-            {
-                if (point.ValueKind != JsonValueKind.Array || point.GetArrayLength() != 3)
-                {
-                    throw new JsonException($"{path}: doors[{index}] 'at' entries must be [x, y, z].");
-                }
-
-                var location = new Point3D(point[0].GetInt32(), point[1].GetInt32(), point[2].GetInt32());
-                doors.Add(new DoorOverride(type, facing, hue, location));
+                throw new JsonException($"{path}: doors[{index}]: {e.Message}", e);
             }
 
             index++;
         }
 
         return doors.ToArray();
+    }
+
+    private static void ReadDoor(JsonElement record, string path, int index, List<DoorOverride> doors)
+    {
+        var typeName = record.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null;
+        var type = typeName == null ? null : AssemblyHandler.FindTypeByName(typeName);
+        if (type == null || type.IsAbstract || !type.IsSubclassOf(typeof(BaseDoor)))
+        {
+            throw new JsonException($"{path}: doors[{index}] type '{typeName}' is not a door type.");
+        }
+
+        if (type.GetConstructor([typeof(DoorFacing)]) == null)
+        {
+            throw new JsonException($"{path}: doors[{index}] type '{typeName}' cannot be built from a facing.");
+        }
+
+        var facing = DoorFacing.WestCW;
+        var hue = 0;
+        if (record.TryGetProperty("props", out var props))
+        {
+            if (props.TryGetProperty("Facing", out var facingElement) &&
+                (!Enum.TryParse(facingElement.GetString(), true, out facing) || !Enum.IsDefined(facing)))
+            {
+                throw new JsonException(
+                    $"{path}: doors[{index}] Facing '{facingElement.GetString()}' is not a door facing."
+                );
+            }
+
+            if (props.TryGetProperty("Hue", out var hueElement))
+            {
+                hue = hueElement.GetInt32();
+            }
+        }
+
+        if (!record.TryGetProperty("at", out var at) || at.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException($"{path}: doors[{index}] has no 'at' list.");
+        }
+
+        foreach (var point in at.EnumerateArray())
+        {
+            if (point.ValueKind != JsonValueKind.Array || point.GetArrayLength() != 3)
+            {
+                throw new JsonException($"{path}: doors[{index}] 'at' entries must be [x, y, z].");
+            }
+
+            var location = new Point3D(point[0].GetInt32(), point[1].GetInt32(), point[2].GetInt32());
+            doors.Add(new DoorOverride(type, facing, hue, location));
+        }
     }
 }

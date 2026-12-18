@@ -11,7 +11,7 @@ namespace UOContent.Tests.Doors;
 [Collection("Sequential UOContent Tests")]
 public class DoorDataFilesTests
 {
-    // Door placements formerly in Data/Decoration, less the RuinedMagincia ones that stay there.
+    // Override doors across all stock door files; RuinedMagincia doors stay in its decoration files.
     private const int DecorationDoorCount = 1086;
 
     private static DoorFacetData Facet(string facet) =>

@@ -119,6 +119,49 @@ public class DoorDataTests : IDisposable
     }
 
     [Fact]
+    public void Load_HexStringHue_ThrowsWithPathAndIndex()
+    {
+        var path = Write(
+            "malas.json",
+            """{ "doors": [{ "type": "MetalDoor", "props": { "Hue": "0x481" }, "at": [[1, 2, 3]] }] }"""
+        );
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains(path, ex.Message);
+        Assert.Contains("doors[0]", ex.Message);
+    }
+
+    [Fact]
+    public void Load_ScanNotAList_ThrowsWithPath()
+    {
+        var path = Write("malas.json", """{ "scan": {} }""");
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains(path, ex.Message);
+    }
+
+    [Fact]
+    public void Load_TypeWithoutFacingConstructor_Throws()
+    {
+        var path = Write("malas.json", """{ "doors": [{ "type": "PortcullisNS", "at": [[1, 2, 3]] }] }""");
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains("PortcullisNS", ex.Message);
+    }
+
+    [Fact]
+    public void Load_UndefinedNumericFacing_Throws()
+    {
+        var path = Write(
+            "malas.json",
+            """{ "doors": [{ "type": "MetalDoor", "props": { "Facing": "99" }, "at": [[1, 2, 3]] }] }"""
+        );
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains("99", ex.Message);
+    }
+
+    [Fact]
     public void Load_BadRectangle_Throws()
     {
         var path = Write("malas.json", """{ "scan": [[1, 2, 3]] }""");
