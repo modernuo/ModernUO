@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
@@ -36,10 +35,8 @@ public sealed unsafe class ReadOnlyFileData : IDisposable
 {
     private const int MaxReadChunk = 1024 * 1024 * 1024;
 
-    private MemoryMappedFile _mmf;
-    private MemoryMappedViewAccessor _view;
+    private ReadOnlyMappedFile _mapped;
     private byte* _native;
-    private bool _pointerAcquired;
 
     public byte* Pointer { get; private set; }
 
@@ -95,14 +92,13 @@ public sealed unsafe class ReadOnlyFileData : IDisposable
 
     private void Map(string path)
     {
-        _mmf = MemoryMappedFile.CreateFromFile(path, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
-        _view = _mmf.CreateViewAccessor(0, Length, MemoryMappedFileAccess.Read);
+        _mapped = ReadOnlyMappedFile.Open(path);
+        if (_mapped == null || _mapped.Length < Length)
+        {
+            throw new EndOfStreamException($"File shrank below {Length} bytes while opening.");
+        }
 
-        byte* ptr = null;
-        _view.SafeMemoryMappedViewHandle.AcquirePointer(ref ptr);
-        _pointerAcquired = true;
-
-        Pointer = ptr + _view.PointerOffset;
+        Pointer = _mapped.Pointer;
     }
 
     /// <summary>
@@ -121,15 +117,7 @@ public sealed unsafe class ReadOnlyFileData : IDisposable
             _native = null;
         }
 
-        if (_pointerAcquired)
-        {
-            _view.SafeMemoryMappedViewHandle.ReleasePointer();
-            _pointerAcquired = false;
-        }
-
-        _view?.Dispose();
-        _view = null;
-        _mmf?.Dispose();
-        _mmf = null;
+        _mapped?.Dispose();
+        _mapped = null;
     }
 }

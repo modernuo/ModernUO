@@ -2,7 +2,7 @@
  * ModernUO                                                              *
  * Copyright 2019-2026 - ModernUO Development Team                       *
  * Email: hi@modernuo.com                                                *
- * File: MappedFile.cs                                                   *
+ * File: ReadOnlyMappedFile.cs                                           *
  *                                                                       *
  * This program is free software: you can redistribute it and/or modify  *
  * it under the terms of the GNU General Public License as published by  *
@@ -24,7 +24,7 @@ namespace Server;
 /// read costs what a heap read costs apart from first-touch page faults, and the pages are the OS file cache's
 /// (shared and reclaimable) rather than a managed copy.
 /// </summary>
-internal sealed unsafe class MappedFile : IDisposable
+internal sealed unsafe class ReadOnlyMappedFile : IDisposable
 {
     private readonly MemoryMappedFile _file;
     private readonly MemoryMappedViewAccessor _view;
@@ -33,7 +33,7 @@ internal sealed unsafe class MappedFile : IDisposable
     public byte* Pointer { get; private set; }
     public long Length { get; }
 
-    private MappedFile(string path, long length, MemoryMappedFile file, MemoryMappedViewAccessor view, byte* pointer)
+    private ReadOnlyMappedFile(string path, long length, MemoryMappedFile file, MemoryMappedViewAccessor view, byte* pointer)
     {
         Path = path;
         Length = length;
@@ -43,7 +43,7 @@ internal sealed unsafe class MappedFile : IDisposable
     }
 
     /// <summary>Maps <paramref name="path"/>, or returns null for an empty file (which cannot be mapped).</summary>
-    public static MappedFile Open(string path)
+    public static ReadOnlyMappedFile Open(string path)
     {
         var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         var length = stream.Length;
@@ -53,18 +53,30 @@ internal sealed unsafe class MappedFile : IDisposable
             return null;
         }
 
-        var file = MemoryMappedFile.CreateFromFile(
-            stream,
-            null,
-            0,
-            MemoryMappedFileAccess.Read,
-            HandleInheritability.None,
-            false
-        );
-        var view = file.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
-        byte* pointer = null;
-        view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
-        return new MappedFile(path, length, file, view, pointer + view.PointerOffset);
+        MemoryMappedFile file = null;
+        MemoryMappedViewAccessor view = null;
+        try
+        {
+            file = MemoryMappedFile.CreateFromFile(
+                stream,
+                null,
+                0,
+                MemoryMappedFileAccess.Read,
+                HandleInheritability.None,
+                false
+            );
+            view = file.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+            byte* pointer = null;
+            view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
+            return new ReadOnlyMappedFile(path, length, file, view, pointer + view.PointerOffset);
+        }
+        catch
+        {
+            view?.Dispose();
+            file?.Dispose();
+            stream.Dispose();
+            throw;
+        }
     }
 
     public ReadOnlySpan<byte> Span(long offset, int length) =>

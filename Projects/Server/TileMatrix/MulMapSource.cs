@@ -35,9 +35,9 @@ internal sealed unsafe class MulMapSource : MapSource
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(MulMapSource));
     internal static readonly LandTile[] InvalidLandBlock = new LandTile[64];
 
-    private readonly MappedFile _map;
-    private readonly MappedFile _index;
-    private readonly MappedFile _statics;
+    private readonly ReadOnlyMappedFile _map;
+    private readonly ReadOnlyMappedFile _index;
+    private readonly ReadOnlyMappedFile _statics;
 
     // Land by 4096-block chunk, the unit map UOPs are addressed in; a .mul map is cut into the same chunks.
     private readonly struct LandChunk(byte* first, int blocks)
@@ -53,7 +53,7 @@ internal sealed unsafe class MulMapSource : MapSource
     private bool _fingerprinted;
     private long _loadedStaticBytes;
 
-    private MulMapSource(int blockWidth, int blockHeight, MappedFile map, UOPEntry[] uopChunks, MappedFile index, MappedFile statics)
+    private MulMapSource(int blockWidth, int blockHeight, ReadOnlyMappedFile map, UOPEntry[] uopChunks, ReadOnlyMappedFile index, ReadOnlyMappedFile statics)
         : base(blockWidth, blockHeight)
     {
         _map = map;
@@ -64,7 +64,7 @@ internal sealed unsafe class MulMapSource : MapSource
         _regions = new StaticRegion[((blockWidth + RegionBlocks - 1) >> RegionShift) * _regionsY];
     }
 
-    private static LandChunk[] BuildLandChunks(MappedFile map, UOPEntry[] uopChunks, int blocks)
+    private static LandChunk[] BuildLandChunks(ReadOnlyMappedFile map, UOPEntry[] uopChunks, int blocks)
     {
         if (map == null)
         {
@@ -110,13 +110,13 @@ internal sealed unsafe class MulMapSource : MapSource
     /// <summary>The files for map file index <paramref name="fileIndex"/>, or null when none of them exist.</summary>
     public static MulMapSource Open(int fileIndex, int blockWidth, int blockHeight)
     {
-        MappedFile map = null;
+        ReadOnlyMappedFile map = null;
         UOPEntry[] uopChunks = null;
 
         var mapPath = Core.FindDataFile($"map{fileIndex}.mul", false);
         if (mapPath != null)
         {
-            map = MappedFile.Open(mapPath);
+            map = ReadOnlyMappedFile.Open(mapPath);
         }
         else
         {
@@ -128,7 +128,7 @@ internal sealed unsafe class MulMapSource : MapSource
                     uopChunks = BuildMapChunks(UOPFiles.ReadUOPIndexes(stream, ".dat", 0x14000, 5), mapPath);
                 }
 
-                map = MappedFile.Open(mapPath);
+                map = ReadOnlyMappedFile.Open(mapPath);
             }
             else
             {
@@ -148,8 +148,8 @@ internal sealed unsafe class MulMapSource : MapSource
             logger.Warning("{File} was not found.", $"statics{fileIndex}.mul");
         }
 
-        var index = indexPath != null ? MappedFile.Open(indexPath) : null;
-        var statics = staticsPath != null ? MappedFile.Open(staticsPath) : null;
+        var index = indexPath != null ? ReadOnlyMappedFile.Open(indexPath) : null;
+        var statics = staticsPath != null ? ReadOnlyMappedFile.Open(staticsPath) : null;
 
         if (map == null && (index == null || statics == null))
         {
@@ -291,7 +291,7 @@ internal sealed unsafe class MulMapSource : MapSource
         }
     }
 
-    private static void Append(XxHash3 hasher, MappedFile file)
+    private static void Append(XxHash3 hasher, ReadOnlyMappedFile file)
     {
         if (file == null)
         {
