@@ -408,7 +408,7 @@ public static class TileData
             }
 
             Span<char> chars = stackalloc char[bytes.Length];
-            return Get(chars[..TextEncoding.GetCharsCp1252(bytes, chars)]);
+            return Get(chars[..TextEncoding.GetCharsCp1252(bytes, chars, true)]);
         }
 
         public string GetUtf8(ReadOnlySpan<byte> utf8)

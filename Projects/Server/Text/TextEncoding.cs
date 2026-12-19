@@ -292,13 +292,18 @@ public static class TextEncoding
 
     /// <summary>
     /// Decodes Windows-1252 <paramref name="bytes"/> into <paramref name="destination"/> (at least bytes.Length chars)
-    /// without filtering, and returns the char count, which is always bytes.Length.
+    /// and returns the char count. In safe mode drops the same bytes as <see cref="GetStringCp1252"/>, so the count
+    /// can be less than bytes.Length.
     /// </summary>
-    public static int GetCharsCp1252(ReadOnlySpan<byte> bytes, Span<char> destination)
+    public static int GetCharsCp1252(ReadOnlySpan<byte> bytes, Span<char> destination, bool safeString = false)
     {
-        var chars = destination[..Encoding.Latin1.GetChars(bytes, destination)];
-        PatchCp1252(chars);
-        return chars.Length;
+        var invalid = safeString ? bytes.IndexOfAny(InvalidCp1252Bytes) : -1;
+        var length = invalid == -1
+            ? Encoding.Latin1.GetChars(bytes, destination)
+            : DecodeKept(bytes, invalid, InvalidCp1252Bytes, Encoding.Latin1, destination);
+
+        PatchCp1252(destination[..length]);
+        return length;
     }
 
     // Cp1252 is Latin1 except at 0x80-0x9F, so decode as Latin1 and remap the C1 chars that widening left behind.
@@ -326,26 +331,7 @@ public static class TextEncoding
             ? stackalloc char[maxLength]
             : rentedChars = STArrayPool<char>.Shared.Rent(maxLength);
 
-        var length = 0;
-        var index = firstInvalidIndex;
-
-        while (index != -1)
-        {
-            if (index > 0)
-            {
-                length += encoding.GetChars(bytes[..index], chars[length..]);
-            }
-
-            bytes = bytes[(index + 1)..];
-            index = bytes.IndexOfAny(invalid);
-        }
-
-        if (bytes.Length > 0)
-        {
-            length += encoding.GetChars(bytes, chars[length..]);
-        }
-
-        chars = chars[..length];
+        chars = chars[..DecodeKept(bytes, firstInvalidIndex, invalid, encoding, chars)];
 
         if (cp1252)
         {
@@ -360,6 +346,33 @@ public static class TextEncoding
         }
 
         return result;
+    }
+
+    // Decodes the bytes between the invalid ones into destination and returns the char count.
+    private static int DecodeKept(
+        ReadOnlySpan<byte> bytes, int firstInvalidIndex, SearchValues<byte> invalid, Encoding encoding, Span<char> destination
+    )
+    {
+        var length = 0;
+        var index = firstInvalidIndex;
+
+        while (index != -1)
+        {
+            if (index > 0)
+            {
+                length += encoding.GetChars(bytes[..index], destination[length..]);
+            }
+
+            bytes = bytes[(index + 1)..];
+            index = bytes.IndexOfAny(invalid);
+        }
+
+        if (bytes.Length > 0)
+        {
+            length += encoding.GetChars(bytes, destination[length..]);
+        }
+
+        return length;
     }
 
     /// <summary>
