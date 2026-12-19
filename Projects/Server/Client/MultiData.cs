@@ -112,7 +112,7 @@ public static class MultiData
         var uopEntries = ReadUOPIndexes(path, out var housing);
 
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var entries = new List<MultiTileEntry>();
+        List<MultiTileEntry> entries = [];
         var index = new (int, int)[MaxMultis];
         byte[] stored = null;
         byte[] unpacked = null;
@@ -226,7 +226,7 @@ public static class MultiData
         var mul = File.ReadAllBytes(Core.FindDataFile("multi.mul"));
         var entrySize = postHSMulFormat ? 16 : 12;
 
-        var entries = new List<MultiTileEntry>();
+        List<MultiTileEntry> entries = [];
         var index = new (int, int)[MaxMultis];
         var count = Math.Min(idx.Length / 12, MaxMultis);
         for (var i = 0; i < count; i++)

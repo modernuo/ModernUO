@@ -34,7 +34,7 @@ public static class Localization
         public readonly string Code;
         public ClilocTable Table;
         public bool Loaded;
-        public readonly Dictionary<int, LocalizationEntry> Entries = new();
+        public readonly Dictionary<int, LocalizationEntry> Entries = [];
         public HashSet<int> Removed;
 
         public Language(string code) => Code = code;
