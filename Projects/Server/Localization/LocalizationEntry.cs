@@ -22,15 +22,10 @@ using Server.Collections;
 
 namespace Server;
 
-public class LocalizationEntry
+public partial class LocalizationEntry
 {
-    private static readonly Regex _textRegex = new(
-        @"~(\d+)[_\w]+~",
-        RegexOptions.Compiled |
-        RegexOptions.IgnoreCase |
-        RegexOptions.Singleline |
-        RegexOptions.CultureInvariant
-    );
+    [GeneratedRegex(@"~(\d+)[_\w]+~", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant)]
+    private static partial Regex TextRegex();
 
     public string Language { get; }
     public int Number { get; }
@@ -56,7 +51,7 @@ public class LocalizationEntry
 
         var hasMatch = false;
         var prevIndex = 0;
-        foreach (Match match in _textRegex.Matches(text))
+        foreach (Match match in TextRegex().Matches(text))
         {
             if (prevIndex < match.Index)
             {
