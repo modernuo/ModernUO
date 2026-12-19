@@ -181,7 +181,8 @@ public static class MultiData
                     var z = reader.ReadInt16LE();
                     var flagValue = reader.ReadUInt16LE();
 
-                    var tileFlag = UOPComponentFlags(flagValue);
+                    // The client hides a component whose low flag byte is set; the high byte only stops it taking the multi's hue.
+                    var tileFlag = (flagValue & 0xFF) != 0 ? TileFlag.None : TileFlag.Background;
 
                     var clilocsCount = reader.ReadUInt32LE();
                     var skip = (int)Math.Min(clilocsCount, int.MaxValue) * 4; // bypass binary block
@@ -251,7 +252,8 @@ public static class MultiData
                         BinaryPrimitives.ReadInt16LittleEndian(e[2..]),
                         BinaryPrimitives.ReadInt16LittleEndian(e[4..]),
                         BinaryPrimitives.ReadInt16LittleEndian(e[6..]),
-                        MulComponentFlags(e)
+                        // Post-HS records append a u32 that only stops the component taking the multi's hue; it is not part of the flags.
+                        (TileFlag)BinaryPrimitives.ReadUInt32LittleEndian(e[8..])
                     )
                 );
             }
@@ -261,14 +263,6 @@ public static class MultiData
 
         SetEntries(entries, index);
     }
-
-    // The client hides a component whose low flag byte is set; the high byte only stops it taking the multi's hue.
-    internal static TileFlag UOPComponentFlags(ushort flagValue) =>
-        (flagValue & 0xFF) != 0 ? TileFlag.None : TileFlag.Background;
-
-    // Post-HS records append a u32 that only stops the component taking the multi's hue; it is not part of the flags.
-    internal static TileFlag MulComponentFlags(ReadOnlySpan<byte> record) =>
-        (TileFlag)BinaryPrimitives.ReadUInt32LittleEndian(record[8..]);
 }
 
 public struct MultiTileEntry
