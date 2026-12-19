@@ -346,7 +346,7 @@ public static class DoorGenerator
             var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
             var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
 
-            var excluded = new List<PlannedDoor>();
+            List<PlannedDoor> excluded = [];
             for (var s = 0; s < skipped.Count; s++)
             {
                 if (skipped[s].Reason == DoorSkipReason.Excluded)
@@ -374,7 +374,7 @@ public static class DoorGenerator
             return;
         }
 
-        var plans = new List<(Map, List<PlannedDoor>, List<SkippedDoor>)>();
+        List<(Map, List<PlannedDoor>, List<SkippedDoor>)> plans = [];
         int planned = 0, excluded = 0, overridden = 0;
 
         var maps = DoorData.MapsIn(files);

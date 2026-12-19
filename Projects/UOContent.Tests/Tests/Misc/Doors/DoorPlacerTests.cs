@@ -17,7 +17,7 @@ public class DoorPlacerTests : IDisposable
 
     public void Dispose()
     {
-        var doors = new List<BaseDoor>();
+        List<BaseDoor> doors = [];
         foreach (var door in Map.GetItemsInRange<BaseDoor>(new Point3D(X, Y, 0), 10))
         {
             doors.Add(door);
@@ -36,7 +36,7 @@ public class DoorPlacerTests : IDisposable
 
     private static List<BaseDoor> DoorsNear()
     {
-        var doors = new List<BaseDoor>();
+        List<BaseDoor> doors = [];
         foreach (var door in Map.GetItemsInRange<BaseDoor>(new Point3D(X, Y, 0), 10))
         {
             doors.Add(door);

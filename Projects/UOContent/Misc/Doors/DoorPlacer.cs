@@ -55,7 +55,7 @@ public static class DoorPlacer
         // Each planned door first claims the door already standing exactly where it belongs, so no other planned door
         // at a nearby Z deletes it.
         var claims = new BaseDoor[doors.Count];
-        var claimed = new HashSet<BaseDoor>();
+        HashSet<BaseDoor> claimed = [];
         for (var i = 0; i < doors.Count; i++)
         {
             var match = FindExact(doors[i], map, claimed);
@@ -66,7 +66,7 @@ public static class DoorPlacer
             }
         }
 
-        var existing = new List<BaseDoor>();
+        List<BaseDoor> existing = [];
         for (var i = 0; i < doors.Count; i++)
         {
             var planned = doors[i];
@@ -127,7 +127,7 @@ public static class DoorPlacer
     public static int Remove(IReadOnlyList<PlannedDoor> doors, Map map)
     {
         var removed = 0;
-        var none = new HashSet<BaseDoor>();
+        HashSet<BaseDoor> none = [];
         for (var i = 0; i < doors.Count; i++)
         {
             var door = FindExact(doors[i], map, none);

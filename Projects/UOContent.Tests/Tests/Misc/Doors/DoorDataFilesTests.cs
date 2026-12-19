@@ -143,7 +143,7 @@ public class DoorDataFilesTests
     public void Decoration_HasNoDoorGroupsOutsideRuinedMagincia()
     {
         var root = Path.Join(Core.BaseDirectory, "Data", "Decoration");
-        var found = new List<string>();
+        List<string> found = [];
 
         foreach (var file in Directory.GetFiles(root, "*.cfg", SearchOption.AllDirectories))
         {

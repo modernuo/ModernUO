@@ -67,8 +67,8 @@ public static class DoorPlanner
     /// </summary>
     public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Plan(DoorFacetData data, IStaticSource statics)
     {
-        var doors = new List<PlannedDoor>();
-        var skipped = new List<SkippedDoor>();
+        List<PlannedDoor> doors = [];
+        List<SkippedDoor> skipped = [];
 
         for (var i = 0; i < data.Doors.Length; i++)
         {
@@ -78,8 +78,8 @@ public static class DoorPlanner
             );
         }
 
-        var tiles = new List<(int Id, int Z)>();
-        var frames = new List<(int Id, int Z)>();
+        List<(int Id, int Z)> tiles = [];
+        List<(int Id, int Z)> frames = [];
         var nextPairId = 1;
 
         for (var r = 0; r < data.Scan.Length; r++)

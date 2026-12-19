@@ -50,7 +50,7 @@ public static class DoorData
     /// </summary>
     public static List<DoorFacetData> LoadAll(string directory)
     {
-        var result = new List<DoorFacetData>();
+        List<DoorFacetData> result = [];
         if (!Directory.Exists(directory))
         {
             return result;
@@ -69,7 +69,7 @@ public static class DoorData
     /// <summary>The maps <paramref name="files"/> apply to, in order of first appearance.</summary>
     public static List<Map> MapsIn(List<DoorFacetData> files)
     {
-        var maps = new List<Map>();
+        List<Map> maps = [];
         for (var i = 0; i < files.Count; i++)
         {
             var fileMaps = files[i].Maps;
@@ -91,9 +91,9 @@ public static class DoorData
     /// </summary>
     public static DoorFacetData ForMap(List<DoorFacetData> files, Map map)
     {
-        var scan = new List<Rectangle2D>();
-        var exclude = new List<Rectangle2D>();
-        var doors = new List<DoorOverride>();
+        List<Rectangle2D> scan = [];
+        List<Rectangle2D> exclude = [];
+        List<DoorOverride> doors = [];
 
         for (var i = 0; i < files.Count; i++)
         {
@@ -144,7 +144,7 @@ public static class DoorData
         }
 
         var records = file?.Doors ?? [];
-        var doors = new List<DoorOverride>();
+        List<DoorOverride> doors = [];
         for (var i = 0; i < records.Length; i++)
         {
             var record = records[i];
