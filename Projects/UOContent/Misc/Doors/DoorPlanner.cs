@@ -52,7 +52,11 @@ public sealed record PlannedDoor(
     int FrameZ
 );
 
-public sealed record SkippedDoor(PlannedDoor Door, DoorSkipReason Reason);
+public readonly struct SkippedDoor(PlannedDoor door, DoorSkipReason reason)
+{
+    public PlannedDoor Door { get; } = door;
+    public DoorSkipReason Reason { get; } = reason;
+}
 
 public static class DoorPlanner
 {
