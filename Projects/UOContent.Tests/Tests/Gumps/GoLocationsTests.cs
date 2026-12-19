@@ -19,7 +19,7 @@ public class GoLocationsTests
     [InlineData(Expansion.ML)]
     public void AddBuildings_ListsLoadedBuildingsUnderTheirTown(Expansion expansion)
     {
-        var data = Path.Combine(Core.BaseDirectory, "Data");
+        var locations = Path.Combine(ContentPacks.RootDirectory, "base", "locations");
         var before = new HashSet<Region>(Region.Regions, ReferenceEqualityComparer.Instance);
         var previous = Core.Expansion;
         Core.Expansion = expansion;
@@ -27,14 +27,12 @@ public class GoLocationsTests
 
         try
         {
-            foreach (var file in RegionJsonSerializer.GetRegionFiles(data))
-            {
-                RegionJsonSerializer.LoadRegionFile(file);
-            }
+            var files = RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected);
+            RegionJsonSerializer.LoadRegionFiles(files);
 
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();
 
-            var root = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "felucca.json"));
+            var root = JsonConfig.Deserialize<GoCategory>(Path.Combine(locations, "felucca.json"));
             GoLocations.AddBuildings(root, Map.Felucca);
 
             var towns = root.Categories.Single(c => c.Name == "Towns");
@@ -94,14 +92,14 @@ public class GoLocationsTests
             Assert.All(towns.Categories.SelectMany(t => Menu(t, "Guild Halls")), l => Assert.NotEqual(0, l.ItemID));
 
             // An area outside "Towns" keeps its own menu: a camp's shops join it under "Camps".
-            var ilshenar = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "ilshenar.json"));
+            var ilshenar = JsonConfig.Deserialize<GoCategory>(Path.Combine(locations, "ilshenar.json"));
             GoLocations.AddBuildings(ilshenar, Map.Ilshenar);
             var camp = ilshenar.Categories.Single(c => c.Name == "Camps").Categories.Single(c => c.Name == "Gypsy Camp 1");
             Assert.Contains(camp.Locations, l => l.Name == "Gypsy Camp 1 Healer");
             Assert.DoesNotContain(ilshenar.Categories.Single(c => c.Name == "Towns").Categories, c => c.Name.StartsWith("Gypsy"));
 
             // Haven before ML and New Haven from ML on both join their island's menu.
-            var trammel = JsonConfig.Deserialize<GoCategory>(Path.Combine(data, "Locations", "trammel.json"));
+            var trammel = JsonConfig.Deserialize<GoCategory>(Path.Combine(locations, "trammel.json"));
             GoLocations.AddBuildings(trammel, Map.Trammel);
             var trammelTowns = trammel.Categories.Single(c => c.Name == "Towns");
             Assert.NotEmpty(Shops(trammelTowns.Categories.Single(c => c.Name == "Haven Island")));

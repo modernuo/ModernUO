@@ -27,39 +27,41 @@ public class RegionFileDiscoveryTests : IDisposable
     }
 
     [Fact]
-    public void GetRegionFiles_RegionsJsonFirstThenFolderOrdinal()
+    public void GetRegionFiles_PackOrderThenOrdinal()
     {
-        var root = Touch("regions.json");
-        var lower = Touch(Path.Combine("Regions", "b.json"));
-        var upper = Touch(Path.Combine("Regions", "A.json"));
-        Touch(Path.Combine("Regions", "notes.txt"));
+        var lower = Touch(Path.Combine("base", "regions", "b.json"));
+        var upper = Touch(Path.Combine("base", "regions", "A.json"));
+        Touch(Path.Combine("base", "regions", "notes.txt"));
+        var extra = Touch(Path.Combine("extra", "regions", "a.json"));
 
-        var files = RegionJsonSerializer.GetRegionFiles(_dataDirectory);
+        var files = RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base", "extra"]);
 
-        Assert.Equal([root, upper, lower], files);
+        Assert.Equal([upper, lower, extra], files);
     }
 
     [Fact]
-    public void GetRegionFiles_NoFolder_ReturnsOnlyRegionsJson()
+    public void GetRegionFiles_UnselectedPackIgnored()
     {
-        var root = Touch("regions.json");
+        var shops = Touch(Path.Combine("base", "regions", "shops.json"));
+        Touch(Path.Combine("extra", "regions", "a.json"));
 
-        Assert.Equal([root], RegionJsonSerializer.GetRegionFiles(_dataDirectory));
+        Assert.Equal([shops], RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]));
     }
 
     [Fact]
-    public void GetRegionFiles_NoRegionsJson_ReturnsFolderFiles()
+    public void GetRegionFiles_PackWithoutRegionsFolder_Skipped()
     {
-        var shops = Touch(Path.Combine("Regions", "shops.json"));
+        var shops = Touch(Path.Combine("base", "regions", "shops.json"));
+        Touch(Path.Combine("empty", "pack.json"), "{}");
 
-        Assert.Equal([shops], RegionJsonSerializer.GetRegionFiles(_dataDirectory));
+        Assert.Equal([shops], RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base", "empty"]));
     }
 
     [Fact]
     public void LoadRegionFile_MissingParent_ErrorNamesFileRegionAndParent()
     {
         var path = Touch(
-            Path.Combine("Regions", "orphans.json"),
+            Path.Combine("base", "regions", "orphans.json"),
             """
             [
               {
@@ -85,10 +87,10 @@ public class RegionFileDiscoveryTests : IDisposable
     [Fact]
     public void LoadRegionFiles_ParentsInLaterFiles_RegisterChildrenUnderThem()
     {
-        // Files load as regions.json, a-shops.json, b-buildings.json, c-towns.json: each child's parent comes later.
-        Touch("regions.json");
+        // Files load as a-shops.json, b-buildings.json, c-towns.json, regions.json: each child's parent comes later.
+        Touch(Path.Combine("base", "regions", "regions.json"));
         Touch(
-            Path.Combine("Regions", "a-shops.json"),
+            Path.Combine("base", "regions", "a-shops.json"),
             """
             [
               {
@@ -103,7 +105,7 @@ public class RegionFileDiscoveryTests : IDisposable
             """
         );
         Touch(
-            Path.Combine("Regions", "b-buildings.json"),
+            Path.Combine("base", "regions", "b-buildings.json"),
             """
             [
               {
@@ -118,7 +120,7 @@ public class RegionFileDiscoveryTests : IDisposable
             """
         );
         Touch(
-            Path.Combine("Regions", "c-towns.json"),
+            Path.Combine("base", "regions", "c-towns.json"),
             """
             [
               {
@@ -132,7 +134,7 @@ public class RegionFileDiscoveryTests : IDisposable
             """
         );
 
-        var count = RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory));
+        var count = RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]));
         var town = Region.Find("Order Town", Map.Felucca);
         var building = Region.Find("Order Building", Map.Felucca);
         var shop = Region.Find("Order Shop", Map.Felucca);
@@ -160,7 +162,7 @@ public class RegionFileDiscoveryTests : IDisposable
     public void LoadRegionFiles_ParentCycle_ThrowsAndRegistersNothing()
     {
         var path = Touch(
-            "regions.json",
+            Path.Combine("base", "regions", "regions.json"),
             """
             [
               {
@@ -202,7 +204,7 @@ public class RegionFileDiscoveryTests : IDisposable
     public void LoadRegionFiles_MissingParent_RegistersNothingFromAnyFile()
     {
         Touch(
-            "regions.json",
+            Path.Combine("base", "regions", "regions.json"),
             """
             [
               {
@@ -216,7 +218,7 @@ public class RegionFileDiscoveryTests : IDisposable
             """
         );
         Touch(
-            Path.Combine("Regions", "shops.json"),
+            Path.Combine("base", "regions", "shops.json"),
             """
             [
               {
@@ -232,7 +234,7 @@ public class RegionFileDiscoveryTests : IDisposable
         );
 
         Assert.Throws<JsonException>(
-            () => RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory))
+            () => RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]))
         );
 
         Assert.Null(Region.Find("Untouched Town", Map.Felucca));
@@ -244,7 +246,7 @@ public class RegionFileDiscoveryTests : IDisposable
     {
         // A region and its parent both outside the expansion: neither registers, and that is not an error.
         var path = Touch(
-            "regions.json",
+            Path.Combine("base", "regions", "regions.json"),
             """
             [
               {
@@ -276,7 +278,7 @@ public class RegionFileDiscoveryTests : IDisposable
     public void LoadRegionFile_ChildWithoutMusic_PlaysItsParentsMusic()
     {
         var path = Touch(
-            "regions.json",
+            Path.Combine("base", "regions", "regions.json"),
             """
             [
               {
