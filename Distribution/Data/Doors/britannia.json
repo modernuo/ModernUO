@@ -1,0 +1,1427 @@
+{
+  "scan": [
+    {"x1": 250, "y1": 750, "x2": 775, "y2": 1330},
+    {"x1": 525, "y1": 2095, "x2": 925, "y2": 2430},
+    {"x1": 1025, "y1": 2155, "x2": 1265, "y2": 2310},
+    {"x1": 1635, "y1": 2430, "x2": 1705, "y2": 2508},
+    {"x1": 1775, "y1": 2605, "x2": 2165, "y2": 2975},
+    {"x1": 1055, "y1": 3520, "x2": 1570, "y2": 4075},
+    {"x1": 2860, "y1": 3310, "x2": 3120, "y2": 3630},
+    {"x1": 2470, "y1": 1855, "x2": 3950, "y2": 3045},
+    {"x1": 3425, "y1": 990, "x2": 3900, "y2": 1455},
+    {"x1": 4175, "y1": 735, "x2": 4840, "y2": 1600},
+    {"x1": 2375, "y1": 330, "x2": 3100, "y2": 1045},
+    {"x1": 2100, "y1": 1090, "x2": 2310, "y2": 1450},
+    {"x1": 1495, "y1": 1400, "x2": 1550, "y2": 1475},
+    {"x1": 1085, "y1": 1520, "x2": 1415, "y2": 1910},
+    {"x1": 1410, "y1": 1500, "x2": 1745, "y2": 1795},
+    {"x1": 5120, "y1": 2300, "x2": 6143, "y2": 4095}
+  ],
+  "exclude": [
+    {"x1": 1343, "y1": 1743, "x2": 1345, "y2": 1744},
+    {"x1": 1392, "y1": 1679, "x2": 1394, "y2": 1680},
+    {"x1": 1320, "y1": 1618, "x2": 1321, "y2": 1641},
+    {"x1": 1383, "y1": 1642, "x2": 1384, "y2": 1644}
+  ],
+  "doors": [
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [5567, 1829, 0],
+        [5581, 1877, 0],
+        [5567, 1863, 0],
+        [5563, 1877, 0],
+        [5577, 1877, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5567, 1830, 0],
+        [5563, 1841, 0],
+        [5619, 1859, 0],
+        [5559, 1843, 0],
+        [5581, 1878, 0],
+        [5551, 1881, 0],
+        [5511, 1809, 0],
+        [5577, 1878, 0],
+        [5567, 1864, 0],
+        [5559, 1912, 0],
+        [5559, 1905, 0],
+        [5559, 1890, 0],
+        [5559, 1876, 0],
+        [5559, 1867, 0],
+        [5559, 1859, 0],
+        [5559, 1851, 0],
+        [5563, 1903, 0],
+        [5563, 1878, 0],
+        [5543, 1881, 0],
+        [5559, 1897, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5589, 1851, 0],
+        [5579, 1871, 0],
+        [5569, 1835, 0],
+        [5617, 1871, 0],
+        [5617, 1847, 0],
+        [5579, 1887, 0],
+        [5603, 1867, 0],
+        [5603, 1871, 0],
+        [2545, 853, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [5580, 1871, 0],
+        [5590, 1851, 0],
+        [5618, 1871, 0],
+        [5618, 1847, 0],
+        [5580, 1887, 0],
+        [2546, 853, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCW"},
+      "at": [
+        [5611, 1877, 0],
+        [5615, 1877, 0],
+        [5595, 1877, 0],
+        [5591, 1903, 0],
+        [5563, 1863, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCCW"},
+      "at": [
+        [5591, 1904, 0],
+        [5599, 1905, 0],
+        [5599, 1897, 0],
+        [5599, 1890, 0],
+        [5543, 1809, 0],
+        [5611, 1878, 0],
+        [5599, 1913, 0],
+        [5595, 1878, 0],
+        [5563, 1864, 0],
+        [5615, 1878, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5539, 1811, 0],
+        [5515, 1811, 0],
+        [5523, 1811, 0],
+        [5531, 1811, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [5523, 1806, 0],
+        [5515, 1806, 0],
+        [5531, 1806, 0],
+        [5539, 1806, 0]
+      ],
+      "note": "Britannia/_covetous.cfg: barred metal door"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5295, 675, 0], [5279, 649, 0], [5319, 708, 0], [5322, 583, 0]],
+      "note": "Britannia/_deceit.cfg: dungeon wall"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [5319, 675, 0],
+        [5295, 579, 0],
+        [5287, 675, 0],
+        [5311, 603, 0],
+        [5303, 627, 0],
+        [5311, 579, 0],
+        [5191, 558, 0]
+      ],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [
+        [5283, 663, 0],
+        [5307, 687, 0],
+        [5323, 591, 0],
+        [5321, 575, 0],
+        [5283, 695, 0],
+        [5283, 687, 0],
+        [5284, 575, 0],
+        [5331, 695, 0],
+        [5307, 695, 0],
+        [5188, 567, 0],
+        [5284, 551, 0],
+        [5156, 735, 0]
+      ],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5311, 580, 0],
+        [5287, 699, 0],
+        [5319, 676, 0],
+        [5295, 580, 0],
+        [5303, 699, 0],
+        [5303, 628, 0],
+        [5191, 559, 0],
+        [5311, 604, 0],
+        [5287, 676, 0]
+      ],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5266, 687, 0]],
+      "note": "Britannia/_deceit.cfg: dungeon wall"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[5178, 583, 0]],
+      "note": "Britannia/_deceit.cfg: dungeon wall"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [5283, 575, 0],
+        [5330, 695, 0],
+        [5322, 591, 0],
+        [5187, 567, 0],
+        [5283, 551, 0],
+        [5320, 575, 0],
+        [5139, 688, 0],
+        [5155, 735, 0]
+      ],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [[5309, 734, 0]],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5310, 734, 0]],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[5263, 672, 0]],
+      "note": "Britannia/_deceit.cfg: dungeon wall"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [
+        [5150, 579, -50],
+        [5150, 586, -50],
+        [5150, 597, -50],
+        [5150, 605, -50]
+      ],
+      "note": "Britannia/_deceit.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5144, 588, -50], [5144, 595, -50], [5144, 604, -50]],
+      "note": "Britannia/_deceit.cfg: barred metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[5155, 687, 1]],
+      "note": "Britannia/_deceit.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5387, 693, 20]],
+      "note": "Britannia/_despise.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [[5386, 693, 20]],
+      "note": "Britannia/_despise.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5835, 1487, -1],
+        [5835, 1431, 0],
+        [5643, 1408, 0],
+        [5651, 1412, 0],
+        [5643, 1416, 22],
+        [5851, 1431, 0],
+        [5723, 1295, 0],
+        [5731, 1383, 0]
+      ],
+      "note": "Britannia/_fire.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5647, 1443, 0],
+        [5642, 1401, 22],
+        [5655, 1402, 0],
+        [5647, 1420, 0],
+        [5644, 1409, 22],
+        [5655, 1363, -1],
+        [5679, 1434, 0],
+        [5679, 1444, 0],
+        [5687, 1441, -1],
+        [5855, 1475, 0],
+        [5855, 1427, 0],
+        [5671, 1315, 0]
+      ],
+      "note": "Britannia/_fire.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[5647, 1410, 0], [5647, 1402, 0]],
+      "note": "Britannia/_fire.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [[5691, 1343, 0], [5651, 1439, 0], [5650, 1416, 22]],
+      "note": "Britannia/_fire.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [[5651, 1416, 22]],
+      "note": "Britannia/_fire.cfg: metal door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [[1132, 2237, 40], [1132, 2237, 50]],
+      "note": "Britannia/_hedgemaze.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [[1133, 2237, 40], [1133, 2237, 50]],
+      "note": "Britannia/_hedgemaze.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[1131, 2228, 40], [1135, 2219, 60], [1139, 2236, 40]],
+      "note": "Britannia/_hedgemaze.cfg: wooden door"
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[1139, 2235, 40]],
+      "note": "Britannia/_hedgemaze.cfg: wooden door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[1140, 2228, 20]],
+      "note": "Britannia/_hedgemaze.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[6115, 87, 0], [6107, 87, 0]],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [6114, 87, 0],
+        [6106, 87, 0],
+        [5980, 28, 22],
+        [5989, 28, 22],
+        [5985, 28, 22]
+      ],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [5955, 215, 22],
+        [6082, 87, 22],
+        [6061, 42, 0],
+        [6049, 42, 0],
+        [5987, 55, 22],
+        [6069, 87, 22],
+        [5994, 95, 0],
+        [5914, 95, 0]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [
+        [5956, 215, 22],
+        [6070, 87, 22],
+        [5915, 95, 0],
+        [6050, 42, 0],
+        [6083, 87, 22],
+        [6062, 42, 0],
+        [5988, 55, 22],
+        [5995, 95, 0]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[6103, 67, 0]],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[6103, 68, 0]],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5967, 236, 22],
+        [5959, 28, 0],
+        [5927, 220, 44],
+        [6087, 156, -22],
+        [6111, 220, 22],
+        [5951, 99, 22],
+        [5919, 156, 22],
+        [5919, 52, 22],
+        [6079, 172, 0],
+        [5911, 28, 44],
+        [6063, 52, 0],
+        [6047, 204, 22]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [5967, 235, 22],
+        [5959, 27, 0],
+        [5927, 219, 44],
+        [6063, 51, 0],
+        [6087, 155, -22],
+        [6111, 219, 22],
+        [5951, 98, 22],
+        [5919, 155, 22],
+        [5919, 51, 22],
+        [6079, 171, 0],
+        [5911, 27, 44],
+        [6047, 203, 22]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [5988, 31, 22],
+        [6083, 47, 22],
+        [6100, 47, 22],
+        [5987, 207, 44],
+        [5988, 159, 0],
+        [6060, 167, 0]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[6103, 84, 0], [6103, 180, 0]],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[6063, 67, 0]],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[6063, 66, 0]],
+      "note": "Britannia/_hythloth.cfg: barred metal door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[6031, 198, 22]],
+      "note": "Britannia/_hythloth.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[6031, 197, 22]],
+      "note": "Britannia/_hythloth.cfg: wooden door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [6082, 47, 22],
+        [6099, 47, 22],
+        [5986, 207, 44],
+        [5987, 159, 0],
+        [5987, 31, 22],
+        [6059, 167, 0]
+      ],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCW"},
+      "at": [[6103, 179, 0], [6103, 83, 0]],
+      "note": "Britannia/_hythloth.cfg: metal door"
+    },
+    {
+      "type": "SecretWoodenDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5831, 367, 0]],
+      "note": "Britannia/_ice.cfg: wooden wall"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5831, 346, 15]],
+      "note": "Britannia/_ice.cfg: wooden door"
+    },
+    {
+      "type": "SecretWoodenDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5830, 367, 0]],
+      "note": "Britannia/_ice.cfg: wooden wall"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5832, 346, 15]],
+      "note": "Britannia/_ice.cfg: wooden door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [[5839, 363, 0]],
+      "note": "Britannia/_ice.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5840, 363, 0]],
+      "note": "Britannia/_ice.cfg: wooden gate"
+    },
+    {
+      "type": "SecretStoneDoor3",
+      "props": {"Facing": "WestCW", "Hue": 1109},
+      "at": [[5687, 319, 0]],
+      "note": "Britannia/_ice.cfg: stone wall"
+    },
+    {
+      "type": "SecretStoneDoor3",
+      "props": {"Facing": "EastCCW", "Hue": 1109},
+      "at": [[5688, 319, 0]],
+      "note": "Britannia/_ice.cfg: stone wall"
+    },
+    {
+      "type": "BarredMetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5311, 1371, 0]],
+      "note": "Britannia/_orccave.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [[5311, 1372, 0]],
+      "note": "Britannia/_orccave.cfg: barred metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5540, 183, 0],
+        [5517, 178, 0],
+        [5445, 183, 22],
+        [5434, 190, 22],
+        [5506, 167, 0]
+      ],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5441, 194, 0],
+        [5441, 193, 22],
+        [5443, 180, 0],
+        [5442, 179, 22],
+        [5440, 187, 22],
+        [5447, 187, 0],
+        [5823, 51, 0],
+        [5818, 54, 0],
+        [5579, 202, 22],
+        [5583, 195, 0],
+        [5577, 188, 22],
+        [5579, 187, 0],
+        [5504, 179, 0]
+      ],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5447, 186, 0], [5823, 50, 0], [5583, 194, 0], [5504, 178, 0]],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[5578, 202, 0], [5575, 195, 22]],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5541, 170, 0]],
+      "note": "Britannia/_shame.cfg: dungeon wall"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [5581, 191, 22],
+        [5435, 190, 0],
+        [5570, 198, 0],
+        [5571, 198, 22],
+        [5507, 182, 0]
+      ],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [[5508, 182, 0]],
+      "note": "Britannia/_shame.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5349, 1560, 0], [5337, 1560, 0]],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [
+        [5343, 1571, 0],
+        [5343, 1557, 0],
+        [5335, 1543, 0],
+        [5355, 1544, 0],
+        [5344, 1577, 0]
+      ],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [
+        [5303, 1568, 0],
+        [5300, 1556, 0],
+        [5309, 1556, 0],
+        [5294, 1564, 0]
+      ],
+      "note": "Britannia/_terathankeep.cfg: wooden door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[5333, 1556, 0], [5333, 1547, 0]],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5353, 1715, -85], [5242, 1602, 0]],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[5356, 1556, 0], [5356, 1548, 0], [5242, 1603, 0]],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[5343, 1577, 0]],
+      "note": "Britannia/_terathankeep.cfg: metal door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5292, 1560, 0]],
+      "note": "Britannia/_terathankeep.cfg: wooden door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [
+        [5857, 562, 15],
+        [5857, 570, 15],
+        [5857, 578, 15],
+        [5857, 586, 15],
+        [5857, 594, 15],
+        [5848, 580, 15]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [5863, 554, 15],
+        [5797, 594, 10],
+        [5797, 555, 10],
+        [5797, 587, 10],
+        [5797, 579, 10],
+        [5797, 571, 10],
+        [5797, 563, 10]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5863, 555, 15],
+        [5797, 595, 10],
+        [5797, 588, 10],
+        [5797, 580, 10],
+        [5797, 556, 10],
+        [5797, 572, 10],
+        [5797, 564, 10]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [5667, 567, 20],
+        [5727, 567, 20],
+        [5653, 567, 20],
+        [5660, 567, 20]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5666, 567, 20],
+        [5726, 567, 20],
+        [5652, 567, 20],
+        [5659, 567, 20]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[2044, 233, 13]],
+      "note": "Britannia/_wrong.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[2045, 233, 13]],
+      "note": "Britannia/_wrong.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [
+        [5848, 581, 15],
+        [5857, 563, 15],
+        [5857, 571, 15],
+        [5857, 579, 15],
+        [5857, 587, 15],
+        [5857, 595, 15]
+      ],
+      "note": "Britannia/_wrong.cfg: barred metal door"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[5679, 520, 0], [5722, 553, 20]],
+      "note": "Britannia/_wrong.cfg: dungeon wall"
+    },
+    {
+      "type": "SecretDungeonDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[5652, 552, 20]],
+      "note": "Britannia/_wrong.cfg: dungeon wall"
+    },
+    {
+      "type": "SecretStoneDoor3",
+      "props": {"Facing": "EastCCW"},
+      "at": [[1333, 1652, 72]],
+      "note": "Britannia/britain.cfg: stone wall"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [1411, 1621, 30],
+        [1438, 1692, 0],
+        [1516, 1431, 15],
+        [1523, 1439, 15],
+        [1619, 1767, 60],
+        [1651, 1639, 0]
+      ],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [1412, 1621, 30],
+        [1439, 1692, 0],
+        [1524, 1439, 15],
+        [1620, 1767, 60]
+      ],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[1392, 1678, 30], [1411, 1629, 30], [1427, 1682, 0]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[1393, 1678, 30], [1412, 1629, 30]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[1532, 1420, 15], [1532, 1427, 15], [1532, 1435, 15]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[1429, 1684, 0]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "SouthCW"},
+      "at": [[1359, 1625, 50]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor2",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[1359, 1624, 50]],
+      "note": "Britannia/britain.cfg: metal door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[1388, 1807, 0], [1403, 1807, 0]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[1391, 1819, 0], [1407, 1819, 0]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [1309, 1575, 30],
+        [1331, 1593, 50],
+        [1333, 1641, 50],
+        [1334, 1599, 72],
+        [1338, 1593, 72],
+        [1339, 1593, 50],
+        [1339, 1609, 50],
+        [1346, 1656, 50],
+        [1347, 1593, 50],
+        [1355, 1593, 50],
+        [1371, 1583, 30],
+        [1391, 1594, 30],
+        [1392, 1575, 30],
+        [1530, 1421, 55],
+        [1534, 1439, 55],
+        [1323, 1609, 50],
+        [1385, 1607, 30]
+      ],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [1310, 1575, 30],
+        [1334, 1641, 50],
+        [1339, 1593, 72],
+        [1340, 1609, 50],
+        [1355, 1656, 50],
+        [1372, 1583, 30],
+        [1392, 1594, 30],
+        [1393, 1575, 30],
+        [1531, 1421, 55],
+        [1535, 1439, 55],
+        [1386, 1607, 30]
+      ],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[1345, 1677, 31], [1351, 1593, 72], [1339, 1599, 50]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[1334, 1609, 72], [1340, 1599, 50]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [1311, 1681, 30],
+        [1340, 1659, 72],
+        [1346, 1660, 72],
+        [1351, 1604, 50],
+        [1349, 1675, 30],
+        [1360, 1675, 30],
+        [1351, 1646, 50]
+      ],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [1340, 1658, 72],
+        [1346, 1646, 72],
+        [1349, 1674, 30],
+        [1351, 1603, 50],
+        [1351, 1645, 50],
+        [1311, 1680, 30],
+        [1360, 1674, 30]
+      ],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[1327, 1605, 50], [1331, 1676, 30], [1493, 1545, 70]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[1327, 1604, 50], [1331, 1675, 30], [1340, 1604, 72]],
+      "note": "Britannia/britain.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [1294, 1755, 10],
+        [1297, 1755, 10],
+        [1300, 1755, 10],
+        [1509, 1545, 25],
+        [1515, 1545, 25],
+        [1520, 1545, 25],
+        [1524, 1545, 25]
+      ],
+      "note": "Britannia/britain.cfg: wooden gate"
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [1510, 1545, 25],
+        [1516, 1545, 25],
+        [1521, 1545, 25],
+        [1525, 1545, 25]
+      ],
+      "note": "Britannia/britain.cfg: wooden gate"
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [1291, 1767, 10],
+        [1291, 1770, 10],
+        [1291, 1773, 10],
+        [1291, 1776, 10],
+        [1291, 1779, 10],
+        [1311, 1804, 0],
+        [1386, 1647, 30],
+        [1386, 1650, 30],
+        [1386, 1653, 30],
+        [1386, 1656, 30],
+        [1386, 1659, 30],
+        [1386, 1662, 30]
+      ],
+      "note": "Britannia/britain.cfg: wooden gate"
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[1291, 1782, 10], [1311, 1803, 0]],
+      "note": "Britannia/britain.cfg: wooden gate"
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "NorthCW"},
+      "at": [
+        [1299, 1767, 10],
+        [1299, 1770, 10],
+        [1299, 1773, 10],
+        [1299, 1776, 10],
+        [1299, 1779, 10],
+        [1299, 1782, 10],
+        [1390, 1647, 30],
+        [1390, 1650, 30],
+        [1390, 1653, 30],
+        [1390, 1656, 30],
+        [1390, 1659, 30],
+        [1390, 1662, 30]
+      ],
+      "note": "Britannia/britain.cfg: wooden gate"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5233, 4027, 37], [5293, 4003, 40], [5272, 3987, 37]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5273, 3987, 37]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[5295, 3998, 40]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[5295, 3997, 40]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[5290, 4008, 40]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[5290, 4007, 40]],
+      "note": "Britannia/delucia.cfg: wooden door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [[5287, 4015, 40], [5297, 4003, 40], [5301, 4003, 40]],
+      "note": "Britannia/delucia.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [[5288, 4015, 40], [5298, 4003, 40], [5302, 4003, 40]],
+      "note": "Britannia/delucia.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [5292, 4012, 40],
+        [5297, 4006, 40],
+        [5297, 4012, 40],
+        [5301, 4006, 40],
+        [5301, 4012, 40]
+      ],
+      "note": "Britannia/delucia.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCW"},
+      "at": [
+        [5293, 4012, 40],
+        [5298, 4006, 40],
+        [5298, 4012, 40],
+        [5302, 4006, 40],
+        [5302, 4012, 40]
+      ],
+      "note": "Britannia/delucia.cfg: wooden gate"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "WestCW"},
+      "at": [[4465, 1048, 0]],
+      "note": "Britannia/moonglow.cfg: iron gate"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "EastCCW"},
+      "at": [[4466, 1048, 0]],
+      "note": "Britannia/moonglow.cfg: iron gate"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "SouthCW"},
+      "at": [[4379, 1101, 0], [4496, 1094, 0]],
+      "note": "Britannia/moonglow.cfg: iron gate"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[4379, 1100, 0], [4496, 1093, 0]],
+      "note": "Britannia/moonglow.cfg: iron gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [[4570, 1481, 0]],
+      "note": "Britannia/moonglow.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [[4571, 1481, 0]],
+      "note": "Britannia/moonglow.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [[4643, 1317, 0]],
+      "note": "Britannia/moonglow.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[4417, 1447, 0], [4643, 1316, 0]],
+      "note": "Britannia/moonglow.cfg: wooden gate"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [3677, 1316, 20],
+        [3683, 1315, 20],
+        [3688, 1237, 20],
+        [3690, 1239, 0],
+        [3692, 1315, 20],
+        [3763, 1320, 0]
+      ],
+      "note": "Britannia/nujelm.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [3678, 1316, 20],
+        [3684, 1315, 20],
+        [3688, 1240, 20],
+        [3693, 1315, 20],
+        [3764, 1320, 0]
+      ],
+      "note": "Britannia/nujelm.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3682, 1240, 20], [3695, 1280, 20]],
+      "note": "Britannia/nujelm.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3682, 1239, 20], [3695, 1279, 20]],
+      "note": "Britannia/nujelm.cfg: metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3727, 1399, 0]],
+      "note": "Britannia/nujelm.cfg: barred metal door"
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[3709, 1382, 0]],
+      "note": "Britannia/nujelm.cfg: barred metal door"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "WestCW"},
+      "at": [[3536, 1152, 20]],
+      "note": "Britannia/nujelm.cfg: iron gate"
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3537, 1152, 20]],
+      "note": "Britannia/nujelm.cfg: iron gate"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [5675, 3138, 12],
+        [5698, 3279, 14],
+        [5726, 3248, 15],
+        [5730, 3202, 8],
+        [5745, 3206, 15],
+        [5764, 3154, 14],
+        [5769, 3168, 14],
+        [5770, 3154, 14],
+        [5774, 3168, 14],
+        [5776, 3154, 14],
+        [5779, 3168, 14],
+        [5800, 3276, 11],
+        [5805, 3274, 32],
+        [5698, 3287, 14]
+      ],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [5662, 3129, 13],
+        [5676, 3138, 12],
+        [5727, 3248, 15],
+        [5770, 3168, 14],
+        [5775, 3168, 14],
+        [5780, 3168, 14],
+        [5801, 3276, 11],
+        [5806, 3274, 32],
+        [5812, 3294, 10]
+      ],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[5691, 3212, 10], [5708, 3203, 11], [5731, 3187, 8]],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [5677, 3285, 11],
+        [5702, 3211, 10],
+        [5739, 3218, 10],
+        [5761, 3156, 14],
+        [5761, 3160, 14],
+        [5761, 3165, 14],
+        [5803, 3273, 11],
+        [5815, 3268, 11],
+        [5669, 3149, 12],
+        [5694, 3286, 14],
+        [5797, 3290, 10]
+      ],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [5677, 3284, 11],
+        [5739, 3217, 10],
+        [5739, 3268, 14],
+        [5755, 3270, 15],
+        [5803, 3272, 11],
+        [5815, 3267, 11],
+        [5669, 3148, 12]
+      ],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[5718, 3206, 11], [5783, 3162, 15]],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "RattanDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[5718, 3205, 11], [5783, 3161, 15]],
+      "note": "Britannia/papua.cfg: rattan door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[5698, 3287, -6]],
+      "note": "Britannia/papua.cfg: wooden door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCCW"},
+      "at": [[5681, 3286, -1]],
+      "note": "Britannia/papua.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCW"},
+      "at": [[5682, 3286, -1]],
+      "note": "Britannia/papua.cfg: wooden gate"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3058, 3351, 15], [3055, 3407, 15]],
+      "note": "Britannia/serpentshold.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3059, 3351, 15], [3056, 3407, 15]],
+      "note": "Britannia/serpentshold.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3023, 3432, 15]],
+      "note": "Britannia/serpentshold.cfg: metal door"
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3023, 3431, 15]],
+      "note": "Britannia/serpentshold.cfg: metal door"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [[2902, 3519, 10]],
+      "note": "Britannia/serpentshold.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [[2903, 3519, 10]],
+      "note": "Britannia/serpentshold.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [2911, 3516, 10],
+        [2911, 3522, 10],
+        [3041, 3467, 15],
+        [3027, 3467, 15]
+      ],
+      "note": "Britannia/serpentshold.cfg: wooden gate"
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[2911, 3515, 10], [2911, 3521, 10], [3041, 3466, 15]],
+      "note": "Britannia/serpentshold.cfg: wooden gate"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3051, 3375, 15]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3052, 3375, 15]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[3053, 3364, 15]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[2879, 3508, 10], [2887, 3504, 10]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[2887, 3503, 10]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3058, 3391, 15]],
+      "note": "Britannia/serpentshold.cfg: wooden door"
+    }
+  ]
+}
