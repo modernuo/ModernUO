@@ -14,20 +14,22 @@
  *************************************************************************/
 
 using System;
+using System.Buffers.Binary;
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace Server;
 
 public class TileMatrixPatch
 {
-    private StaticTile[] _tileBuffer = new StaticTile[128];
-
     public static bool PatchLandEnabled { get; private set; }
     public static bool PatchStaticsEnabled { get; private set; }
 
     public int LandBlocks { get; }
     public int StaticBlocks { get; }
 
+    /// <param name="matrix">The matrix the patches are written to.</param>
+    /// <param name="index">The map file index the diff files are named for.</param>
     public TileMatrixPatch(TileMatrix matrix, int index)
     {
         if (PatchLandEnabled)
@@ -71,108 +73,53 @@ public class TileMatrixPatch
         }
     }
 
-    private unsafe int PatchLand(TileMatrix matrix, string dataPath, string indexPath)
+    // mapdifl: block ids (int32); mapdif: per block a 4-byte header and 64 land tiles.
+    private static int PatchLand(TileMatrix matrix, string dataPath, string indexPath)
     {
-        using var fsData = new FileStream(dataPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var fsIndex = new FileStream(indexPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var indexReader = new BinaryReader(fsIndex);
-
-        var count = (int)(indexReader.BaseStream.Length / 4);
+        var index = File.ReadAllBytes(indexPath);
+        var data = File.ReadAllBytes(dataPath);
+        var count = Math.Min(index.Length / 4, data.Length / 196);
 
         for (var i = 0; i < count; i++)
         {
-            var blockID = indexReader.ReadInt32();
+            var blockID = BinaryPrimitives.ReadInt32LittleEndian(index.AsSpan(i * 4));
             var x = Math.DivRem(blockID, matrix.BlockHeight, out var y);
 
-            fsData.Seek(4, SeekOrigin.Current);
-
             var tiles = new LandTile[64];
-            fixed (LandTile* pTiles = tiles)
-            {
-                _ = fsData.Read(new Span<byte>(pTiles, 192));
-            }
-
+            MemoryMarshal.Cast<byte, LandTile>(data.AsSpan(i * 196 + 4, 192)).CopyTo(tiles);
             matrix.SetLandBlock(x, y, tiles);
         }
 
         return count;
     }
 
-    private unsafe int PatchStatics(TileMatrix matrix, string dataPath, string indexPath, string lookupPath)
+    // stadifl: block ids (int32); stadifi: per block lookup, length, extra (int32 each); stadif: the statics.
+    private static int PatchStatics(TileMatrix matrix, string dataPath, string indexPath, string lookupPath)
     {
-        using var fsData = new FileStream(dataPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var fsIndex = new FileStream(indexPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var fsLookup = new FileStream(lookupPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var indexReader = new BinaryReader(fsIndex);
-        using var lookupReader = new BinaryReader(fsLookup);
+        var index = File.ReadAllBytes(indexPath);
+        var lookups = File.ReadAllBytes(lookupPath);
+        var data = File.ReadAllBytes(dataPath);
+        var count = Math.Min(index.Length / 4, lookups.Length / 12);
 
-        var count = (int)(indexReader.BaseStream.Length / 4);
-
-        var lists = new TileList[8][];
-
-        for (var x = 0; x < 8; ++x)
+        for (var i = 0; i < count; i++)
         {
-            lists[x] = new TileList[8];
-
-            for (var y = 0; y < 8; ++y)
-            {
-                lists[x][y] = new TileList();
-            }
-        }
-
-        for (var i = 0; i < count; ++i)
-        {
-            var blockID = indexReader.ReadInt32();
+            var blockID = BinaryPrimitives.ReadInt32LittleEndian(index.AsSpan(i * 4));
             var blockX = blockID / matrix.BlockHeight;
             var blockY = blockID % matrix.BlockHeight;
 
-            var offset = lookupReader.ReadInt32();
-            var length = lookupReader.ReadInt32();
-            lookupReader.ReadInt32(); // Extra
+            var offset = BinaryPrimitives.ReadInt32LittleEndian(lookups.AsSpan(i * 12));
+            var length = BinaryPrimitives.ReadInt32LittleEndian(lookups.AsSpan(i * 12 + 4));
 
-            if (offset < 0 || length <= 0)
+            // A length that is not a multiple of 7 keeps its whole records only.
+            var tileCount = length / 7;
+            if (offset < 0 || tileCount <= 0 || offset + (long)tileCount * 7 > data.Length)
             {
                 matrix.SetStaticBlock(blockX, blockY, matrix.EmptyStaticBlock);
                 continue;
             }
 
-            fsData.Seek(offset, SeekOrigin.Begin);
-
-            var tileCount = length / 7;
-
-            if (_tileBuffer.Length < tileCount)
-            {
-                _tileBuffer = new StaticTile[tileCount];
-            }
-
-            var staTiles = _tileBuffer;
-
-            fixed (StaticTile* pTiles = staTiles)
-            {
-                _ = fsData.Read(new Span<byte>(pTiles, length));
-
-                StaticTile* pCur = pTiles, pEnd = pTiles + tileCount;
-
-                while (pCur < pEnd)
-                {
-                    lists[pCur->m_X & 0x7][pCur->m_Y & 0x7].Add(pCur);
-                    pCur += 1;
-                }
-
-                var tiles = new StaticTile[8][][];
-
-                for (var x = 0; x < 8; ++x)
-                {
-                    tiles[x] = new StaticTile[8][];
-
-                    for (var y = 0; y < 8; ++y)
-                    {
-                        tiles[x][y] = lists[x][y].ToArray();
-                    }
-                }
-
-                matrix.SetStaticBlock(blockX, blockY, tiles);
-            }
+            var statics = MemoryMarshal.Cast<byte, StaticTile>(data.AsSpan(offset, tileCount * 7));
+            matrix.SetStaticBlock(blockX, blockY, StaticRegion.ToJagged(statics));
         }
 
         return count;

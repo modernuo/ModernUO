@@ -70,6 +70,27 @@ public class TextEncodingTests
         Assert.Equal("Isn’t it…", TextEncoding.GetStringCp1252(bytes, true));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GetCharsCp1252_MatchesGetStringCp1252(bool safeString)
+    {
+        var all = new byte[256];
+        for (var i = 0; i < all.Length; i++)
+        {
+            all[i] = (byte)i;
+        }
+
+        var chars = new char[all.Length];
+        for (var i = 0; i < all.Length; i++)
+        {
+            ReadOnlySpan<byte> one = all.AsSpan(i, 1);
+            Assert.Equal(TextEncoding.GetStringCp1252(one, safeString), new string(chars, 0, TextEncoding.GetCharsCp1252(one, chars, safeString)));
+        }
+
+        Assert.Equal(TextEncoding.GetStringCp1252(all, safeString), new string(chars, 0, TextEncoding.GetCharsCp1252(all, chars, safeString)));
+    }
+
     [Fact]
     public void GetBytesCp1252_RoundTripsEveryAssignedChar()
     {

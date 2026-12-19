@@ -192,7 +192,7 @@ internal static class StepCacheFile
     }
 
     /// <summary>
-    /// Hashes the inputs a bake depends on: <c>tiledata.mul</c> and the map's own .mul / .uop
+    /// Hashes the inputs a bake depends on: the tiledata file and the map's own data
     /// files. A file carrying a stale hash is refused at open time, which is what catches a client
     /// patch that shifts tile flags or a map editor that rewrites the terrain. Neither format has a
     /// CRC of its own, so hashing is the only signal available.
@@ -229,7 +229,7 @@ internal static class StepCacheFile
     private static bool _tileDataFileFingerprintComputed;
 
     /// <summary>
-    /// XxHash3 of the raw <c>tiledata.mul</c> bytes, computed once — the file can't change while
+    /// XxHash3 of the raw bytes of the tiledata file the tables came from, computed once — the file can't change while
     /// the server runs. Returns 0 when the file is absent, which only happens in stripped test
     /// hosts; a real server can't boot without it, and 0 is a fine deterministic stand-in.
     /// </summary>
@@ -240,7 +240,7 @@ internal static class StepCacheFile
             return _tileDataFileFingerprint;
         }
 
-        var path = Core.FindDataFile("tiledata.mul", false);
+        var path = TileData.SourcePath ?? Core.FindDataFile("tiledata.mul", false);
         if (path != null)
         {
             _tileDataFileFingerprint = HashTileDataFile(path);
