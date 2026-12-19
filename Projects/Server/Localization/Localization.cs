@@ -27,15 +27,14 @@ public static class Localization
 
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(Localization));
 
-    // A language's strings: its cliloc table (from the Cliloc.* file, loaded on first lookup), the
-    // entries made so far and added at runtime, and the numbers removed at runtime.
+    // A language's strings: its cliloc table (from the Cliloc.* file, loaded on first lookup) and the entries
+    // made from it so far.
     private sealed class Language
     {
         public readonly string Code;
         public ClilocTable Table;
         public bool Loaded;
         public readonly Dictionary<int, LocalizationEntry> Entries = [];
-        public HashSet<int> Removed;
 
         public Language(string code) => Code = code;
     }
@@ -69,44 +68,18 @@ public static class Localization
         }
     }
 
-    public static void Add(string lang, int number, string text)
-    {
-        var language = GetLanguage(lang);
-        language.Entries.Add(number, new LocalizationEntry(language.Code, number, text));
-        language.Removed?.Remove(number);
-    }
-
-    public static bool Remove(string lang, int number)
-    {
-        var language = GetLanguage(lang);
-        EnsureLoaded(language);
-
-        var removed = language.Entries.Remove(number);
-        if (language.Table?.Contains(number) == true)
-        {
-            removed |= (language.Removed ??= []).Add(number);
-        }
-
-        return removed;
-    }
-
     /// <summary>Forgets every language; the next lookup loads the tables again.</summary>
     public static void Clear()
     {
         _languages.Clear();
     }
 
-    // The entry for number in this language alone: runtime entries, then the table.
+    // The entry for number in this language alone: cached entries, then the table.
     private static bool TryGetOwn(Language language, int number, out LocalizationEntry entry)
     {
         if (language.Entries.TryGetValue(number, out entry))
         {
             return true;
-        }
-
-        if (language.Removed?.Contains(number) == true)
-        {
-            return false;
         }
 
         EnsureLoaded(language);

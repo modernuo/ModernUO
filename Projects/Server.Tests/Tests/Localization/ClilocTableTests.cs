@@ -11,19 +11,7 @@ public class ClilocTableTests
         var path = Path.GetTempFileName();
         try
         {
-            using (var w = new BinaryWriter(File.Create(path)))
-            {
-                w.Write(2);
-                w.Write((short)1);
-                foreach (var (number, text) in new[] { (500, "five"), (100, "one"), (500, "FIVE"), (300, "thrée") })
-                {
-                    var bytes = System.Text.Encoding.UTF8.GetBytes(text);
-                    w.Write(number);
-                    w.Write((byte)0);
-                    w.Write((ushort)bytes.Length);
-                    w.Write(bytes);
-                }
-            }
+            TestClilocFile.Write(path, [(500, "five"), (100, "one"), (500, "FIVE"), (300, "thrée")]);
 
             var table = ClilocTable.FromClientFile(path);
             Assert.Equal(3, table.Count);
