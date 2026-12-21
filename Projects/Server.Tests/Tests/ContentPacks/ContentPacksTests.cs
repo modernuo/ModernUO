@@ -46,7 +46,7 @@ public class ContentPacksTests : IDisposable
 
     private static ContentPack[] Packs() =>
     [
-        new ContentPack("base", "Base", "", null, null),
+        new ContentPack("base", "Base", ""),
         new ContentPack("old", "Old", "", Expansion.None, Expansion.SE)
     ];
 
@@ -71,6 +71,16 @@ public class ContentPacksTests : IDisposable
         var pack = Assert.Single(ContentPacks.Discover(_root));
         Assert.Equal(Expansion.None, pack.MinExpansion);
         Assert.Equal(Expansion.SE, pack.MaxExpansion);
+    }
+
+    [Fact]
+    public void Discover_NoRange_DefaultsToEveryExpansion()
+    {
+        Pack("base");
+
+        var pack = Assert.Single(ContentPacks.Discover(_root));
+        Assert.Equal(Expansion.None, pack.MinExpansion);
+        Assert.Equal(Expansion.EJ, pack.MaxExpansion);
     }
 
     [Fact]
@@ -101,7 +111,7 @@ public class ContentPacksTests : IDisposable
 
     [Fact]
     public void IsDefaultFor_NoRange_AlwaysTrue() =>
-        Assert.True(new ContentPack("base", "", "", null, null).IsDefaultFor(Expansion.EJ));
+        Assert.True(new ContentPack("base", "", "").IsDefaultFor(Expansion.EJ));
 
     [Fact]
     public void Resolve_EmptySelection_AddsDefaultsAndReportsChange()

@@ -33,7 +33,7 @@ A folder without `pack.json` is ignored. Every file other than `pack.json` is op
 |---|---|
 | `name` | Must equal the folder name. |
 | `title`, `description` | Shown to admins. |
-| `minExpansion`, `maxExpansion` | Optional, inclusive. Decide only whether the pack is **selected by default** for the shard's expansion. A selected pack loads regardless of expansion; records inside it still honor their own `MinExpansion`/`MaxExpansion`. |
+| `minExpansion`, `maxExpansion` | Optional, inclusive; default `None` and `EJ`. Decide only whether the pack is **selected by default** for the shard's expansion. A selected pack loads regardless of expansion; records inside it still honor their own `MinExpansion`/`MaxExpansion`. |
 
 ## Selection: `Configuration/content-packs.json`
 

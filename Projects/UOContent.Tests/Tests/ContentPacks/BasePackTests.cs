@@ -62,10 +62,7 @@ public class BasePackTests
         Assert.Contains(packs, p => p.Name == "base");
         Assert.All(
             packs,
-            p => Assert.True(
-                p.MinExpansion == null || p.MaxExpansion == null || p.MinExpansion <= p.MaxExpansion,
-                p.Name
-            )
+            p => Assert.True(p.MinExpansion <= p.MaxExpansion, p.Name)
         );
     }
 }

@@ -25,10 +25,9 @@ public sealed record ContentPack(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("title")] string Title,
     [property: JsonPropertyName("description")] string Description,
-    [property: JsonPropertyName("minExpansion")] Expansion? MinExpansion,
-    [property: JsonPropertyName("maxExpansion")] Expansion? MaxExpansion
+    [property: JsonPropertyName("minExpansion")] Expansion MinExpansion = Expansion.None,
+    [property: JsonPropertyName("maxExpansion")] Expansion MaxExpansion = Expansion.EJ
 )
 {
-    public bool IsDefaultFor(Expansion expansion) =>
-        (MinExpansion == null || expansion >= MinExpansion) && (MaxExpansion == null || expansion <= MaxExpansion);
+    public bool IsDefaultFor(Expansion expansion) => expansion >= MinExpansion && expansion <= MaxExpansion;
 }
