@@ -128,9 +128,9 @@ config file. What made this safe:
   `LoadAssemblies`.
 - `[CallPriority(0)]` keeps the engine prompts (including map selection) ahead of content prompts
   such as the pathfinding pre-bake (default priority 50), preserving "after map selection".
-- The [content pack](content-packs.md) selection (`ContentPacks.ConfigurePrompts`, `[CallPriority(1)]`)
-  resolves right after `Core.Expansion` is set, so `ContentPacks.Selected` is final before any content prompt or
-  `Configure` reads it. Its log lines are queued and written by `ContentPacks.Configure()`.
+- The [content pack](content-packs.md) selection (`ContentPacks.Configure`, `[CallPriority(1)]`)
+  resolves ahead of default-priority `Configure` methods and the region loader, so `ContentPacks.Selected` is final
+  before they read it. Nothing reads it during `ConfigurePrompts`.
 
 Since `Main.cs` startup ordering isn't covered by the fixture-based suite (see Testing note), this
 path is validated by a first-boot runtime check rather than tests.

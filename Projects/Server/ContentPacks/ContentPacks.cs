@@ -25,7 +25,7 @@ namespace Server;
 
 /// <summary>
 /// The shard's selected content packs: folders under <c>Data/ContentPacks</c> whose regions, Go locations and other
-/// base-world content load. The selection is made once, at first boot, and read before regions load.
+/// base-world content load. The selection is read at boot, before regions load, and never written at boot.
 /// </summary>
 public static class ContentPacks
 {
@@ -36,16 +36,13 @@ public static class ContentPacks
 
     private static string[] _selected;
 
-    // ConfigurePrompts runs before logging starts; its messages are written in Configure.
-    private static readonly List<Action> _pendingLogs = [];
-
     internal static string RootDirectoryOverride { get; set; }
 
     public static string RootDirectory =>
         RootDirectoryOverride ?? Path.Join(Core.BaseDirectory, "Data", "ContentPacks");
 
     /// <summary>
-    /// Selected pack names, <c>base</c> first, then by name. Before <see cref="ConfigurePrompts"/> runs (tests, tools)
+    /// Selected pack names, <c>base</c> first, then by name. Before <see cref="Configure"/> runs (tests, tools)
     /// this is the default selection for <see cref="Core.Expansion"/>, and nothing is written.
     /// </summary>
     public static IReadOnlyList<string> Selected => _selected ?? DefaultSelection();
@@ -107,125 +104,48 @@ public static class ContentPacks
     }
 
     /// <summary>
-    /// Resolves the selection for <see cref="Core.Expansion"/>, which <see cref="ServerConfiguration.ConfigurePrompts"/>
-    /// sets at priority 0, before content prompts and <c>Configure</c> read <see cref="Selected"/>.
+    /// Resolves the selection for <see cref="Core.Expansion"/> before any other <c>Configure</c> or the region loader
+    /// reads <see cref="Selected"/>.
     /// </summary>
     [CallPriority(1)]
-    public static void ConfigurePrompts() =>
+    public static void Configure() =>
         Load(RootDirectory, Path.Join(Core.BaseDirectory, ConfigurationPath), Core.Expansion);
 
     /// <summary>
-    /// Reads the selection from <paramref name="configurationPath"/>, adds any installed pack it does not name with
-    /// that pack's default for <paramref name="expansion"/>, and saves it when anything was added. Names of packs that
-    /// are not installed stay in the file, unselected, so the choice survives if the pack returns.
+    /// Selects the packs <paramref name="configurationPath"/> chooses, and each installed pack it does not name by that
+    /// pack's default for <paramref name="expansion"/>. Never writes the file, so a shard that does not use content
+    /// packs has nothing to manage.
     /// </summary>
     internal static void Load(string rootDirectory, string configurationPath, Expansion expansion)
     {
         var packs = Discover(rootDirectory);
-        if (packs.Count == 0)
-        {
-            _pendingLogs.Add(() => logger.Error("No content packs found in {Directory}", rootDirectory));
-        }
 
         var legacy = FindLegacyPaths(Path.GetDirectoryName(rootDirectory));
         if (legacy.Count > 0)
         {
-            _pendingLogs.Add(
-                () => logger.Warning(
-                    "These files are no longer loaded: {Paths}. " +
-                    "Move them into a pack's regions/ or locations/ folder under {Directory}.",
-                    legacy,
-                    rootDirectory
-                )
+            logger.Warning(
+                "These files are no longer loaded: {Paths}. " +
+                "Move them into a pack's regions/ or locations/ folder under {Directory}.",
+                legacy,
+                rootDirectory
             );
         }
 
-        var created = !File.Exists(configurationPath);
-        var selection = created ? new ContentPackSelection() : Read<ContentPackSelection>(configurationPath);
-        selection.Packs ??= [];
+        var selection = File.Exists(configurationPath)
+            ? Read<ContentPackSelection>(configurationPath)
+            : new ContentPackSelection();
 
-        List<string> added = null;
-        for (var i = 0; i < packs.Count; i++)
-        {
-            if (!selection.Packs.ContainsKey(packs[i].Name))
-            {
-                (added ??= []).Add(packs[i].Name);
-            }
-        }
-
-        if (Resolve(packs, selection, expansion))
-        {
-            JsonConfig.Serialize(configurationPath, selection);
-
-            if (created)
-            {
-                var defaults = SelectedNames(packs, selection);
-                _pendingLogs.Add(
-                    () => logger.Information(
-                        "Content pack selection created at {Path} with defaults: {Packs}",
-                        configurationPath,
-                        defaults
-                    )
-                );
-            }
-            else
-            {
-                _pendingLogs.Add(() => logger.Information("New content packs added with defaults: {Packs}", added));
-            }
-        }
-
-        List<string> unknown = null;
-        foreach (var name in selection.Packs.Keys)
-        {
-            if (!IsInstalled(packs, name))
-            {
-                (unknown ??= []).Add(name);
-            }
-        }
-
-        if (unknown != null)
-        {
-            _pendingLogs.Add(
-                () => logger.Warning("{Path} names packs that are not installed: {Packs}", configurationPath, unknown)
-            );
-        }
+        Resolve(packs, selection, expansion);
 
         var selected = SelectedNames(packs, selection);
         _selected = selected;
 
-        if (packs.Count > 0 && Array.IndexOf(selected, BasePack) < 0)
-        {
-            _pendingLogs.Add(
-                () => logger.Warning(
-                    "The {Pack} pack is not selected in {Path}: the world has no base regions or Go locations.",
-                    BasePack,
-                    configurationPath
-                )
-            );
-        }
-
-        var generatedWith = selection.GeneratedWith;
-        if (generatedWith != null && !new HashSet<string>(generatedWith).SetEquals(selected))
-        {
-            _pendingLogs.Add(
-                () => logger.Warning(
-                    "World was generated with packs {GeneratedWith}; selection is now {Selected}. " +
-                    "Placed content does not follow the selection.",
-                    generatedWith,
-                    selected
-                )
-            );
-        }
-    }
-
-    public static void Configure()
-    {
-        for (var i = 0; i < _pendingLogs.Count; i++)
-        {
-            _pendingLogs[i]();
-        }
-
-        _pendingLogs.Clear();
+        logger.Debug(
+            "Content packs selected: {Packs} ({Selected} of {Installed} installed)",
+            selected,
+            selected.Length,
+            packs.Count
+        );
     }
 
     /// <summary>
@@ -288,24 +208,15 @@ public static class ContentPacks
         return packs;
     }
 
-    /// <summary>
-    /// Adds each pack missing from the selection with its default. Returns true when anything was added.
-    /// </summary>
-    internal static bool Resolve(IReadOnlyList<ContentPack> packs, ContentPackSelection selection, Expansion expansion)
+    /// <summary>Adds each pack missing from the selection with its default.</summary>
+    internal static void Resolve(IReadOnlyList<ContentPack> packs, ContentPackSelection selection, Expansion expansion)
     {
         selection.Packs ??= [];
 
-        var changed = false;
         for (var i = 0; i < packs.Count; i++)
         {
-            var pack = packs[i];
-            if (selection.Packs.TryAdd(pack.Name, pack.IsDefaultFor(expansion)))
-            {
-                changed = true;
-            }
+            selection.Packs.TryAdd(packs[i].Name, packs[i].IsDefaultFor(expansion));
         }
-
-        return changed;
     }
 
     /// <summary><c>base</c> first, then ordinal by name.</summary>
@@ -313,23 +224,9 @@ public static class ContentPacks
         a == BasePack ? (b == BasePack ? 0 : -1) :
         b == BasePack ? 1 : string.CompareOrdinal(a, b);
 
-    private static bool IsInstalled(List<ContentPack> packs, string name)
-    {
-        for (var i = 0; i < packs.Count; i++)
-        {
-            if (packs[i].Name == name)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     internal static void Reset()
     {
         _selected = null;
-        _pendingLogs.Clear();
         RootDirectoryOverride = null;
     }
 

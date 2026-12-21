@@ -37,6 +37,13 @@ public class ContentPacksTests : IDisposable
         return path;
     }
 
+    private string WriteSelection(string contents)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_configPath)!);
+        File.WriteAllText(_configPath, contents);
+        return contents;
+    }
+
     private void Pack(string name, string min = null, string max = null)
     {
         var range = (min == null ? "" : $", \"minExpansion\": \"{min}\"") +
@@ -124,13 +131,12 @@ public class ContentPacksTests : IDisposable
         Assert.True(new ContentPack("base", "", "").IsDefaultFor(Expansion.EJ));
 
     [Fact]
-    public void Resolve_EmptySelection_AddsDefaultsAndReportsChange()
+    public void Resolve_EmptySelection_AddsDefaults()
     {
         var selection = new ContentPackSelection();
 
-        var changed = ContentPacks.Resolve(Packs(), selection, Expansion.ML);
+        ContentPacks.Resolve(Packs(), selection, Expansion.ML);
 
-        Assert.True(changed);
         Assert.True(selection.Packs["base"]);
         Assert.False(selection.Packs["old"]);
     }
@@ -140,9 +146,8 @@ public class ContentPacksTests : IDisposable
     {
         var selection = new ContentPackSelection { Packs = { ["base"] = true, ["old"] = true } };
 
-        var changed = ContentPacks.Resolve(Packs(), selection, Expansion.ML);
+        ContentPacks.Resolve(Packs(), selection, Expansion.ML);
 
-        Assert.False(changed);
         Assert.True(selection.Packs["old"]);
     }
 
@@ -151,23 +156,22 @@ public class ContentPacksTests : IDisposable
     {
         var selection = new ContentPackSelection { Packs = { ["base"] = true } };
 
-        var changed = ContentPacks.Resolve(Packs(), selection, Expansion.SE);
+        ContentPacks.Resolve(Packs(), selection, Expansion.SE);
 
-        Assert.True(changed);
         Assert.True(selection.Packs["old"]);
         Assert.Equal(2, selection.Packs.Count);
     }
 
     [Fact]
-    public void Resolve_UnknownPackInFile_IsKeptAndNotSelected()
+    public void Load_UnknownPackInFile_NotSelectedAndFileUntouched()
     {
         Pack("base");
-        JsonConfig.Serialize(_configPath, new ContentPackSelection { Packs = { ["base"] = true, ["gone"] = true } });
+        var before = WriteSelection("""{ "packs": { "base": true, "gone": true } }""");
 
         ContentPacks.Load(_root, _configPath, Expansion.ML);
 
-        Assert.True(JsonConfig.Deserialize<ContentPackSelection>(_configPath).Packs["gone"]);
         Assert.Equal(["base"], ContentPacks.Selected);
+        Assert.Equal(before, File.ReadAllText(_configPath));
     }
 
     [Fact]
@@ -199,7 +203,7 @@ public class ContentPacksTests : IDisposable
     }
 
     [Fact]
-    public void Load_NoFile_WritesDefaultsAndSelectsThem()
+    public void Load_NoFile_SelectsDefaultsWithoutWriting()
     {
         Pack("base");
         Pack("old", "None", "SE");
@@ -210,9 +214,29 @@ public class ContentPacksTests : IDisposable
         Assert.Equal(["base", "old"], ContentPacks.Selected);
         Assert.True(ContentPacks.IsSelected("old"));
         Assert.False(ContentPacks.IsSelected("new"));
-        var saved = JsonConfig.Deserialize<ContentPackSelection>(_configPath);
-        Assert.True(saved.Packs["old"]);
-        Assert.False(saved.Packs["new"]);
+        Assert.False(File.Exists(_configPath));
+    }
+
+    [Fact]
+    public void Load_FileMissingAPack_DefaultsItWithoutRewriting()
+    {
+        Pack("base");
+        Pack("old", "None", "SE");
+        var before = WriteSelection("""{ "packs": { "base": true } }""");
+
+        ContentPacks.Load(_root, _configPath, Expansion.SE);
+
+        Assert.Equal(["base", "old"], ContentPacks.Selected);
+        Assert.Equal(before, File.ReadAllText(_configPath));
+    }
+
+    [Fact]
+    public void Load_NoPacksInstalled_SelectsNothing()
+    {
+        ContentPacks.Load(_root, _configPath, Expansion.ML);
+
+        Assert.Empty(ContentPacks.Selected);
+        Assert.False(File.Exists(_configPath));
     }
 
     [Fact]

@@ -44,19 +44,19 @@ A folder without `pack.json` is ignored. Every file other than `pack.json` is op
 }
 ```
 
-Resolved by `ContentPacks.ConfigurePrompts` (`[CallPriority(1)]`), right after `ServerConfiguration.ConfigurePrompts`
-(priority 0) sets the expansion — before `Configure`, before regions load, before the world loads (see
-`server-lifecycle.md`).
+Read by `ContentPacks.Configure` (`[CallPriority(1)]`), ahead of default-priority `Configure` methods and before
+regions and the world load (see `server-lifecycle.md`). Boot never writes the file.
 
-- **No file** (first boot, or a shard upgrading from before content packs): written with each pack's default.
-- **A pack on disk that the file does not name** (added by a later ModernUO version): added with its default and
-  written back.
-- **A name in the file with no pack on disk**: kept in the file, not selected, and logged as a warning.
-- **`generatedWith`**: the packs the world was populated with. When set and different from the selection, boot logs
-  a warning: regions and Go locations follow the selection on every boot, but placed content (decoration, spawners)
-  does not.
+- **No file** (first boot, or a shard upgrading from before content packs): every pack takes its default, in memory.
+- **A pack on disk that the file does not name** (added by a later ModernUO version): its default, in memory.
+- **A name in the file with no pack on disk**: ignored, and left in the file.
+- **No packs installed** (a custom shard that deleted them): normal. No regions or Go locations load from packs.
+- **`generatedWith`**: the packs the world was populated with. The file and `generatedWith` will be written by the
+  world-building gump, coming with doors.
 - A malformed `content-packs.json` or `pack.json` stops startup with the file's path in the error; a selection is
   never silently reset.
+- The only boot log is a warning when region or Go location files remain in the old `Data/Regions`, `Data/Locations`
+  or `Data/regions.json` locations, since they no longer load.
 
 Changing the selection on a live shard is not supported: the world was built for the packs it was built with.
 
@@ -64,7 +64,7 @@ Changing the selection on a live shard is not supported: the world was built for
 
 | Member | Use |
 |---|---|
-| `ContentPacks.Selected` | Selected pack names: `base` first, then ordinal by name. Before `ConfigurePrompts` runs (tests, tools), the defaults for `Core.Expansion`. |
+| `ContentPacks.Selected` | Selected pack names: `base` first, then ordinal by name. Before `Configure` runs (tests, tools), the defaults for `Core.Expansion`. |
 | `ContentPacks.IsSelected(name)` | Whether a pack is selected. |
 | `ContentPacks.GetFiles(relativePath)` | That file from each selected pack that has it, in pack order. |
 | `ContentPacks.GetFiles(folder, pattern)` | Matching files from that folder of each selected pack: pack order, then ordinal file name. |
