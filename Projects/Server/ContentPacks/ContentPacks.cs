@@ -136,7 +136,15 @@ public static class ContentPacks
         var selection = created ? new ContentPackSelection() : Read<ContentPackSelection>(configurationPath);
         selection.Packs ??= [];
 
-        HashSet<string> known = [..selection.Packs.Keys];
+        List<string> added = null;
+        for (var i = 0; i < packs.Count; i++)
+        {
+            if (!selection.Packs.ContainsKey(packs[i].Name))
+            {
+                (added ??= []).Add(packs[i].Name);
+            }
+        }
+
         if (Resolve(packs, selection, expansion))
         {
             JsonConfig.Serialize(configurationPath, selection);
@@ -154,35 +162,20 @@ public static class ContentPacks
             }
             else
             {
-                List<string> added = [];
-                for (var i = 0; i < packs.Count; i++)
-                {
-                    if (!known.Contains(packs[i].Name))
-                    {
-                        added.Add(packs[i].Name);
-                    }
-                }
-
                 _pendingLogs.Add(() => logger.Information("New content packs added with defaults: {Packs}", added));
             }
         }
 
-        HashSet<string> installed = [];
-        for (var i = 0; i < packs.Count; i++)
-        {
-            installed.Add(packs[i].Name);
-        }
-
-        List<string> unknown = [];
+        List<string> unknown = null;
         foreach (var name in selection.Packs.Keys)
         {
-            if (!installed.Contains(name))
+            if (!IsInstalled(packs, name))
             {
-                unknown.Add(name);
+                (unknown ??= []).Add(name);
             }
         }
 
-        if (unknown.Count > 0)
+        if (unknown != null)
         {
             _pendingLogs.Add(
                 () => logger.Warning("{Path} names packs that are not installed: {Packs}", configurationPath, unknown)
@@ -265,7 +258,6 @@ public static class ContentPacks
             return packs;
         }
 
-        Dictionary<string, ContentPack> byName = [];
         foreach (var folder in Directory.GetDirectories(rootDirectory))
         {
             var path = Path.Join(folder, "pack.json");
@@ -281,15 +273,10 @@ public static class ContentPacks
                 throw new JsonException($"{path}: pack name '{pack.Name}' does not match its folder '{folderName}'.");
             }
 
-            byName[pack.Name] = pack;
+            packs.Add(pack);
         }
 
-        var names = Order(byName.Keys);
-        for (var i = 0; i < names.Length; i++)
-        {
-            packs.Add(byName[names[i]]);
-        }
-
+        packs.Sort(static (a, b) => ComparePackNames(a.Name, b.Name));
         return packs;
     }
 
@@ -314,15 +301,21 @@ public static class ContentPacks
     }
 
     /// <summary><c>base</c> first, then ordinal by name.</summary>
-    internal static string[] Order(IEnumerable<string> names)
+    internal static int ComparePackNames(string a, string b) =>
+        a == BasePack ? (b == BasePack ? 0 : -1) :
+        b == BasePack ? 1 : string.CompareOrdinal(a, b);
+
+    private static bool IsInstalled(List<ContentPack> packs, string name)
     {
-        string[] ordered = [..names];
-        Array.Sort(
-            ordered,
-            static (a, b) => a == BasePack ? (b == BasePack ? 0 : -1) :
-                b == BasePack ? 1 : string.CompareOrdinal(a, b)
-        );
-        return ordered;
+        for (var i = 0; i < packs.Count; i++)
+        {
+            if (packs[i].Name == name)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     internal static void Reset()

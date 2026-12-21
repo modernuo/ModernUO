@@ -64,6 +64,16 @@ public class ContentPacksTests : IDisposable
     }
 
     [Fact]
+    public void Discover_BaseFirstThenOrdinal()
+    {
+        Pack("zeta");
+        Pack("base");
+        Pack("Alpha");
+
+        Assert.Equal(["base", "Alpha", "zeta"], ContentPacks.Discover(_root).Select(p => p.Name));
+    }
+
+    [Fact]
     public void Discover_ReadsRange()
     {
         Pack("old", "None", "SE");
@@ -179,8 +189,14 @@ public class ContentPacksTests : IDisposable
     public void FindLegacyPaths_NoneLeft_ReturnsEmpty() => Assert.Empty(ContentPacks.FindLegacyPaths(_dir));
 
     [Fact]
-    public void Order_BaseFirstThenOrdinal() =>
-        Assert.Equal(["base", "B", "a"], ContentPacks.Order(["a", "base", "B"]));
+    public void ComparePackNames_BaseFirstThenOrdinal()
+    {
+        string[] names = ["a", "base", "B"];
+
+        Array.Sort(names, ContentPacks.ComparePackNames);
+
+        Assert.Equal(["base", "B", "a"], names);
+    }
 
     [Fact]
     public void Load_NoFile_WritesDefaultsAndSelectsThem()
