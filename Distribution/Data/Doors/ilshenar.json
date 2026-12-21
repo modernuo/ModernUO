@@ -8,8 +8,7 @@
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "NorthCCW"},
-      "at": [[2046, 835, -28], [2046, 841, -28]],
-      "note": "Ilshenar/_blood.cfg: barred metal door"
+      "at": [[2046, 835, -28], [2046, 841, -28]]
     },
     {
       "type": "BarredMetalDoor2",
@@ -22,8 +21,7 @@
         [2176, 832, -28],
         [2180, 832, -28],
         [2184, 832, -28]
-      ],
-      "note": "Ilshenar/_blood.cfg: barred metal door"
+      ]
     },
     {
       "type": "BarredMetalDoor",
@@ -39,8 +37,7 @@
         [127, 1531, -28],
         [127, 1539, -28],
         [127, 1547, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: barred metal door"
+      ]
     },
     {
       "type": "BarredMetalDoor",
@@ -58,8 +55,7 @@
         [155, 1527, -28],
         [163, 1527, -28],
         [171, 1527, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: barred metal door"
+      ]
     },
     {
       "type": "BarredMetalDoor",
@@ -78,8 +74,7 @@
         [163, 1519, -28],
         [171, 1519, -28],
         [35, 1303, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: barred metal door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -89,8 +84,7 @@
         [39, 1356, -28],
         [51, 1492, -28],
         [111, 1522, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -100,8 +94,7 @@
         [41, 1411, -28],
         [51, 1491, -28],
         [111, 1521, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -111,8 +104,7 @@
         [59, 1499, -28],
         [115, 1499, -28],
         [51, 1349, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -122,8 +114,7 @@
         [60, 1499, -28],
         [116, 1499, -28],
         [52, 1349, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -133,8 +124,7 @@
         [59, 1483, -28],
         [83, 1483, -28],
         [107, 1487, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -144,8 +134,7 @@
         [60, 1483, -28],
         [84, 1483, -28],
         [108, 1487, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "BarredMetalDoor",
@@ -159,8 +148,7 @@
         [95, 1315, -28],
         [111, 1539, -28],
         [111, 1547, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: barred metal door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -171,8 +159,7 @@
         [57, 1411, -28],
         [127, 1563, -28],
         [55, 1443, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -183,74 +170,62 @@
         [57, 1412, -28],
         [127, 1564, -28],
         [55, 1444, -28]
-      ],
-      "note": "Ilshenar/_central.cfg: wooden door"
+      ]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 2219, "Facing": "WestCW"},
-      "at": [[83, 1384, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[83, 1384, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 2219, "Facing": "EastCCW"},
-      "at": [[84, 1384, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[84, 1384, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1419, "Facing": "WestCCW"},
-      "at": [[83, 1436, -28], [99, 1421, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[83, 1436, -28], [99, 1421, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1419, "Facing": "EastCW"},
-      "at": [[84, 1436, -28], [100, 1421, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[84, 1436, -28], [100, 1421, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1419, "Facing": "NorthCW"},
-      "at": [[89, 1411, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[89, 1411, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1419, "Facing": "SouthCCW"},
-      "at": [[89, 1412, -28]],
-      "note": "Ilshenar/_central.cfg: metal door"
+      "at": [[89, 1412, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 2219, "Facing": "WestCW"},
-      "at": [[478, 1527, -27]],
-      "note": "Ilshenar/_serpentine.cfg: metal door"
+      "at": [[478, 1527, -27]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 2219, "Facing": "EastCCW"},
-      "at": [[479, 1527, -27]],
-      "note": "Ilshenar/_serpentine.cfg: metal door"
+      "at": [[479, 1527, -27]]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "SouthCW"},
-      "at": [[1311, 1325, -14]],
-      "note": "Ilshenar/_sheepfarm.cfg: wooden gate"
+      "at": [[1311, 1325, -14]]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "EastCW"},
-      "at": [[1328, 1321, -14]],
-      "note": "Ilshenar/_sheepfarm.cfg: wooden gate"
+      "at": [[1328, 1321, -14]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[272, 87, -28], [266, 87, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: wooden door"
+      "at": [[272, 87, -28], [266, 87, -28]]
     },
     {
       "type": "BarredMetalDoor2",
@@ -263,38 +238,32 @@
         [231, 132, -28],
         [231, 123, -28],
         [231, 117, -28]
-      ],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[267, 87, -28], [273, 87, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: wooden door"
+      "at": [[267, 87, -28], [273, 87, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[104, 35, -28], [249, 80, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: metal door"
+      "at": [[104, 35, -28], [249, 80, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[248, 80, -28], [103, 35, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: metal door"
+      "at": [[248, 80, -28], [103, 35, -28]]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "WestCW"},
-      "at": [[100, 29, -28], [161, 14, -27]],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      "at": [[100, 29, -28], [161, 14, -27]]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "EastCCW"},
-      "at": [[162, 14, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      "at": [[162, 14, -28]]
     },
     {
       "type": "BarredMetalDoor2",
@@ -304,140 +273,117 @@
         [231, 131, -28],
         [231, 122, -28],
         [231, 116, -28]
-      ],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      ]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "NorthCW"},
-      "at": [[240, 138, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      "at": [[240, 138, -28]]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "SouthCCW"},
-      "at": [[240, 139, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: barred metal door"
+      "at": [[240, 139, -28]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[264, 95, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: wooden door"
+      "at": [[264, 95, -28]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[264, 96, -28]],
-      "note": "Ilshenar/_sorcerers.cfg: wooden door"
+      "at": [[264, 96, -28]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[1549, 1048, 13], [1556, 1048, 13], [1562, 1048, 13]],
-      "note": "Ilshenar/_twinoaks.cfg: wooden door"
+      "at": [[1549, 1048, 13], [1556, 1048, 13], [1562, 1048, 13]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "EastCW"},
-      "at": [[1556, 1043, 13]],
-      "note": "Ilshenar/_twinoaks.cfg: wooden door"
+      "at": [[1556, 1043, 13]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[1565, 1046, -7]],
-      "note": "Ilshenar/_twinoaks.cfg: wooden door"
+      "at": [[1565, 1046, -7]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[1565, 1047, -7]],
-      "note": "Ilshenar/_twinoaks.cfg: wooden door"
+      "at": [[1565, 1047, -7]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "WestCW"},
-      "at": [[1234, 543, -6], [1253, 588, -11]],
-      "note": "Ilshenar/camp.cfg: wooden gate"
+      "at": [[1234, 543, -6], [1253, 588, -11]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "EastCCW"},
-      "at": [[1235, 543, -6], [1254, 588, -11]],
-      "note": "Ilshenar/camp.cfg: wooden gate"
+      "at": [[1235, 543, -6], [1254, 588, -11]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "SouthCW"},
-      "at": [[1227, 555, -11]],
-      "note": "Ilshenar/camp.cfg: wooden gate"
+      "at": [[1227, 555, -11]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "NorthCCW"},
-      "at": [[1227, 554, -11]],
-      "note": "Ilshenar/camp.cfg: wooden gate"
+      "at": [[1227, 554, -11]]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "SouthCCW"},
-      "at": [[1229, 563, -19]],
-      "note": "Ilshenar/camp.cfg: wooden gate"
+      "at": [[1229, 563, -19]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "WestCW"},
-      "at": [[1400, 433, -6]],
-      "note": "Ilshenar/camp2.cfg: wooden gate"
+      "at": [[1400, 433, -6]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "EastCCW"},
-      "at": [[1401, 433, -6]],
-      "note": "Ilshenar/camp2.cfg: wooden gate"
+      "at": [[1401, 433, -6]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "SouthCW"},
-      "at": [[1395, 441, 13]],
-      "note": "Ilshenar/camp2.cfg: wooden gate"
+      "at": [[1395, 441, 13]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "NorthCCW"},
-      "at": [[1395, 440, 13]],
-      "note": "Ilshenar/camp2.cfg: wooden gate"
+      "at": [[1395, 440, 13]]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "WestCW"},
-      "at": [[1390, 432, -16]],
-      "note": "Ilshenar/camp2.cfg: wooden gate"
+      "at": [[1390, 432, -16]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW", "Hue": 2101},
-      "at": [[856, 677, -40]],
-      "note": "Ilshenar/gargoylecity.cfg: metal door"
+      "at": [[856, 677, -40]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW", "Hue": 2101},
-      "at": [[853, 672, -40]],
-      "note": "Ilshenar/gargoylecity.cfg: metal door"
+      "at": [[853, 672, -40]]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "WestCW", "Hue": 2101},
-      "at": [[892, 674, -40]],
-      "note": "Ilshenar/gargoylecity.cfg: barred metal door"
+      "at": [[892, 674, -40]]
     },
     {
       "type": "BarredMetalDoor2",
       "props": {"Facing": "SouthCW", "Hue": 2101},
-      "at": [[896, 657, -40], [896, 662, -40], [896, 667, -40]],
-      "note": "Ilshenar/gargoylecity.cfg: barred metal door"
+      "at": [[896, 657, -40], [896, 662, -40], [896, 667, -40]]
     },
     {
       "type": "MetalDoor",
@@ -447,8 +393,7 @@
         [1094, 699, -60],
         [1094, 708, -60],
         [1103, 704, -80]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: metal door"
+      ]
     },
     {
       "type": "MetalDoor",
@@ -458,20 +403,17 @@
         [1094, 707, -60],
         [1094, 698, -60],
         [1103, 703, -80]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: metal door"
+      ]
     },
     {
       "type": "MetalDoor2",
       "props": {"Facing": "SouthCW"},
-      "at": [[1103, 652, -80], [1111, 652, -80]],
-      "note": "Ilshenar/golemsandjukas.cfg: metal door"
+      "at": [[1103, 652, -80], [1111, 652, -80]]
     },
     {
       "type": "MetalDoor2",
       "props": {"Facing": "NorthCCW"},
-      "at": [[1103, 651, -80], [1111, 651, -80]],
-      "note": "Ilshenar/golemsandjukas.cfg: metal door"
+      "at": [[1103, 651, -80], [1111, 651, -80]]
     },
     {
       "type": "StrongWoodDoor",
@@ -485,8 +427,7 @@
         [1096, 671, -80],
         [1097, 658, -80],
         [1098, 632, -60]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -507,8 +448,7 @@
         [1105, 668, -60],
         [1105, 668, -40],
         [1105, 635, -80]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -519,20 +459,17 @@
         [1090, 634, -40],
         [1092, 669, -40],
         [1092, 679, -40]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "EastCW"},
-      "at": [[1105, 635, -40]],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      "at": [[1105, 635, -40]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[1064, 651, -80]],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      "at": [[1064, 651, -80]]
     },
     {
       "type": "StrongWoodDoor",
@@ -547,14 +484,12 @@
         [1100, 673, -80],
         [1100, 673, -60],
         [1100, 673, -40]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "NorthCW"},
-      "at": [[1103, 643, -60], [1103, 660, -60]],
-      "note": "Ilshenar/golemsandjukas.cfg: wooden door"
+      "at": [[1103, 643, -60], [1103, 660, -60]]
     },
     {
       "type": "IronGate",
@@ -568,20 +503,17 @@
         [1086, 659, -40],
         [1103, 644, -40],
         [1103, 659, -40]
-      ],
-      "note": "Ilshenar/golemsandjukas.cfg: iron gate"
+      ]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "WestCW"},
-      "at": [[1219, 1158, -26], [1221, 1158, -26], [1223, 1158, -26]],
-      "note": "Ilshenar/lakeshire.cfg: wooden gate"
+      "at": [[1219, 1158, -26], [1221, 1158, -26], [1223, 1158, -26]]
     },
     {
       "type": "DarkWoodGate",
       "props": {"Facing": "WestCCW"},
-      "at": [[1219, 1161, -26], [1222, 1161, -26]],
-      "note": "Ilshenar/lakeshire.cfg: wooden gate"
+      "at": [[1219, 1161, -26], [1222, 1161, -26]]
     },
     {
       "type": "StrongWoodDoor",
@@ -593,8 +525,7 @@
         [835, 1071, -30],
         [849, 1087, -10],
         [861, 1088, -10]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -607,8 +538,7 @@
         [836, 1071, -30],
         [850, 1087, -10],
         [862, 1088, -10]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -625,8 +555,7 @@
         [863, 1052, -30],
         [867, 1044, -10],
         [867, 1060, -10]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
@@ -642,20 +571,17 @@
         [863, 1051, -30],
         [867, 1043, -10],
         [867, 1059, -10]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "SouthCCW"},
-      "at": [[863, 1096, -30]],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      "at": [[863, 1096, -30]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "NorthCW"},
-      "at": [[863, 1095, -30]],
-      "note": "Ilshenar/mistas.cfg: wooden door"
+      "at": [[863, 1095, -30]]
     },
     {
       "type": "DarkWoodGate",
@@ -665,8 +591,7 @@
         [771, 1156, -30],
         [774, 1156, -30],
         [777, 1156, -30]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden gate"
+      ]
     },
     {
       "type": "DarkWoodGate",
@@ -679,122 +604,102 @@
         [774, 1164, -30],
         [777, 1164, -30],
         [780, 1164, -30]
-      ],
-      "note": "Ilshenar/mistas.cfg: wooden gate"
+      ]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[642, 843, -54], [645, 830, -44]],
-      "note": "Ilshenar/ratfortress.cfg: metal door"
+      "at": [[642, 843, -54], [645, 830, -44]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[637, 816, -44], [643, 843, -54]],
-      "note": "Ilshenar/ratfortress.cfg: metal door"
+      "at": [[637, 816, -44], [643, 843, -54]]
     },
     {
       "type": "RattanDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[646, 830, -44]],
-      "note": "Ilshenar/ratfortress.cfg: rattan door"
+      "at": [[646, 830, -44]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[646, 816, -44]],
-      "note": "Ilshenar/ratfortress.cfg: wooden door"
+      "at": [[646, 816, -44]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW", "Hue": 1105},
-      "at": [[659, 1535, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[659, 1535, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW", "Hue": 1105},
-      "at": [[660, 1535, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[660, 1535, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCCW", "Hue": 1154},
-      "at": [[699, 1527, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[699, 1527, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCW", "Hue": 1154},
-      "at": [[700, 1527, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[700, 1527, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCCW", "Hue": 1154},
-      "at": [[703, 1572, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[703, 1572, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCW", "Hue": 1154},
-      "at": [[703, 1571, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[703, 1571, -28]]
     },
     {
       "type": "SecretStoneDoor1",
       "props": {"Facing": "NorthCW", "Hue": 2415},
-      "at": [[752, 1549, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: stone wall"
+      "at": [[752, 1549, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW", "Hue": 2205},
-      "at": [[851, 1559, -28], [907, 1464, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[851, 1559, -28], [907, 1464, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW", "Hue": 2205},
-      "at": [[908, 1464, -28], [852, 1559, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[908, 1464, -28], [852, 1559, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCW", "Hue": 2205},
-      "at": [[824, 1475, -28], [872, 1476, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[824, 1475, -28], [872, 1476, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCW", "Hue": 2305},
-      "at": [[872, 1508, 2], [879, 1532, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[872, 1508, 2], [879, 1532, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCW", "Hue": 2206},
-      "at": [[848, 1476, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[848, 1476, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW", "Hue": 2205},
-      "at": [[872, 1475, -28], [824, 1474, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[872, 1475, -28], [824, 1474, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW", "Hue": 2305},
-      "at": [[872, 1507, 2], [879, 1531, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[872, 1507, 2], [879, 1531, -28]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW", "Hue": 2206},
-      "at": [[848, 1475, -28]],
-      "note": "Ilshenar/wispdungeon.cfg: metal door"
+      "at": [[848, 1475, -28]]
     }
   ]
 }

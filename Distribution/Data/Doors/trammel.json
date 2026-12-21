@@ -3,62 +3,52 @@
     {
       "type": "IronGateShort",
       "props": {"Facing": "NorthCCW"},
-      "at": [[2783, 867, 0]],
-      "note": "Trammel/VesperGraveyard.cfg: Iron Gate right"
+      "at": [[2783, 867, 0]]
     },
     {
       "type": "IronGateShort",
       "props": {"Facing": "SouthCW"},
-      "at": [[2783, 868, 0]],
-      "note": "Trammel/VesperGraveyard.cfg: Iron Gate left"
+      "at": [[2783, 868, 0]]
     },
     {
       "type": "BarredMetalDoor",
       "props": {"Facing": "SouthCCW"},
-      "at": [[3626, 2621, 0]],
-      "note": "Trammel/_haven additions.cfg: barred metal door"
+      "at": [[3626, 2621, 0]]
     },
     {
       "type": "BarredMetalDoor",
       "props": {"Facing": "NorthCW"},
-      "at": [[3626, 2620, 0]],
-      "note": "Trammel/_haven additions.cfg: barred metal door"
+      "at": [[3626, 2620, 0]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "WestCCW"},
-      "at": [[3676, 2591, 0]],
-      "note": "Trammel/_haven additions.cfg: wooden door"
+      "at": [[3676, 2591, 0]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[3607, 2507, 0], [3639, 2499, 0]],
-      "note": "Trammel/_haven additions.cfg: wooden door"
+      "at": [[3607, 2507, 0], [3639, 2499, 0]]
     },
     {
       "type": "IronGate",
       "props": {"Facing": "SouthCW"},
-      "at": [[3423, 2651, 47]],
-      "note": "Trammel/_haven additions.cfg: iron gate"
+      "at": [[3423, 2651, 47]]
     },
     {
       "type": "IronGate",
       "props": {"Facing": "NorthCCW"},
-      "at": [[3423, 2650, 47]],
-      "note": "Trammel/_haven additions.cfg: iron gate"
+      "at": [[3423, 2650, 47]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[3599, 2575, 20], [3592, 2590, 20]],
-      "note": "Trammel/_haven additions.cfg: metal door"
+      "at": [[3599, 2575, 20], [3592, 2590, 20]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[3593, 2590, 20]],
-      "note": "Trammel/_haven additions.cfg: metal door"
+      "at": [[3593, 2590, 20]]
     },
     {
       "type": "MetalDoor",
@@ -68,8 +58,7 @@
         [3594, 2581, 20],
         [3597, 2594, 20],
         [3612, 2588, 0]
-      ],
-      "note": "Trammel/_haven additions.cfg: metal door"
+      ]
     },
     {
       "type": "MetalDoor",
@@ -79,38 +68,32 @@
         [3594, 2580, 20],
         [3597, 2593, 20],
         [3612, 2587, 0]
-      ],
-      "note": "Trammel/_haven additions.cfg: metal door"
+      ]
     },
     {
       "type": "SecretStoneDoor2",
       "props": {"Facing": "WestCW"},
-      "at": [[3522, 2993, 9]],
-      "note": "Trammel/_haven additions.cfg: stone wall"
+      "at": [[3522, 2993, 9]]
     },
     {
       "type": "SecretStoneDoor2",
       "props": {"Facing": "EastCCW"},
-      "at": [[3523, 2993, 9]],
-      "note": "Trammel/_haven additions.cfg: stone wall"
+      "at": [[3523, 2993, 9]]
     },
     {
       "type": "SecretStoneDoor2",
       "props": {"Facing": "WestCCW"},
-      "at": [[3430, 2990, 5]],
-      "note": "Trammel/_haven additions.cfg: stone wall"
+      "at": [[3430, 2990, 5]]
     },
     {
       "type": "SecretStoneDoor2",
       "props": {"Facing": "EastCW"},
-      "at": [[3431, 2990, 5]],
-      "note": "Trammel/_haven additions.cfg: stone wall"
+      "at": [[3431, 2990, 5]]
     },
     {
       "type": "SecretStoneDoor2",
       "props": {"Facing": "NorthCW"},
-      "at": [[3371, 2861, 7]],
-      "note": "Trammel/_haven additions.cfg: stone wall"
+      "at": [[3371, 2861, 7]]
     },
     {
       "type": "StrongWoodDoor",
@@ -121,20 +104,17 @@
         [3601, 2573, 0],
         [3596, 2573, 0],
         [3592, 2580, 0]
-      ],
-      "note": "Trammel/_haven additions.cfg: wooden door"
+      ]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[3692, 2506, 0]],
-      "note": "Trammel/_haven additions.cfg: wooden door"
+      "at": [[3692, 2506, 0]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[3692, 2505, 0]],
-      "note": "Trammel/_haven additions.cfg: wooden door"
+      "at": [[3692, 2505, 0]]
     },
     {
       "type": "MetalDoor",
@@ -147,14 +127,12 @@
         [356, 839, 20],
         [369, 903, 0],
         [369, 867, 0]
-      ],
-      "note": "Trammel/yew.cfg: metal door"
+      ]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[313, 783, 20], [357, 839, 20], [370, 903, 0], [370, 867, 0]],
-      "note": "Trammel/yew.cfg: metal door"
+      "at": [[313, 783, 20], [357, 839, 20], [370, 903, 0], [370, 867, 0]]
     },
     {
       "type": "MetalDoor",
@@ -173,14 +151,12 @@
         [367, 873, 0],
         [343, 873, 20],
         [343, 873, 0]
-      ],
-      "note": "Trammel/yew.cfg: metal door"
+      ]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[327, 792, 20], [351, 834, 20]],
-      "note": "Trammel/yew.cfg: metal door"
+      "at": [[327, 792, 20], [351, 834, 20]]
     },
     {
       "type": "BarredMetalDoor",
@@ -196,8 +172,7 @@
         [280, 769, 20],
         [286, 769, -2],
         [286, 769, 20]
-      ],
-      "note": "Trammel/yew.cfg: barred metal door"
+      ]
     },
     {
       "type": "BarredMetalDoor",
@@ -213,8 +188,7 @@
         [280, 773, 20],
         [286, 773, -2],
         [286, 773, 20]
-      ],
-      "note": "Trammel/yew.cfg: barred metal door"
+      ]
     },
     {
       "type": "DarkWoodGate",
@@ -225,8 +199,7 @@
         [666, 1191, 0],
         [355, 890, 20],
         [562, 1111, 0]
-      ],
-      "note": "Trammel/yew.cfg: wooden gate"
+      ]
     },
     {
       "type": "DarkWoodGate",
@@ -237,14 +210,12 @@
         [667, 1191, 0],
         [356, 890, 20],
         [563, 1111, 0]
-      ],
-      "note": "Trammel/yew.cfg: wooden gate"
+      ]
     },
     {
       "type": "SecretStoneDoor1",
       "props": {"Facing": "WestCW"},
-      "at": [[308, 791, 0]],
-      "note": "Trammel/yew.cfg: stone wall"
+      "at": [[308, 791, 0]]
     },
     {
       "type": "SecretStoneDoor1",
@@ -266,8 +237,7 @@
         [286, 779, 0],
         [286, 779, 20],
         [291, 777, 20]
-      ],
-      "note": "Trammel/yew.cfg: stone wall"
+      ]
     },
     {
       "type": "SecretStoneDoor1",
@@ -278,20 +248,17 @@
         [273, 763, 20],
         [279, 763, 20],
         [285, 763, 20]
-      ],
-      "note": "Trammel/yew.cfg: stone wall"
+      ]
     },
     {
       "type": "SecretStoneDoor1",
       "props": {"Facing": "SouthCW"},
-      "at": [[296, 761, 20], [301, 762, 0]],
-      "note": "Trammel/yew.cfg: stone wall"
+      "at": [[296, 761, 20], [301, 762, 0]]
     },
     {
       "type": "SecretStoneDoor1",
       "props": {"Facing": "NorthCCW"},
-      "at": [[301, 761, 0]],
-      "note": "Trammel/yew.cfg: stone wall"
+      "at": [[301, 761, 0]]
     }
   ]
 }

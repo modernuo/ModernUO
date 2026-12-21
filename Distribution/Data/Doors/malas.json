@@ -4,14 +4,12 @@
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[989, 519, -30], [999, 527, -50]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[989, 519, -30], [999, 527, -50]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[999, 512, -50], [989, 518, -30]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[999, 512, -50], [989, 518, -30]]
     },
     {
       "type": "DarkWoodDoor",
@@ -21,116 +19,97 @@
         [978, 522, -50],
         [1002, 522, -50],
         [1002, 522, -30]
-      ],
-      "note": "Malas/_luna.cfg: wooden door"
+      ]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "EastCW"},
-      "at": [[978, 517, -50], [994, 516, -30]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[978, 517, -50], [994, 516, -30]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "NorthCW"},
-      "at": [[980, 527, -50]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[980, 527, -50]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "SouthCCW"},
-      "at": [[980, 512, -50]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[980, 512, -50]]
     },
     {
       "type": "LightWoodDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[926, 642, -90]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[926, 642, -90]]
     },
     {
       "type": "LightWoodDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[927, 642, -90]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[927, 642, -90]]
     },
     {
       "type": "LightWoodGate",
       "props": {"Facing": "NorthCCW"},
-      "at": [[952, 637, -90]],
-      "note": "Malas/_luna.cfg: wooden gate"
+      "at": [[952, 637, -90]]
     },
     {
       "type": "LightWoodDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[928, 637, -90]],
-      "note": "Malas/_luna.cfg: wooden door"
+      "at": [[928, 637, -90]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Hue": 1175, "Facing": "EastCW"},
-      "at": [[2038, 1320, -85], [2041, 1321, -85]],
-      "note": "Malas/_umbra.cfg: wooden door"
+      "at": [[2038, 1320, -85], [2041, 1321, -85]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Hue": 1175, "Facing": "NorthCCW"},
-      "at": [[2036, 1317, -85], [2036, 1323, -65]],
-      "note": "Malas/_umbra.cfg: wooden door"
+      "at": [[2036, 1317, -85], [2036, 1323, -65]]
     },
     {
       "type": "StrongWoodDoor",
       "props": {"Hue": 1175, "Facing": "WestCW"},
-      "at": [[2035, 1315, -65], [2040, 1315, -65]],
-      "note": "Malas/_umbra.cfg: wooden door"
+      "at": [[2035, 1315, -65], [2040, 1315, -65]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[269, 74, -1], [278, 96, -1], [334, 15, -1], [344, 15, -1]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[269, 74, -1], [278, 96, -1], [334, 15, -1], [344, 15, -1]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[269, 73, -1], [278, 95, -1], [334, 14, -1], [344, 14, -1]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[269, 73, -1], [278, 95, -1], [334, 14, -1], [344, 14, -1]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "WestCW"},
-      "at": [[308, 88, -1]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[308, 88, -1]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [[309, 88, -1]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[309, 88, -1]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1109, "Facing": "SouthCCW"},
-      "at": [[2333, 1269, -110]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[2333, 1269, -110]]
     },
     {
       "type": "MetalDoor",
       "props": {"Hue": 1109, "Facing": "NorthCW"},
-      "at": [[2333, 1268, -110]],
-      "note": "Malas/doom.cfg: metal door"
+      "at": [[2333, 1268, -110]]
     },
     {
       "type": "IronGate",
       "props": {"Facing": "SouthCW"},
-      "at": [[351, 40, -1]],
-      "note": "Malas/doom.cfg: iron gate"
+      "at": [[351, 40, -1]]
     },
     {
       "type": "IronGateShort",
       "props": {"Facing": "WestCW"},
-      "at": [[391, 29, -1]],
-      "note": "Malas/doom.cfg: iron gate"
+      "at": [[391, 29, -1]]
     }
   ]
 }

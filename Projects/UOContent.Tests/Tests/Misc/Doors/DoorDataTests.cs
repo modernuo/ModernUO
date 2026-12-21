@@ -42,8 +42,7 @@ public class DoorDataTests : IDisposable
                 {
                   "type": "MetalDoor",
                   "props": { "Facing": "EastCCW", "Hue": 1109 },
-                  "at": [[1412, 1621, 30], [1439, 1692, 0]],
-                  "note": "metal door"
+                  "at": [[1412, 1621, 30], [1439, 1692, 0]]
                 }
               ]
             }

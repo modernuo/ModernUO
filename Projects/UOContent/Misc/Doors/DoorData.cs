@@ -195,8 +195,7 @@ public static class DoorData
     private sealed record DoorRecord(
         [property: JsonPropertyName("type")] Type Type,
         [property: JsonPropertyName("props")] DoorProps Props,
-        [property: JsonPropertyName("at")] Point3D[] At,
-        [property: JsonPropertyName("note")] string Note
+        [property: JsonPropertyName("at")] Point3D[] At
     );
 
     private sealed record DoorProps(DoorFacing Facing = DoorFacing.WestCW, int Hue = 0);

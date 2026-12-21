@@ -40,8 +40,7 @@ scan from placing a door at that spot on Trammel.
     {
       "type": "SecretStoneDoor3",
       "props": {"Facing": "WestCW", "Hue": 1109},
-      "at": [[5687, 319, 0]],
-      "note": "Britannia/_ice.cfg: stone wall"
+      "at": [[5687, 319, 0]]
     }
   ]
 }
@@ -55,10 +54,10 @@ scan from placing a door at that spot on Trammel.
 | `doors[].props.Facing` | A `DoorFacing` name. Default `WestCW`. |
 | `doors[].props.Hue` | Default 0: the door's own hue. |
 | `doors[].at` | `[x, y, z]` points; one door at each. |
-| `doors[].note` | Free text, ignored. |
 
-The files are read with `JsonConfig`, so a rectangle may take any `Rectangle2D` form, such as `[x, y, w, h]` or
-`{"x": 0, "y": 0, "w": 10, "h": 10}`; the stock files use `x1`/`y1`/`x2`/`y2`.
+The files are read with `JsonConfig`, so `//` and `/* */` comments are allowed, and a rectangle may take any
+`Rectangle2D` form, such as `[x, y, w, h]` or `{"x": 0, "y": 0, "w": 10, "h": 10}`; the stock files use
+`x1`/`y1`/`x2`/`y2`.
 
 A file that fails to load (bad JSON, unknown type or facing, malformed rectangle or point) stops `[DoorGen` before it
 places anything, and the message names the file and the record.
