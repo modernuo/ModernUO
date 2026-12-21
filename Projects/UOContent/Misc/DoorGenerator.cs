@@ -343,7 +343,7 @@ public static class DoorGenerator
                 continue;
             }
 
-            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
             var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
 
             List<PlannedDoor> excluded = [];
@@ -386,7 +386,7 @@ public static class DoorGenerator
                 continue;
             }
 
-            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), new MapStaticSource(map));
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
             plans.Add((map, doors, skipped));
             planned += doors.Count;
 

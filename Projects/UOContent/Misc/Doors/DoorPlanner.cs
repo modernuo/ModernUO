@@ -3,27 +3,6 @@ using System.Collections.Generic;
 
 namespace Server.Items;
 
-/// <summary>Static tiles at a location, as (item ID, Z).</summary>
-public interface IStaticSource
-{
-    void GetStatics(int x, int y, List<(int Id, int Z)> into);
-}
-
-public sealed class MapStaticSource : IStaticSource
-{
-    private readonly Map _map;
-
-    public MapStaticSource(Map map) => _map = map;
-
-    public void GetStatics(int x, int y, List<(int Id, int Z)> into)
-    {
-        foreach (var tile in _map.Tiles.GetStaticTiles(x, y))
-        {
-            into.Add((tile.ID, tile.Z));
-        }
-    }
-}
-
 public enum PlannedDoorSource
 {
     Scan,
@@ -65,11 +44,19 @@ public static class DoorPlanner
 
     /// <summary>
     /// The doors a map's door data places (see <see cref="DoorData.ForMap"/>): its override doors, then what the frame
-    /// scan finds in its scan areas, minus scanned doors in an excluded area or at an override's spot. A double door
-    /// with an excluded half is skipped whole; one with a half under an override keeps its other half as a single
-    /// door.
+    /// scan finds in its scan areas, filtered by <see cref="Resolve"/>.
     /// </summary>
-    public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Plan(DoorFacetData data, IStaticSource statics)
+    public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Plan(DoorFacetData data, Map map) =>
+        Resolve(data, Scan(map, data.Scan));
+
+    /// <summary>
+    /// The override doors, then <paramref name="scanned"/> minus doors in an excluded area or at an override's spot.
+    /// A double door (adjacent entries sharing a non-zero <see cref="PlannedDoor.PairId"/>) with an excluded half is
+    /// skipped whole; one with a half under an override keeps its other half as a single door.
+    /// </summary>
+    public static (List<PlannedDoor> Doors, List<SkippedDoor> Skipped) Resolve(
+        DoorFacetData data, List<PlannedDoor> scanned
+    )
     {
         List<PlannedDoor> doors = [];
         List<SkippedDoor> skipped = [];
@@ -82,13 +69,30 @@ public static class DoorPlanner
             );
         }
 
-        List<(int Id, int Z)> tiles = [];
-        List<(int Id, int Z)> frames = [];
+        for (var i = 0; i < scanned.Count; i++)
+        {
+            var door = scanned[i];
+            if (door.PairId != 0 && i + 1 < scanned.Count && scanned[i + 1].PairId == door.PairId)
+            {
+                AddScannedPair(data, doors, skipped, door, scanned[++i]);
+            }
+            else
+            {
+                AddScanned(data, doors, skipped, door);
+            }
+        }
+
+        return (doors, skipped);
+    }
+
+    private static List<PlannedDoor> Scan(Map map, Rectangle2D[] areas)
+    {
+        List<PlannedDoor> scanned = [];
         var nextPairId = 1;
 
-        for (var r = 0; r < data.Scan.Length; r++)
+        for (var r = 0; r < areas.Length; r++)
         {
-            var area = data.Scan[r];
+            var area = areas[r];
             for (var rx = 0; rx < area.Width; ++rx)
             {
                 for (var ry = 0; ry < area.Height; ++ry)
@@ -96,48 +100,35 @@ public static class DoorPlanner
                     var vx = rx + area.X;
                     var vy = ry + area.Y;
 
-                    tiles.Clear();
-                    statics.GetStatics(vx, vy, tiles);
-
-                    for (var t = 0; t < tiles.Count; t++)
+                    foreach (var tile in map.Tiles.GetStaticTiles(vx, vy))
                     {
-                        var (id, z) = tiles[t];
+                        var z = tile.Z;
                         int newZ;
 
-                        if (DoorGenerator.IsWestFrame(id))
+                        if (DoorGenerator.IsWestFrame(tile.ID))
                         {
-                            if (FindFrame(statics, frames, vx + 2, vy, z, east: true, out newZ))
+                            if (FindFrame(map, vx + 2, vy, z, east: true, out newZ))
                             {
-                                AddScanned(data, doors, skipped, Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, 0));
+                                scanned.Add(Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, 0));
                             }
-                            else if (FindFrame(statics, frames, vx + 3, vy, z, east: true, out newZ))
+                            else if (FindFrame(map, vx + 3, vy, z, east: true, out newZ))
                             {
                                 var pairId = nextPairId++;
-                                AddScannedPair(
-                                    data,
-                                    doors,
-                                    skipped,
-                                    Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, pairId),
-                                    Scanned(vx + 2, vy, z, newZ, DoorFacing.EastCCW, pairId)
-                                );
+                                scanned.Add(Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, pairId));
+                                scanned.Add(Scanned(vx + 2, vy, z, newZ, DoorFacing.EastCCW, pairId));
                             }
                         }
-                        else if (DoorGenerator.IsNorthFrame(id))
+                        else if (DoorGenerator.IsNorthFrame(tile.ID))
                         {
-                            if (FindFrame(statics, frames, vx, vy + 2, z, east: false, out newZ))
+                            if (FindFrame(map, vx, vy + 2, z, east: false, out newZ))
                             {
-                                AddScanned(data, doors, skipped, Scanned(vx, vy + 1, z, newZ, DoorFacing.SouthCW, 0));
+                                scanned.Add(Scanned(vx, vy + 1, z, newZ, DoorFacing.SouthCW, 0));
                             }
-                            else if (FindFrame(statics, frames, vx, vy + 3, z, east: false, out newZ))
+                            else if (FindFrame(map, vx, vy + 3, z, east: false, out newZ))
                             {
                                 var pairId = nextPairId++;
-                                AddScannedPair(
-                                    data,
-                                    doors,
-                                    skipped,
-                                    Scanned(vx, vy + 1, z, newZ, DoorFacing.NorthCCW, pairId),
-                                    Scanned(vx, vy + 2, z, newZ, DoorFacing.SouthCW, pairId)
-                                );
+                                scanned.Add(Scanned(vx, vy + 1, z, newZ, DoorFacing.NorthCCW, pairId));
+                                scanned.Add(Scanned(vx, vy + 2, z, newZ, DoorFacing.SouthCW, pairId));
                             }
                         }
                     }
@@ -145,7 +136,7 @@ public static class DoorPlanner
             }
         }
 
-        return (doors, skipped);
+        return scanned;
     }
 
     private static PlannedDoor Scanned(int x, int y, int z, int newZ, DoorFacing facing, int pairId) =>
@@ -159,25 +150,19 @@ public static class DoorPlanner
             Math.Max(z, newZ)
         );
 
-    private static bool FindFrame(
-        IStaticSource statics, List<(int Id, int Z)> frames, int x, int y, int z, bool east, out int newZ
-    )
+    private static bool FindFrame(Map map, int x, int y, int z, bool east, out int newZ)
     {
-        frames.Clear();
-        statics.GetStatics(x, y, frames);
-
-        for (var i = 0; i < frames.Count; i++)
+        foreach (var tile in map.Tiles.GetStaticTiles(x, y))
         {
-            var (id, tileZ) = frames[i];
-            if (!(east ? DoorGenerator.IsEastFrame(id) : DoorGenerator.IsSouthFrame(id)))
+            if (!(east ? DoorGenerator.IsEastFrame(tile.ID) : DoorGenerator.IsSouthFrame(tile.ID)))
             {
                 continue;
             }
 
-            var delta = tileZ - z;
+            var delta = tile.Z - z;
             if (delta is >= -1 and <= 1)
             {
-                newZ = tileZ;
+                newZ = tile.Z;
                 return true;
             }
         }

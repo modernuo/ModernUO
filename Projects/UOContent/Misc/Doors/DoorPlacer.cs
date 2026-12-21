@@ -28,29 +28,9 @@ public static class DoorPlacer
 
     public static (int Placed, int Kept, int Replaced) Place(IReadOnlyList<PlannedDoor> doors, Map map)
     {
-        int placed = 0, kept = 0, replaced = 0;
-
-        void Count(Outcome outcome)
-        {
-            switch (outcome)
-            {
-                case Outcome.Placed:
-                    {
-                        placed++;
-                        break;
-                    }
-                case Outcome.Kept:
-                    {
-                        kept++;
-                        break;
-                    }
-                case Outcome.Replaced:
-                    {
-                        replaced++;
-                        break;
-                    }
-            }
-        }
+        // UOContent skips locals init, so stackalloc memory starts dirty.
+        Span<int> counts = stackalloc int[4];
+        counts.Clear();
 
         // Each planned door first claims the door already standing exactly where it belongs, so no other planned door
         // at a nearby Z deletes it.
@@ -86,7 +66,7 @@ public static class DoorPlacer
                     }
                     else
                     {
-                        Count(aOutcome);
+                        counts[(int)aOutcome]++;
                     }
 
                     if (bOutcome is Outcome.Placed or Outcome.Replaced)
@@ -95,21 +75,21 @@ public static class DoorPlacer
                     }
                     else
                     {
-                        Count(bOutcome);
+                        counts[(int)bOutcome]++;
                     }
 
                     continue;
                 }
 
-                Count(aOutcome);
-                Count(bOutcome);
+                counts[(int)aOutcome]++;
+                counts[(int)bOutcome]++;
                 a.Link = b;
                 b.Link = a;
                 continue;
             }
 
             var (door, outcome) = Resolve(planned, claims[i], map, existing, claimed);
-            Count(outcome);
+            counts[(int)outcome]++;
 
             if (door != null && planned.Source == PlannedDoorSource.Override && !IsLinked(door))
             {
@@ -117,7 +97,7 @@ public static class DoorPlacer
             }
         }
 
-        return (placed, kept, replaced);
+        return (counts[(int)Outcome.Placed], counts[(int)Outcome.Kept], counts[(int)Outcome.Replaced]);
     }
 
     /// <summary>
