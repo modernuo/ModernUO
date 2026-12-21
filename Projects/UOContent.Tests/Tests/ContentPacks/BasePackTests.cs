@@ -16,7 +16,7 @@ public class BasePackTests
         var before = new HashSet<Region>(Region.Regions, ReferenceEqualityComparer.Instance);
         var previous = Core.Expansion;
         Core.Expansion = expansion;
-        var added = new List<Region>();
+        List<Region> added = [];
 
         try
         {

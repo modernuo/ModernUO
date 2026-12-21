@@ -100,7 +100,7 @@ public static class GoLocations
 
         if (from.Categories is { Length: > 0 })
         {
-            var categories = new List<GoCategory>(into.Categories ?? []);
+            List<GoCategory> categories = [..into.Categories ?? []];
             for (var i = 0; i < from.Categories.Length; i++)
             {
                 var category = from.Categories[i];

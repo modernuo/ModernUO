@@ -135,7 +135,7 @@ public static class ContentPacks
         var selection = created ? new ContentPackSelection() : Read<ContentPackSelection>(configurationPath);
         selection.Packs ??= [];
 
-        var known = new HashSet<string>(selection.Packs.Keys);
+        HashSet<string> known = [..selection.Packs.Keys];
         if (Resolve(packs, selection, expansion))
         {
             JsonConfig.Serialize(configurationPath, selection);
@@ -153,7 +153,7 @@ public static class ContentPacks
             }
             else
             {
-                var added = new List<string>();
+                List<string> added = [];
                 for (var i = 0; i < packs.Count; i++)
                 {
                     if (!known.Contains(packs[i].Name))
@@ -166,13 +166,13 @@ public static class ContentPacks
             }
         }
 
-        var installed = new HashSet<string>();
+        HashSet<string> installed = [];
         for (var i = 0; i < packs.Count; i++)
         {
             installed.Add(packs[i].Name);
         }
 
-        var unknown = new List<string>();
+        List<string> unknown = [];
         foreach (var name in selection.Packs.Keys)
         {
             if (!installed.Contains(name))
@@ -232,7 +232,7 @@ public static class ContentPacks
     /// </summary>
     internal static List<string> FindLegacyPaths(string dataDirectory)
     {
-        var legacy = new List<string>();
+        List<string> legacy = [];
 
         var regionsFile = Path.Join(dataDirectory, "regions.json");
         if (File.Exists(regionsFile))
@@ -258,13 +258,13 @@ public static class ContentPacks
     /// <summary>Every subfolder of <paramref name="rootDirectory"/> with a <c>pack.json</c>, in pack order.</summary>
     internal static List<ContentPack> Discover(string rootDirectory)
     {
-        var packs = new List<ContentPack>();
+        List<ContentPack> packs = [];
         if (!Directory.Exists(rootDirectory))
         {
             return packs;
         }
 
-        var byName = new Dictionary<string, ContentPack>();
+        Dictionary<string, ContentPack> byName = [];
         foreach (var folder in Directory.GetDirectories(rootDirectory))
         {
             var path = Path.Join(folder, "pack.json");
@@ -315,7 +315,7 @@ public static class ContentPacks
     /// <summary><c>base</c> first, then ordinal by name.</summary>
     internal static string[] Order(IEnumerable<string> names)
     {
-        var ordered = new List<string>(names);
+        List<string> ordered = [..names];
         ordered.Sort(
             static (a, b) => a == BasePack ? (b == BasePack ? 0 : -1) :
                 b == BasePack ? 1 : string.CompareOrdinal(a, b)
