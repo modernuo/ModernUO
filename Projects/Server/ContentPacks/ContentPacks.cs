@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Server.Collections;
 using Server.Json;
 using Server.Logging;
 
@@ -333,12 +334,12 @@ public static class ContentPacks
 
     private static string[] SelectedNames(List<ContentPack> packs, ContentPackSelection selection)
     {
-        var names = new List<string>(packs.Count);
+        using var names = PooledRefQueue<string>.Create(packs.Count);
         for (var i = 0; i < packs.Count; i++)
         {
             if (selection.Packs.TryGetValue(packs[i].Name, out var selected) && selected)
             {
-                names.Add(packs[i].Name);
+                names.Enqueue(packs[i].Name);
             }
         }
 
