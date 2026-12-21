@@ -1,7 +1,7 @@
 # Content Packs
 
 The base world — the regions, Go locations and other stock content every shard starts with — ships as **content
-packs**: folders under `Distribution/Data/ContentPacks/`. A shard selects packs once, at first boot. Content that is
+packs**: folders under `Distribution/Data/ContentPacks/`. Boot reads the selection on every start. Content that is
 the same in every era lives in the `base` pack; content that differs by map version or theme lives in its own pack, so
 choosing an era never means copying the whole world.
 
@@ -55,10 +55,12 @@ regions and the world load (see `server-lifecycle.md`). Boot never writes the fi
   world-building gump, coming with doors.
 - A malformed `content-packs.json` or `pack.json` stops startup with the file's path in the error; a selection is
   never silently reset.
-- The only boot log is a warning when region or Go location files remain in the old `Data/Regions`, `Data/Locations`
-  or `Data/regions.json` locations, since they no longer load.
+- Boot logs a warning when region or Go location files remain in the old `Data/Regions`, `Data/Locations` or
+  `Data/regions.json` locations, since they no longer load, and one Debug line with the selected packs.
 
-Changing the selection on a live shard is not supported: the world was built for the packs it was built with.
+Regions and Go locations follow the selection on every boot; placed content (doors, decoration, spawners) does not. On
+a shard without `content-packs.json`, a later ModernUO version that adds or changes a pack's default changes the
+loaded regions with it.
 
 ## API
 
