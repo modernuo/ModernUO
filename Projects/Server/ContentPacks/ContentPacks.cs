@@ -315,12 +315,13 @@ public static class ContentPacks
     /// <summary><c>base</c> first, then ordinal by name.</summary>
     internal static string[] Order(IEnumerable<string> names)
     {
-        List<string> ordered = [..names];
-        ordered.Sort(
+        string[] ordered = [..names];
+        Array.Sort(
+            ordered,
             static (a, b) => a == BasePack ? (b == BasePack ? 0 : -1) :
                 b == BasePack ? 1 : string.CompareOrdinal(a, b)
         );
-        return ordered.ToArray();
+        return ordered;
     }
 
     internal static void Reset()
