@@ -104,7 +104,12 @@ public static class GoLocations
             for (var i = 0; i < from.Categories.Length; i++)
             {
                 var category = from.Categories[i];
-                var existing = categories.Find(c => c.Name == category.Name);
+                if (category == null)
+                {
+                    continue;
+                }
+
+                var existing = categories.Find(c => c?.Name == category.Name);
                 if (existing != null)
                 {
                     Merge(existing, category);

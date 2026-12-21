@@ -48,6 +48,19 @@ public class GoLocationsMergeTests
     }
 
     [Fact]
+    public void Merge_NullCategories_SkippedWithoutPartialMerge()
+    {
+        var into = Cat("Felucca", [null, Cat("Towns")], [Loc("A")]);
+        var from = Cat("Felucca", [null, Cat("Towns", locations: [Loc("T")]), Cat("Dungeons")], [Loc("B")]);
+
+        var merged = GoLocations.Merge(into, from);
+
+        Assert.Equal(["A", "B"], merged.Locations.Select(l => l.Name));
+        Assert.Equal([null, "Towns", "Dungeons"], merged.Categories.Select(c => c?.Name));
+        Assert.Equal(["T"], merged.Categories[1].Locations.Select(l => l.Name));
+    }
+
+    [Fact]
     public void Merge_NewCategory_Appended()
     {
         var into = Cat("Felucca", [Cat("Towns")]);
