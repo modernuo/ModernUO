@@ -44,8 +44,9 @@ A folder without `pack.json` is ignored. Every file other than `pack.json` is op
 }
 ```
 
-Resolved by `ContentPacks.Load` during `ServerConfiguration.ConfigurePrompts`, right after the expansion — before
-`Configure`, before regions load, before the world loads (see `server-lifecycle.md`).
+Resolved by `ContentPacks.ConfigurePrompts` (`[CallPriority(1)]`), right after `ServerConfiguration.ConfigurePrompts`
+(priority 0) sets the expansion — before `Configure`, before regions load, before the world loads (see
+`server-lifecycle.md`).
 
 - **No file** (first boot, or a shard upgrading from before content packs): written with each pack's default.
 - **A pack on disk that the file does not name** (added by a later ModernUO version): added with its default and
@@ -63,7 +64,7 @@ Changing the selection on a live shard is not supported: the world was built for
 
 | Member | Use |
 |---|---|
-| `ContentPacks.Selected` | Selected pack names: `base` first, then ordinal by name. Before `Load` runs (tests, tools), the defaults for `Core.Expansion`. |
+| `ContentPacks.Selected` | Selected pack names: `base` first, then ordinal by name. Before `ConfigurePrompts` runs (tests, tools), the defaults for `Core.Expansion`. |
 | `ContentPacks.IsSelected(name)` | Whether a pack is selected. |
 | `ContentPacks.GetFiles(relativePath)` | That file from each selected pack that has it, in pack order. |
 | `ContentPacks.GetFiles(folder, pattern)` | Matching files from that folder of each selected pack: pack order, then ordinal file name. |

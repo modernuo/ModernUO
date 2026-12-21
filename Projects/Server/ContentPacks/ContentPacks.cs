@@ -36,7 +36,7 @@ public static class ContentPacks
 
     private static string[] _selected;
 
-    // Load runs in ConfigurePrompts, before logging starts; its messages are written in Configure.
+    // ConfigurePrompts runs before logging starts; its messages are written in Configure.
     private static readonly List<Action> _pendingLogs = [];
 
     internal static string RootDirectoryOverride { get; set; }
@@ -45,8 +45,8 @@ public static class ContentPacks
         RootDirectoryOverride ?? Path.Join(Core.BaseDirectory, "Data", "ContentPacks");
 
     /// <summary>
-    /// Selected pack names, <c>base</c> first, then by name. Before <see cref="Load"/> runs (tests, tools) this is the
-    /// default selection for <see cref="Core.Expansion"/>, and nothing is written.
+    /// Selected pack names, <c>base</c> first, then by name. Before <see cref="ConfigurePrompts"/> runs (tests, tools)
+    /// this is the default selection for <see cref="Core.Expansion"/>, and nothing is written.
     /// </summary>
     public static IReadOnlyList<string> Selected => _selected ?? DefaultSelection();
 
@@ -107,11 +107,19 @@ public static class ContentPacks
     }
 
     /// <summary>
+    /// Resolves the selection for <see cref="Core.Expansion"/>, which <see cref="ServerConfiguration.ConfigurePrompts"/>
+    /// sets at priority 0, before content prompts and <c>Configure</c> read <see cref="Selected"/>.
+    /// </summary>
+    [CallPriority(1)]
+    public static void ConfigurePrompts() =>
+        Load(RootDirectory, Path.Join(Core.BaseDirectory, ConfigurationPath), Core.Expansion);
+
+    /// <summary>
     /// Reads the selection from <paramref name="configurationPath"/>, adds any installed pack it does not name with
     /// that pack's default for <paramref name="expansion"/>, and saves it when anything was added. Names of packs that
     /// are not installed stay in the file, unselected, so the choice survives if the pack returns.
     /// </summary>
-    public static void Load(string rootDirectory, string configurationPath, Expansion expansion)
+    internal static void Load(string rootDirectory, string configurationPath, Expansion expansion)
     {
         var packs = Discover(rootDirectory);
         if (packs.Count == 0)

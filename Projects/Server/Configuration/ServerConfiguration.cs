@@ -307,12 +307,6 @@ public static class ServerConfiguration
 
         Core.Expansion = currentExpansion;
 
-        ContentPacks.Load(
-            ContentPacks.RootDirectory,
-            Path.Join(Core.BaseDirectory, ContentPacks.ConfigurationPath),
-            Core.Expansion
-        );
-
         if (updated)
         {
             Save();
