@@ -81,12 +81,16 @@ public static class ContentPacks
     /// Files matching <paramref name="searchPattern"/> in <paramref name="relativeFolder"/> of each selected pack: pack
     /// order, then ordinal file name.
     /// </summary>
-    public static IEnumerable<string> GetFiles(string relativeFolder, string searchPattern)
+    public static IEnumerable<string> GetFiles(string relativeFolder, string searchPattern) =>
+        GetFiles(RootDirectory, Selected, relativeFolder, searchPattern);
+
+    internal static IEnumerable<string> GetFiles(
+        string rootDirectory, IReadOnlyList<string> packs, string relativeFolder, string searchPattern
+    )
     {
-        var rootDirectory = RootDirectory;
-        foreach (var pack in Selected)
+        for (var p = 0; p < packs.Count; p++)
         {
-            var folder = Path.Join(rootDirectory, pack, relativeFolder);
+            var folder = Path.Join(rootDirectory, packs[p], relativeFolder);
             if (!Directory.Exists(folder))
             {
                 continue;
@@ -186,6 +190,17 @@ public static class ContentPacks
 
         var selected = SelectedNames(packs, selection);
         _selected = selected;
+
+        if (packs.Count > 0 && Array.IndexOf(selected, BasePack) < 0)
+        {
+            _pendingLogs.Add(
+                () => logger.Warning(
+                    "The {Pack} pack is not selected in {Path}: the world has no base regions or Go locations.",
+                    BasePack,
+                    configurationPath
+                )
+            );
+        }
 
         var generatedWith = selection.GeneratedWith;
         if (generatedWith != null && !new HashSet<string>(generatedWith).SetEquals(selected))
