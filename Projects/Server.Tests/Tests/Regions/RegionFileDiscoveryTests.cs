@@ -27,37 +27,6 @@ public class RegionFileDiscoveryTests : IDisposable
     }
 
     [Fact]
-    public void GetRegionFiles_PackOrderThenOrdinal()
-    {
-        var lower = Touch(Path.Combine("base", "regions", "b.json"));
-        var upper = Touch(Path.Combine("base", "regions", "A.json"));
-        Touch(Path.Combine("base", "regions", "notes.txt"));
-        var extra = Touch(Path.Combine("extra", "regions", "a.json"));
-
-        var files = RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base", "extra"]);
-
-        Assert.Equal([upper, lower, extra], files);
-    }
-
-    [Fact]
-    public void GetRegionFiles_UnselectedPackIgnored()
-    {
-        var shops = Touch(Path.Combine("base", "regions", "shops.json"));
-        Touch(Path.Combine("extra", "regions", "a.json"));
-
-        Assert.Equal([shops], RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]));
-    }
-
-    [Fact]
-    public void GetRegionFiles_PackWithoutRegionsFolder_Skipped()
-    {
-        var shops = Touch(Path.Combine("base", "regions", "shops.json"));
-        Touch(Path.Combine("empty", "pack.json"), "{}");
-
-        Assert.Equal([shops], RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base", "empty"]));
-    }
-
-    [Fact]
     public void LoadRegionFile_MissingParent_ErrorNamesFileRegionAndParent()
     {
         var path = Touch(
@@ -134,7 +103,9 @@ public class RegionFileDiscoveryTests : IDisposable
             """
         );
 
-        var count = RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]));
+        var count = RegionJsonSerializer.LoadRegionFiles(
+            ContentPacks.GetFiles(_dataDirectory, ["base"], "regions", "*.json")
+        );
         var town = Region.Find("Order Town", Map.Felucca);
         var building = Region.Find("Order Building", Map.Felucca);
         var shop = Region.Find("Order Shop", Map.Felucca);
@@ -234,7 +205,9 @@ public class RegionFileDiscoveryTests : IDisposable
         );
 
         Assert.Throws<JsonException>(
-            () => RegionJsonSerializer.LoadRegionFiles(RegionJsonSerializer.GetRegionFiles(_dataDirectory, ["base"]))
+            () => RegionJsonSerializer.LoadRegionFiles(
+            ContentPacks.GetFiles(_dataDirectory, ["base"], "regions", "*.json")
+        )
         );
 
         Assert.Null(Region.Find("Untouched Town", Map.Felucca));

@@ -233,6 +233,24 @@ public class ContentPacksTests : IDisposable
     }
 
     [Fact]
+    public void GetFiles_FolderPattern_UnselectedPackIgnored()
+    {
+        var shops = Write(Path.Combine("base", "regions", "shops.json"), "[]");
+        Write(Path.Combine("extra", "regions", "a.json"), "[]");
+
+        Assert.Equal([shops], ContentPacks.GetFiles(_root, ["base"], "regions", "*.json"));
+    }
+
+    [Fact]
+    public void GetFiles_FolderPattern_PackWithoutFolderSkipped()
+    {
+        var shops = Write(Path.Combine("base", "regions", "shops.json"), "[]");
+        Pack("empty");
+
+        Assert.Equal([shops], ContentPacks.GetFiles(_root, ["base", "empty"], "regions", "*.json"));
+    }
+
+    [Fact]
     public void GetFiles_RelativePath_OnlyPacksThatHaveIt()
     {
         Pack("base");

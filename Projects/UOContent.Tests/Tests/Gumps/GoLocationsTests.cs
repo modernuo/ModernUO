@@ -27,7 +27,7 @@ public class GoLocationsTests
 
         try
         {
-            var files = RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected);
+            var files = ContentPacks.GetFiles("regions", "*.json");
             RegionJsonSerializer.LoadRegionFiles(files);
 
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();

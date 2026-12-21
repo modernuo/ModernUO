@@ -73,29 +73,6 @@ public static class RegionJsonSerializer
         _derivedTypes[^1] = new JsonDerivedType(typeof(TRegion), typeof(TRegion).Name);
     }
 
-    /// <summary>
-    /// Region files in load order: <c>&lt;pack&gt;/regions/*.json</c> for each pack in the given order, by ordinal file
-    /// name within a pack. Parents are resolved once every file is read, so the order only decides which of two
-    /// same-named regions a child's parent refers to: the first one loaded.
-    /// </summary>
-    internal static List<string> GetRegionFiles(string rootDirectory, IReadOnlyList<string> packs)
-    {
-        var files = new List<string>();
-
-        for (var i = 0; i < packs.Count; i++)
-        {
-            var folder = Path.Join(rootDirectory, packs[i], "regions");
-            if (Directory.Exists(folder))
-            {
-                var packFiles = Directory.GetFiles(folder, "*.json");
-                Array.Sort(packFiles, StringComparer.Ordinal);
-                files.AddRange(packFiles);
-            }
-        }
-
-        return files;
-    }
-
     private readonly record struct LoadedRegion(Region Region, string Path);
 
     /// <summary>Loads and registers the regions in one region file, returning how many are in the current expansion.</summary>
@@ -103,7 +80,8 @@ public static class RegionJsonSerializer
 
     /// <summary>
     /// Reads every file, then resolves each region's parent by name across all of them and registers parents before
-    /// their children, so a file may name a parent from any file. Regions outside the current expansion are skipped.
+    /// their children, so a file may name a parent from any file; of two same-named regions, the first loaded is the parent.
+    /// Regions outside the current expansion are skipped.
     /// Nothing registers when a parent is missing or parents form a cycle. Returns how many regions registered.
     /// </summary>
     internal static int LoadRegionFiles(IEnumerable<string> paths)
@@ -216,7 +194,7 @@ public static class RegionJsonSerializer
 
         var stopwatch = Stopwatch.StartNew();
 
-        var count = LoadRegionFiles(GetRegionFiles(ContentPacks.RootDirectory, ContentPacks.Selected));
+        var count = LoadRegionFiles(ContentPacks.GetFiles("regions", "*.json"));
 
         stopwatch.Stop();
 

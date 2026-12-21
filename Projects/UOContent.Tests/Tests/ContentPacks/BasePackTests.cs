@@ -49,7 +49,7 @@ public class BasePackTests
     [InlineData(Expansion.EJ, 1005, "54856F12A7BD1ED4")]
     public void BasePack_EveryExpansion_LoadsSameRegionsAsBefore(Expansion expansion, int count, string hash)
     {
-        var files = RegionJsonSerializer.GetRegionFiles(ContentPacks.RootDirectory, ["base"]);
+        var files = ContentPacks.GetFiles(ContentPacks.RootDirectory, ["base"], "regions", "*.json");
 
         Assert.Equal((count, hash), Fingerprint(expansion, files));
     }
