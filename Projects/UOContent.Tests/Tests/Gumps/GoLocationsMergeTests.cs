@@ -61,6 +61,14 @@ public class GoLocationsMergeTests
     }
 
     [Fact]
+    public void BuildTree_NullLocationEntry_ReturnsEmptyTree()
+    {
+        var tree = GoLocations.BuildTree(Cat("Felucca", locations: [null]), Map.Felucca);
+
+        Assert.Null(tree.Root);
+    }
+
+    [Fact]
     public void Merge_NewCategory_Appended()
     {
         var into = Cat("Felucca", [Cat("Towns")]);

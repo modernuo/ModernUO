@@ -80,8 +80,22 @@ public static class GoLocations
             return new LocationTree(map, [], null);
         }
 
-        AddBuildings(root, map);
-        return new LocationTree(map, [], root);
+        return BuildTree(root, map);
+    }
+
+    /// <summary>Adds the buildings and links the tree; a malformed entry gives an empty menu, not a failing [go.</summary>
+    internal static LocationTree BuildTree(GoCategory root, Map map)
+    {
+        try
+        {
+            AddBuildings(root, map);
+            return new LocationTree(map, [], root);
+        }
+        catch (Exception e)
+        {
+            logger.Error(e, "Failed to build Go locations for {Map}.", map);
+            return new LocationTree(map, [], null);
+        }
     }
 
     /// <summary>
