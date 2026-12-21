@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Server.Collections;
 using Server.Items;
 using Server.Json;
 using Server.Logging;
@@ -100,7 +101,13 @@ public static class GoLocations
 
         if (from.Categories is { Length: > 0 })
         {
-            List<GoCategory> categories = [..into.Categories ?? []];
+            var intoCategories = into.Categories ?? [];
+            using var categories = PooledRefList<GoCategory>.Create(intoCategories.Length + from.Categories.Length);
+            for (var i = 0; i < intoCategories.Length; i++)
+            {
+                categories.Add(intoCategories[i]);
+            }
+
             for (var i = 0; i < from.Categories.Length; i++)
             {
                 var category = from.Categories[i];
@@ -109,7 +116,7 @@ public static class GoLocations
                     continue;
                 }
 
-                var existing = categories.Find(c => c?.Name == category.Name);
+                var existing = FindCategory(categories.AsSpan(), category.Name);
                 if (existing != null)
                 {
                     Merge(existing, category);
@@ -124,6 +131,20 @@ public static class GoLocations
         }
 
         return into;
+    }
+
+    private static GoCategory FindCategory(ReadOnlySpan<GoCategory> categories, string name)
+    {
+        for (var i = 0; i < categories.Length; i++)
+        {
+            var category = categories[i];
+            if (category != null && category.Name == name)
+            {
+                return category;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
