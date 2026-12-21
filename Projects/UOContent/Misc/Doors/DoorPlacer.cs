@@ -14,10 +14,6 @@ public static class DoorPlacer
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(DoorPlacer));
 
-    // Closed item ID per door type and facing: BaseDoor does not keep its facing, but each facing has its own
-    // closed ID.
-    private static readonly Dictionary<(Type, DoorFacing), int> _closedIds = [];
-
     private enum Outcome
     {
         None,
@@ -32,13 +28,15 @@ public static class DoorPlacer
         Span<int> counts = stackalloc int[4];
         counts.Clear();
 
+        Dictionary<(Type, DoorFacing), int> closedIds = [];
+
         // Each planned door first claims the door already standing exactly where it belongs, so no other planned door
         // at a nearby Z deletes it.
         var claims = new BaseDoor[doors.Count];
         HashSet<BaseDoor> claimed = [];
         for (var i = 0; i < doors.Count; i++)
         {
-            var match = FindExact(doors[i], map, claimed);
+            var match = FindExact(doors[i], map, claimed, closedIds);
             if (match != null)
             {
                 claims[i] = match;
@@ -108,9 +106,10 @@ public static class DoorPlacer
     {
         var removed = 0;
         HashSet<BaseDoor> none = [];
+        Dictionary<(Type, DoorFacing), int> closedIds = [];
         for (var i = 0; i < doors.Count; i++)
         {
-            var door = FindExact(doors[i], map, none);
+            var door = FindExact(doors[i], map, none, closedIds);
             if (door != null)
             {
                 Delete(door);
@@ -121,9 +120,11 @@ public static class DoorPlacer
         return removed;
     }
 
-    private static BaseDoor FindExact(PlannedDoor planned, Map map, HashSet<BaseDoor> claimed)
+    private static BaseDoor FindExact(
+        PlannedDoor planned, Map map, HashSet<BaseDoor> claimed, Dictionary<(Type, DoorFacing), int> closedIds
+    )
     {
-        var closedId = ClosedIdFor(planned.Type, planned.Facing);
+        var closedId = ClosedIdFor(closedIds, planned.Type, planned.Facing);
         foreach (var door in map.GetItemsInRange<BaseDoor>(planned.Location, 1))
         {
             if (door.GetType() == planned.Type && door.ClosedId == closedId &&
@@ -253,14 +254,15 @@ public static class DoorPlacer
         }
     }
 
-    private static int ClosedIdFor(Type type, DoorFacing facing)
+    // BaseDoor does not keep its facing, but each facing has its own closed ID, so build a door to read it.
+    private static int ClosedIdFor(Dictionary<(Type, DoorFacing), int> closedIds, Type type, DoorFacing facing)
     {
-        if (!_closedIds.TryGetValue((type, facing), out var closedId))
+        if (!closedIds.TryGetValue((type, facing), out var closedId))
         {
             var probe = type.CreateInstance<BaseDoor>(facing);
             closedId = probe.ClosedId;
             probe.Delete();
-            _closedIds[(type, facing)] = closedId;
+            closedIds[(type, facing)] = closedId;
         }
 
         return closedId;
