@@ -643,21 +643,21 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     public void Send(ReadOnlySpan<byte> span)
     {
-        if (span == ReadOnlySpan<byte>.Empty || this.CannotSendPackets())
-        {
-            return;
-        }
-
         var length = span.Length;
         if (length <= 0)
         {
             return;
         }
 
-        // The send buffer and flush queue belong to the game loop. Null before the loop exists.
+        // The connection's state belongs to the game loop, even to read. Null before the loop exists.
         if (Core.Thread != null && Thread.CurrentThread != Core.Thread)
         {
             SendFromLoop(span);
+            return;
+        }
+
+        if (this.CannotSendPackets())
+        {
             return;
         }
 
