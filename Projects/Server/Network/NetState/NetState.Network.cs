@@ -40,6 +40,7 @@ public partial class NetState
     // Transport ceiling; larger values overflow its tier enumeration
     private const int TransportMaxSendBufferSize = 1024 * 1024 * 256; // 256 MB
     private const int MaxConnections = 4096;
+    private const int DirectSendBudgetUs = 500; // loop time per submit before send workers help
 
     internal static int SendBufferSize { get; private set; }
     internal static int MaxSendBufferSize { get; private set; }
@@ -136,7 +137,7 @@ public partial class NetState
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
-        // Windows only. Threads that hand queued sends to TCP; 0 starts none. They never touch game state.
+        // Windows only. Most threads that may send what the loop has no time for; 0 starts none. They never touch game state.
         var sendWorkers = Math.Clamp(
             ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", 0),
             0,
@@ -191,7 +192,8 @@ public partial class NetState
                 MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
                 initialBufferSize, initialBufferSize
             ),
-            sendWorkers: sendWorkers
+            sendWorkers: sendWorkers,
+            directSendBudgetUs: DirectSendBudgetUs
         );
 
         _socketManager = new RingSocketManager(
