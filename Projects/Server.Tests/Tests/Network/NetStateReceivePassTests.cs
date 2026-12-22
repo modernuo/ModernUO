@@ -21,7 +21,7 @@ public class NetStateReceivePassTests
             client.Send(new byte[] { NetTestHelpers.PingPacketId, 0x01 });
             NetTestHelpers.SliceUntil(() => NetTestHelpers.LastPing == 0x01);
 
-            // The first completes the armed receive; the second waits in the socket for the next one
+            // The first completes the armed receive; the second needs the next one
             client.Send(new byte[] { NetTestHelpers.PingPacketId, 0x02 });
             Thread.Sleep(50);
             client.Send(new byte[] { NetTestHelpers.PingPacketId, 0x03 });
