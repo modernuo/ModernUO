@@ -707,7 +707,6 @@ public partial class NetState
                 continue;
             }
 
-            // Reset flag to allow re-queueing if more data is added later
             ns._flushQueued = false;
 
             if (ns.Running)
@@ -716,7 +715,7 @@ public partial class NetState
             }
         }
 
-        // Queued sockets only post their sends here; the next slice may be a whole world save away
+        // Post the sends now; the next slice may be a whole world save away
         _socketManager?.ProcessSendQueue();
         _socketManager?.Submit();
     }
