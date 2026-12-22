@@ -770,57 +770,11 @@ public partial class NetState
         // Process all completions through the manager FIRST
         // This ensures DataReceived events are processed and HandleReceive runs,
         // which may call Send() and add to _flushPending
-        var eventCount = _socketManager.ProcessCompletions(_events);
-
-        for (var i = 0; i < eventCount; i++)
+        if (ProcessSocketEvents(curTicks))
         {
-            ref var evt = ref _events[i];
-
-            switch (evt.Type)
-            {
-                case RingSocketEventType.Accept:
-                    {
-                        // Handle accept - AcceptedSocketHandle contains the result
-                        HandleAcceptCompletion((int)evt.AcceptedSocketHandle, evt.ListenerIndex);
-                        break;
-                    }
-
-                case RingSocketEventType.DataReceived:
-                    {
-                        var nsRecv = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity to avoid stale completion issues
-                        if (nsRecv != null && nsRecv._socket == evt.Socket)
-                        {
-                            nsRecv.NextActivityCheck = curTicks + 30000;
-                            HandleDataReceived(nsRecv, evt.BytesTransferred);
-                        }
-                        break;
-                    }
-
-                case RingSocketEventType.DataSent:
-                    {
-                        var nsSend = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity
-                        if (nsSend != null && nsSend._socket == evt.Socket)
-                        {
-                            // Update activity check on successful send
-                            nsSend.NextActivityCheck = curTicks + 30000;
-                            nsSend.TryShrinkSendBuffer(curTicks);
-                        }
-                        break;
-                    }
-
-                case RingSocketEventType.Disconnected:
-                    {
-                        var nsDisc = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity
-                        if (nsDisc != null && nsDisc._socket == evt.Socket)
-                        {
-                            HandleDisconnected(nsDisc);
-                        }
-                        break;
-                    }
-            }
+            // A receive completes with what had arrived by then. Whatever came in behind it is ready as
+            // soon as the receive is re-armed, and would otherwise wait for the next iteration.
+            ProcessSocketEvents(curTicks);
         }
 
         // Process flush queue AFTER event processing
@@ -882,6 +836,67 @@ public partial class NetState
             _nextAliveCheck = curTicks + AliveCheckIntervalMs;
             CheckAllAlive();
         }
+    }
+
+    // Returns whether any connection received data
+    private static bool ProcessSocketEvents(long curTicks)
+    {
+        var eventCount = _socketManager.ProcessCompletions(_events);
+        var receivedData = false;
+
+        for (var i = 0; i < eventCount; i++)
+        {
+            ref var evt = ref _events[i];
+
+            switch (evt.Type)
+            {
+                case RingSocketEventType.Accept:
+                    {
+                        // Handle accept - AcceptedSocketHandle contains the result
+                        HandleAcceptCompletion((int)evt.AcceptedSocketHandle, evt.ListenerIndex);
+                        break;
+                    }
+
+                case RingSocketEventType.DataReceived:
+                    {
+                        var nsRecv = _netStates[evt.Socket.Id];
+                        // Verify generation via object identity to avoid stale completion issues
+                        if (nsRecv != null && nsRecv._socket == evt.Socket)
+                        {
+                            receivedData = true;
+                            nsRecv.NextActivityCheck = curTicks + 30000;
+                            HandleDataReceived(nsRecv, evt.BytesTransferred);
+                        }
+                        break;
+                    }
+
+                case RingSocketEventType.DataSent:
+                    {
+                        var nsSend = _netStates[evt.Socket.Id];
+                        // Verify generation via object identity
+                        if (nsSend != null && nsSend._socket == evt.Socket)
+                        {
+                            // Update activity check on successful send
+                            nsSend.NextActivityCheck = curTicks + 30000;
+                            nsSend.TryShrinkSendBuffer(curTicks);
+                        }
+                        break;
+                    }
+
+                case RingSocketEventType.Disconnected:
+                    {
+                        var nsDisc = _netStates[evt.Socket.Id];
+                        // Verify generation via object identity
+                        if (nsDisc != null && nsDisc._socket == evt.Socket)
+                        {
+                            HandleDisconnected(nsDisc);
+                        }
+                        break;
+                    }
+            }
+        }
+
+        return receivedData;
     }
 
     private static void HandleDataReceived(NetState ns, int bytesReceived)
