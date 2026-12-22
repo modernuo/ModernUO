@@ -356,6 +356,7 @@ public static class World
         SaveStartTime = Core.Now;
 
         Broadcast(0x35, true, "The world is saving, please wait.");
+        NetState.DrainSends();
 
         logger.Information("Saving world");
 

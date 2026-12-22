@@ -145,6 +145,14 @@ public partial class NetState
         // latency is roughly completion RTT / this value.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
+        // Threads that hand queued sends to TCP, for shards where sending fills the loop. 0 starts none.
+        // Windows only. They never touch game state, and each needs a spare core.
+        var sendWorkers = Math.Clamp(
+            ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", 0),
+            0,
+            Math.Min(16, Environment.ProcessorCount - 1)
+        );
+
         // Per-connection send buffer: the lever for "send buffer exhausted" disconnects, and the
         // per-connection memory ceiling.
         SendBufferSize = GetSendBufferSize();
@@ -198,7 +206,8 @@ public partial class NetState
             maxRegisteredBuffers: RingSocketManager.RequiredRegisteredBuffers(
                 MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
                 initialBufferSize, initialBufferSize
-            )
+            ),
+            sendWorkers: sendWorkers
         );
 
         // Create socket manager which handles buffer pools and socket lifecycle
@@ -740,6 +749,19 @@ public partial class NetState
         // Queued sockets only post their sends here; the next slice may be a whole world save away
         _socketManager?.ProcessSendQueue();
         _socketManager?.Submit();
+    }
+
+    /// <summary>
+    /// Starts every queued send before the loop stops for a while. Send workers have nothing to do
+    /// afterwards, so they do not compete with a world save for cores.
+    /// </summary>
+    public static void DrainSends()
+    {
+        FlushAll();
+
+        // A worker needs a few milliseconds for a thousand players. The limit is for a host with no core free:
+        // the save matters more than what is left, which goes out after it.
+        _socketManager?.DrainSendQueue(50);
     }
 
     public static void Slice()
