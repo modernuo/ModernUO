@@ -40,6 +40,7 @@ public partial class NetState
     // Transport ceiling; larger values overflow its tier enumeration
     private const int TransportMaxSendBufferSize = 1024 * 1024 * 256; // 256 MB
     private const int MaxConnections = 4096;
+    private const int DirectSendBudgetUs = 500; // loop time per submit before send workers help
 
     internal static int SendBufferSize { get; private set; }
     internal static int MaxSendBufferSize { get; private set; }
@@ -136,11 +137,10 @@ public partial class NetState
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
-        // Windows only. Threads that hand queued sends to TCP; 0 starts none. They never touch game state.
-        var sendWorkers = Math.Clamp(
-            ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", 0),
-            0,
-            Math.Min(16, Environment.ProcessorCount - 1)
+        // Windows only. Most threads that may send what the loop has no time for. They never touch game state.
+        var sendWorkers = GetSendWorkers(
+            ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", -1),
+            Environment.ProcessorCount
         );
 
         // Too small disconnects slow clients as "send buffer exhausted"; also the memory ceiling per connection
@@ -191,7 +191,8 @@ public partial class NetState
                 MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
                 initialBufferSize, initialBufferSize
             ),
-            sendWorkers: sendWorkers
+            sendWorkers: sendWorkers,
+            directSendBudgetUs: DirectSendBudgetUs
         );
 
         _socketManager = new RingSocketManager(
@@ -222,6 +223,17 @@ public partial class NetState
 
         _maintenanceTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), MaintainSendBuffers);
     }
+
+    // Negative is automatic: none where they would compete with the loop for a core
+    internal static int GetSendWorkers(int configured, int processors) =>
+        configured >= 0
+            ? Math.Min(configured, Math.Min(16, processors - 1))
+            : processors switch
+            {
+                < 4 => 0,
+                < 8 => 2,
+                _   => 4
+            };
 
     internal static void MaintainSendBuffers()
     {

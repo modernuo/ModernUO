@@ -528,4 +528,21 @@ public class NetStateSendBufferTests
         // growth off; budget untouched
         Assert.Equal(1L, NetState.CoerceSendBufferGrowthBudget(1, sendBufferSize, sendBufferSize));
     }
+
+    [Theory]
+    [InlineData(-1, 1, 0)]
+    [InlineData(-1, 3, 0)]
+    [InlineData(-1, 4, 2)]
+    [InlineData(-1, 7, 2)]
+    [InlineData(-1, 8, 4)]
+    [InlineData(-1, 64, 4)]
+    [InlineData(0, 64, 0)]
+    [InlineData(3, 8, 3)]
+    [InlineData(6, 4, 3)]
+    [InlineData(2, 1, 0)]
+    [InlineData(100, 64, 16)]
+    public void GetSendWorkers_AutomaticOrCapped(int configured, int processors, int expected)
+    {
+        Assert.Equal(expected, NetState.GetSendWorkers(configured, processors));
+    }
 }

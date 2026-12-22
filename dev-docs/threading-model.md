@@ -212,27 +212,24 @@ These files in `Projects/Server/` MAY use threading because they handle I/O outs
 
 #### Send workers
 
-`network.sendWorkers` (default `0`: no threads) starts threads inside the socket ring on Windows. The
-loop queues a send, which costs well under a microsecond, and a worker hands it to TCP, which costs
-about 16. They see registered send buffers and sockets, never game state. A connection has one owner at
-a time, and while its last send has not started, new packets stay in its buffer and leave as one larger
-send. `NetState.DrainSends()` empties them before a world save, after which they sleep.
+`network.sendWorkers` (default `-1`: by core count, `0`: no threads) is the most threads the socket ring may use for sending on
+Windows. Queueing a send costs well under a microsecond; handing it to TCP costs about 16. The loop does
+that itself for about 0.5 ms each time it submits, and workers take what is left: as few of them as can
+keep up, while the others sleep. They see registered send buffers and sockets, never game state. A
+connection has one owner at a time, and while its last send has not started, new packets stay in its buffer
+and leave as one larger send. `NetState.DrainSends()` empties the workers before a world save.
 
-Medians of three interleaved runs on a desktop CPU over loopback, server limited to 8 logical cores and
-sending on every pass. "Step seen" is from the server accepting a step to another client receiving it.
+Medians of three interleaved runs (two at 100 and 2,000 players, slower one shown) on a desktop CPU over
+loopback, server limited to 8 logical cores and sending on every pass. "Step seen" is from the server
+accepting a step to another client receiving it.
 
 | Players | Workers | Step seen p50 / p95 | Ping p50 / p95 | Loop asleep |
 |---|---|---|---|---|
-| 500 | 0 | 1.7 / 4.3 ms | 3.7 / 7.2 ms | 35% |
-| 500 | 1 | 2.8 / 6.5 ms | 5.1 / 9.2 ms | 76% |
-| 500 | 2 | 1.4 / 3.2 ms | 2.6 / 4.6 ms | 83% |
-| 500 | 3 | 1.0 / 2.1 ms | 1.9 / 3.2 ms | 85% |
-| 1,000 | 0 | 7.1 / 12.4 ms | 14.3 / 25.1 ms | 0% |
-| 1,000 | 1 | 16.7 / 24.9 ms | 24.9 / 38.0 ms | 41% |
-| 1,000 | 2 | 3.3 / 6.7 ms | 5.6 / 10.4 ms | 63% |
-| 1,000 | 3 | 2.4 / 4.6 ms | 4.3 / 7.5 ms | 68% |
-
-One worker does the same work as the loop did, plus the hand-over, so it only frees loop time.
+| 100 | 0 | 0.5 / 3.6 ms | 0.9 / 3.6 ms | 86% |
+| 100 | up to 4 | 0.5 / 3.7 ms | 0.8 / 4.0 ms | 89% |
+| 1,000 | 0 | 7.1 / 13.1 ms | 13.7 / 22.4 ms | 0% |
+| 1,000 | up to 4 | 2.2 / 4.5 ms | 4.0 / 6.3 ms | 50% |
+| 2,000 | up to 6 | 3.8 / 6.7 ms | 6.7 / 12.6 ms | 24% |
 
 ### Exceptions: Vetted Workers in `Projects/UOContent/`
 
