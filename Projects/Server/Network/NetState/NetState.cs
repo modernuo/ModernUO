@@ -22,10 +22,12 @@ using Server.Menus;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Network;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace Server.Network;
 
@@ -626,6 +628,19 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         return true;
     }
 
+    private void SendFromLoop(ReadOnlySpan<byte> span)
+    {
+        logger.Warning(
+            "{NetState}: packet 0x{PacketId:X2} sent from outside the game loop, posting it to the loop\n{StackTrace}",
+            this,
+            span[0],
+            new StackTrace(1, true)
+        );
+
+        var packet = span.ToArray();
+        Core.LoopContext.Post(() => Send(packet));
+    }
+
     public void Send(ReadOnlySpan<byte> span)
     {
         if (span == ReadOnlySpan<byte>.Empty || this.CannotSendPackets())
@@ -636,6 +651,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         var length = span.Length;
         if (length <= 0)
         {
+            return;
+        }
+
+        // The send buffer and flush queue belong to the game loop. Null before the loop exists.
+        if (Core.Thread != null && Thread.CurrentThread != Core.Thread)
+        {
+            SendFromLoop(span);
             return;
         }
 
