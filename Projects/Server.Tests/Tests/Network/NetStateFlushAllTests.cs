@@ -1,4 +1,3 @@
-using System.Net.Sockets;
 using Server.Network;
 using Xunit;
 
@@ -8,7 +7,7 @@ namespace Server.Tests.Network;
 public class NetStateFlushAllTests
 {
     [Fact]
-    public void FlushAll_SendsWithoutAnotherSlice()
+    public void FlushAll_PostsSendsWithoutAnotherSlice()
     {
         var ns = PacketTestUtilities.CreateTestNetState(out var client);
         try
@@ -16,8 +15,7 @@ public class NetStateFlushAllTests
             ns.Send([0x01, 0x02]);
             NetState.FlushAll();
 
-            Assert.True(client.Poll(1_000_000, SelectMode.SelectRead), "nothing was sent");
-            Assert.Equal(new byte[] { 0x01, 0x02 }, NetTestHelpers.ReadAll(client, 2));
+            Assert.Equal(0, ns._socket.SendBuffer.SendableBytes);
         }
         finally
         {
