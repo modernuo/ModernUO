@@ -737,7 +737,8 @@ public partial class NetState
             }
         }
 
-        // Submit any pending operations
+        // Queued sockets only post their sends here; the next slice may be a whole world save away
+        _socketManager?.ProcessSendQueue();
         _socketManager?.Submit();
     }
 
