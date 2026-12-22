@@ -628,12 +628,12 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         return true;
     }
 
-    private static int _offLoopSendReported;
+    private static int _offLoopSendsPending;
 
     private void PostSendToLoop(ReadOnlySpan<byte> span)
     {
-        // Once until the loop catches up: a broadcast sends to every client
-        if (Interlocked.Exchange(ref _offLoopSendReported, 1) == 0)
+        // Once per backlog: a broadcast sends to every client
+        if (Interlocked.Increment(ref _offLoopSendsPending) == 1)
         {
             logger.Warning(
                 "{NetState}: packet 0x{PacketId:X2} sent from outside the game loop, posting it to the loop\n{StackTrace}",
@@ -647,7 +647,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         Core.LoopContext.Post(
             () =>
             {
-                Volatile.Write(ref _offLoopSendReported, 0);
+                Interlocked.Decrement(ref _offLoopSendsPending);
                 Send(packet);
             }
         );
@@ -665,9 +665,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        // The connection's state belongs to the game loop, even to read. Null before the loop exists, and
-        // once closing it may not run again, so the shutdown broadcast has to go out from whichever thread it is on.
-        if (Core.Thread != null && Thread.CurrentThread != Core.Thread && !Core.Closing)
+        // The connection's state belongs to the game loop, even to read. Null before the loop exists.
+        if (Core.Thread != null && Thread.CurrentThread != Core.Thread)
         {
             PostSendToLoop(span);
             return;
