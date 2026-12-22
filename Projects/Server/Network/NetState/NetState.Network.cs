@@ -721,15 +721,13 @@ public partial class NetState
     }
 
     /// <summary>
-    /// Starts every queued send before the loop stops for a while. Send workers have nothing to do
-    /// afterwards, so they do not compete with a world save for cores.
+    /// Starts every queued send before the loop stops for a while, leaving the send workers idle.
     /// </summary>
     public static void DrainSends()
     {
         FlushAll();
 
-        // A worker needs a few milliseconds for a thousand players. The limit is for a host with no core free:
-        // the save matters more than what is left, which goes out after it.
+        // Normally a few milliseconds. On a host with no core free, the rest goes out after the save.
         _socketManager?.DrainSendQueue(50);
     }
 
