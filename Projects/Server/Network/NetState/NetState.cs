@@ -630,7 +630,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     private static int _offLoopSendReported;
 
-    private void SendFromLoop(ReadOnlySpan<byte> span)
+    private void PostSendToLoop(ReadOnlySpan<byte> span)
     {
         // Once until the loop catches up: a broadcast sends to every client
         if (Interlocked.Exchange(ref _offLoopSendReported, 1) == 0)
@@ -669,7 +669,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         // once closing it may not run again, so the shutdown broadcast has to go out from whichever thread it is on.
         if (Core.Thread != null && Thread.CurrentThread != Core.Thread && !Core.Closing)
         {
-            SendFromLoop(span);
+            PostSendToLoop(span);
             return;
         }
 
