@@ -212,7 +212,7 @@ These files in `Projects/Server/` MAY use threading because they handle I/O outs
 
 #### Send workers
 
-`network.sendWorkers` (default `0`: no threads) is the most threads the socket ring may use for sending on
+`network.sendWorkers` (default `-1`: by core count, `0`: no threads) is the most threads the socket ring may use for sending on
 Windows. Queueing a send costs well under a microsecond; handing it to TCP costs about 16. The loop does
 that itself for about 0.5 ms each time it submits, and workers take what is left: as few of them as can
 keep up, while the others sleep. They see registered send buffers and sockets, never game state. A
