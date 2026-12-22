@@ -136,6 +136,13 @@ public partial class NetState
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
+        // Windows only. Threads that hand queued sends to TCP; 0 starts none. They never touch game state.
+        var sendWorkers = Math.Clamp(
+            ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", 0),
+            0,
+            Math.Min(16, Environment.ProcessorCount - 1)
+        );
+
         // Too small disconnects slow clients as "send buffer exhausted"; also the memory ceiling per connection
         SendBufferSize = GetSendBufferSize();
         MaxSendBufferSize = GetPowerOfTwoSetting("network.sendBufferMaxSize", DefaultMaxSendBufferSize, SendBufferSize);
@@ -183,7 +190,8 @@ public partial class NetState
             maxRegisteredBuffers: RingSocketManager.RequiredRegisteredBuffers(
                 MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
                 initialBufferSize, initialBufferSize
-            )
+            ),
+            sendWorkers: sendWorkers
         );
 
         _socketManager = new RingSocketManager(
@@ -710,6 +718,17 @@ public partial class NetState
         // Post the sends now; the next slice may be a whole world save away
         _socketManager?.ProcessSendQueue();
         _socketManager?.Submit();
+    }
+
+    /// <summary>
+    /// Starts every queued send before the loop stops for a while, leaving the send workers idle.
+    /// </summary>
+    public static void DrainSends()
+    {
+        FlushAll();
+
+        // Normally a few milliseconds. On a host with no core free, the rest goes out after the save.
+        _socketManager?.DrainSendQueue(50);
     }
 
     public static void Slice()

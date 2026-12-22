@@ -754,6 +754,12 @@ public static class Core
                 EventSink.InvokeShutdown();
             }
 
+            // Exiting ends the send workers with whatever they still hold
+            if (Thread.CurrentThread == Thread)
+            {
+                NetState.DrainSends();
+            }
+
             FileLog.CloseAndFlush();
 
             // Nothing compresses after the shutdown subscribers. Off the loop the loop may still be
