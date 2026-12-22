@@ -94,11 +94,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             or ProtocolState.LoginServer_ServerSelectAck
             or ProtocolState.GameServer_LoggedIn;
 
-    // Whether ANY inbound bytes have arrived: what separates a slow client from a socket held open on
-    // purpose. See BanSettings.ReportBadConnects.
+    // Tells a slow client from a socket held open on purpose; see BanSettings.ReportBadConnects
     internal bool _receivedData;
 
-    // Managed socket with buffers (handles lifecycle automatically)
     internal RingSocket _socket;
 
     private IAccount _account;
@@ -114,7 +112,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     internal enum ProtocolState
     {
-        AwaitingSeed, // Based on the way the seed arrives, we know if this is a login server or a game server connection
+        AwaitingSeed, // How it arrives tells a login server from a game server connection
 
         LoginServer_AwaitingLogin,
         LoginServer_AwaitingServerSelect,
@@ -135,11 +133,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         // PendingSave counts: the serialization threads are already awake by then
         FileLog.CanWrite = static () => World.WorldState is WorldState.Running or WorldState.WritingSave;
 
-        // Initialize IORingGroup and buffer pools
         ConfigureNetwork();
     }
 
-    // Internal constructor for accepted sockets
     private NetState(RingSocket socket, IPAddress address)
     {
         _socket = socket;
@@ -156,7 +152,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         LogInfo($"Connected. [{_instances.Count} Online]");
     }
 
-    // Sectors
     public NetState Next { get; set; }
     public NetState Previous { get; set; }
     public bool OnLinkList { get; set; }
@@ -247,10 +242,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         {
             _account = value;
 
-            // 0x91 credentials just verified: the character list and the world-entry burst follow.
-            // The login-server pass stays on the initial buffers; it never sends more than a server list.
-            // An off-loop password check can land its verdict after HandleReceive already flipped the
-            // state to LoggedIn, so both states promote; both calls below are no-ops once applied.
+            // 0x91 verified: the character list and world-entry burst follow. LoggedIn too, since an off-loop
+            // password check can finish after HandleReceive set it. Login server connections stay on small buffers.
             if (value != null && _protocolState is ProtocolState.GameServer_AwaitingGameServerLogin or ProtocolState.GameServer_LoggedIn)
             {
                 PromoteBuffers();
@@ -567,9 +560,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         if (_socket.SendBuffer.PhysicalSize < SendBufferSize)
         {
-            // Promotion is unbudgeted and is not growth, so neither the ceiling nor the shrink
-            // bookkeeping applies. Before credentials verify nothing promotes: the 4 KiB ring is the
-            // whole pre-auth send budget, and a connection that exceeds it is dropped as exhausted.
+            // Not growth, so neither the ceiling nor shrinking applies. Before credentials verify nothing promotes:
+            // the initial buffer is the whole pre-auth send budget.
             if (_account == null)
             {
                 return false;
@@ -654,8 +646,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     }
 
     /// <remarks>
-    /// Called from another thread, the packet is copied and sent when the loop gets to it: behind whatever the
-    /// loop sends first, and not at all if the connection has closed by then.
+    /// From another thread, the packet is copied and posted to the game loop, and dropped if the connection
+    /// closes first.
     /// </remarks>
     public void Send(ReadOnlySpan<byte> span)
     {
@@ -665,7 +657,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        // The connection's state belongs to the game loop, even to read. Null before the loop exists.
+        // The connection's state belongs to the game loop. Null before the loop exists.
         if (Core.Thread != null && Thread.CurrentThread != Core.Thread)
         {
             PostSendToLoop(span);
@@ -698,7 +690,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 }
             }
 
-            // Apply encoding first (e.g., compression from UOContent)
+            // Compression, from UOContent
             if (CompressionEnabled)
             {
                 length = NetworkCompression.Compress(span, buffer);
@@ -740,7 +732,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 span.CopyTo(buffer);
             }
 
-            // Then encrypt (if encryption is enabled)
             _encryption?.ServerEncrypt(buffer[..length]);
 
             if (PacketLogging)
@@ -825,7 +816,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        // Get the portion of the buffer that was just written (the new data)
         var readSpan = _socket.RecvBuffer.GetReadSpan();
         var newDataStart = Math.Max(0, readSpan.Length - bytesReceived);
 
@@ -839,10 +829,8 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        // Data already in recv buffer from recv completion - no need to call ReceiveData
         try
         {
-            // Process as many packets as we can synchronously
             while (_running && _parserState != ParserState.Error && _protocolState != ProtocolState.Error)
             {
                 var buffer = _socket.RecvBuffer.GetReadSpan();
@@ -869,8 +857,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                     {
                         case ProtocolState.AwaitingSeed:
                             {
-                                // Traffic that is positively another protocol. Unlike "does not look like a
-                                // good client", this cannot misfire on a misconfigured one.
+                                // Positively another protocol, so this cannot misfire on a misconfigured client
                                 var foreign = ForeignProtocol.Identify(buffer, out var foreignKind);
 
                                 if (foreign == ForeignProtocolMatch.Incomplete)
@@ -915,9 +902,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
                                     if (newSeed == 0)
                                     {
-                                        // No real client sends a zero seed, so this is deliberate garbage
-                                        // rather than a damaged connection — unlike the short-read branch
-                                        // below, which a fragmented first segment can reach honestly.
+                                        // No real client sends a zero seed, whereas a fragmented first segment can reach the short read below
                                         if (Bans.BanConfiguration.Settings.ReportBadConnects)
                                         {
                                             Bans.BanChannel.Report(
@@ -940,9 +925,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                 }
                                 else
                                 {
-                                    // Disconnect rather than wait. Waiting would hold a connection slot for
-                                    // the full ConnectingSocketIdleLimit per one- or two-byte client, which
-                                    // is what a flood sends. Only pre-0xEF clients reach here.
+                                    // Waiting would hold a slot for ConnectingSocketIdleLimit, as a flood wants. Pre-0xEF clients only.
                                     Disconnect(string.Empty);
                                 }
                                 break;
@@ -963,7 +946,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                     break;
                                 }
 
-                                // First byte isn't 0x80 - might be encrypted
+                                // Not a plain 0x80, so possibly encrypted
                                 if (!EncryptionManager.Enabled)
                                 {
                                     LogInfo("Possible encrypted client detected, disconnecting...");
@@ -971,14 +954,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                     return;
                                 }
 
-                                // Need 62 bytes for login packet to attempt decryption
+                                // The size of the login packet
                                 if (length < 62)
                                 {
                                     _parserState = ParserState.AwaitingPartialPacket;
                                     break;
                                 }
 
-                                // Try to detect and decrypt encrypted login
                                 if (!this.DetectLoginEncryption(buffer[..62], out var loginEncryption))
                                 {
                                     LogInfo(
@@ -990,16 +972,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                     return;
                                 }
 
-                                // Decryption succeeded - set up encryption and process
                                 if (loginEncryption != null)
                                 {
                                     _encryption = loginEncryption;
 
-                                    // Decrypt the buffer in place for processing
                                     loginEncryption.ClientDecrypt(buffer[..62]);
                                 }
 
-                                // Now process as normal (first byte should now be 0x80)
                                 packetReader = new SpanReader(buffer);
                                 packetId = packetReader.ReadByte();
 
@@ -1088,14 +1067,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                     }
                                 }
 
-                                // Need 65 bytes for game login packet to attempt decryption
+                                // The size of the game login packet
                                 if (length < 65)
                                 {
                                     _parserState = ParserState.AwaitingPartialPacket;
                                     break;
                                 }
 
-                                // Try to detect and decrypt encrypted game login
                                 if (!this.DetectGameEncryption(buffer[..65], out var gameEncryption))
                                 {
                                     LogInfo(
@@ -1107,16 +1085,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                                     return;
                                 }
 
-                                // Decryption succeeded - set up encryption and process
                                 if (gameEncryption != null)
                                 {
                                     _encryption = gameEncryption;
 
-                                    // Decrypt the buffer in place for processing
                                     gameEncryption.ClientDecrypt(buffer[..65]);
                                 }
 
-                                // Now process as normal (first byte should now be 0x91)
                                 packetReader = new SpanReader(buffer);
                                 packetId = packetReader.ReadByte();
 
@@ -1195,10 +1170,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         _protocolState = ProtocolState.Error;
     }
 
-    /*
-     * length is the total buffer length. We might be able to use packetReader.Capacity() instead.
-     * packetLength is the length of the packet that this function actually found.
-     */
     private unsafe ParserState HandlePacket(SpanReader packetReader, byte packetId, out int packetLength)
     {
         var handler = IncomingPackets.GetHandler(packetId);
@@ -1214,7 +1185,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         packetLength = handler.GetLength(this);
         if (packetLength <= 0)
         {
-            // Variable length packet. See if we have pulled in the length.
+            // Variable length; the length follows the packet id
             if (length < 3)
             {
                 return ParserState.AwaitingPartialPacket;
@@ -1231,8 +1202,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         // empty) and a recv arms only into free space
         if (packetLength >= _socket.RecvBuffer.PhysicalSize)
         {
-            // A verified account whose promotion could not be applied earlier gets one more try here,
-            // where the small buffer actually matters; the swap lands before the next completion's event
+            // Retries a verified account's promotion that could not be applied earlier
             if (_account != null && _socket.RecvBuffer.PhysicalSize < RecvBufferSize &&
                 _socketManager.TryPromoteRecvBuffer(_socket))
             {
@@ -1243,7 +1213,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return ParserState.Error;
         }
 
-        // Not enough data, let's wait for more to come in
         if (length < packetLength)
         {
             return ParserState.AwaitingPartialPacket;
@@ -1288,8 +1257,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             LogPacket(packetReader.Buffer[..packetLength], true);
         }
 
-        // Make a new SpanReader that is limited to the length of the packet.
-        // This allows us to use reader.Remaining for VendorBuyReply packet
+        // Limited to this packet: VendorBuyReply relies on reader.Remaining
         var start = packetReader.Position;
         var remainingLength = packetLength - packetReader.Position;
 
@@ -1384,14 +1352,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     private void DisposeInternal() => Dispose();
 
-    // Do not run this directly. Use Disconnect instead.
-    // This is available for testing cleanup only.
+    // For test cleanup only
     [Obsolete("Use Disconnect instead")]
     public void Dispose()
     {
         var wasRunning = _running;
         _running = false;
-        // It's possible we could queue for dispose multiple times
+        // Can be queued for dispose more than once
         if (_socket == null)
         {
             return;
@@ -1399,7 +1366,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         TraceDisconnect(_disconnectReason, _toString);
 
-        // If still running, force immediate disconnect
         if (wasRunning)
         {
             _socketManager?.DisconnectImmediate(_socket);
@@ -1413,15 +1379,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         _instances.Remove(this);
 
-        // Clear the NetState slot
         var slotId = _socket.Id;
         if (slotId >= 0 && slotId < _netStates.Length && _netStates[slotId] == this)
         {
             _netStates[slotId] = null;
         }
 
-        // Note: RingSocketManager handles cleanup of ring resources (unregister, close, buffer release)
-        // when it processes the disconnect event. We just clear our reference.
+        // RingSocketManager releases the ring resources
         _socket = null;
 
         Mobile = null;
@@ -1434,7 +1398,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         HuePickers?.Clear();
         HuePickers = null;
 
-        // Just in case, but should already be nulled when Mobile.NetState is set to null and CancelAllTrades is called.
+        // Normally emptied by CancelAllTrades already
         Trades?.Clear();
         Trades = null;
 
