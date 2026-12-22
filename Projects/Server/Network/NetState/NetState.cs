@@ -641,6 +641,10 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         Core.LoopContext.Post(() => Send(packet));
     }
 
+    /// <remarks>
+    /// Called from another thread, the packet is copied and sent when the loop gets to it: behind whatever the
+    /// loop sends first, and not at all if the connection has closed by then.
+    /// </remarks>
     public void Send(ReadOnlySpan<byte> span)
     {
         var length = span.Length;
