@@ -134,7 +134,7 @@ public partial class NetState
 
         // Seed from a real tick; a zero default suppresses the sweep when ticks start negative
         _nextAliveCheck = Core.TickCount;
-        _loginClockTicks = Core.TickCount;
+        _socketsReadAt = Core.TickCount;
 
         _ipRateLimiter = new IPRateLimiter(10, 10000, 1000, 2.0, 3_600_000);
 
@@ -718,12 +718,6 @@ public partial class NetState
         return _netStates[socket.Id] = ns;
     }
 
-    private static void AdvanceLoginClock(long curTicks)
-    {
-        _loginClock += Math.Clamp(curTicks - _loginClockTicks, 0, MaxLoginClockStepMs);
-        _loginClockTicks = curTicks;
-    }
-
     private static void DisconnectUnattachedSockets()
     {
         PruneClosingLogins();
@@ -737,7 +731,7 @@ public partial class NetState
             }
 
             // Ordered by connection time, so the rest are newer
-            if (_loginClock - ns._connectedAt < ConnectingSocketIdleLimit)
+            if (_socketsReadAt - ns._connectedAt < ConnectingSocketIdleLimit)
             {
                 break;
             }
@@ -804,8 +798,6 @@ public partial class NetState
     public static void Slice()
     {
         var curTicks = Core.TickCount;
-        AdvanceLoginClock(curTicks);
-        DisconnectUnattachedSockets();
 
         while (_throttled.Count > 0)
         {
@@ -832,6 +824,10 @@ public partial class NetState
             // Data that arrived behind a completed receive is ready once that receive is re-armed
             ProcessSocketEvents(curTicks);
         }
+
+        // After the socket events: following a stall, logins that are already waiting must be read first
+        _socketsReadAt = curTicks;
+        DisconnectUnattachedSockets();
 
         // After the socket events, so replies go out in the same slice
         while (_flushPending.TryDequeue(out var ns))

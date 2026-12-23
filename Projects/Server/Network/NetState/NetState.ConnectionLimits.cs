@@ -34,9 +34,6 @@ public partial class NetState
     // Longer than the password checks take when every connection the server allows is waiting for one
     internal const long LoginResultTimeout = 3 * 60 * 1000;
 
-    // The most one pass of the loop adds to the login clock
-    private const long MaxLoginClockStepMs = 100;
-
     /// <summary>
     /// Whether a connection from this address is let in over the unauthenticated limit, if the server has a free slot.
     /// </summary>
@@ -44,11 +41,9 @@ public partial class NetState
 
     private static readonly Queue<NetState> _closingLogins = [];
 
-    // Milliseconds the loop has been running, for how long a connection has had to log in. The wall clock also counts
-    // stalls, when nothing the client sent could be read. The loop reads it once per pass, so a connection accepted
-    // after a stall gets a time from before it. Internal for tests.
-    internal static long _loginClock;
-    private static long _loginClockTicks;
+    // When the pass that last read every socket began. How long a connection has had to log in counts up to here,
+    // since the loop has not seen anything sent later. Internal for tests.
+    internal static long _socketsReadAt;
 
     // 0 leaves only MaxConnections; internal for tests
     internal static int _maxUnauthenticatedConnections;
@@ -62,8 +57,10 @@ public partial class NetState
 
     private bool _unauthenticated;
     private bool _dropped;
-    private readonly long _connectedAt; // On the login clock
-    private long _closingSince;
+
+    // Read from the clock, not Core.TickCount: after a stall in this pass, that is a time from before it
+    internal long _connectedAt = Core.GetTimestamp();
+    internal long _closingSince;
 
     internal static int UnauthenticatedCount => _unauthenticatedCount;
 
@@ -164,7 +161,7 @@ public partial class NetState
     {
         PruneClosingLogins();
 
-        if (_closingLogins.TryPeek(out var closing) && _loginClock - closing._closingSince >= MinimumLoginTime)
+        if (_closingLogins.TryPeek(out var closing) && _socketsReadAt - closing._closingSince >= MinimumLoginTime)
         {
             _closingLogins.Dequeue();
             closing.Drop();
@@ -181,7 +178,7 @@ public partial class NetState
                 continue;
             }
 
-            if (_loginClock - oldest._connectedAt < MinimumLoginTime)
+            if (_socketsReadAt - oldest._connectedAt < MinimumLoginTime)
             {
                 return false;
             }
@@ -199,7 +196,7 @@ public partial class NetState
     {
         if (_unauthenticated)
         {
-            _closingSince = _loginClock;
+            _closingSince = Core.GetTimestamp();
             _closingLogins.Enqueue(this);
         }
     }
@@ -213,8 +210,8 @@ public partial class NetState
     }
 
     // Sent its login and has no answer yet. The client has nothing to send until it does.
-    private bool AwaitingLoginResult() =>
-        _unauthenticated && SentFirstPacket && !_disconnectQueued && _loginClock - _connectedAt < LoginResultTimeout;
+    private bool AwaitingLoginResult(long curTicks) =>
+        _unauthenticated && SentFirstPacket && !_disconnectQueued && curTicks - _connectedAt < LoginResultTimeout;
 
     // Closes at once: a graceful close waits for a peer that may never read
     private void Drop()

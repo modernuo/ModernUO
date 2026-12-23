@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
@@ -15,7 +16,8 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
     private readonly delegate*<IPAddress, bool> _previousCanExceed = NetState.CanExceedLoginLimit;
     private readonly int _previousMaximum = NetState.MaxConnections;
     private readonly int _previousLimit = NetState._maxUnauthenticatedConnections;
-    private readonly DateTime _previousNow = Core._now;
+    private readonly long _previousTickCount = Core._tickCount;
+    private readonly long _previousSocketsReadAt = NetState._socketsReadAt;
     private readonly List<(NetState ns, Socket client)> _connections = [];
     private readonly int _baseline;
 
@@ -39,7 +41,8 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
         NetState._maxUnauthenticatedConnections = _previousLimit;
         NetState.MaxConnections = _previousMaximum;
         NetState.CanExceedLoginLimit = _previousCanExceed;
-        Core._now = _previousNow;
+        Core._tickCount = _previousTickCount;
+        NetState._socketsReadAt = _previousSocketsReadAt;
 
         for (var i = 0; i < _connections.Count; i++)
         {
@@ -57,7 +60,23 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
 
     private static bool IsTestAddress(IPAddress address) => address.Equals(_address);
 
-    private static void Advance(long milliseconds) => NetState._loginClock += milliseconds;
+    // Makes every connection older, since they are stamped with the real time
+    private static void Advance(long milliseconds)
+    {
+        foreach (var ns in NetState.Instances)
+        {
+            ns._connectedAt -= milliseconds;
+            ns._closingSince -= milliseconds;
+        }
+
+        NextPass();
+        NetState._socketsReadAt = Core._tickCount;
+    }
+
+    private static void NextPass() => Core._tickCount = Core.GetTimestamp();
+
+    // As the login packet does in game content
+    private static void OnLogin(NetState ns, SpanReader reader) => ns.SentFirstPacket = true;
 
     [Fact]
     public void Count_FollowsTheAccount()
@@ -194,20 +213,76 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
         Assert.True(player.Running);
     }
 
-    // The loop reads the time once per pass, so after a stall it jumps past the deadline between two passes
     [Fact]
-    public void LoginDeadline_IgnoresAStalledLoop()
+    public void LoginDeadline_ClosesASilentConnection()
     {
         var ns = Connect();
 
-        Core._now = Core.Now + TimeSpan.FromSeconds(12);
+        Advance(NetState.ConnectingSocketIdleLimit - 1000);
         NetState.Slice();
         Assert.NotNull(ns._disconnectReason);
 
-        // The deadline still applies. The sweep closes without a reason.
-        Advance(NetState.ConnectingSocketIdleLimit);
+        // The sweep closes without a reason
+        Advance(1000);
         NetState.Slice();
         Assert.Null(ns._disconnectReason);
+    }
+
+    [Fact]
+    public void LoginDeadline_ReadsALoginThatWaitedOutAStall()
+    {
+        var previous = IncomingPackets.GetHandler(0x80);
+        IncomingPackets.Register(0x80, 62, false, &OnLogin);
+
+        try
+        {
+            var ns = Connect();
+            var login = new byte[4 + 62];
+            login[0] = 1; // Seed
+            login[4] = 0x80;
+            _connections[^1].client.Send(login);
+            System.Threading.Thread.Sleep(50);
+
+            Advance(NetState.ConnectingSocketIdleLimit + 1000);
+            NetState.Slice();
+
+            Assert.True(ns.SentFirstPacket);
+            Assert.NotNull(ns._disconnectReason);
+        }
+        finally
+        {
+            IncomingPackets.Handlers[0x80] = previous;
+        }
+    }
+
+    [Fact]
+    public void LoginDeadline_StartsWhenAcceptedNotWhenThePassBegan()
+    {
+        // The stall came before the sockets were read in this pass
+        Core._tickCount = Core.GetTimestamp() - NetState.ConnectingSocketIdleLimit - 1000;
+        var ns = Connect();
+
+        NextPass();
+        NetState.Slice();
+        Assert.NotNull(ns._disconnectReason);
+    }
+
+    [Fact]
+    public void Full_DoesNotCountAStallAsLoginTime()
+    {
+        var ns = Connect();
+        NetState._maxUnauthenticatedConnections = _baseline + 1;
+        var read = NetState._socketsReadAt;
+        Advance(NetState.MinimumLoginTime);
+
+        // The pass after a stall has not read what the connection sent yet
+        NetState._socketsReadAt = read - NetState.MinimumLoginTime;
+        Assert.False(NetState.TryMakeRoomForConnection(_address));
+        Assert.True(ns.Running);
+
+        NetState._socketsReadAt = Core._tickCount;
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        Assert.False(ns.Running);
     }
 
     [Fact]
@@ -216,6 +291,7 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
         var waiting = Connect();
         waiting.SentFirstPacket = true;
         var silent = Connect();
+        NextPass();
         var late = Core.TickCount + 31000;
 
         waiting.CheckAlive(late);
