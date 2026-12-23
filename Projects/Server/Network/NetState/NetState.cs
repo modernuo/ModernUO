@@ -40,7 +40,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     private const int HuePickerCap = 512;
     private const int MenuCap = 512;
-    private const int PacketPerSecondThreshold = 3000;
     internal const long DrainTimeoutMs = 10000; // graceful disconnect gets this long to drain
 
     private static readonly Queue<NetState> _flushPending = new(2048);
@@ -82,7 +81,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private bool _disconnectQueued; // Queued for disconnect processing (after flush)
     private bool _throttleQueued; // In _throttled or _throttledPending; one entry per connection
     private long[] _packetThrottles;
-    private long[] _packetCounts;
     internal string _disconnectReason = string.Empty;
     private long _drainDeadline;
     private bool _drainDeadlineArmed;
@@ -151,7 +149,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         Seeded = false;
         NextActivityCheck = Core.TickCount + 30000;
-        ConnectedOn = Core.Now;
         _toString = address?.ToString() ?? "(error)";
 
         _instances.Add(this);
@@ -186,9 +183,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     public int Seed { get; set; }
 
-    public DateTime ConnectedOn { get; }
+    public DateTime ConnectedOn => Core.Now - ConnectedFor;
 
-    public TimeSpan ConnectedFor => Core.Now - ConnectedOn;
+    public TimeSpan ConnectedFor => TimeSpan.FromMilliseconds(Core.GetTimestamp() - _connectedAt);
 
     public IPAddress Address { get; }
 
@@ -197,8 +194,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         get => _encryption;
         set => _encryption = value;
     }
-
-    public int CurrentPacket { get; internal set; }
 
     public bool SentFirstPacket { get; set; }
 
@@ -308,36 +303,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     public long GetPacketTime(int packetID) =>
         packetID is >= 0 and < 0x100 && _packetThrottles != null ? _packetThrottles[packetID] : 0;
-
-    private void UpdatePacketCount(int packetID)
-    {
-        if (packetID is >= 0 and < 0x100)
-        {
-            _packetCounts ??= new long[0x100];
-            _packetCounts[packetID]++;
-        }
-    }
-
-    public int CheckPacketCounts()
-    {
-        if (_packetCounts == null)
-        {
-            return 0;
-        }
-
-        for (var i = 0; i < _packetCounts.Length; i++)
-        {
-            var count = _packetCounts[i];
-            _packetCounts[i] = 0;
-
-            if (count > PacketPerSecondThreshold)
-            {
-                return i;
-            }
-        }
-
-        return 0;
-    }
 
     public void ValidateAllTrades()
     {
@@ -1271,8 +1236,6 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
             SetPacketTime(packetId);
         }
-
-        UpdatePacketCount(packetId);
 
         if (PacketLogging)
         {
