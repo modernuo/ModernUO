@@ -38,7 +38,7 @@ public partial class NetState
     /// Whether a client at this address passed its password check and is about to open its game connection. Such a
     /// connection is let in over the unauthenticated limit.
     /// </summary>
-    public static Func<IPAddress, bool> IsGameLoginExpected { get; set; }
+    public static unsafe delegate*<IPAddress, bool> IsGameLoginExpected { get; set; }
 
     private static readonly Queue<NetState> _closingLogins = [];
 
@@ -119,7 +119,7 @@ public partial class NetState
     /// Makes sure one more connection fits, both under the unauthenticated limit and in the server. When either is
     /// full, drops one that is not logging in. Returns false when the new connection has to be refused.
     /// </summary>
-    internal static bool TryMakeRoomForConnection(IPAddress address)
+    internal static unsafe bool TryMakeRoomForConnection(IPAddress address)
     {
         var loginsFull = _maxUnauthenticatedConnections > 0 && _unauthenticatedCount >= _maxUnauthenticatedConnections;
 
@@ -141,7 +141,7 @@ public partial class NetState
                 return true;
             }
         }
-        else if (slotFree && (!loginsFull || IsGameLoginExpected?.Invoke(address) == true))
+        else if (slotFree && (!loginsFull || IsGameLoginExpected != null && IsGameLoginExpected(address)))
         {
             return true;
         }

@@ -8,11 +8,11 @@ using Xunit;
 namespace Server.Tests.Network;
 
 [Collection("Sequential Server Tests")]
-public class NetStateConnectionLimitTests : IDisposable
+public unsafe class NetStateConnectionLimitTests : IDisposable
 {
     private static readonly IPAddress _address = IPAddress.Parse("192.0.2.1");
 
-    private readonly Func<IPAddress, bool> _previousExpected = NetState.IsGameLoginExpected;
+    private readonly delegate*<IPAddress, bool> _previousExpected = NetState.IsGameLoginExpected;
     private readonly int _previousMaximum = NetState.MaxConnections;
     private readonly int _previousLimit = NetState._maxUnauthenticatedConnections;
     private readonly DateTime _previousNow = Core._now;
@@ -54,6 +54,8 @@ public class NetStateConnectionLimitTests : IDisposable
         _connections.Add((ns, client));
         return ns;
     }
+
+    private static bool IsTestAddress(IPAddress address) => address.Equals(_address);
 
     private static void Advance(TimeSpan time) => Core._now = Core.Now + time;
 
@@ -160,7 +162,7 @@ public class NetStateConnectionLimitTests : IDisposable
     {
         Connect();
         NetState._maxUnauthenticatedConnections = _baseline + 1;
-        NetState.IsGameLoginExpected = address => address.Equals(_address);
+        NetState.IsGameLoginExpected = &IsTestAddress;
 
         Assert.True(NetState.TryMakeRoomForConnection(_address));
         Assert.False(NetState.TryMakeRoomForConnection(IPAddress.Parse("192.0.2.2")));
