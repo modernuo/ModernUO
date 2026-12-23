@@ -22,24 +22,19 @@ using Server.Network;
 namespace Server.Accounting.Security;
 
 /// <summary>
-/// Work handed to the password thread, which reads no game state and writes none.
-///
-/// Verify and hash are independently optional: a login verifies and may rehash, an explicit change
-/// only hashes.
+/// Work for the password thread, which must not touch game state. A login verifies and may rehash; a password
+/// change only hashes.
 /// </summary>
 internal sealed class PasswordJob
 {
     public Account Account;
 
-    /// <summary>Ties the job to a connection. Null when the work is not gated on one, such as a
-    /// password change by an admin.</summary>
+    /// <summary>The job is skipped once this connection is gone. Null for a password change.</summary>
     public NetState State;
 
-    /// <summary>Hash to verify against, with <see cref="VerifyPhrase"/>.</summary>
     public string StoredHash;
 
-    /// <summary>Algorithm <see cref="StoredHash"/> was written with. Both algorithms are resolved on
-    /// the loop; <c>AccountSecurity.CurrentAlgorithm</c> is mutable state the worker must not read.</summary>
+    // Both algorithms are read on the loop: AccountSecurity.CurrentAlgorithm can change under the worker
     public PasswordProtectionAlgorithm StoredAlgorithm;
 
     /// <summary>Phrase to verify, or null to skip verification.</summary>
@@ -50,20 +45,19 @@ internal sealed class PasswordJob
 
     public PasswordProtectionAlgorithm TargetAlgorithm;
 
-    /// <summary>Runs before the other jobs. For logins from an address the account has used, so a flood of
-    /// logins from elsewhere does not make players wait. Never for an explicit change: those keep their order.</summary>
+    /// <summary>Runs before the other jobs. Never set for a password change: those must keep their order.</summary>
     public bool First;
 
-    /// <summary>Runs on the game loop with the result. Free to touch game state.</summary>
+    /// <summary>Runs on the game loop.</summary>
     public Action<PasswordJob, PasswordOutcome> OnComplete;
 }
 
 internal readonly struct PasswordOutcome
 {
-    /// <summary>True when no verification was asked for, or it succeeded.</summary>
+    /// <summary>Also true when there was nothing to verify.</summary>
     public readonly bool Verified;
 
-    /// <summary>The derived hash, or null when nothing was hashed or verification failed.</summary>
+    /// <summary>Null when nothing was hashed.</summary>
     public readonly string Hash;
 
     public PasswordOutcome(bool verified, string hash)
@@ -74,37 +68,26 @@ internal readonly struct PasswordOutcome
 }
 
 /// <summary>
-/// Runs password hashing off the game loop. An Argon2 verify costs ~8.9 ms of frozen world per
-/// login attempt, successful or not.
+/// Runs password hashing off the game loop, where an Argon2 verify costs ~8.9 ms.
 ///
-/// Exactly one worker, and that is load-bearing three times over. It cannot cost the loop more than
-/// an inline verify under any scheduling regime, because at worst it takes an equal share of one
-/// core -- which is what lets the measurement hold on hardware we cannot inspect. It caps live
-/// hashing arenas at one. And explicit password changes apply in dispatch order only because a single
-/// thread drains them FIFO, so a second would need ordering reintroduced. A <see cref="PasswordJob.First"/>
-/// login may overtake a change: its rehash is of the older password, so the change still wins.
-///
-/// ~110 verifies/sec, which is ample: only loop time matters, not login latency.
+/// Keep it to one thread. It then takes at most an equal share of one core from the loop, holds one hashing arena,
+/// and applies password changes in the order they were made. A <see cref="PasswordJob.First"/> login can overtake
+/// a change, but it only rehashes the older password, so the change still wins.
 /// </summary>
 internal sealed class PasswordWorker
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(PasswordWorker));
 
-    /// <summary>
-    /// Backstop, not a flood defense. <c>SentFirstPacket</c> holds a connection to one pending
-    /// verify, and this is more than <c>network.maxConnections</c> can be set to. A cap low enough to blunt an
-    /// attack would reject real players first; flood defense belongs at the connection layer.
-    /// </summary>
+    // Above the highest network.maxConnections, and a connection has one check at a time. Not a flood defense: a
+    // lower cap would reject real players.
     private const int MaxPending = 16384;
 
-    // Nothing signals the worker when a save freeze ends, so it re-checks on this interval -- but
-    // only while a save is in progress, never in steady state.
+    // Nothing signals the end of a save freeze, so the worker polls for it
     private const int SaveGatePollMs = 50;
 
     private static PasswordWorker _instance;
 
-    // Needs a spare core to move work to, which a 1-2 core host does not have. Off in DEBUG, where
-    // logins are rare and the inline path is easier to follow.
+    // Needs a spare core. Off in DEBUG, where the inline path is easier to follow.
     internal static readonly bool Enabled =
 #if DEBUG
         false;
@@ -133,7 +116,7 @@ internal sealed class PasswordWorker
 
     private static PasswordWorker Instance => _instance ??= new PasswordWorker();
 
-    /// <summary>Queues a job. False when full, and the caller must then reject without verifying.</summary>
+    /// <summary>Queues a job. Returns false when full.</summary>
     internal static bool TryEnqueue(PasswordJob job) => Instance.TryEnqueueCore(job);
 
     private bool TryEnqueueCore(PasswordJob job)
@@ -150,11 +133,7 @@ internal sealed class PasswordWorker
         return true;
     }
 
-    /// <summary>
-    /// Checked before each job, which bounds a save overlap to whichever hash was already running:
-    /// the freeze holds the loop, so nothing new can be queued during it. PendingSave counts too --
-    /// the serialization threads are already awake and spinning on an empty queue by then.
-    /// </summary>
+    // A save freeze needs every core, and its threads are already spinning during PendingSave
     private static bool CanRunNow() => World.WorldState is WorldState.Running or WorldState.WritingSave;
 
     private void Execute()
@@ -163,8 +142,6 @@ internal sealed class PasswordWorker
         {
             if (_firstQueue.IsEmpty && _queue.IsEmpty)
             {
-                // A kernel block at zero CPU. Set() during a hash leaves the event signalled, so a
-                // wake arriving mid-job is not lost.
                 _work.WaitOne();
                 continue;
             }
@@ -182,9 +159,7 @@ internal sealed class PasswordWorker
 
             Interlocked.Decrement(ref _pending);
 
-            // Gone while it waited: skip it rather than hash for a verdict nobody receives. Running
-            // only goes true -> false, so a stale read wastes a hash but never skips a live one. A
-            // null State is a job with no connection to lose, and still runs.
+            // Running never goes back to true, so a stale read can waste a hash but not skip a live connection
             if (job.State?.Running == false)
             {
                 continue;
@@ -198,7 +173,7 @@ internal sealed class PasswordWorker
             }
             catch (Exception ex)
             {
-                // A verdict must still come back, or the connection never gets a reply.
+                // The connection still needs a reply
                 logger.Error(ex, "Password work failed for {Username}", job.Account?.Username);
                 outcome = new PasswordOutcome(false, null);
             }
@@ -225,7 +200,7 @@ internal sealed class PasswordWorker
 
     private static void Apply(PasswordJob job, PasswordOutcome outcome)
     {
-        // Re-checked: a connection can drop while the result sits in the loop queue.
+        // The connection can drop while the result waits for the loop
         if (job.State?.Running == false)
         {
             return;
@@ -240,11 +215,8 @@ internal sealed class PasswordWorker
     }
 
     /// <summary>
-    /// Sets a password, off the loop where available and inline otherwise, invoking
-    /// <paramref name="onDone"/> on the loop either way.
-    ///
-    /// Confirm from <paramref name="onDone"/>, not the call site: off-loop the write has not
-    /// happened when this returns.
+    /// Sets a password. It may not be written yet when this returns: <paramref name="onDone"/> runs on the loop
+    /// once it is.
     /// </summary>
     internal static void SetPassword(Account account, string plainPassword, Action<bool> onDone)
     {
@@ -265,28 +237,19 @@ internal sealed class PasswordWorker
 
         if (!TryEnqueue(job))
         {
-            // Saturated. Unlike a login, a password change must not be dropped, so it pays the
-            // hash on the loop instead.
+            // Unlike a login, a password change must not be dropped
             account.SetPassword(plainPassword);
             onDone?.Invoke(true);
         }
     }
 
-    /// <summary>Runs a job on the calling thread. The seam the tests drive.</summary>
+    /// <summary>For tests.</summary>
     internal static PasswordOutcome ComputeInline(PasswordJob job) => Compute(job);
 
-    /// <summary>
-    /// Stops the worker on shutdown or crash. Pending jobs are dropped rather than finished:
-    /// nothing saves the world after this point, so a write applied here would reach no disk.
-    ///
-    /// Draining the loop context is not this type's business either. That belongs in the core
-    /// shutdown path, before subscriber events run -- a subscriber pumping the shared context would
-    /// execute other subscribers' work at an arbitrary point in the event order.
-    /// </summary>
+    // Drops pending jobs: nothing saves the world after this point
     internal static void Stop() => _instance?.StopThread();
 
-    // HandleClosed skips InvokeShutdown when the server crashed, so the crash path needs its own
-    // subscription.
+    // A crash does not raise the Shutdown event
     internal static void OnCrashed(ServerCrashedEventArgs e) => Stop();
 
     private void StopThread()
