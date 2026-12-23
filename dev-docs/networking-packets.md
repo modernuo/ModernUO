@@ -192,6 +192,26 @@ IncomingPackets.Register(
 
 ---
 
+### Packet Throttles
+
+`PacketThrottles` limits how often a player may send a given packet. A packet over its limit is held, not
+dropped: it and everything behind it stay in the receive buffer until the limit allows it. Staff are exempt.
+
+Limits are in `Configuration/throttles.json`, by packet ID. A number is the delay in milliseconds between
+packets. To allow several at once, use an object with a `burst`, which refills by one every `delay`:
+
+```json
+{
+  "0x03": { "delay": 25, "burst": 5 },
+  "0x75": 500
+}
+```
+
+`[SetThrottle <packetID> <delay> [burst]` changes a limit on a running server and saves it. A delay of 0 removes it.
+
+For a custom rule, reserve a slot once with `NetState.ReserveThrottleSlot()`, pass a callback to
+`IncomingPackets.RegisterThrottler`, and have it return `!ns.TryTakePacket(slot, delay, burst)`.
+
 ## SpanWriter Reference
 
 High-performance ref struct for writing binary data. Defined in `Projects/Server/Buffers/SpanWriter.cs`.

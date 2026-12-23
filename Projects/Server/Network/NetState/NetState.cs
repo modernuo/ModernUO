@@ -80,7 +80,11 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private bool _flushQueued;
     private bool _disconnectQueued; // Queued for disconnect processing (after flush)
     private bool _throttleQueued; // In _throttled or _throttledPending; one entry per connection
+
+    // Tick each throttled packet is next due, by throttle slot
     private long[] _packetThrottles;
+    private static int _throttleSlots;
+
     internal string _disconnectReason = string.Empty;
     private long _drainDeadline;
     private bool _drainDeadlineArmed;
@@ -292,17 +296,44 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
     public int CompareTo(NetState other) => string.CompareOrdinal(_toString, other?._toString);
 
-    private void SetPacketTime(int packetID)
-    {
-        if (packetID is >= 0 and < 0x100)
-        {
-            _packetThrottles ??= new long[0x100];
-            _packetThrottles[packetID] = Core.TickCount;
-        }
-    }
+    /// <summary>
+    /// Reserves a slot for <see cref="TryTakePacket"/> on every connection. Slots are never released, so
+    /// reserve one per throttled packet and keep it.
+    /// </summary>
+    public static int ReserveThrottleSlot() => _throttleSlots++;
 
-    public long GetPacketTime(int packetID) =>
-        packetID is >= 0 and < 0x100 && _packetThrottles != null ? _packetThrottles[packetID] : 0;
+    /// <summary>
+    /// Takes one packet from an allowance of <paramref name="burst"/> packets that refills by one every
+    /// <paramref name="delay"/> milliseconds. Returns false, taking nothing, when the allowance is used up.
+    /// </summary>
+    public bool TryTakePacket(int slot, int delay, int burst = 1)
+    {
+        var now = Core.TickCount;
+        var length = _packetThrottles?.Length ?? 0;
+
+        if (slot >= length)
+        {
+            Array.Resize(ref _packetThrottles, _throttleSlots);
+            _packetThrottles.AsSpan(length).Fill(now);
+        }
+
+        ref var due = ref _packetThrottles[slot];
+        var ahead = due - now;
+
+        // Further ahead than this limit can put it: the limit was lowered since
+        if (ahead < 0 || ahead > (long)delay * burst)
+        {
+            ahead = 0;
+        }
+
+        if (ahead > (long)delay * (burst - 1))
+        {
+            return false;
+        }
+
+        due = now + ahead + delay;
+        return true;
+    }
 
     public void ValidateAllTrades()
     {
@@ -1227,14 +1258,9 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         }
 
         var throttler = handler.ThrottleCallback;
-        if (throttler != null)
+        if (throttler != null && throttler(packetId, this))
         {
-            if (throttler(packetId, this))
-            {
-                return ParserState.Throttled;
-            }
-
-            SetPacketTime(packetId);
+            return ParserState.Throttled;
         }
 
         if (PacketLogging)

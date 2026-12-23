@@ -44,6 +44,10 @@ public unsafe class PacketHandler
 
     public delegate*<NetState, SpanReader, void> OnReceive { get; }
 
+    /// <summary>
+    /// Returns true to hold the packet, and everything behind it, until a later pass of the game loop.
+    /// Called again for the same packet on each pass, so it must only count a packet it lets through.
+    /// </summary>
     public delegate*<int, NetState, bool> ThrottleCallback { get; set; }
 
     public bool InGameOnly { get; }
