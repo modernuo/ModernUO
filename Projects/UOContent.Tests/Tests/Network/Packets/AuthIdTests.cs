@@ -463,4 +463,25 @@ public class AuthIdTests : IDisposable
             Core._now = now;
         }
     }
+
+    [Fact]
+    public void CanExceedLoginLimit_WithAnAuthIdOrARecentLogin()
+    {
+        var returning = IPAddress.Parse("203.0.113.12");
+
+        try
+        {
+            LoginAllowlist.LoadForTesting(true, 3600);
+            LoginAllowlist.RecordLogin(returning);
+            Register(CreateAccount("authid-limit-user"), AddressX);
+
+            Assert.True(IncomingAccountPackets.CanExceedLoginLimit(AddressX));
+            Assert.True(IncomingAccountPackets.CanExceedLoginLimit(returning));
+            Assert.False(IncomingAccountPackets.CanExceedLoginLimit(AddressY));
+        }
+        finally
+        {
+            LoginAllowlist.LoadForTesting(false, 0);
+        }
+    }
 }

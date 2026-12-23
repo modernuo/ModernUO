@@ -208,6 +208,34 @@ public class PasswordWorkerTests : IDisposable
         Assert.False(account.CheckPassword("password-1"));
     }
 
+    [Fact]
+    public void FirstJobsOvertakeTheOthers()
+    {
+        var account = CreateAccount("offloop-first-user");
+        var order = new List<int>();
+
+        PumpUntil(
+            () =>
+            {
+                for (var i = 0; i < 6; i++)
+                {
+                    var index = i;
+                    var job = JobFor(account, Password);
+                    job.First = i == 5;
+                    job.OnComplete = (_, _) => order.Add(index);
+                    Assert.True(PasswordWorker.TryEnqueue(job));
+                }
+            },
+            () => order.Count >= 6
+        );
+
+        // The worker can already be on an earlier job when the last one is queued
+        Assert.Equal(6, order.Count);
+        Assert.True(order.IndexOf(5) < 5);
+        order.Remove(5);
+        Assert.Equal([0, 1, 2, 3, 4], order);
+    }
+
     [Theory]
     [InlineData(PasswordProtectionAlgorithm.SHA1)]
     [InlineData(PasswordProtectionAlgorithm.SHA2)]

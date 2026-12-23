@@ -12,7 +12,7 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
 {
     private static readonly IPAddress _address = IPAddress.Parse("192.0.2.1");
 
-    private readonly delegate*<IPAddress, bool> _previousExpected = NetState.IsGameLoginExpected;
+    private readonly delegate*<IPAddress, bool> _previousCanExceed = NetState.CanExceedLoginLimit;
     private readonly int _previousMaximum = NetState.MaxConnections;
     private readonly int _previousLimit = NetState._maxUnauthenticatedConnections;
     private readonly DateTime _previousNow = Core._now;
@@ -29,7 +29,7 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
         }
 
         NetState._maxUnauthenticatedConnections = 0;
-        NetState.IsGameLoginExpected = null;
+        NetState.CanExceedLoginLimit = null;
         NetState.Slice();
         _baseline = NetState.UnauthenticatedCount;
     }
@@ -38,7 +38,7 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
     {
         NetState._maxUnauthenticatedConnections = _previousLimit;
         NetState.MaxConnections = _previousMaximum;
-        NetState.IsGameLoginExpected = _previousExpected;
+        NetState.CanExceedLoginLimit = _previousCanExceed;
         Core._now = _previousNow;
 
         for (var i = 0; i < _connections.Count; i++)
@@ -158,11 +158,11 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
     }
 
     [Fact]
-    public void Full_LetsInAClientThatPassedItsPasswordCheck()
+    public void Full_LetsInAnAddressThatCanExceedTheLimit()
     {
         Connect();
         NetState._maxUnauthenticatedConnections = _baseline + 1;
-        NetState.IsGameLoginExpected = &IsTestAddress;
+        NetState.CanExceedLoginLimit = &IsTestAddress;
 
         Assert.True(NetState.TryMakeRoomForConnection(_address));
         Assert.False(NetState.TryMakeRoomForConnection(IPAddress.Parse("192.0.2.2")));

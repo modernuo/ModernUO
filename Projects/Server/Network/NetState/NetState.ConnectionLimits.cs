@@ -35,10 +35,9 @@ public partial class NetState
     internal static readonly TimeSpan LoginResultTimeout = TimeSpan.FromMinutes(3);
 
     /// <summary>
-    /// Whether a client at this address passed its password check and is about to open its game connection. Such a
-    /// connection is let in over the unauthenticated limit.
+    /// Whether a connection from this address is let in over the unauthenticated limit, if the server has a free slot.
     /// </summary>
-    public static unsafe delegate*<IPAddress, bool> IsGameLoginExpected { get; set; }
+    public static unsafe delegate*<IPAddress, bool> CanExceedLoginLimit { get; set; }
 
     private static readonly Queue<NetState> _closingLogins = [];
 
@@ -141,7 +140,7 @@ public partial class NetState
                 return true;
             }
         }
-        else if (slotFree && (!loginsFull || IsGameLoginExpected != null && IsGameLoginExpected(address)))
+        else if (slotFree && (!loginsFull || CanExceedLoginLimit != null && CanExceedLoginLimit(address)))
         {
             return true;
         }
@@ -158,7 +157,7 @@ public partial class NetState
         if (_closingLogins.TryPeek(out var closing) && Core.Now - closing._closingSince >= MinimumLoginTime)
         {
             _closingLogins.Dequeue();
-            closing.DropUnauthenticated();
+            closing.Drop();
             return true;
         }
 
@@ -178,7 +177,7 @@ public partial class NetState
             }
 
             _connectingQueue.Dequeue();
-            oldest.DropUnauthenticated();
+            oldest.Drop();
             return true;
         }
 
@@ -208,7 +207,7 @@ public partial class NetState
         _unauthenticated && SentFirstPacket && !_disconnectQueued && now - ConnectedOn < LoginResultTimeout;
 
     // Closes at once: a graceful close waits for a peer that may never read
-    private void DropUnauthenticated()
+    private void Drop()
     {
         // Data that arrived in this pass must not log it in
         _running = false;

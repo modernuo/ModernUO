@@ -164,6 +164,20 @@ public class AccountHandlerTests : IDisposable
         Assert.False(AccountHandler.IsAtLoginCap(state, player, withStaff));
     }
 
+    [Theory]
+    [InlineData("192.0.2.1", true)]
+    [InlineData("192.0.2.2", false)]
+    [InlineData("2001:db8:a:1::99", true)]
+    [InlineData("2001:db8:a:2::1", false)]
+    public void HasLoggedInFrom_ComparesSubscribers(string address, bool expected)
+    {
+        var account = CreateAccount("known-address");
+        account.LogAccess(IPAddress.Parse("192.0.2.1"));
+        account.LogAccess(IPAddress.Parse("2001:db8:a:1::1"));
+
+        Assert.Equal(expected, AccountHandler.HasLoggedInFrom(account, IPAddress.Parse(address)));
+    }
+
     private Account CreateAccount(string username)
     {
         var acct = new Account($"{username}-{Guid.NewGuid():N}", "hunter2");
