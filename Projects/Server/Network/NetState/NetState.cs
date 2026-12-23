@@ -249,7 +249,19 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         get => _account;
         set
         {
-            _account = value;
+            ReleasePasswordCheck();
+
+            if (_account != value)
+            {
+                UntrackAccountLogin();
+                _account = value;
+
+                if (value != null)
+                {
+                    TrackAccountLogin();
+                }
+            }
+
             SetUnauthenticated(value == null && _running);
 
             // 0x91 verified: the character list and world-entry burst follow. LoggedIn too, since an off-loop

@@ -50,6 +50,10 @@ internal sealed class PasswordJob
 
     public PasswordProtectionAlgorithm TargetAlgorithm;
 
+    /// <summary>Runs before the other jobs. For logins from an address the account has used, so a flood of
+    /// logins from elsewhere does not make players wait. Never for an explicit change: those keep their order.</summary>
+    public bool First;
+
     /// <summary>Runs on the game loop with the result. Free to touch game state.</summary>
     public Action<PasswordJob, PasswordOutcome> OnComplete;
 }
@@ -76,8 +80,9 @@ internal readonly struct PasswordOutcome
 /// Exactly one worker, and that is load-bearing three times over. It cannot cost the loop more than
 /// an inline verify under any scheduling regime, because at worst it takes an equal share of one
 /// core -- which is what lets the measurement hold on hardware we cannot inspect. It caps live
-/// hashing arenas at one. And writes apply in dispatch order only because a single thread drains
-/// FIFO, so a second would need ordering reintroduced.
+/// hashing arenas at one. And explicit password changes apply in dispatch order only because a single
+/// thread drains them FIFO, so a second would need ordering reintroduced. A <see cref="PasswordJob.First"/>
+/// login may overtake a change: its rehash is of the older password, so the change still wins.
 ///
 /// ~110 verifies/sec, which is ample: only loop time matters, not login latency.
 /// </summary>
@@ -109,6 +114,7 @@ internal sealed class PasswordWorker
 
     private readonly Thread _thread;
     private readonly AutoResetEvent _work = new(false);
+    private readonly ConcurrentQueue<PasswordJob> _firstQueue = [];
     private readonly ConcurrentQueue<PasswordJob> _queue = [];
 
     private int _pending;
@@ -138,7 +144,7 @@ internal sealed class PasswordWorker
         }
 
         Interlocked.Increment(ref _pending);
-        _queue.Enqueue(job);
+        (job.First ? _firstQueue : _queue).Enqueue(job);
         _work.Set();
 
         return true;
@@ -155,7 +161,7 @@ internal sealed class PasswordWorker
     {
         while (!_exit)
         {
-            if (_queue.IsEmpty)
+            if (_firstQueue.IsEmpty && _queue.IsEmpty)
             {
                 // A kernel block at zero CPU. Set() during a hash leaves the event signalled, so a
                 // wake arriving mid-job is not lost.
@@ -169,7 +175,7 @@ internal sealed class PasswordWorker
                 continue;
             }
 
-            if (!_queue.TryDequeue(out var job))
+            if (!_firstQueue.TryDequeue(out var job) && !_queue.TryDequeue(out job))
             {
                 continue;
             }

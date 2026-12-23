@@ -425,6 +425,17 @@ public static class AccountHandler
                     e.RejectReason = ALRReason.BadComm;
                     return;
                 }
+            case PasswordCheckDispatch.TooManyWaiting:
+                {
+                    logger.Information(
+                        "Login: {NetState} Too many logins waiting for '{Username}'",
+                        e.State,
+                        acct.Username
+                    );
+
+                    e.RejectReason = ALRReason.BadComm;
+                    return;
+                }
         }
 
         if (!acct.CheckPassword(pw))
@@ -477,7 +488,26 @@ public static class AccountHandler
         Deferred,
 
         /// <summary>The queue is full.</summary>
-        Saturated
+        Saturated,
+
+        /// <summary>The account has too many checks waiting.</summary>
+        TooManyWaiting
+    }
+
+    internal static bool HasLoggedInFrom(Account acct, IPAddress address)
+    {
+        var key = address.ToSubscriberKey();
+        var addresses = acct.LoginIPs;
+
+        for (var i = 0; i < addresses.Length; i++)
+        {
+            if (addresses[i].ToSubscriberKey() == key)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -494,10 +524,18 @@ public static class AccountHandler
             return PasswordCheckDispatch.Inline;
         }
 
+        var knownAddress = HasLoggedInFrom(acct, e.State.Address);
+
+        if (!e.State.TryReservePasswordCheck(acct, knownAddress))
+        {
+            return PasswordCheckDispatch.TooManyWaiting;
+        }
+
         var job = new PasswordJob
         {
             Account = acct,
             State = e.State,
+            First = knownAddress,
             StoredHash = acct.Password,
             StoredAlgorithm = acct.PasswordAlgorithm,
             VerifyPhrase = acct.GetVerifyPhrase(pw),

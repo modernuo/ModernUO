@@ -158,7 +158,7 @@ public partial class NetState
         if (_closingLogins.TryPeek(out var closing) && Core.Now - closing._closingSince >= MinimumLoginTime)
         {
             _closingLogins.Dequeue();
-            closing.DropUnauthenticated();
+            closing.Drop();
             return true;
         }
 
@@ -178,7 +178,7 @@ public partial class NetState
             }
 
             _connectingQueue.Dequeue();
-            oldest.DropUnauthenticated();
+            oldest.Drop();
             return true;
         }
 
@@ -208,7 +208,7 @@ public partial class NetState
         _unauthenticated && SentFirstPacket && !_disconnectQueued && now - ConnectedOn < LoginResultTimeout;
 
     // Closes at once: a graceful close waits for a peer that may never read
-    private void DropUnauthenticated()
+    private void Drop()
     {
         // Data that arrived in this pass must not log it in
         _running = false;
