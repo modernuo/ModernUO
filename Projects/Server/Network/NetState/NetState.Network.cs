@@ -35,13 +35,16 @@ public partial class NetState
     private const long DefaultSendBufferGrowthBudget = 1024L * 1024 * 256; // 256 MB
     private const int DefaultMemoryCeilingPercent = 80;
     private const int DefaultInitialBufferSlabs = 1;   // one slab of each base pool warm at boot
-    internal const int DefaultMaxBufferSlabs = 128;    // 32 connections per slab at MaxConnections
+    internal const int DefaultMaxBufferSlabs = 256;    // 32 connections per slab at DefaultMaxConnections
 
     // Transport ceiling; larger values overflow its tier enumeration
     private const int TransportMaxSendBufferSize = 1024 * 1024 * 256; // 256 MB
-    private const int MaxConnections = 4096;
+    internal const int DefaultMaxConnections = 8192;
+    internal const int MinMaxConnections = 64;
+    internal const int MaxMaxConnections = 16000;      // Windows identifies buffers with 16 bits, four per connection
     private const int DirectSendBudgetUs = 500; // loop time per submit before send workers help
 
+    internal static int MaxConnections { get; private set; } = DefaultMaxConnections;
     internal static int SendBufferSize { get; private set; }
     internal static int MaxSendBufferSize { get; private set; }
 
@@ -64,10 +67,10 @@ public partial class NetState
     private static RingSocketManager _socketManager;
 
     // NetState storage indexed by RingSocket.Id
-    private static readonly NetState[] _netStates = new NetState[MaxConnections];
+    private static NetState[] _netStates = [];
 
     // One event per completion (maxSockets), doubled: undersizing strands data that was already received
-    private static readonly RingSocketEvent[] _events = new RingSocketEvent[MaxConnections * 2];
+    private static RingSocketEvent[] _events = [];
 
     private static nint[] _listeners = Array.Empty<nint>();
     private static int[] _pendingAccepts = Array.Empty<int>();
@@ -134,6 +137,8 @@ public partial class NetState
 
         _ipRateLimiter = new IPRateLimiter(10, 10000, 1000, 2.0, 3_600_000);
 
+        ConfigureConnectionLimits();
+
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
@@ -182,15 +187,16 @@ public partial class NetState
         // base pools. The manager may raise the size or turn the pool off; the result is read back below.
         var initialBufferSize = IORingBuffer.MinimumSize;
 
+        MaxConnections = FitRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize);
+        _netStates = new NetState[MaxConnections];
+        _events = new RingSocketEvent[MaxConnections * 2];
+
         // Same slab count as the manager, which throws if the table is smaller. The requested size is never too small.
         var ring = IORingGroup.Create(
             queueSize: MaxConnections * 2,
             maxConnections: MaxConnections,
             maxOutstandingSends: maxOutstandingSends,
-            maxRegisteredBuffers: RingSocketManager.RequiredRegisteredBuffers(
-                MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
-                initialBufferSize, initialBufferSize
-            ),
+            maxRegisteredBuffers: RequiredRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize),
             sendWorkers: sendWorkers,
             directSendBudgetUs: DirectSendBudgetUs
         );
@@ -222,6 +228,39 @@ public partial class NetState
         }
 
         _maintenanceTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), MaintainSendBuffers);
+    }
+
+    private static int RequiredRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize) =>
+        RingSocketManager.RequiredRegisteredBuffers(
+            maxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
+            initialBufferSize, initialBufferSize
+        );
+
+    // Small send buffers with a large growth budget can use up the buffer ids Windows has
+    private static int FitRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return maxConnections;
+        }
+
+        var fitted = maxConnections;
+        while (fitted > MinMaxConnections && RequiredRegisteredBuffers(fitted, maxBufferSlabs, initialBufferSize) >
+               System.Network.Windows.WindowsManagedRIOGroup.MaxRegisteredBufferCeiling)
+        {
+            fitted = Math.Max(MinMaxConnections, fitted - 256);
+        }
+
+        if (fitted != maxConnections)
+        {
+            logger.Warning(
+                "network.maxConnections {Configured} needs more buffers than Windows allows with these send buffer settings; using {Adjusted}",
+                maxConnections,
+                fitted
+            );
+        }
+
+        return fitted;
     }
 
     // Negative is automatic: none where they would compete with the loop for a core
@@ -599,6 +638,13 @@ public partial class NetState
 
                     if (args.AllowConnection)
                     {
+                        // Last, so an address refused above never costs another connection its slot
+                        if (!TryMakeRoomForConnection())
+                        {
+                            ring.CloseSocket(clientSocket);
+                            goto ReplenishAccepts;
+                        }
+
                         ring.ConfigureSocket(clientSocket);
                         CreateFromSocket(clientSocket, remoteIP);
                         goto ReplenishAccepts;
