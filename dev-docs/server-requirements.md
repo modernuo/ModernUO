@@ -92,7 +92,8 @@ buffer in a newer slab.
 Send memory per authenticated connection is `network.sendBufferSize` at rest and can grow to
 `network.sendBufferMaxSize` under load. Shared send-buffer tier memory is capped by
 `network.sendBufferGrowthBudget`, and growth is refused when process memory exceeds
-`network.memoryCeilingPercent` of available memory. The worst case is the receive and base
+`network.memoryCeilingPercent` of available memory, counting each buffer once although Windows
+tools show it twice in the working set. The worst case is the receive and base
 send-buffer sizes times the number of logged-in connections, plus the shared growth budget: a full
 4096 logged-in connections is roughly 1.25 GB of base buffers, and the growth budget can add up to
 another 256 MB.

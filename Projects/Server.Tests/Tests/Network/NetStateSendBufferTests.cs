@@ -478,6 +478,25 @@ public class NetStateSendBufferTests
         }
     }
 
+    [Theory]
+    [InlineData(700, 0, true)]
+    [InlineData(800, 0, false)]
+    [InlineData(1000, 300, true)]
+    [InlineData(1000, 200, false)]
+    public void UnderMemoryCeiling_IgnoresDoubleCountedBytes(long workingSet, long doubleCounted, bool expected)
+    {
+        Assert.Equal(expected, NetState.UnderMemoryCeiling(workingSet, doubleCounted, 1000, 80));
+    }
+
+    [Fact]
+    public void DoubleCountedBytes_IsBufferCapacityOnWindowsOnly()
+    {
+        NetState.MaintainSendBuffers();
+
+        // The pools always keep their first slab
+        Assert.Equal(OperatingSystem.IsWindows(), NetState.DoubleCountedBytes > 0);
+    }
+
     [Fact]
     public void Send_OnClosingSocket_DoesNotGrow()
     {
