@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Sockets;
 using Server.Network;
 using Xunit;
@@ -7,8 +8,12 @@ using Xunit;
 namespace Server.Tests.Network;
 
 [Collection("Sequential Server Tests")]
-public class NetStateConnectionLimitTests : IDisposable
+public unsafe class NetStateConnectionLimitTests : IDisposable
 {
+    private static readonly IPAddress _address = IPAddress.Parse("192.0.2.1");
+
+    private readonly delegate*<IPAddress, bool> _previousExpected = NetState.IsGameLoginExpected;
+    private readonly int _previousMaximum = NetState.MaxConnections;
     private readonly int _previousLimit = NetState._maxUnauthenticatedConnections;
     private readonly DateTime _previousNow = Core._now;
     private readonly List<(NetState ns, Socket client)> _connections = [];
@@ -19,11 +24,12 @@ public class NetStateConnectionLimitTests : IDisposable
         // Earlier tests can leave connections behind, which would be dropped before the ones made here
         NetState._maxUnauthenticatedConnections = 1;
         Advance(NetState.MinimumLoginTime);
-        while (NetState.UnauthenticatedCount > 0 && NetState.TryMakeRoomForConnection())
+        while (NetState.UnauthenticatedCount > 0 && NetState.TryMakeRoomForConnection(_address))
         {
         }
 
         NetState._maxUnauthenticatedConnections = 0;
+        NetState.IsGameLoginExpected = null;
         NetState.Slice();
         _baseline = NetState.UnauthenticatedCount;
     }
@@ -31,6 +37,8 @@ public class NetStateConnectionLimitTests : IDisposable
     public void Dispose()
     {
         NetState._maxUnauthenticatedConnections = _previousLimit;
+        NetState.MaxConnections = _previousMaximum;
+        NetState.IsGameLoginExpected = _previousExpected;
         Core._now = _previousNow;
 
         for (var i = 0; i < _connections.Count; i++)
@@ -46,6 +54,8 @@ public class NetStateConnectionLimitTests : IDisposable
         _connections.Add((ns, client));
         return ns;
     }
+
+    private static bool IsTestAddress(IPAddress address) => address.Equals(_address);
 
     private static void Advance(TimeSpan time) => Core._now = Core.Now + time;
 
@@ -75,7 +85,7 @@ public class NetStateConnectionLimitTests : IDisposable
         var ns = Connect();
         NetState._maxUnauthenticatedConnections = _baseline + 1;
 
-        Assert.False(NetState.TryMakeRoomForConnection());
+        Assert.False(NetState.TryMakeRoomForConnection(_address));
         Assert.True(ns.Running);
     }
 
@@ -89,7 +99,7 @@ public class NetStateConnectionLimitTests : IDisposable
         NetState._maxUnauthenticatedConnections = _baseline + 2;
         Advance(NetState.MinimumLoginTime);
 
-        Assert.True(NetState.TryMakeRoomForConnection());
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
 
         Assert.True(player.Running);
         Assert.False(oldest.Running);
@@ -103,7 +113,7 @@ public class NetStateConnectionLimitTests : IDisposable
         Connect();
         NetState._maxUnauthenticatedConnections = 0;
 
-        Assert.True(NetState.TryMakeRoomForConnection());
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
     }
 
     [Fact]
@@ -115,14 +125,100 @@ public class NetStateConnectionLimitTests : IDisposable
         NetState._maxUnauthenticatedConnections = _baseline + 2;
         Advance(NetState.MinimumLoginTime);
 
-        Assert.True(NetState.TryMakeRoomForConnection());
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
         Assert.True(waiting.Running);
         Assert.False(idle.Running);
 
         NetState._maxUnauthenticatedConnections = _baseline + 1;
-        Assert.False(NetState.TryMakeRoomForConnection());
+        Assert.False(NetState.TryMakeRoomForConnection(_address));
         Assert.True(waiting.Running);
     }
+
+    [Fact]
+    public void Full_DropsARejectedLoginBeforeAnIdleConnection()
+    {
+        var idle = Connect();
+        var rejected = Connect();
+        rejected.SentFirstPacket = true;
+        var newer = Connect();
+        NetState._maxUnauthenticatedConnections = _baseline + 3;
+        Advance(NetState.MinimumLoginTime);
+        rejected.Disconnect("rejected");
+
+        // Too soon: its rejection may not have been sent yet
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        Assert.True(rejected.Running);
+        Assert.False(idle.Running);
+
+        NetState._maxUnauthenticatedConnections = _baseline + 2;
+        Advance(NetState.MinimumLoginTime);
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        Assert.False(rejected.Running);
+        Assert.True(newer.Running);
+    }
+
+    [Fact]
+    public void Full_LetsInAClientThatPassedItsPasswordCheck()
+    {
+        Connect();
+        NetState._maxUnauthenticatedConnections = _baseline + 1;
+        NetState.IsGameLoginExpected = &IsTestAddress;
+
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        Assert.False(NetState.TryMakeRoomForConnection(IPAddress.Parse("192.0.2.2")));
+    }
+
+    [Fact]
+    public void ServerNearlyFull_DropsAnIdleConnectionButNeverAPlayer()
+    {
+        var player = Connect();
+        player.Account = new MockAccount();
+        var idle = Connect();
+
+        while (NetState.Instances.Count < 16)
+        {
+            Connect().Account = new MockAccount();
+        }
+
+        Advance(NetState.MinimumLoginTime);
+
+        // Reserve reached, slots still free
+        NetState.MaxConnections = NetState.Instances.Count + 1;
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        Assert.False(idle.Running);
+
+        // Nothing left to drop: the free slot is used, then the server is full
+        Assert.True(NetState.TryMakeRoomForConnection(_address));
+        NetState.MaxConnections = NetState.Instances.Count;
+        Assert.False(NetState.TryMakeRoomForConnection(_address));
+        Assert.True(player.Running);
+    }
+
+    [Fact]
+    public void CheckAlive_KeepsAConnectionWaitingForItsPasswordCheck()
+    {
+        var waiting = Connect();
+        waiting.SentFirstPacket = true;
+        var silent = Connect();
+        var late = Core.TickCount + 31000;
+
+        waiting.CheckAlive(late);
+        silent.CheckAlive(late);
+        Assert.Empty(waiting._disconnectReason);
+        Assert.NotEmpty(silent._disconnectReason);
+
+        Advance(NetState.LoginResultTimeout);
+        waiting.CheckAlive(late);
+        Assert.NotEmpty(waiting._disconnectReason);
+    }
+
+    [Theory]
+    [InlineData(64, 32)]
+    [InlineData(1000, 500)]
+    [InlineData(2000, 512)]
+    [InlineData(8192, 2048)]
+    public void DefaultLimit_FollowsMaxConnections(int maxConnections, int expected) =>
+        Assert.Equal(expected, NetState.GetDefaultMaxUnauthenticatedConnections(maxConnections));
 
     [Theory]
     [InlineData(100, 100)]
@@ -135,4 +231,12 @@ public class NetStateConnectionLimitTests : IDisposable
             NetState.CoerceSetting("test", configured, NetState.MinMaxConnections, NetState.MaxMaxConnections)
         );
     }
+
+    [Theory]
+    [InlineData(64, 128)]
+    [InlineData(5000, 16384)]
+    [InlineData(8192, 16384)]
+    [InlineData(16000, 32768)]
+    public void RingQueueSize_IsAPowerOfTwo(int maxConnections, int expected) =>
+        Assert.Equal(expected, NetState.GetRingQueueSize(maxConnections));
 }

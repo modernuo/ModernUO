@@ -14,12 +14,16 @@
  *************************************************************************/
 
 using System;
+using System.Collections.Generic;
+using System.Net;
 
 namespace Server.Network;
 
 public partial class NetState
 {
-    internal const int DefaultMaxUnauthenticatedConnections = 2048;
+    // Slots kept free by dropping connections early, because a dropped one gives its slot back a few passes later.
+    // Twice what one listener accepts in a pass.
+    private const int MaxSlotReserve = PendingAcceptsPerListener * 2;
 
     private const long ConnectionLimitWarnIntervalMs = 60000;
 
@@ -27,20 +31,39 @@ public partial class NetState
     // connect, and a longer time makes a flood fill the limit with connections too new to drop.
     internal static readonly TimeSpan MinimumLoginTime = TimeSpan.FromMilliseconds(250);
 
+    // Longer than the password checks take when every connection the server allows is waiting for one
+    internal static readonly TimeSpan LoginResultTimeout = TimeSpan.FromMinutes(3);
+
+    /// <summary>
+    /// Whether a client at this address passed its password check and is about to open its game connection. Such a
+    /// connection is let in over the unauthenticated limit.
+    /// </summary>
+    public static unsafe delegate*<IPAddress, bool> IsGameLoginExpected { get; set; }
+
+    private static readonly Queue<NetState> _closingLogins = [];
+
     // 0 leaves only MaxConnections; internal for tests
     internal static int _maxUnauthenticatedConnections;
 
     private static int _unauthenticatedCount;
+    private static int _droppedCount; // dropped, but still holding a slot
     private static int _connectionsRefused;
     private static int _connectionsReplaced;
     private static long _connectionLimitWarnedAt;
     private static bool _connectionLimitWarned;
 
     private bool _unauthenticated;
+    private bool _dropped;
+    private DateTime _closingSince;
 
     internal static int UnauthenticatedCount => _unauthenticatedCount;
 
-    private static void ConfigureConnectionLimits()
+    internal static int SlotReserve => Math.Min(MaxSlotReserve, MaxConnections / 8);
+
+    internal static int GetDefaultMaxUnauthenticatedConnections(int maxConnections) =>
+        Math.Max(maxConnections / 4, Math.Min(512, maxConnections / 2));
+
+    private static void ConfigureMaxConnections()
     {
         MaxConnections = CoerceSetting(
             "network.maxConnections",
@@ -48,12 +71,16 @@ public partial class NetState
             MinMaxConnections,
             MaxMaxConnections
         );
+    }
 
+    private static void ConfigureMaxUnauthenticatedConnections()
+    {
         _maxUnauthenticatedConnections = CoerceSetting(
             "network.maxUnauthenticatedConnections",
-            ServerConfiguration.GetOrUpdateSetting(
+            // Not saved: the default follows network.maxConnections
+            ServerConfiguration.GetSetting(
                 "network.maxUnauthenticatedConnections",
-                DefaultMaxUnauthenticatedConnections
+                GetDefaultMaxUnauthenticatedConnections(MaxConnections)
             ),
             0,
             MaxConnections
@@ -89,13 +116,49 @@ public partial class NetState
     }
 
     /// <summary>
-    /// Makes sure one more connection fits under the unauthenticated limit. When it is full, drops the oldest one
-    /// that has had time to send a login but did not. Returns false when there is none to drop.
+    /// Makes sure one more connection fits, both under the unauthenticated limit and in the server. When either is
+    /// full, drops one that is not logging in. Returns false when the new connection has to be refused.
     /// </summary>
-    internal static bool TryMakeRoomForConnection()
+    internal static unsafe bool TryMakeRoomForConnection(IPAddress address)
     {
-        if (_maxUnauthenticatedConnections <= 0 || _unauthenticatedCount < _maxUnauthenticatedConnections)
+        var loginsFull = _maxUnauthenticatedConnections > 0 && _unauthenticatedCount >= _maxUnauthenticatedConnections;
+
+        if (!loginsFull && _instances.Count - _droppedCount < MaxConnections - SlotReserve)
         {
+            return true;
+        }
+
+        var slotFree = _instances.Count < MaxConnections;
+
+        // With every slot taken, dropped connections that still hold theirs make the room
+        if ((slotFree || _droppedCount == 0) && TryDropUnauthenticated())
+        {
+            _connectionsReplaced++;
+            WarnConnectionLimit();
+
+            if (slotFree)
+            {
+                return true;
+            }
+        }
+        else if (slotFree && (!loginsFull || IsGameLoginExpected != null && IsGameLoginExpected(address)))
+        {
+            return true;
+        }
+
+        _connectionsRefused++;
+        WarnConnectionLimit();
+        return false;
+    }
+
+    private static bool TryDropUnauthenticated()
+    {
+        PruneClosingLogins();
+
+        if (_closingLogins.TryPeek(out var closing) && Core.Now - closing._closingSince >= MinimumLoginTime)
+        {
+            _closingLogins.Dequeue();
+            closing.DropUnauthenticated();
             return true;
         }
 
@@ -111,20 +174,38 @@ public partial class NetState
 
             if (Core.Now - oldest.ConnectedOn < MinimumLoginTime)
             {
-                break;
+                return false;
             }
 
             _connectingQueue.Dequeue();
-            _connectionsReplaced++;
             oldest.DropUnauthenticated();
-            WarnConnectionLimit();
             return true;
         }
 
-        _connectionsRefused++;
-        WarnConnectionLimit();
         return false;
     }
+
+    // A graceful close can wait seconds for the peer, so these are the first to go when room is needed
+    private void TrackClosingLogin()
+    {
+        if (_unauthenticated)
+        {
+            _closingSince = Core.Now;
+            _closingLogins.Enqueue(this);
+        }
+    }
+
+    private static void PruneClosingLogins()
+    {
+        while (_closingLogins.TryPeek(out var ns) && (!ns._running || !ns._unauthenticated))
+        {
+            _closingLogins.Dequeue();
+        }
+    }
+
+    // Sent its login and has no answer yet. The client has nothing to send until it does.
+    private bool AwaitingLoginResult(DateTime now) =>
+        _unauthenticated && SentFirstPacket && !_disconnectQueued && now - ConnectedOn < LoginResultTimeout;
 
     // Closes at once: a graceful close waits for a peer that may never read
     private void DropUnauthenticated()
@@ -132,6 +213,8 @@ public partial class NetState
         // Data that arrived in this pass must not log it in
         _running = false;
         SetUnauthenticated(false);
+        _dropped = true;
+        _droppedCount++;
 
         if (_socket != null)
         {
@@ -151,8 +234,11 @@ public partial class NetState
         _connectionLimitWarnedAt = now;
 
         logger.Warning(
-            "All {Limit} connections allowed before login are in use; since the last warning {Replaced} were dropped to make room and {Refused} refused",
+            "Connection limit reached: {Unauthenticated} of {Limit} before login, {Total} of {Maximum} in total. Since the last warning {Replaced} were dropped to make room and {Refused} refused",
+            _unauthenticatedCount,
             _maxUnauthenticatedConnections,
+            _instances.Count,
+            MaxConnections,
             _connectionsReplaced,
             _connectionsRefused
         );

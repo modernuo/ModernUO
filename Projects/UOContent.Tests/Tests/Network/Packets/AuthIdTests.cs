@@ -405,4 +405,62 @@ public class AuthIdTests : IDisposable
         GameServer.GameServerLoginEvent(right);
         Assert.True(right.Accepted);
     }
+
+    [Fact]
+    public void HasLiveAuthId_UntilItIsSpent()
+    {
+        var account = CreateAccount("authid-live-user");
+        var address = IPAddress.Parse("192.0.2.10");
+        var id = IncomingAccountPackets.RegisterAuthId(account, address, null);
+
+        Assert.True(IncomingAccountPackets.HasLiveAuthId(address));
+        Assert.False(IncomingAccountPackets.HasLiveAuthId(IPAddress.Parse("192.0.2.11")));
+
+        IncomingAccountPackets.ConsumeAuthId(id, "authid-live-user", address, out _);
+        Assert.False(IncomingAccountPackets.HasLiveAuthId(address));
+    }
+
+    [Fact]
+    public void HasLiveAuthId_CountsEveryIdOfAnAddress()
+    {
+        var account = CreateAccount("authid-shared-user");
+        var first = Register(account, AddressX);
+        var second = Register(account, AddressX);
+
+        IncomingAccountPackets.ConsumeAuthId(second, account.Username, AddressX, out _);
+        Assert.True(IncomingAccountPackets.HasLiveAuthId(AddressX));
+        Assert.True(IncomingAccountPackets.HasLiveAuthId(AddressX.MapToIPv6()));
+
+        IncomingAccountPackets.ConsumeAuthId(first, account.Username, AddressX, out _);
+        Assert.False(IncomingAccountPackets.HasLiveAuthId(AddressX));
+        Assert.Equal(0, IncomingAccountPackets.AuthIdAddressCount);
+    }
+
+    [Fact]
+    public void HasLiveAuthId_ForgetsExpiredAddresses()
+    {
+        var account = CreateAccount("authid-expired-user");
+        var now = Core._now;
+
+        try
+        {
+            for (var i = 0; i < 128; i++)
+            {
+                Register(account, new IPAddress([198, 51, 100, (byte)i]));
+            }
+
+            Assert.Equal(128, IncomingAccountPackets.AuthIdAddressCount);
+
+            Core._now = now + TimeSpan.FromMinutes(3.0);
+            Assert.False(IncomingAccountPackets.HasLiveAuthId(new IPAddress([198, 51, 100, 1])));
+
+            Register(account, AddressX);
+            Assert.Equal(1, IncomingAccountPackets.AuthIdAddressCount);
+            Assert.True(IncomingAccountPackets.HasLiveAuthId(AddressX));
+        }
+        finally
+        {
+            Core._now = now;
+        }
+    }
 }

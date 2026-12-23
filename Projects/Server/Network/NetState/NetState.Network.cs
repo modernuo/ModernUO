@@ -44,7 +44,7 @@ public partial class NetState
     internal const int MaxMaxConnections = 16000;      // Windows identifies buffers with 16 bits, four per connection
     private const int DirectSendBudgetUs = 500; // loop time per submit before send workers help
 
-    internal static int MaxConnections { get; private set; } = DefaultMaxConnections;
+    internal static int MaxConnections { get; set; } = DefaultMaxConnections;
     internal static int SendBufferSize { get; private set; }
     internal static int MaxSendBufferSize { get; private set; }
 
@@ -137,7 +137,7 @@ public partial class NetState
 
         _ipRateLimiter = new IPRateLimiter(10, 10000, 1000, 2.0, 3_600_000);
 
-        ConfigureConnectionLimits();
+        ConfigureMaxConnections();
 
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
@@ -174,7 +174,7 @@ public partial class NetState
 
         // Sets slab granularity only; both pools still reach MaxConnections
         var maxBufferSlabs = CoerceMaxBufferSlabs(
-            ServerConfiguration.GetOrUpdateSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
+            ServerConfiguration.GetSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
         );
 
         // Slabs of each base pool held from boot; the pools grow and trim from here
@@ -188,12 +188,13 @@ public partial class NetState
         var initialBufferSize = IORingBuffer.MinimumSize;
 
         MaxConnections = FitRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize);
+        ConfigureMaxUnauthenticatedConnections();
         _netStates = new NetState[MaxConnections];
         _events = new RingSocketEvent[MaxConnections * 2];
 
         // Same slab count as the manager, which throws if the table is smaller. The requested size is never too small.
         var ring = IORingGroup.Create(
-            queueSize: MaxConnections * 2,
+            queueSize: GetRingQueueSize(MaxConnections),
             maxConnections: MaxConnections,
             maxOutstandingSends: maxOutstandingSends,
             maxRegisteredBuffers: RequiredRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize),
@@ -229,6 +230,10 @@ public partial class NetState
 
         _maintenanceTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), MaintainSendBuffers);
     }
+
+    // Two entries per connection; every ring except RIO throws unless the size is a power of two
+    internal static int GetRingQueueSize(int maxConnections) =>
+        (int)BitOperations.RoundUpToPowerOf2((uint)maxConnections * 2);
 
     private static int RequiredRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize) =>
         RingSocketManager.RequiredRegisteredBuffers(
@@ -639,7 +644,7 @@ public partial class NetState
                     if (args.AllowConnection)
                     {
                         // Last, so an address refused above never costs another connection its slot
-                        if (!TryMakeRoomForConnection())
+                        if (!TryMakeRoomForConnection(remoteIP))
                         {
                             ring.CloseSocket(clientSocket);
                             goto ReplenishAccepts;
@@ -715,6 +720,8 @@ public partial class NetState
     private static void DisconnectUnattachedSockets()
     {
         var now = Core.Now;
+
+        PruneClosingLogins();
 
         while (_connectingQueue.TryPeek(out var ns))
         {

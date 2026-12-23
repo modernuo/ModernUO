@@ -18,6 +18,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Server.Accounting;
 using Server.Engines.CharacterCreation;
@@ -39,6 +40,11 @@ public static class IncomingAccountPackets
     private static readonly TimeSpan _authIDLifetime = TimeSpan.FromMinutes(2.0);
 
     private static readonly Dictionary<int, AuthIDPersistence> _authIDWindow =
+        new(_authIDWindowSize);
+
+    // How many ids in the window each address holds, and when it got the newest. The accept path asks for every
+    // connection it is about to refuse, which in a flood is too often to search the window.
+    private static readonly Dictionary<IPAddress, (int Count, DateTime Newest)> _authIdAddresses =
         new(_authIDWindowSize);
 
     internal struct AuthIDPersistence
@@ -75,6 +81,8 @@ public static class IncomingAccountPackets
 
     public static unsafe void Configure()
     {
+        NetState.IsGameLoginExpected = &HasLiveAuthId;
+
         IncomingPackets.Register(0x00, &CreateCharacter, 104, outgameOnly: true);
         IncomingPackets.Register(0x5D, &PlayCharacter, 73, outgameOnly: true);
         IncomingPackets.Register(0x80, &AccountLogin, 62, outgameOnly: true);
@@ -384,7 +392,11 @@ public static class IncomingAccountPackets
             authID = RandomNumberGenerator.GetInt32(int.MinValue, int.MaxValue);
         } while (authID == 0 || (authID >>> 24) == 0xEF || _authIDWindow.ContainsKey(authID));
 
-        _authIDWindow[authID] = new AuthIDPersistence(version, account, address);
+        var entry = new AuthIDPersistence(version, account, address);
+        _authIDWindow[authID] = entry;
+
+        ref var held = ref CollectionsMarshal.GetValueRefOrAddDefault(_authIdAddresses, entry.Address, out _);
+        held = (held.Count + 1, entry.Age);
 
         return authID;
     }
@@ -412,9 +424,33 @@ public static class IncomingAccountPackets
         }
 
         // Theirs, so spend it. Expired counts as spent; it has done all it is ever going to do.
-        _authIDWindow.Remove(authId);
+        RemoveAuthId(authId, entry.Address);
 
         return Core.Now - entry.Age > _authIDLifetime ? AuthIdResult.Expired : AuthIdResult.Vouched;
+    }
+
+    /// <summary>Whether an address holds an auth id it has yet to spend.</summary>
+    internal static bool HasLiveAuthId(IPAddress address)
+    {
+        // The window holds addresses in this form. Not interned: that would keep every address that connects.
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return _authIdAddresses.TryGetValue(address, out var held) && Core.Now - held.Newest <= _authIDLifetime;
+    }
+
+    private static void RemoveAuthId(int authId, IPAddress address)
+    {
+        _authIDWindow.Remove(authId);
+
+        ref var held = ref CollectionsMarshal.GetValueRefOrNullRef(_authIdAddresses, address);
+
+        if (--held.Count == 0)
+        {
+            _authIdAddresses.Remove(address);
+        }
     }
 
     private static void PurgeExpiredAuthIds()
@@ -425,7 +461,7 @@ public static class IncomingAccountPackets
         {
             if (now - entry.Age > _authIDLifetime)
             {
-                _authIDWindow.Remove(key);
+                RemoveAuthId(key, entry.Address);
             }
         }
     }
@@ -433,10 +469,13 @@ public static class IncomingAccountPackets
     internal static void ClearAuthIdWindow()
     {
         _authIDWindow.Clear();
+        _authIdAddresses.Clear();
         _authIdPurgeThreshold = _authIDWindowSize;
     }
 
     internal static int AuthIdWindowCount => _authIDWindow.Count;
+
+    internal static int AuthIdAddressCount => _authIdAddresses.Count;
 
     public static void GameLogin(NetState state, SpanReader reader)
     {
