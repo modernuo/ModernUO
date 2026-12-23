@@ -35,10 +35,9 @@ public partial class NetState
     internal static readonly TimeSpan LoginResultTimeout = TimeSpan.FromMinutes(3);
 
     /// <summary>
-    /// Whether a client at this address passed its password check and is about to open its game connection. Such a
-    /// connection is let in over the unauthenticated limit.
+    /// Whether a connection from this address is let in over the unauthenticated limit, if the server has a free slot.
     /// </summary>
-    public static unsafe delegate*<IPAddress, bool> IsGameLoginExpected { get; set; }
+    public static unsafe delegate*<IPAddress, bool> CanExceedLoginLimit { get; set; }
 
     private static readonly Queue<NetState> _closingLogins = [];
 
@@ -141,7 +140,7 @@ public partial class NetState
                 return true;
             }
         }
-        else if (slotFree && (!loginsFull || IsGameLoginExpected != null && IsGameLoginExpected(address)))
+        else if (slotFree && (!loginsFull || CanExceedLoginLimit != null && CanExceedLoginLimit(address)))
         {
             return true;
         }

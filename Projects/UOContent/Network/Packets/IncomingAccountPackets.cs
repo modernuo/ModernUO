@@ -81,7 +81,7 @@ public static class IncomingAccountPackets
 
     public static unsafe void Configure()
     {
-        NetState.IsGameLoginExpected = &HasLiveAuthId;
+        NetState.CanExceedLoginLimit = &CanExceedLoginLimit;
 
         IncomingPackets.Register(0x00, &CreateCharacter, 104, outgameOnly: true);
         IncomingPackets.Register(0x5D, &PlayCharacter, 73, outgameOnly: true);
@@ -428,6 +428,10 @@ public static class IncomingAccountPackets
 
         return Core.Now - entry.Age > _authIDLifetime ? AuthIdResult.Expired : AuthIdResult.Vouched;
     }
+
+    // A client on its way to the game server, or a returning player
+    internal static bool CanExceedLoginLimit(IPAddress address) =>
+        HasLiveAuthId(address) || LoginAllowlist.IsAllowed(address);
 
     /// <summary>Whether an address holds an auth id it has yet to spend.</summary>
     internal static bool HasLiveAuthId(IPAddress address)

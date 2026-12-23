@@ -46,6 +46,10 @@ attacker is trying to flood — pays nothing for them. The accept gate itself is
 a whitelist there could only turn a deny into an allow at the cost of a lookup on every accept, the
 attacker's included.
 
+One exception: when `network.maxUnauthenticatedConnections` is reached and no connection can be dropped to make
+room, an address on the `LoginAllowlist` is let in anyway, as long as the server has a free slot. The
+`ManualAllowlist` does not count there: it can hold whole provider ranges, which are not evidence of a player.
+
 ## IPv6 subscribers
 
 One IPv4 address is roughly one household; one IPv6 address is not, because a subscriber is delegated a whole
