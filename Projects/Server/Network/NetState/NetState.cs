@@ -1320,6 +1320,11 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
+        if (AwaitingLoginResult(Core.Now))
+        {
+            return;
+        }
+
         LogInfo("Disconnecting due to inactivity...");
         Disconnect("Disconnecting due to inactivity.");
     }
@@ -1347,6 +1352,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         {
             _disconnectQueued = true;
             _pendingDisconnects.Enqueue(this);
+            TrackClosingLogin();
         }
     }
 
@@ -1388,6 +1394,12 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         }
 
         _instances.Remove(this);
+
+        if (_dropped)
+        {
+            _dropped = false;
+            _droppedCount--;
+        }
 
         var slotId = _socket.Id;
         if (slotId >= 0 && slotId < _netStates.Length && _netStates[slotId] == this)

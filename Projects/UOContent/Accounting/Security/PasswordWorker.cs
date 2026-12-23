@@ -87,11 +87,10 @@ internal sealed class PasswordWorker
 
     /// <summary>
     /// Backstop, not a flood defense. <c>SentFirstPacket</c> holds a connection to one pending
-    /// verify, and <c>network.maxUnauthenticatedConnections</c> (2048 by default) bounds the connections
-    /// that can have one, so this only trips when that is off or set higher. A cap low enough to blunt an attack
-    /// would reject real players first; flood defense belongs at the connection layer.
+    /// verify, and this is more than <c>network.maxConnections</c> can be set to. A cap low enough to blunt an
+    /// attack would reject real players first; flood defense belongs at the connection layer.
     /// </summary>
-    private const int MaxPending = 4096;
+    private const int MaxPending = 16384;
 
     // Nothing signals the worker when a save freeze ends, so it re-checks on this interval -- but
     // only while a save is in progress, never in steady state.

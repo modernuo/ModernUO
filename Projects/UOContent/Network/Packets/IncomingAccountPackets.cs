@@ -75,6 +75,8 @@ public static class IncomingAccountPackets
 
     public static unsafe void Configure()
     {
+        NetState.IsGameLoginExpected = HasLiveAuthId;
+
         IncomingPackets.Register(0x00, &CreateCharacter, 104, outgameOnly: true);
         IncomingPackets.Register(0x5D, &PlayCharacter, 73, outgameOnly: true);
         IncomingPackets.Register(0x80, &AccountLogin, 62, outgameOnly: true);
@@ -415,6 +417,22 @@ public static class IncomingAccountPackets
         _authIDWindow.Remove(authId);
 
         return Core.Now - entry.Age > _authIDLifetime ? AuthIdResult.Expired : AuthIdResult.Vouched;
+    }
+
+    /// <summary>Whether an address holds an auth id it has yet to spend.</summary>
+    internal static bool HasLiveAuthId(IPAddress address)
+    {
+        var now = Core.Now;
+
+        foreach (var entry in _authIDWindow.Values)
+        {
+            if (entry.Address.Equals(address) && now - entry.Age <= _authIDLifetime)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void PurgeExpiredAuthIds()

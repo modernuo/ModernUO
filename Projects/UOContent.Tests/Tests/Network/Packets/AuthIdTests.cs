@@ -405,4 +405,18 @@ public class AuthIdTests : IDisposable
         GameServer.GameServerLoginEvent(right);
         Assert.True(right.Accepted);
     }
+
+    [Fact]
+    public void HasLiveAuthId_UntilItIsSpent()
+    {
+        var account = CreateAccount("authid-live-user");
+        var address = IPAddress.Parse("192.0.2.10");
+        var id = IncomingAccountPackets.RegisterAuthId(account, address, null);
+
+        Assert.True(IncomingAccountPackets.HasLiveAuthId(address));
+        Assert.False(IncomingAccountPackets.HasLiveAuthId(IPAddress.Parse("192.0.2.11")));
+
+        IncomingAccountPackets.ConsumeAuthId(id, "authid-live-user", address, out _);
+        Assert.False(IncomingAccountPackets.HasLiveAuthId(address));
+    }
 }
