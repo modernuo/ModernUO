@@ -52,6 +52,28 @@ public partial class Timer
     }
 
     /// <summary>
+    /// Starts the clock for every timer added since <see cref="Init"/>. Without this, the first slice would replay
+    /// the whole startup: timers would fire early, and repeating ones once for every interval it took.
+    /// </summary>
+    public static void StartWheel(long tickCount)
+    {
+        // Core.Now does not advance during startup, so Next is behind by the same amount
+        var startup = TimeSpan.FromMilliseconds(tickCount - _lastTickTurned);
+        _lastTickTurned = tickCount;
+
+        foreach (var ring in _rings)
+        {
+            for (var i = 0; i < ring.Length; i++)
+            {
+                for (var timer = ring[i]; timer != null; timer = timer._nextTimer)
+                {
+                    timer.Next += startup;
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Milliseconds of simulated time one wheel turn advances.
     /// </summary>
     public static int TickRate => _tickRate;

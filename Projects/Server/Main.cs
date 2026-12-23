@@ -967,6 +967,7 @@ public static class Core
             _eventLoopIdleWaitMs = 0;
         }
 
+        Timer.StartWheel(GetTimestamp());
         RunEventLoop();
     }
 

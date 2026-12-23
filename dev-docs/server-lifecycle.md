@@ -36,7 +36,10 @@ content assemblies and calls them — no registration required.
 10. **`AssemblyHandler.Invoke("Initialize")`** — post-world phase. World entities **and** the
     tile matrix are available.
 11. **`NetState.Start()`** / **`PingServer.Start()`** → **`EventSink.InvokeServerStarted()`** →
-    **`RunEventLoop()`** (the single-threaded game loop begins).
+    **`Timer.StartWheel(...)`** → **`RunEventLoop()`** (the single-threaded game loop begins).
+
+Timers can be started in any phase from `Configure` on, but none fires before the loop begins, and
+their delays count from there. `Core.Now` and `Core.TickCount` do not advance before then either.
 
 ## The three reflection phases — which to use
 

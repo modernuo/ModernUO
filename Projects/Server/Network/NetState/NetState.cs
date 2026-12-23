@@ -1332,7 +1332,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        if (AwaitingLoginResult(Core.Now))
+        if (AwaitingLoginResult(curTicks))
         {
             return;
         }
