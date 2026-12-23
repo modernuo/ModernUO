@@ -135,4 +135,12 @@ public class NetStateConnectionLimitTests : IDisposable
             NetState.CoerceSetting("test", configured, NetState.MinMaxConnections, NetState.MaxMaxConnections)
         );
     }
+
+    [Theory]
+    [InlineData(64, 128)]
+    [InlineData(5000, 16384)]
+    [InlineData(8192, 16384)]
+    [InlineData(16000, 32768)]
+    public void RingQueueSize_IsAPowerOfTwo(int maxConnections, int expected) =>
+        Assert.Equal(expected, NetState.GetRingQueueSize(maxConnections));
 }

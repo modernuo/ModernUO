@@ -174,7 +174,7 @@ public partial class NetState
 
         // Sets slab granularity only; both pools still reach MaxConnections
         var maxBufferSlabs = CoerceMaxBufferSlabs(
-            ServerConfiguration.GetOrUpdateSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
+            ServerConfiguration.GetSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
         );
 
         // Slabs of each base pool held from boot; the pools grow and trim from here
@@ -193,7 +193,7 @@ public partial class NetState
 
         // Same slab count as the manager, which throws if the table is smaller. The requested size is never too small.
         var ring = IORingGroup.Create(
-            queueSize: MaxConnections * 2,
+            queueSize: GetRingQueueSize(MaxConnections),
             maxConnections: MaxConnections,
             maxOutstandingSends: maxOutstandingSends,
             maxRegisteredBuffers: RequiredRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize),
@@ -229,6 +229,10 @@ public partial class NetState
 
         _maintenanceTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), MaintainSendBuffers);
     }
+
+    // Two entries per connection; every ring except RIO throws unless the size is a power of two
+    internal static int GetRingQueueSize(int maxConnections) =>
+        (int)BitOperations.RoundUpToPowerOf2((uint)maxConnections * 2);
 
     private static int RequiredRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize) =>
         RingSocketManager.RequiredRegisteredBuffers(
