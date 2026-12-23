@@ -156,6 +156,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         _instances.Add(this);
         _connectingQueue.Enqueue(this);
+        SetUnauthenticated(true);
 
         LogInfo($"Connected. [{_instances.Count} Online]");
     }
@@ -249,6 +250,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         set
         {
             _account = value;
+            SetUnauthenticated(value == null && _running);
 
             // 0x91 verified: the character list and world-entry burst follow. LoggedIn too, since an off-loop
             // password check can finish after HandleReceive set it. Login server connections stay on small buffers.
@@ -1410,7 +1412,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         Trades?.Clear();
         Trades = null;
 
-        Account = null;
+        Account = null; // also gives back its unauthenticated slot
         ServerInfo = null;
         CityInfo = null;
 

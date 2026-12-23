@@ -87,8 +87,8 @@ internal sealed class PasswordWorker
 
     /// <summary>
     /// Backstop, not a flood defense. <c>SentFirstPacket</c> holds a connection to one pending
-    /// verify and the engine caps connections at 4096 (<c>NetState.Network.cs</c>), so this matches
-    /// that bound and can only trip if that invariant breaks. A cap low enough to blunt an attack
+    /// verify, and <c>network.maxUnauthenticatedConnections</c> (2048 by default) bounds the connections
+    /// that can have one, so this only trips when that is off or set higher. A cap low enough to blunt an attack
     /// would reject real players first; flood defense belongs at the connection layer.
     /// </summary>
     private const int MaxPending = 4096;
