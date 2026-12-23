@@ -56,7 +56,15 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private static bool UnderMemoryCeiling() =>
         _memoryCeilingPercent <= 0 ||
         _availableMemoryBytes <= 0 ||
-        Environment.WorkingSet < _availableMemoryBytes / 100 * _memoryCeilingPercent;
+        UnderMemoryCeiling(Environment.WorkingSet, DoubleCountedBytes, _availableMemoryBytes, _memoryCeilingPercent);
+
+    internal static bool UnderMemoryCeiling(long workingSet, long doubleCounted, long available, int percent) =>
+        workingSet - doubleCounted < available / 100 * percent;
+
+    // Ring buffers are mapped twice, and Windows counts both in the working set. Capacity only shrinks in the
+    // sweep, so the last one never overstates it.
+    internal static long DoubleCountedBytes =>
+        OperatingSystem.IsWindows() ? _lastSweep.TierCapacityBytes + _lastSweep.BaseCapacityBytes : 0;
 
     private const long MemoryCeilingWarnIntervalMs = 60000;
     private static long _memoryCeilingWarnedAt;
