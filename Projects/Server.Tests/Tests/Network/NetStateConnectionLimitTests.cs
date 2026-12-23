@@ -57,7 +57,7 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
 
     private static bool IsTestAddress(IPAddress address) => address.Equals(_address);
 
-    private static void Advance(TimeSpan time) => Core._now = Core.Now + time;
+    private static void Advance(long milliseconds) => NetState._loginClock += milliseconds;
 
     [Fact]
     public void Count_FollowsTheAccount()
@@ -192,6 +192,22 @@ public unsafe class NetStateConnectionLimitTests : IDisposable
         NetState.MaxConnections = NetState.Instances.Count;
         Assert.False(NetState.TryMakeRoomForConnection(_address));
         Assert.True(player.Running);
+    }
+
+    // The loop reads the time once per pass, so after a stall it jumps past the deadline between two passes
+    [Fact]
+    public void LoginDeadline_IgnoresAStalledLoop()
+    {
+        var ns = Connect();
+
+        Core._now = Core.Now + TimeSpan.FromSeconds(12);
+        NetState.Slice();
+        Assert.NotNull(ns._disconnectReason);
+
+        // The deadline still applies. The sweep closes without a reason.
+        Advance(NetState.ConnectingSocketIdleLimit);
+        NetState.Slice();
+        Assert.Null(ns._disconnectReason);
     }
 
     [Fact]

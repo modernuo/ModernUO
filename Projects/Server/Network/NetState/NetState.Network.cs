@@ -62,7 +62,7 @@ public partial class NetState
     private static SendBufferSweep _lastSweep;
 
     private static readonly Queue<NetState> _disposed = [];
-    private static readonly TimeSpan ConnectingSocketIdleLimit = TimeSpan.FromMilliseconds(5000);
+    internal const long ConnectingSocketIdleLimit = 5000;
 
     private static RingSocketManager _socketManager;
 
@@ -134,6 +134,7 @@ public partial class NetState
 
         // Seed from a real tick; a zero default suppresses the sweep when ticks start negative
         _nextAliveCheck = Core.TickCount;
+        _loginClockTicks = Core.TickCount;
 
         _ipRateLimiter = new IPRateLimiter(10, 10000, 1000, 2.0, 3_600_000);
 
@@ -717,10 +718,14 @@ public partial class NetState
         return _netStates[socket.Id] = ns;
     }
 
+    private static void AdvanceLoginClock(long curTicks)
+    {
+        _loginClock += Math.Clamp(curTicks - _loginClockTicks, 0, MaxLoginClockStepMs);
+        _loginClockTicks = curTicks;
+    }
+
     private static void DisconnectUnattachedSockets()
     {
-        var now = Core.Now;
-
         PruneClosingLogins();
 
         while (_connectingQueue.TryPeek(out var ns))
@@ -732,7 +737,7 @@ public partial class NetState
             }
 
             // Ordered by connection time, so the rest are newer
-            if (now - ns.ConnectedOn < ConnectingSocketIdleLimit)
+            if (_loginClock - ns._connectedAt < ConnectingSocketIdleLimit)
             {
                 break;
             }
@@ -799,6 +804,7 @@ public partial class NetState
     public static void Slice()
     {
         var curTicks = Core.TickCount;
+        AdvanceLoginClock(curTicks);
         DisconnectUnattachedSockets();
 
         while (_throttled.Count > 0)

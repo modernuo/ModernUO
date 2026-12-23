@@ -152,6 +152,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
         Seeded = false;
         NextActivityCheck = Core.TickCount + 30000;
         ConnectedOn = Core.Now;
+        _connectedAt = _loginClock;
         _toString = address?.ToString() ?? "(error)";
 
         _instances.Add(this);
@@ -1332,7 +1333,7 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
             return;
         }
 
-        if (AwaitingLoginResult(Core.Now))
+        if (AwaitingLoginResult())
         {
             return;
         }
