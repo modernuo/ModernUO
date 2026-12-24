@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Server.ClientPacks;
 using Server.Logging;
 
 namespace Server;
@@ -53,8 +54,8 @@ public class TileMatrix
     public int BlockHeight { get; }
 
     /// <summary>
-    /// A stable hash of the map, staidx and statics files' bytes, for caches keyed on map data. Computed on first use;
-    /// 0 without files.
+    /// A stable hash of the files this map's data comes from (the map, staidx and statics files' bytes, or a client
+    /// pack's manifest hashes of its facet), for caches keyed on map data. Computed on first use; 0 without files.
     /// </summary>
     public ulong MapFilesFingerprint => _source?.Fingerprint ?? 0;
 
@@ -101,12 +102,12 @@ public class TileMatrix
             }
         }
 
-        Patch = new TileMatrixPatch(this, fileIndex);
+        Patch = new TileMatrixPatch(this, fileIndex, _source is MulMapSource);
     }
 
     private static MapSource OpenSource(int fileIndex, int blockWidth, int blockHeight)
     {
-        return MapSource.GetOrCreate(
+        return PackMapSource.TryOpen(fileIndex, blockWidth, blockHeight) ?? MapSource.GetOrCreate(
             $"mul:{fileIndex}:{blockWidth}x{blockHeight}",
             () => MulMapSource.Open(fileIndex, blockWidth, blockHeight)
         );
