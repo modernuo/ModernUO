@@ -18,11 +18,10 @@ public class ShopRegionDataTests
     [InlineData(Expansion.EJ)]
     public void RegionFiles_Load_EveryBuildingIsFoundAtItsOwnTiles(Expansion expansion)
     {
-        var data = Path.Combine(Core.BaseDirectory, "Data");
         // Data/ is copied into the test output by the build; a missing file means nothing would be checked.
         foreach (var facet in (string[])["felucca", "trammel", "ilshenar", "malas", "tokuno", "termur"])
         {
-            var file = Path.Combine(data, "Regions", $"shops-{facet}.json");
+            var file = Path.Combine(ContentPacks.RootDirectory, "base", "regions", $"shops-{facet}.json");
             Assert.True(File.Exists(file), $"{file} not found");
         }
 
@@ -33,10 +32,8 @@ public class ShopRegionDataTests
 
         try
         {
-            foreach (var file in RegionJsonSerializer.GetRegionFiles(data))
-            {
-                RegionJsonSerializer.LoadRegionFile(file);
-            }
+            var files = ContentPacks.GetFiles("regions", "*.json");
+            RegionJsonSerializer.LoadRegionFiles(files);
 
             added = Region.Regions.Where(r => !before.Contains(r)).ToList();
             var shops = added.OfType<ShopRegion>().ToList();

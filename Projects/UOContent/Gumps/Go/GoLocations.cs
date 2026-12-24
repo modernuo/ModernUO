@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Server.Collections;
 using Server.Items;
 using Server.Json;
 using Server.Logging;
@@ -53,26 +54,111 @@ public static class GoLocations
 
     private static LocationTree LoadLocations(string fileName, Map map)
     {
-        var lastBranch = new Dictionary<Mobile, GoCategory>();
+        GoCategory root = null;
 
-        var path = Path.Combine($"Data/Locations/{fileName}.json");
+        foreach (var path in ContentPacks.GetFiles(Path.Join("locations", $"{fileName}.json")))
+        {
+            try
+            {
+                var packRoot = JsonConfig.Deserialize<GoCategory>(path);
+                if (packRoot == null)
+                {
+                    throw new JsonException($"Failed to deserialize {path}.");
+                }
 
+                root = Merge(root, packRoot);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Failed to load file {Path}.", path);
+            }
+        }
+
+        if (root == null)
+        {
+            logger.Warning("No Go locations for {Map}", map);
+            return new LocationTree(map, [], null);
+        }
+
+        return BuildTree(root, map);
+    }
+
+    /// <summary>Adds the buildings and links the tree; a malformed entry gives an empty menu, not a failing [go.</summary>
+    internal static LocationTree BuildTree(GoCategory root, Map map)
+    {
         try
         {
-            var root = JsonConfig.Deserialize<GoCategory>(path);
-            if (root == null)
-            {
-                throw new JsonException($"Failed to deserialize {path}.");
-            }
-
             AddBuildings(root, map);
-            return new LocationTree(map, lastBranch, root);
+            return new LocationTree(map, [], root);
         }
         catch (Exception e)
         {
-            logger.Error(e, "Failed to load file {Path}.", path);
+            logger.Error(e, "Failed to build Go locations for {Map}.", map);
             return new LocationTree(map, [], null);
         }
+    }
+
+    /// <summary>
+    /// Folds one pack's menu into another's: categories with the same name merge, and locations append in pack order.
+    /// </summary>
+    internal static GoCategory Merge(GoCategory into, GoCategory from)
+    {
+        if (into == null)
+        {
+            return from;
+        }
+
+        if (from.Locations is { Length: > 0 })
+        {
+            into.Locations = [..into.Locations ?? [], ..from.Locations];
+        }
+
+        if (from.Categories is { Length: > 0 })
+        {
+            var intoCategories = into.Categories ?? [];
+            using var categories = PooledRefList<GoCategory>.Create(intoCategories.Length + from.Categories.Length);
+            for (var i = 0; i < intoCategories.Length; i++)
+            {
+                categories.Add(intoCategories[i]);
+            }
+
+            for (var i = 0; i < from.Categories.Length; i++)
+            {
+                var category = from.Categories[i];
+                if (category == null)
+                {
+                    continue;
+                }
+
+                var existing = FindCategory(categories.AsSpan(), category.Name);
+                if (existing != null)
+                {
+                    Merge(existing, category);
+                }
+                else
+                {
+                    categories.Add(category);
+                }
+            }
+
+            into.Categories = categories.ToArray();
+        }
+
+        return into;
+    }
+
+    private static GoCategory FindCategory(ReadOnlySpan<GoCategory> categories, string name)
+    {
+        for (var i = 0; i < categories.Length; i++)
+        {
+            var category = categories[i];
+            if (category != null && category.Name == name)
+            {
+                return category;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
