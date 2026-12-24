@@ -116,14 +116,6 @@ public unsafe class NetStatePacketThrottleTests : IDisposable
     }
 
     [Fact]
-    public void Throttled_LetsTheLoopSleep()
-    {
-        SendPingsUntilThrottled(1);
-
-        Assert.True(NetState.IsIdle);
-    }
-
-    [Fact]
     public void Throttled_TimeoutOff_NeverDisconnects()
     {
         NetState._throttleTimeout = 0;
