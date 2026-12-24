@@ -209,6 +209,10 @@ packets. To allow several at once, use an object with a `burst`, which refills b
 
 `[SetThrottle <packetID> <delay> [burst]` changes a limit on a running server and saves it. A delay of 0 removes it.
 
+A connection that stays throttled for `network.maxThrottledSeconds` (15 by default, 0 for never) is disconnected.
+The time starts when a packet is first held and resets only when nothing is left waiting, so letting one packet
+through does not reset it. Time the server spends stalled, such as in a world save, counts as a second at most.
+
 For a custom rule, reserve a slot once with `NetState.ReserveThrottleSlot()`, pass a callback to
 `IncomingPackets.RegisterThrottler`, and have it return `!ns.TryTakePacket(slot, delay, burst)`.
 

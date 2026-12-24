@@ -85,6 +85,17 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
     private long[] _packetThrottles;
     private static int _throttleSlots;
 
+    // Milliseconds the loop has run, counting a pass as MaxThrottlePass at most, so a stall such as a
+    // world save is not held against whoever was throttled when it began
+    private static long _throttleClock;
+    private const long MaxThrottlePass = 1000;
+
+    // How long a connection can stay throttled before it is disconnected. 0 turns it off. Internal for tests.
+    internal static long _throttleTimeout;
+
+    internal bool _isThrottled; // Until it catches up, not just until one packet is let through
+    private long _throttledSince;
+
     internal string _disconnectReason = string.Empty;
     private long _drainDeadline;
     private bool _drainDeadlineArmed;
@@ -333,6 +344,18 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
 
         due = now + ahead + delay;
         return true;
+    }
+
+    private bool IsThrottledTooLong()
+    {
+        if (!_isThrottled)
+        {
+            _isThrottled = true;
+            _throttledSince = _throttleClock;
+            return false;
+        }
+
+        return _throttleTimeout > 0 && _throttleClock - _throttledSince >= _throttleTimeout;
     }
 
     public void ValidateAllTrades()
@@ -1137,6 +1160,13 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                 }
                 else if (_parserState is ParserState.Throttled)
                 {
+                    if (IsThrottledTooLong())
+                    {
+                        Disconnect($"Throttled for over {_throttleTimeout / 1000} seconds, last on packet 0x{packetId:X2}.");
+                        _parserState = ParserState.Error;
+                        break;
+                    }
+
                     if (!_throttleQueued)
                     {
                         _throttleQueued = true;
@@ -1162,6 +1192,11 @@ public partial class NetState : IComparable<NetState>, IValueLinkListNode<NetSta
                     HandleError(packetId, packetLength);
                     break;
                 }
+            }
+
+            if (_parserState is not ParserState.Throttled)
+            {
+                _isThrottled = false;
             }
 
             // A completion that fills the buffer arms no receive; whatever the loop consumed is free
