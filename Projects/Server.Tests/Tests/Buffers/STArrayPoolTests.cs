@@ -99,6 +99,9 @@ public class STArrayPoolTests
         loop.ExecuteTasks();
         Assert.True(loop.IsEmpty);
 
+        // Under high memory pressure the trim above empties the pool, and an empty pool does not post.
+        pool.Return(pool.Rent(16));
+
         pool.PostTrim(loop);
         Assert.False(loop.IsEmpty);
         loop.ExecuteTasks();
