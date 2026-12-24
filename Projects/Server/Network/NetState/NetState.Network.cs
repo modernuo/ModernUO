@@ -108,11 +108,10 @@ public partial class NetState
     }
 
     /// <summary>
-    /// True when no queued network work remains for the loop to drain. <see cref="Slice"/> defers
-    /// work in several places, so an empty completion queue alone is not enough.
+    /// True when no queued network work remains. Throttled connections do not count: idle waits are short,
+    /// and every pass retries them.
     /// </summary>
     internal static bool IsIdle =>
-        _throttled.Count == 0 && _throttledPending.Count == 0 &&
         _flushPending.Count == 0 && _pendingDisconnects.Count == 0 && _disposed.Count == 0;
 
     /// <summary>
