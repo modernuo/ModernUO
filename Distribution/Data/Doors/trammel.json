@@ -1,0 +1,264 @@
+{
+  "doors": [
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[2783, 867, 0]]
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "SouthCW"},
+      "at": [[2783, 868, 0]]
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[3626, 2621, 0]]
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[3626, 2620, 0]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[3676, 2591, 0]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3607, 2507, 0], [3639, 2499, 0]]
+    },
+    {
+      "type": "IronGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3423, 2651, 47]]
+    },
+    {
+      "type": "IronGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3423, 2650, 47]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3599, 2575, 20], [3592, 2590, 20]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3593, 2590, 20]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [3586, 2588, 0],
+        [3594, 2581, 20],
+        [3597, 2594, 20],
+        [3612, 2588, 0]
+      ]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [
+        [3586, 2587, 0],
+        [3594, 2580, 20],
+        [3597, 2593, 20],
+        [3612, 2587, 0]
+      ]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [[3522, 2993, 9]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3523, 2993, 9]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [[3430, 2990, 5]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [[3431, 2990, 5]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "NorthCW"},
+      "at": [[3371, 2861, 7]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [3606, 2573, 0],
+        [3595, 2567, 0],
+        [3601, 2573, 0],
+        [3596, 2573, 0],
+        [3592, 2580, 0]
+      ]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3692, 2506, 0]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3692, 2505, 0]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [319, 791, 20],
+        [299, 764, 20],
+        [312, 783, 20],
+        [313, 791, 20],
+        [356, 839, 20],
+        [369, 903, 0],
+        [369, 867, 0]
+      ]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[313, 783, 20], [357, 839, 20], [370, 903, 0], [370, 867, 0]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [
+        [289, 771, 20],
+        [367, 878, 0],
+        [367, 878, 20],
+        [289, 771, 0],
+        [327, 793, 20],
+        [343, 884, 20],
+        [343, 885, 0],
+        [351, 835, 20],
+        [371, 871, 0],
+        [367, 873, 20],
+        [367, 873, 0],
+        [343, 873, 20],
+        [343, 873, 0]
+      ]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[327, 792, 20], [351, 834, 20]]
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [262, 769, -2],
+        [262, 769, 20],
+        [268, 769, -2],
+        [268, 769, 20],
+        [274, 769, -2],
+        [274, 769, 20],
+        [280, 769, -2],
+        [280, 769, 20],
+        [286, 769, -2],
+        [286, 769, 20]
+      ]
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [262, 773, -2],
+        [262, 773, 20],
+        [268, 773, -2],
+        [268, 773, 20],
+        [274, 773, -2],
+        [274, 773, 20],
+        [280, 773, -2],
+        [280, 773, 20],
+        [286, 773, -2],
+        [286, 773, 20]
+      ]
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "WestCW"},
+      "at": [
+        [355, 891, 0],
+        [666, 951, 0],
+        [666, 1191, 0],
+        [355, 890, 20],
+        [562, 1111, 0]
+      ]
+    },
+    {
+      "type": "DarkWoodGate",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [356, 891, 0],
+        [667, 951, 0],
+        [667, 1191, 0],
+        [356, 890, 20],
+        [563, 1111, 0]
+      ]
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "WestCW"},
+      "at": [[308, 791, 0]]
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "EastCCW"},
+      "at": [
+        [261, 763, 0],
+        [262, 779, 0],
+        [262, 779, 20],
+        [267, 763, 0],
+        [268, 779, 0],
+        [268, 779, 20],
+        [273, 763, 0],
+        [274, 779, 0],
+        [274, 779, 20],
+        [279, 763, 0],
+        [280, 779, 0],
+        [280, 779, 20],
+        [285, 763, 0],
+        [286, 779, 0],
+        [286, 779, 20],
+        [291, 777, 20]
+      ]
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "WestCCW"},
+      "at": [
+        [261, 763, 20],
+        [267, 763, 20],
+        [273, 763, 20],
+        [279, 763, 20],
+        [285, 763, 20]
+      ]
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "SouthCW"},
+      "at": [[296, 761, 20], [301, 762, 0]]
+    },
+    {
+      "type": "SecretStoneDoor1",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[301, 761, 0]]
+    }
+  ]
+}

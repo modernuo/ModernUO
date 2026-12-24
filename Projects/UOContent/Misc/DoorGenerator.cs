@@ -1,4 +1,6 @@
-using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 using Server.Items;
 using Server.Logging;
 using Server.Network;
@@ -8,36 +10,6 @@ namespace Server;
 public static class DoorGenerator
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(DoorGenerator));
-
-    private static readonly Rectangle2D[] _britRegions =
-    {
-        new(new Point2D(250, 750), new Point2D(775, 1330)),
-        new(new Point2D(525, 2095), new Point2D(925, 2430)),
-        new(new Point2D(1025, 2155), new Point2D(1265, 2310)),
-        new(new Point2D(1635, 2430), new Point2D(1705, 2508)),
-        new(new Point2D(1775, 2605), new Point2D(2165, 2975)),
-        new(new Point2D(1055, 3520), new Point2D(1570, 4075)),
-        new(new Point2D(2860, 3310), new Point2D(3120, 3630)),
-        new(new Point2D(2470, 1855), new Point2D(3950, 3045)),
-        new(new Point2D(3425, 990), new Point2D(3900, 1455)),
-        new(new Point2D(4175, 735), new Point2D(4840, 1600)),
-        new(new Point2D(2375, 330), new Point2D(3100, 1045)),
-        new(new Point2D(2100, 1090), new Point2D(2310, 1450)),
-        new(new Point2D(1495, 1400), new Point2D(1550, 1475)),
-        new(new Point2D(1085, 1520), new Point2D(1415, 1910)),
-        new(new Point2D(1410, 1500), new Point2D(1745, 1795)),
-        new(new Point2D(5120, 2300), new Point2D(6143, 4095))
-    };
-
-    private static readonly Rectangle2D[] _ilshRegions =
-    {
-        new(new Point2D(0, 0), new Point2D(288 * 8, 200 * 8))
-    };
-
-    private static readonly Rectangle2D[] _malasRegions =
-    {
-        new(new Point2D(0, 0), new Point2D(320 * 8, 256 * 8))
-    };
 
     private static readonly int[] _southFrames =
     {
@@ -333,71 +305,145 @@ public static class DoorGenerator
         0x0209
     };
 
-    private static Map m_Map;
-    private static int m_Count;
-
     public static void Configure()
     {
         CommandSystem.Register("DoorGen", AccessLevel.Developer, DoorGen_OnCommand);
     }
 
-    [Usage("DoorGen"), Description("Generates doors by analyzing the map. Slow.")]
+    [Usage("DoorGen [report]")]
+    [Description("Generates doors from the door scan and Data/Doors overrides.")]
     public static void DoorGen_OnCommand(CommandEventArgs e)
     {
-        Generate();
+        if (e.Length > 0 && e.GetString(0).InsensitiveEquals("report"))
+        {
+            Report(e.Mobile);
+        }
+        else
+        {
+            Generate();
+        }
     }
 
     public static void Generate()
     {
         World.Broadcast(0x35, true, "Generating doors, please wait.");
-
         NetState.FlushAll();
 
-        m_Map = Map.Trammel;
-        m_Count = 0;
-
-        for (var i = 0; i < _britRegions.Length; ++i)
+        if (!TryLoad(null, out var files))
         {
-            Generate(_britRegions[i]);
+            return;
         }
 
-        var trammelCount = m_Count;
-
-        m_Map = Map.Felucca;
-        m_Count = 0;
-
-        for (var i = 0; i < _britRegions.Length; ++i)
+        var maps = DoorData.MapsIn(files);
+        for (var i = 0; i < maps.Count; i++)
         {
-            Generate(_britRegions[i]);
+            var map = maps[i];
+            if (map == null || map == Map.Internal)
+            {
+                continue;
+            }
+
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
+            var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
+
+            List<PlannedDoor> excluded = [];
+            for (var s = 0; s < skipped.Count; s++)
+            {
+                if (skipped[s].Reason == DoorSkipReason.Excluded)
+                {
+                    excluded.Add(skipped[s].Door);
+                }
+            }
+
+            var removed = DoorPlacer.Remove(excluded, map);
+
+            World.Broadcast(
+                0x35,
+                true,
+                $"{map}: {placed} placed, {kept} kept, {replaced} replaced, {removed} removed."
+            );
         }
 
-        var feluccaCount = m_Count;
+        World.Broadcast(0x35, true, "Door generation complete.");
+    }
 
-        m_Map = Map.Ilshenar;
-        m_Count = 0;
-
-        for (var i = 0; i < _ilshRegions.Length; ++i)
+    public static void Report(Mobile from)
+    {
+        if (!TryLoad(from, out var files))
         {
-            Generate(_ilshRegions[i]);
+            return;
         }
 
-        var ilshenarCount = m_Count;
+        List<(Map, List<PlannedDoor>, List<SkippedDoor>)> plans = [];
+        int planned = 0, excluded = 0, overridden = 0;
 
-        m_Map = Map.Malas;
-        m_Count = 0;
-
-        for (var i = 0; i < _malasRegions.Length; ++i)
+        var maps = DoorData.MapsIn(files);
+        for (var i = 0; i < maps.Count; i++)
         {
-            Generate(_malasRegions[i]);
+            var map = maps[i];
+            if (map == null || map == Map.Internal)
+            {
+                continue;
+            }
+
+            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
+            plans.Add((map, doors, skipped));
+            planned += doors.Count;
+
+            for (var s = 0; s < skipped.Count; s++)
+            {
+                if (skipped[s].Reason == DoorSkipReason.Excluded)
+                {
+                    excluded++;
+                }
+                else
+                {
+                    overridden++;
+                }
+            }
         }
 
-        var malasCount = m_Count;
-
-        World.Broadcast(
-            0x35,
-            true,
-            $"Door generation complete. Trammel: {trammelCount}; Felucca: {feluccaCount}; Ilshenar: {ilshenarCount}; Malas: {malasCount};"
+        var path = DoorReport.Write(plans, Path.Join(Core.BaseDirectory, "Logs", "doorgen-report.txt"));
+        from.SendMessage(
+            $"Door report: {planned} doors would be placed, {excluded} scanned doors excluded, " +
+            $"{overridden} replaced by overrides. See {path}."
         );
+    }
+
+    private static bool TryLoad(Mobile from, out List<DoorFacetData> files)
+    {
+        var directory = DoorData.DataDirectory;
+        try
+        {
+            files = DoorData.LoadAll(directory);
+        }
+        catch (JsonException e)
+        {
+            logger.Error(e, "Failed to load door data");
+            Notify(from, $"Door data failed to load: {e.Message}");
+            files = null;
+            return false;
+        }
+
+        if (files.Count == 0)
+        {
+            Notify(from, $"No door data in {directory}.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void Notify(Mobile from, string message)
+    {
+        if (from != null)
+        {
+            from.SendMessage(message);
+        }
+        else
+        {
+            World.Broadcast(0x35, true, message);
+        }
     }
 
     public static bool IsFrame(int id, int[] list)
@@ -432,168 +478,4 @@ public static class DoorGenerator
     public static bool IsWestFrame(int id) => IsFrame(id, _westFrames);
 
     public static bool IsEastFrame(int id) => IsFrame(id, _eastFrames);
-
-    public static bool IsEastFrame(int x, int y, int z, out int newZ)
-    {
-        foreach (var tile in m_Map.Tiles.GetStaticTiles(x, y))
-        {
-            if (!IsEastFrame(tile.ID))
-            {
-                continue;
-            }
-
-            var delta = tile.Z - z;
-
-            if (delta is >= -1 and <= 1)
-            {
-                newZ = tile.Z;
-                return true;
-            }
-        }
-
-        newZ = -1;
-        return false;
-    }
-
-    public static bool IsSouthFrame(int x, int y, int z, out int newZ)
-    {
-        foreach (var tile in m_Map.Tiles.GetStaticTiles(x, y))
-        {
-            if (!IsSouthFrame(tile.ID))
-            {
-                continue;
-            }
-
-            var delta = tile.Z - z;
-
-            if (delta is >= -1 and <= 1)
-            {
-                newZ = tile.Z;
-                return true;
-            }
-        }
-
-        newZ = -1;
-        return false;
-    }
-
-    public static BaseDoor AddDoor(int x, int y, int z, int newZ, DoorFacing facing)
-    {
-        var minZ = Math.Min(z, newZ);
-        if (!m_Map.CanFit(x, y, minZ, 16, false, false))
-        {
-            return null;
-        }
-
-        if (y == 1743 && x is >= 1343 and <= 1344)
-        {
-            return null;
-        }
-
-        if (y == 1679 && x is >= 1392 and <= 1393)
-        {
-            return null;
-        }
-
-        if (x == 1320 && y is >= 1618 and <= 1640)
-        {
-            return null;
-        }
-
-        if (x == 1383 && y is >= 1642 and <= 1643)
-        {
-            return null;
-        }
-
-        // Ilshenar ruins
-        if (m_Map == Map.Ilshenar && x is >= 644 and <= 670 && y is >= 925 and <= 941 || x == 985 && y == 994)
-        {
-            return null;
-        }
-
-        if (z != newZ)
-        {
-            logger.Warning(
-                "Door at {X}, {Y} ({Map}) has mismatched Z levels: {Z} != {NewZ}",
-                x,
-                y,
-                m_Map,
-                z,
-                newZ
-            );
-        }
-
-        BaseDoor door = new DarkWoodDoor(facing);
-        door.MoveToWorld(new Point3D(x, y, minZ), m_Map);
-
-        ++m_Count;
-
-        return door;
-    }
-
-    public static void Generate(Rectangle2D region)
-    {
-        for (var rx = 0; rx < region.Width; ++rx)
-        {
-            for (var ry = 0; ry < region.Height; ++ry)
-            {
-                var vx = rx + region.X;
-                var vy = ry + region.Y;
-
-                foreach (var tile in m_Map.Tiles.GetStaticTiles(vx, vy))
-                {
-                    var id = tile.ID;
-                    var z = tile.Z;
-                    int newZ;
-
-                    if (IsWestFrame(id))
-                    {
-                        if (IsEastFrame(vx + 2, vy, z, out newZ))
-                        {
-                            AddDoor(vx + 1, vy, z, newZ, DoorFacing.WestCW);
-                        }
-                        else if (IsEastFrame(vx + 3, vy, z, out newZ))
-                        {
-                            var first = AddDoor(vx + 1, vy, z, newZ, DoorFacing.WestCW);
-                            var second = AddDoor(vx + 2, vy, z, newZ, DoorFacing.EastCCW);
-
-                            if (first != null && second != null)
-                            {
-                                first.Link = second;
-                                second.Link = first;
-                            }
-                            else
-                            {
-                                first?.Delete();
-                                second?.Delete();
-                            }
-                        }
-                    }
-                    else if (IsNorthFrame(id))
-                    {
-                        if (IsSouthFrame(vx, vy + 2, z, out newZ))
-                        {
-                            AddDoor(vx, vy + 1, z, newZ, DoorFacing.SouthCW);
-                        }
-                        else if (IsSouthFrame(vx, vy + 3, z, out newZ))
-                        {
-                            var first = AddDoor(vx, vy + 1, z, newZ, DoorFacing.NorthCCW);
-                            var second = AddDoor(vx, vy + 2, z, newZ, DoorFacing.SouthCW);
-
-                            if (first != null && second != null)
-                            {
-                                first.Link = second;
-                                second.Link = first;
-                            }
-                            else
-                            {
-                                first?.Delete();
-                                second?.Delete();
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
