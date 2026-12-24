@@ -140,6 +140,9 @@ public partial class NetState
 
         ConfigureMaxConnections();
 
+        // 0 never disconnects
+        _throttleTimeout = Math.Max(0, ServerConfiguration.GetOrUpdateSetting("network.maxThrottledSeconds", 15)) * 1000L;
+
         // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
@@ -798,6 +801,9 @@ public partial class NetState
     public static void Slice()
     {
         var curTicks = Core.TickCount;
+
+        // _socketsReadAt is still the previous pass
+        _throttleClock += Math.Clamp(curTicks - _socketsReadAt, 0, MaxThrottlePass);
 
         while (_throttled.Count > 0)
         {

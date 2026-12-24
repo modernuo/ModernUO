@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using Server.Json;
 using Server.Logging;
 
@@ -8,8 +9,13 @@ namespace Server.Network;
 
 public static class PacketThrottles
 {
-    // Delay in milliseconds
-    private static readonly int[] Delays = new int[0x100];
+    private const int MaxDelay = 5000;
+    private const int MaxBurst = 100;
+
+    // A delay of 0 is no throttle. Slot is only reserved once the packet has had one.
+    private record struct PacketThrottle(int Delay, int Burst, int Slot);
+
+    private static readonly PacketThrottle[] _throttles = new PacketThrottle[0x100];
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(PacketThrottles));
     private const string ThrottlesConfiguration = "Configuration/throttles.json";
 
@@ -19,13 +25,13 @@ public static class PacketThrottles
         CommandSystem.Register("SetThrottle", AccessLevel.Administrator, SetThrottle);
     }
 
-    public static unsafe void Initialize()
+    public static void Initialize()
     {
         var path = Path.Join(Core.BaseDirectory, ThrottlesConfiguration);
 
         if (File.Exists(path))
         {
-            var throttles = JsonConfig.Deserialize<SortedDictionary<string, int>>(path);
+            var throttles = JsonConfig.Deserialize<SortedDictionary<string, JsonElement>>(path);
             foreach (var (k, v) in throttles)
             {
                 if (!Utility.ToInt32(k, out var packetId))
@@ -34,32 +40,66 @@ public static class PacketThrottles
                     continue;
                 }
 
-                if (packetId is < 0 or > 0xFF || v < 0)
+                if (packetId is < 0 or > 0xFF || !TryParseThrottle(v, out var delay, out var burst))
                 {
                     logger.Warning("Packet Throttles: Invalid throttle {Key} from {Path}", k, ThrottlesConfiguration);
                     continue;
                 }
 
-                Delays[packetId] = v;
+                Apply(packetId, delay, burst);
             }
         }
         else
         {
-            Delays[0x03] = 25;  // Speech
-            Delays[0xAD] = 25;  // Speech
-            Delays[0x12] = 25;  // Text Commands
-            Delays[0x75] = 500; // Rename request
+            Apply(0x03, 25, 1);  // Speech
+            Apply(0xAD, 25, 1);  // Speech
+            Apply(0x12, 25, 1);  // Text Commands
+            Apply(0x75, 500, 1); // Rename request
         }
 
-        for (var i = 0; i < 0x100; i++)
+        SaveThrottles();
+    }
+
+    // Either a delay, or { "delay": 25, "burst": 5 }
+    internal static bool TryParseThrottle(JsonElement value, out int delay, out int burst)
+    {
+        burst = 1;
+
+        if (value.ValueKind == JsonValueKind.Number)
         {
-            if (Delays[i] > 0)
-            {
-                IncomingPackets.RegisterThrottler(i, &Throttle);
-            }
+            return value.TryGetInt32(out delay) && delay >= 0;
         }
 
-        SaveDelays();
+        delay = 0;
+
+        if (value.ValueKind != JsonValueKind.Object ||
+            !value.TryGetProperty("delay", out var delayValue) || delayValue.ValueKind != JsonValueKind.Number ||
+            !delayValue.TryGetInt32(out delay) || delay < 0)
+        {
+            return false;
+        }
+
+        return !value.TryGetProperty("burst", out var burstValue) ||
+               burstValue.ValueKind == JsonValueKind.Number && burstValue.TryGetInt32(out burst) &&
+               burst is >= 1 and <= MaxBurst;
+    }
+
+    private static unsafe void Apply(int packetId, int delay, int burst)
+    {
+        ref var throttle = ref _throttles[packetId];
+
+        if (delay > 0)
+        {
+            // Burst is only 0 before the first throttle
+            var slot = throttle.Burst == 0 ? NetState.ReserveThrottleSlot() : throttle.Slot;
+            throttle = new PacketThrottle(delay, burst, slot);
+            IncomingPackets.RegisterThrottler(packetId, &Throttle);
+        }
+        else
+        {
+            throttle.Delay = 0;
+            IncomingPackets.RegisterThrottler(packetId, null);
+        }
     }
 
     [Usage("GetThrottle <packetID>")]
@@ -80,21 +120,30 @@ public static class PacketThrottles
             return;
         }
 
-        e.Mobile.SendMessage($"Packet 0x{packetID:X} throttle is currently {Delays[packetID]}ms.");
+        var throttle = _throttles[packetID];
+
+        if (throttle.Delay == 0)
+        {
+            e.Mobile.SendMessage($"Packet 0x{packetID:X2} is not throttled.");
+            return;
+        }
+
+        e.Mobile.SendMessage($"Packet 0x{packetID:X2} throttle is currently {throttle.Delay}ms with a burst of {throttle.Burst}.");
     }
 
-    [Usage("SetThrottle <packetID> <timeInMilliseconds>")]
-    [Description("Sets a throttle for the given packet.")]
-    public static unsafe void SetThrottle(CommandEventArgs e)
+    [Usage("SetThrottle <packetID> <timeInMilliseconds> [burst]")]
+    [Description("Sets a throttle for the given packet, and how many can arrive at once before it applies.")]
+    public static void SetThrottle(CommandEventArgs e)
     {
-        if (e.Length != 2)
+        if (e.Length is < 2 or > 3)
         {
-            e.Mobile.SendMessage("Invalid Command Format. Should be [SetThrottle <packetID> <timeInMilliseconds>");
+            e.Mobile.SendMessage("Invalid Command Format. Should be [SetThrottle <packetID> <timeInMilliseconds> [burst]");
             return;
         }
 
         var packetID = e.GetInt32(0);
         var delay = e.GetInt32(1);
+        var burst = e.Length == 3 ? e.GetInt32(2) : 1;
 
         if (packetID is < 0 or > 0xFF)
         {
@@ -102,39 +151,41 @@ public static class PacketThrottles
             return;
         }
 
-        if (delay is < 0 or > 5000)
+        if (delay is < 0 or > MaxDelay)
         {
-            e.Mobile.SendMessage("Invalid Command Format. Delay must be between 0 and 5000 milliseconds.");
+            e.Mobile.SendMessage($"Invalid Command Format. Delay must be between 0 and {MaxDelay} milliseconds.");
             return;
         }
 
-        long oldDelay = Delays[packetID];
-
-        if (oldDelay == 0 && delay > 0)
+        if (burst is < 1 or > MaxBurst)
         {
-            IncomingPackets.RegisterThrottler(packetID, &Throttle);
-            e.Mobile.SendMessage($"Set throttle for packet 0x{packetID:X2} to {delay}ms.");
-        }
-        else if (oldDelay > 0 && delay == 0)
-        {
-            IncomingPackets.RegisterThrottler(packetID, null);
-            e.Mobile.SendMessage($"Removed throttle for packet 0x{packetID:X2}");
+            e.Mobile.SendMessage($"Invalid Command Format. Burst must be between 1 and {MaxBurst}.");
+            return;
         }
 
-        Delays[packetID] = delay;
-        SaveDelays();
+        Apply(packetID, delay, burst);
+        SaveThrottles();
+
+        if (delay > 0)
+        {
+            e.Mobile.SendMessage($"Set throttle for packet 0x{packetID:X2} to {delay}ms with a burst of {burst}.");
+        }
+        else
+        {
+            e.Mobile.SendMessage($"Removed throttle for packet 0x{packetID:X2}.");
+        }
     }
 
-    private static void SaveDelays()
+    private static void SaveThrottles()
     {
-        SortedDictionary<string, int> table = new();
-        for (var i = 0; i < Delays.Length; i++)
+        SortedDictionary<string, object> table = [];
+        for (var i = 0; i < _throttles.Length; i++)
         {
-            var delay = Delays[i];
+            var (delay, burst, _) = _throttles[i];
 
             if (delay != 0)
             {
-                table[$"0x{i:X2}"] = delay;
+                table[$"0x{i:X2}"] = burst == 1 ? delay : new { delay, burst };
             }
         }
 
@@ -142,6 +193,14 @@ public static class PacketThrottles
         JsonConfig.Serialize(path, table);
     }
 
-    public static bool Throttle(int packetId, NetState ns) =>
-        ns.Mobile is { AccessLevel: AccessLevel.Player } && Core.TickCount - ns.GetPacketTime(packetId) < Delays[packetId];
+    public static bool Throttle(int packetId, NetState ns)
+    {
+        if (ns.Mobile is not { AccessLevel: AccessLevel.Player })
+        {
+            return false;
+        }
+
+        var throttle = _throttles[packetId];
+        return !ns.TryTakePacket(throttle.Slot, throttle.Delay, throttle.Burst);
+    }
 }
