@@ -45,10 +45,10 @@ public class AddDoorGump : DynamicGump
             AddBlueBack(ref builder, 155, 174);
 
             // Each side of the doorway, with the facings that hang a door there, preferred first
-            AddDoor(ref builder, 25, 24, 26, 37, 0x5782, DoorFacing.WestCW, DoorFacing.WestCCW, DoorFacing.SouthSE);
-            AddDoor(ref builder, 47, 45, 43, 57, 0x5783, DoorFacing.EastCCW, DoorFacing.EastCW, DoorFacing.SouthSW);
-            AddDoor(ref builder, 87, 22, 116, 35, 0x5785, DoorFacing.NorthCCW, DoorFacing.NorthCW, DoorFacing.WestSS);
-            AddDoor(ref builder, 65, 45, 96, 55, 0x5784, DoorFacing.SouthCW, DoorFacing.SouthCCW, DoorFacing.WestSN);
+            AddDoor(ref builder, 25, 24, 26, 37, 0x5782, DoorFacing.WestCW, DoorFacing.WestCCW, DoorFacing.SouthSW);
+            AddDoor(ref builder, 47, 45, 43, 57, 0x5783, DoorFacing.EastCCW, DoorFacing.EastCW, DoorFacing.SouthSE);
+            AddDoor(ref builder, 87, 22, 116, 35, 0x5785, DoorFacing.NorthCCW, DoorFacing.NorthCW, DoorFacing.WestSN);
+            AddDoor(ref builder, 65, 45, 96, 55, 0x5784, DoorFacing.SouthCW, DoorFacing.SouthCCW, DoorFacing.WestSS);
 
             builder.AddButton(73, 36, 0x2716, 0x2716, LinkButton);
         }
