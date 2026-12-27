@@ -10,14 +10,7 @@ namespace Server.Items;
 public partial class MetalHouseDoor : BaseHouseDoor
 {
     [Constructible]
-    public MetalHouseDoor(DoorFacing facing) : base(
-        facing,
-        0x675 + 2 * (int)facing,
-        0x676 + 2 * (int)facing,
-        0xEC,
-        0xF3,
-        GetOffset(facing)
-    )
+    public MetalHouseDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -26,14 +19,7 @@ public partial class MetalHouseDoor : BaseHouseDoor
 public partial class DarkWoodHouseDoor : BaseHouseDoor
 {
     [Constructible]
-    public DarkWoodHouseDoor(DoorFacing facing) : base(
-        facing,
-        0x6A5 + 2 * (int)facing,
-        0x6A6 + 2 * (int)facing,
-        0xEA,
-        0xF1,
-        GetOffset(facing)
-    )
+    public DarkWoodHouseDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -43,14 +29,13 @@ public partial class GenericHouseDoor : BaseHouseDoor
 {
     [Constructible]
     public GenericHouseDoor(DoorFacing facing, int baseItemID, int openedSound, int closedSound, bool autoAdjust = true)
-        : base(
-            facing,
-            baseItemID + (autoAdjust ? 2 * (int)facing : 0),
-            baseItemID + 1 + (autoAdjust ? 2 * (int)facing : 0),
-            openedSound,
-            closedSound,
-            GetOffset(facing)
+        : this(
+            DoorGraphics.Pair(baseItemID + (autoAdjust ? 2 * (int)facing : 0), facing, openedSound, closedSound)
         )
+    {
+    }
+
+    internal GenericHouseDoor(DoorGraphic graphic) : base(graphic)
     {
     }
 }
@@ -74,27 +59,30 @@ public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
         _level = SecureLevel.Anyone;
     }
 
+    protected BaseHouseDoor(DoorFacing facing) : base(facing)
+    {
+        _facing = facing;
+        _level = SecureLevel.Anyone;
+    }
+
+    protected BaseHouseDoor(DoorGraphic graphic) : this(
+        graphic.Facing,
+        graphic.ClosedId,
+        graphic.OpenedId,
+        graphic.OpenedSound,
+        graphic.ClosedSound,
+        graphic.Offset
+    )
+    {
+    }
+
     public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
     {
         base.GetContextMenuEntries(from, ref list);
         SetSecureLevelEntry.AddTo(from, this, ref list);
     }
 
-    public BaseHouse FindHouse()
-    {
-        Point3D loc;
-
-        if (Open)
-        {
-            loc = new Point3D(X - Offset.X, Y - Offset.Y, Z - Offset.Z);
-        }
-        else
-        {
-            loc = Location;
-        }
-
-        return BaseHouse.FindHouseAt(loc, Map, 20);
-    }
+    public BaseHouse FindHouse() => BaseHouse.FindHouseAt(ClosedLocation, Map, 20);
 
     public bool CheckAccess(Mobile m)
     {
