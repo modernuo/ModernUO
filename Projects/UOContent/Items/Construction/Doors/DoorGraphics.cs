@@ -140,6 +140,16 @@ public static class DoorGraphics
     }
 
     /// <summary>
+    /// The graphics of a door type for a facing, or those of a standard wooden door with that facing if it has none.
+    /// </summary>
+    public static DoorGraphic GetOrDefault(Type type, DoorFacing facing) =>
+        TryGet(type, facing, out var graphic) ||
+        TryGet(typeof(DarkWoodDoor), facing, out graphic) ||
+        TryGet(typeof(WoodenSlidingDoor), facing, out graphic)
+            ? graphic
+            : _graphics[typeof(DarkWoodDoor)][0];
+
+    /// <summary>
     /// Finds the graphics that a closed or open graphic belongs to. Returns false when no listed door uses it.
     /// </summary>
     public static bool TryGet(int itemId, out DoorGraphic graphic) => _byItemId.TryGetValue(itemId, out graphic);

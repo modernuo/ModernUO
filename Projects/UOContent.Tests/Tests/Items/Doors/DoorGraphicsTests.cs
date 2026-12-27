@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using Server;
 using Server.Gumps;
 using Server.Items;
@@ -74,8 +73,6 @@ public class DoorGraphicsTests
             {
                 if (!DoorGraphics.TryGet(type, facing, out var graphic))
                 {
-                    var ex = Assert.Throws<TargetInvocationException>(() => Construct(type, facing));
-                    Assert.IsType<ArgumentOutOfRangeException>(ex.InnerException);
                     continue;
                 }
 
@@ -129,14 +126,29 @@ public class DoorGraphicsTests
         }
     }
 
-    [Fact]
-    public void UnsupportedFacing_LeavesNoDoorBehind()
+    [Theory]
+    [InlineData(typeof(JapaneseDoor), DoorFacing.EastCW, 0x6AB)]
+    [InlineData(typeof(ElvenMoonDoor), DoorFacing.WestCW, 0x6A5)]
+    [InlineData(typeof(MetalHouseDoor), DoorFacing.SouthSE, 0x2A17)]
+    [InlineData(typeof(MetalDoor), (DoorFacing)99, 0x6A5)]
+    public void UnsupportedFacing_GivesAWoodenDoor(Type type, DoorFacing facing, int closedId)
     {
-        var count = World.Items.Count;
+        var door = Construct(type, facing);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => new JapaneseDoor(DoorFacing.EastCW));
-
-        Assert.Equal(count, World.Items.Count);
+        try
+        {
+            Assert.True(DoorGraphics.TryGet(closedId, out var expected));
+            Assert.Equal(
+                expected,
+                new DoorGraphic(
+                    door.ClosedId, door.OpenedId, expected.Facing, door.Offset, door.OpenedSound, door.ClosedSound
+                )
+            );
+        }
+        finally
+        {
+            door.Delete();
+        }
     }
 
     private class DerivedDoor(DoorFacing facing) : MetalDoor(facing);

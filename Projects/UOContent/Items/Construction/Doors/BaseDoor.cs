@@ -73,18 +73,11 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     }
 
     /// <summary>
-    /// Creates a door with the graphics <see cref="DoorGraphics"/> lists for its type.
+    /// Creates a door with the graphics <see cref="DoorGraphics"/> lists for its type, or a wooden door without them.
     /// </summary>
     protected BaseDoor(DoorFacing facing)
     {
-        if (!DoorGraphics.TryGet(GetType(), facing, out var graphic))
-        {
-            // The item is already in the world by now
-            Delete();
-            throw new ArgumentOutOfRangeException(
-                nameof(facing), facing, $"{GetType().Name} has no graphics for this facing."
-            );
-        }
+        var graphic = DoorGraphics.GetOrDefault(GetType(), facing);
 
         ItemID = graphic.ClosedId;
         _openedId = graphic.OpenedId;
