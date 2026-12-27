@@ -38,4 +38,78 @@ public class BaseDoorTests
             }
         }
     }
+
+    [Fact]
+    public void Delete_UnlinksPartner()
+    {
+        var a = new MetalDoor(DoorFacing.WestCW);
+        var b = new MetalDoor(DoorFacing.EastCCW);
+
+        try
+        {
+            a.Link = b;
+            b.Link = a;
+
+            a.Delete();
+
+            Assert.Null(b.Link);
+        }
+        finally
+        {
+            a.Delete();
+            b.Delete();
+        }
+    }
+
+    [Fact]
+    public void Delete_InChain_UnlinksOnlyThePreviousDoor()
+    {
+        var a = new MetalDoor(DoorFacing.WestCW);
+        var b = new MetalDoor(DoorFacing.WestCW);
+        var c = new MetalDoor(DoorFacing.WestCW);
+
+        try
+        {
+            a.Link = b;
+            b.Link = c;
+            c.Link = a;
+
+            b.Delete();
+
+            Assert.Null(a.Link);
+            Assert.Equal(a, c.Link);
+        }
+        finally
+        {
+            a.Delete();
+            b.Delete();
+            c.Delete();
+        }
+    }
+
+    [Fact]
+    public void Delete_KeepsPartnersLinkToAnotherDoor()
+    {
+        var a = new MetalDoor(DoorFacing.WestCW);
+        var b = new MetalDoor(DoorFacing.EastCCW);
+        var copy = new MetalDoor(DoorFacing.WestCW);
+
+        try
+        {
+            a.Link = b;
+            b.Link = a;
+            copy.Link = b;
+
+            copy.Delete();
+
+            Assert.Equal(b, a.Link);
+            Assert.Equal(a, b.Link);
+        }
+        finally
+        {
+            a.Delete();
+            b.Delete();
+            copy.Delete();
+        }
+    }
 }

@@ -432,6 +432,17 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     public override void OnDelete()
     {
         StopTimer();
+
+        // Links are not always mutual (chains, duped doors), so unlink only a door that points here.
+        foreach (var door in GetChain())
+        {
+            if (door.Link == this)
+            {
+                door.Link = null;
+                break;
+            }
+        }
+
         Link = null;
     }
 
