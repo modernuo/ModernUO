@@ -1032,6 +1032,12 @@ namespace Server.Commands
         private static bool FindItem(int x, int y, int z, Map map, Item srcItem)
         {
             var itemID = srcItem.ItemID;
+
+            if (srcItem is BaseDoor)
+            {
+                return DecorationList.FindDoor(new Point3D(x, y, z), map, itemID);
+            }
+
             var lt = srcItem.Light;
             var srcName = srcItem.ItemData.Name;
             var type = srcItem.GetType();
@@ -1041,43 +1047,7 @@ namespace Server.Commands
             using var queue = PooledRefQueue<Item>.Create();
             foreach (var item in map.GetItemsAt(x, y))
             {
-                if (srcItem is BaseDoor)
-                {
-                    if (!(item is BaseDoor))
-                    {
-                        continue;
-                    }
-
-                    var bd = (BaseDoor)item;
-                    Point3D p;
-                    int bdItemID;
-
-                    if (bd.Open)
-                    {
-                        p = new Point3D(bd.X - bd.Offset.X, bd.Y - bd.Offset.Y, bd.Z - bd.Offset.Z);
-                        bdItemID = bd.ClosedId;
-                    }
-                    else
-                    {
-                        p = bd.Location;
-                        bdItemID = bd.ItemID;
-                    }
-
-                    if (p.X != x || p.Y != y)
-                    {
-                        continue;
-                    }
-
-                    if (item.Z == z && bdItemID == itemID)
-                    {
-                        res = true;
-                    }
-                    else if ((item.Z - z).Abs() < 8)
-                    {
-                        queue.Enqueue(item);
-                    }
-                }
-                else if (TileData.ItemTable[itemID & TileData.MaxItemValue].LightSource)
+                if (TileData.ItemTable[itemID & TileData.MaxItemValue].LightSource)
                 {
                     if (item.Z == z)
                     {

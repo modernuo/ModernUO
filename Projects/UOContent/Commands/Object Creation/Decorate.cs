@@ -1132,6 +1132,12 @@ namespace Server.Commands
         private static bool FindItem(int x, int y, int z, Map map, Item srcItem)
         {
             var itemID = srcItem.ItemID;
+
+            if (srcItem is BaseDoor)
+            {
+                return FindDoor(new Point3D(x, y, z), map, itemID);
+            }
+
             var lt = srcItem.Light;
             var srcName = srcItem.ItemData.Name;
             var type = srcItem.GetType();
@@ -1142,43 +1148,7 @@ namespace Server.Commands
 
             foreach (var item in map.GetItemsAt(x, y))
             {
-                if (srcItem is BaseDoor)
-                {
-                    if (!(item is BaseDoor))
-                    {
-                        continue;
-                    }
-
-                    var bd = (BaseDoor)item;
-                    Point3D p;
-                    int bdItemID;
-
-                    if (bd.Open)
-                    {
-                        p = new Point3D(bd.X - bd.Offset.X, bd.Y - bd.Offset.Y, bd.Z - bd.Offset.Z);
-                        bdItemID = bd.ClosedId;
-                    }
-                    else
-                    {
-                        p = bd.Location;
-                        bdItemID = bd.ItemID;
-                    }
-
-                    if (p.X != x || p.Y != y)
-                    {
-                        continue;
-                    }
-
-                    if (item.Z == z && bdItemID == itemID)
-                    {
-                        res = true;
-                    }
-                    else if ((item.Z - z).Abs() < 8)
-                    {
-                        queue.Enqueue(item);
-                    }
-                }
-                else if (TileData.ItemTable[itemID & TileData.MaxItemValue].LightSource)
+                if (TileData.ItemTable[itemID & TileData.MaxItemValue].LightSource)
                 {
                     if (item.Z == z)
                     {
@@ -1225,6 +1195,42 @@ namespace Server.Commands
             }
 
             return res;
+        }
+
+        /// <summary>
+        /// True when a door with this closed graphic already belongs at the location. Any other door there is deleted.
+        /// </summary>
+        internal static bool FindDoor(Point3D location, Map map, int closedId)
+        {
+            var found = false;
+
+            using var queue = PooledRefQueue<Item>.Create();
+
+            // An open door stands up to one tile from where it closes.
+            foreach (var door in map.GetItemsInRange<BaseDoor>(location, 1))
+            {
+                var p = door.ClosedLocation;
+                if (p.X != location.X || p.Y != location.Y)
+                {
+                    continue;
+                }
+
+                if (p.Z == location.Z && (door.Open ? door.ClosedId : door.ItemID) == closedId)
+                {
+                    found = true;
+                }
+                else if ((p.Z - location.Z).Abs() < 8)
+                {
+                    queue.Enqueue(door);
+                }
+            }
+
+            while (queue.Count > 0)
+            {
+                queue.Dequeue().Delete();
+            }
+
+            return found;
         }
 
         public int Generate(Map[] maps)
