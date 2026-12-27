@@ -22,7 +22,6 @@ public readonly record struct DoorGraphic(
 /// </summary>
 public static class DoorGraphics
 {
-    // The closed graphics of one type must be distinct, or TryGetByClosedId cannot tell its facings apart.
     private static readonly Dictionary<Type, DoorGraphic[]> _graphics = new()
     {
         [typeof(SecretStoneDoor1)] = Swinging(0xE8, 0xED, 0xF4),
@@ -127,26 +126,6 @@ public static class DoorGraphics
         for (var i = 0; i < graphics.Length; i++)
         {
             if (graphics[i].Facing == facing)
-            {
-                graphic = graphics[i];
-                return true;
-            }
-        }
-
-        graphic = default;
-        return false;
-    }
-
-    /// <summary>
-    /// Finds the graphics, and so the facing, of a door type from its closed graphic. Returns false when the type is not
-    /// listed or never uses that graphic while closed.
-    /// </summary>
-    public static bool TryGetByClosedId(Type type, int closedId, out DoorGraphic graphic)
-    {
-        var graphics = GetAll(type);
-        for (var i = 0; i < graphics.Length; i++)
-        {
-            if (graphics[i].ClosedId == closedId)
             {
                 graphic = graphics[i];
                 return true;

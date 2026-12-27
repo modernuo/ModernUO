@@ -90,10 +90,6 @@ public class DoorGraphicsTests
                             door.ClosedId, door.OpenedId, facing, door.Offset, door.OpenedSound, door.ClosedSound
                         )
                     );
-
-                    Assert.True(DoorGraphics.TryGetByClosedId(type, door.ClosedId, out var reversed));
-                    Assert.Equal(graphic, reversed);
-                    Assert.False(DoorGraphics.TryGetByClosedId(type, door.OpenedId, out _));
                 }
                 finally
                 {
@@ -119,14 +115,13 @@ public class DoorGraphicsTests
     }
 
     [Theory]
-    [InlineData(typeof(PortcullisNS), 0x6F5)]
-    [InlineData(typeof(PortcullisEW), 0x6F6)]
-    [InlineData(typeof(GenericHouseDoor), 0x675)]
-    [InlineData(typeof(Item), 0x675)]
-    public void Lookup_HasNoAnswer_ForTypesWithoutFixedGraphics(Type type, int closedId)
+    [InlineData(typeof(PortcullisNS))]
+    [InlineData(typeof(PortcullisEW))]
+    [InlineData(typeof(GenericHouseDoor))]
+    [InlineData(typeof(Item))]
+    public void Lookup_HasNoAnswer_ForTypesWithoutFixedGraphics(Type type)
     {
         Assert.False(DoorGraphics.TryGet(type, DoorFacing.WestCW, out _));
-        Assert.False(DoorGraphics.TryGetByClosedId(type, closedId, out _));
     }
 
     [Theory]
