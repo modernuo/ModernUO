@@ -210,6 +210,27 @@ These files in `Projects/Server/` MAY use threading because they handle I/O outs
 - `Timer/Timer.Pool.cs` -- Async pool refill
 - `EventLoopTasks.cs` -- The synchronization context itself
 
+#### Send workers
+
+`network.sendWorkers` (default `-1`: by core count, `0`: no threads) is the most threads the socket ring may use for sending on
+Windows. Queueing a send costs well under a microsecond; handing it to TCP costs about 16. The loop does
+that itself for about 0.5 ms each time it submits, and workers take what is left: as few of them as can
+keep up, while the others sleep. They see registered send buffers and sockets, never game state. A
+connection has one owner at a time, and while its last send has not started, new packets stay in its buffer
+and leave as one larger send. `NetState.DrainSends()` empties the workers before a world save.
+
+Medians of three interleaved runs (two at 100 and 2,000 players, slower one shown) on a desktop CPU over
+loopback, server limited to 8 logical cores and sending on every pass. "Step seen" is from the server
+accepting a step to another client receiving it.
+
+| Players | Workers | Step seen p50 / p95 | Ping p50 / p95 | Loop asleep |
+|---|---|---|---|---|
+| 100 | 0 | 0.5 / 3.6 ms | 0.9 / 3.6 ms | 86% |
+| 100 | up to 4 | 0.5 / 3.7 ms | 0.8 / 4.0 ms | 89% |
+| 1,000 | 0 | 7.1 / 13.1 ms | 13.7 / 22.4 ms | 0% |
+| 1,000 | up to 4 | 2.2 / 4.5 ms | 4.0 / 6.3 ms | 50% |
+| 2,000 | up to 6 | 3.8 / 6.7 ms | 6.7 / 12.6 ms | 24% |
+
 ### Exceptions: Vetted Workers in `Projects/UOContent/`
 
 **Take great care here. A background thread is a last resort, not a tool of first choice.**

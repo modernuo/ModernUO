@@ -10,8 +10,8 @@ namespace Server.Items;
 [SerializationGenerator(0, false)]
 public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 {
-    private static readonly Point3D[] m_Offsets =
-    {
+    private static readonly Point3D[] _offsets =
+    [
         new(-1, 1, 0),
         new(1, 1, 0),
         new(-1, 0, 0),
@@ -25,7 +25,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         new(0, 0, 0),
         new(0, 0, 0),
         new(0, 0, 0)
-    };
+    ];
 
     private Timer _timer;
 
@@ -33,9 +33,18 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private uint _keyValue;
 
-    [SerializableField(2)]
+    [SerializableField(2, fieldChanged: nameof(OnLockedChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private bool _locked;
+
+    private void OnLockedChanged(bool oldValue, bool newValue)
+    {
+        // A key must not work a lock it does not fit
+        if (_link is { Deleted: false } link && link.KeyValue == _keyValue)
+        {
+            link.Locked = newValue;
+        }
+    }
 
     [SerializableField(3)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -69,10 +78,31 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         _closedSound = closedSound;
         _offset = offset;
 
-        _timer = new InternalTimer(this);
+        Movable = false;
+    }
+
+    /// <summary>
+    /// Creates a door with the graphics <see cref="DoorGraphics"/> lists for its type, or a wooden door without them.
+    /// </summary>
+    protected BaseDoor(DoorFacing facing)
+    {
+        var graphic = DoorGraphics.GetOrDefault(GetType(), facing);
+
+        ItemID = graphic.ClosedId;
+        _openedId = graphic.OpenedId;
+        _closedId = graphic.ClosedId;
+        _openedSound = graphic.OpenedSound;
+        _closedSound = graphic.ClosedSound;
+        _offset = graphic.Offset;
 
         Movable = false;
     }
+
+    /// <summary>
+    /// Where the door stands when closed, even while it is open.
+    /// </summary>
+    public Point3D ClosedLocation =>
+        _open ? new Point3D(X - _offset.X, Y - _offset.Y, Z - _offset.Z) : Location;
 
     [SerializableField(1, fieldChanged: nameof(OnOpenChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -92,14 +122,24 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         Effects.PlaySound(this, _open ? OpenedSound : ClosedSound);
         if (_open)
         {
-            _timer ??= new InternalTimer(this);
-            _timer.Start();
+            StartTimer();
         }
         else
         {
-            _timer.Stop();
-            _timer = null;
+            StopTimer();
         }
+    }
+
+    private void StartTimer()
+    {
+        _timer ??= new InternalTimer(this);
+        _timer.Start();
+    }
+
+    private void StopTimer()
+    {
+        _timer?.Stop();
+        _timer = null;
     }
 
     public virtual bool UseChainedFunctionality => false;
@@ -157,7 +197,8 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     [Usage("ChainLink"), Description("Chain-links two or more targeted doors together.")]
     private static void ChainLink_OnCommand(CommandEventArgs e)
     {
-        e.Mobile.BeginTarget(-1, false, TargetFlags.None, ChainLink_OnTarget, new List<BaseDoor>());
+        List<BaseDoor> doors = [];
+        e.Mobile.BeginTarget(-1, false, TargetFlags.None, ChainLink_OnTarget, doors);
         e.Mobile.SendMessage("Target the first of a sequence of doors to link.");
     }
 
@@ -237,7 +278,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         }
     }
 
-    public static Point3D GetOffset(DoorFacing facing) => m_Offsets[(int)facing];
+    public static Point3D GetOffset(DoorFacing facing) => _offsets[(int)facing];
 
     public bool CanClose()
     {
@@ -253,9 +294,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
             return false;
         }
 
-        var p = new Point3D(X - Offset.X, Y - Offset.Y, Z - Offset.Z);
-
-        return CheckFit(map, p, 16);
+        return CheckFit(map, ClosedLocation, 16);
     }
 
     private static bool CheckFit(Map map, Point3D p, int height)
@@ -323,36 +362,11 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 
     public virtual void Use(Mobile from)
     {
-        if (Locked && !_open && UseLocks())
-        {
-            if (from.AccessLevel >= AccessLevel.GameMaster)
-            {
-                // That is locked, but you open it with your godly powers.
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502502);
-            }
-            else if (Key.ContainsKey(from.Backpack, KeyValue))
-            {
-                // You quickly unlock, open, and relock the door
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 501282);
-            }
-            else if (IsInside(from))
-            {
-                // That is locked, but is usable from the inside.
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 501280);
-            }
-            else
-            {
-                if (Hue == 0x44E && Map == Map.Malas) // doom door into healer room in doom
-                {
-                    SendLocalizedMessageTo(from, 1060014); // Only the dead may pass.
-                }
-                else
-                {
-                    from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502503); // That is locked.
-                }
+        var partner = Link is { Deleted: false, Open: false } closedLink ? closedLink : null;
 
-                return;
-            }
+        if (!_open && (!CheckOpen(from, this) || partner?.CheckOpen(from, this) == false))
+        {
+            return;
         }
 
         if (_open && !IsFreeToClose())
@@ -382,13 +396,60 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         {
             Open = !_open;
 
-            var link = Link;
-
-            if (_open && link is { Deleted: false, Open: false })
+            if (_open && partner != null)
             {
-                link.Open = true;
+                partner.Open = true;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether the mobile may open this door. Linked doors open together, so both must allow it.
+    /// </summary>
+    /// <param name="from">The mobile opening the door.</param>
+    /// <param name="used">The door being used: this one, or the one linked to it.</param>
+    protected virtual bool CheckOpen(Mobile from, BaseDoor used)
+    {
+        if (!Locked || !UseLocks())
+        {
+            return true;
+        }
+
+        int message;
+
+        if (from.AccessLevel >= AccessLevel.GameMaster)
+        {
+            message = 502502; // That is locked, but you open it with your godly powers.
+        }
+        else if (Key.ContainsKey(from.Backpack, KeyValue))
+        {
+            message = 501282; // You quickly unlock, open, and relock the door
+        }
+        // Someone inside at the used door can be out of range of this one
+        else if (IsInside(from) || used.IsInside(from))
+        {
+            message = 501280; // That is locked, but is usable from the inside.
+        }
+        else
+        {
+            if (Hue == 0x44E && Map == Map.Malas) // doom door into healer room in doom
+            {
+                SendLocalizedMessageTo(from, 1060014); // Only the dead may pass.
+            }
+            else
+            {
+                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502503); // That is locked.
+            }
+
+            return false;
+        }
+
+        if (used == this)
+        {
+            from.LocalOverheadMessage(MessageType.Regular, 0x3B2, message);
+        }
+
+        return true;
     }
 
     public virtual void OnOpened(Mobile from)
@@ -413,8 +474,20 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 
     public override void OnDelete()
     {
-        _timer?.Stop();
-        _timer = null;
+        base.OnDelete();
+
+        StopTimer();
+
+        // Links are not always mutual (chains, duped doors), so unlink only a door that points here.
+        foreach (var door in GetChain())
+        {
+            if (door.Link == this)
+            {
+                door.Link = null;
+                break;
+            }
+        }
+
         Link = null;
     }
 
@@ -423,8 +496,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     {
         if (_open)
         {
-            _timer = new InternalTimer(this);
-            _timer.Start();
+            StartTimer();
         }
     }
 

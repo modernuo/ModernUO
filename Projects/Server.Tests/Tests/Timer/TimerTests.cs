@@ -85,6 +85,44 @@ public class TimerTests
         Assert.Equal(2, timerTicks.ExecutedCount);
     }
 
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(long.MaxValue - 30_000L)] // the count wraps during startup
+    [InlineData(-30_000L)]
+    public void StartWheel_DoesNotCountStartupTime(long start)
+    {
+        Timer.Init(start);
+
+        // A second apart, and one in each ring
+        var fired = 0;
+        var repeating = Timer.DelayCall(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), () => fired++);
+        var minute = Timer.DelayCall(TimeSpan.FromMinutes(1), () => { });
+        var day = Timer.DelayCall(TimeSpan.FromDays(2), () => { });
+        var next = minute.Next;
+
+        var loopStart = unchecked(start + 60_000);
+        Timer.StartWheel(loopStart);
+        Assert.Equal(next + TimeSpan.FromMinutes(1), minute.Next);
+
+        Timer.Slice(loopStart);
+        Timer.Slice(unchecked(loopStart + 992));
+        Assert.Equal(0, fired);
+
+        Timer.Slice(unchecked(loopStart + 1000));
+        Assert.Equal(1, fired);
+
+        Timer.Slice(unchecked(loopStart + 59_992));
+        Assert.Equal(59, fired);
+        Assert.True(minute.Running);
+
+        Timer.Slice(unchecked(loopStart + 60_000));
+        Assert.False(minute.Running);
+        Assert.True(day.Running);
+
+        repeating.Stop();
+        day.Stop();
+    }
+
     [Fact]
     public void ClearAllTimers_StopsEveryTimerInASlot()
     {

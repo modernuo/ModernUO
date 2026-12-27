@@ -46,6 +46,10 @@ attacker is trying to flood — pays nothing for them. The accept gate itself is
 a whitelist there could only turn a deny into an allow at the cost of a lookup on every accept, the
 attacker's included.
 
+One exception: when `network.maxUnauthenticatedConnections` is reached and no connection can be dropped to make
+room, an address on the `LoginAllowlist` is let in anyway, as long as the server has a free slot. The
+`ManualAllowlist` does not count there: it can hold whole provider ranges, which are not evidence of a player.
+
 ## IPv6 subscribers
 
 One IPv4 address is roughly one household; one IPv6 address is not, because a subscriber is delegated a whole
@@ -237,7 +241,8 @@ firewalled off. Shortening the 5s handshake window has been tried and broke real
   `ip-allowlist.json`.
 - **A never-logged-in player on a shared address can still be caught**, for up to `badConnectDuration`, if a
   co-tenant misbehaves. Accepted: it is 4h and self-healing. The cheapest lever is `badConnectDuration`.
-- **`MaxConnections` (4096) is a hard ceiling.** The accept gate runs *after* the kernel completed the TCP
+- **`network.maxConnections` is a hard ceiling,** and connections that have not logged in can only take
+  `network.maxUnauthenticatedConnections` of it. The accept gate runs *after* the kernel completed the TCP
   handshake, so a blocklist match saves the socket setup and the `NetState` slot but never the connection
   itself. Only an upstream L4 proxy or edge scrubbing moves that cost off the shard.
 - **The `auto-denylist` stops tracking at `maxEntries`.** Past it a detection still disconnects the

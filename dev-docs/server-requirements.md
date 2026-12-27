@@ -76,26 +76,28 @@ transport's legacy mapping path floors at 64 KB: the pre-auth receive pool is of
 sends before that must fit in that ring — a connection that overruns it is dropped; the stock login
 sequence uses under 2 KB. Otherwise, when the game server verifies the account the connection is
 promoted to a 64 KB receive buffer and a `network.sendBufferSize` send buffer from the base pools,
-and nothing ever moves back. A flood of unauthenticated connections tops out at about 32 MB across
-the full 4096-connection cap where the platform minimum is 4 KB (the transport's retained slabs and
-the base pools used by logged-in players are separate), and never allocates a base-pool slab.
+and nothing ever moves back. At most `network.maxUnauthenticatedConnections` connections can wait to
+log in, so a flood of them tops out at about 16 MB where the platform minimum is 4 KB (the transport's
+retained slabs and the base pools used by logged-in players are separate), and never allocates a
+base-pool slab.
 At boot the network holds `network.initialBufferSlabs` slab(s) of each pool — at the defaults one
 2 MB receive slab, one 8 MB send slab and two 128 KB pre-auth slabs, about 10 MB — and allocates
-another slab only when the population needs one. Each slab covers 32 connections at the
-4096-connection maximum. After 15 quiet minutes idle slabs are trimmed back towards current usage,
+another slab only when the population needs one. Each slab covers 32 connections at the default
+8192-connection maximum. After 15 quiet minutes idle slabs are trimmed back towards current usage,
 never past the last 15 minutes' peak, at one slab per pool per minute and never below
 `network.initialBufferSlabs`. Only the newest slab is trimmed, and buffers are handed out from the
-oldest slab first, so ordinary churn empties the newest slabs; a shard that drops from 4096 players
+oldest slab first, so ordinary churn empties the newest slabs; a shard that drops from 4000 players
 to a handful takes about two hours to shrink fully, longer if a long-lived connection still holds a
 buffer in a newer slab.
 
 Send memory per authenticated connection is `network.sendBufferSize` at rest and can grow to
 `network.sendBufferMaxSize` under load. Shared send-buffer tier memory is capped by
 `network.sendBufferGrowthBudget`, and growth is refused when process memory exceeds
-`network.memoryCeilingPercent` of available memory. The worst case is the receive and base
+`network.memoryCeilingPercent` of available memory, counting each buffer once although Windows
+tools show it twice in the working set. The worst case is the receive and base
 send-buffer sizes times the number of logged-in connections, plus the shared growth budget: a full
-4096 logged-in connections is roughly 1.25 GB of base buffers, and the growth budget can add up to
-another 256 MB.
+8192 logged-in connections is roughly 2.5 GB of base buffers, and the growth budget can add up to
+another 256 MB. A slot nobody uses costs a few KB, so a high maximum does not cost much by itself.
 
 ModernUO runs **Workstation GC**, which is the right default for small hosts. Do not switch to
 Server GC on a 2-core box.
@@ -165,12 +167,16 @@ does not use for something else works. Then restart on that code:
 | `server.lateWakePercent` | `10` | Share of a second's idle waits that must come back late before idle sleeping backs off. An idle loop sleeps hundreds of times a second, so a bare count cannot tell a few tail outliers from a host that never schedules the process — a genuinely bad host misses *most* of its waits. `0` leaves `lateWakeThreshold` in sole charge. |
 | `world.useMultithreadedSaves` | `true` | Set `false` on 2-core hosts so saves do not contend with the game loop. |
 | `pathfinding.prebakeMaps` | varies | Leave off on memory-constrained hosts; it peaks above 1 GB while baking. |
+| `network.sendWorkers` | `-1` | Windows only. The most threads that may send packets the event loop has no time for. `-1` picks by logical cores: none below 4, `2` below 8, otherwise `4`. `0` turns them off. Only as many as the load needs get work and the rest sleep. `4` suits up to about 1,000 players in one spot; `6` was measured at 2,000. Each needs a spare core when busy; the limit is 16, and one less than the core count. See `dev-docs/threading-model.md` § Exceptions: Server Infrastructure for measurements. |
+| `network.maxConnections` | `8192` | Connections the server holds at once, from 64 to 16000. Lower it to cap network memory on a small host. |
+| `network.maxUnauthenticatedConnections` | a quarter of `network.maxConnections` (`2048`) | How many of those may still be logging in. When it is full, or the server is within 64 connections of `network.maxConnections`, a new connection replaces one that is already closing, or else the oldest that has not sent a login within 250 ms. If there is none it is refused, except for a client that just passed its password check or whose address is on the login allowlist (it logged in within the last 90 days). Those are let in while the server has a free slot. The default is never below `512`, or half of `network.maxConnections` if that is less. Raise it if more players than this reconnect at the same moment after a restart and many of them are new: password checks run at about 110 a second, and each player counts until theirs is done. Not written to `modernuo.json`. `0` turns it off. One account can have two password checks waiting from addresses it never logged in from, plus one for each address it has, which are checked first, and one connection at the server or character list: a newer login replaces it. |
+| `network.maxThrottledSeconds` | `15` | Disconnects a player whose packets have been held by a packet throttle for this long without catching up. `0` turns it off. |
 | `network.sendBufferSize` | 256 KB | Lower it if you are memory-bound with many connections. |
 | `network.sendBufferMaxSize` | 2 MB (`2097152`) | Ceiling a single connection's send buffer can grow to under load. Lower it on memory-constrained hosts; raise it if slow clients are disconnected with "send buffer exhausted". |
 | `network.sendBufferGrowthBudget` | 256 MB (`268435456`) | Cap on the shared memory the larger send-buffer tiers may use. Lower it on memory-constrained hosts. |
 | `network.memoryCeilingPercent` | 80% | Refuse send-buffer growth once the process is above this share of available memory; 0 turns the check off. |
 | `network.initialBufferSlabs` | `1` | Slabs of each base pool held from boot, and the floor the trim never goes below. Raise it on a large shard to pre-warm the pools instead of paying for a slab as the population climbs. |
-| `network.maxBufferSlabs` | `128` | Divides the connection maximum into base-pool slabs: a slab holds `MaxConnections / maxBufferSlabs` connections, 32 at the default. Raise it for finer slabs on a small host (the slab floor is 16 buffers); lowering it makes each slab, and the boot allocation, larger. It is not a connection or memory cap — both pools still reach the connection maximum. |
+| `network.maxBufferSlabs` | `256` | Divides the connection maximum into base-pool slabs: a slab holds `network.maxConnections / maxBufferSlabs` connections, 32 at the default. Raise it for finer slabs on a small host (the slab floor is 16 buffers); lowering it makes each slab, and the boot allocation, larger. It is not a connection or memory cap — both pools still reach the connection maximum. Not written to `modernuo.json`; add it there to override the default. |
 | `autoArchive.*` retention | 24h/30d/12m | Reduce if disk is tight. |
 
 ## Am I undersized?

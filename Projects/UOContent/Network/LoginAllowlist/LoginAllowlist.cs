@@ -31,9 +31,9 @@ namespace Server.Network;
 /// blocked and a flaky connection cannot get one globally banned.
 /// </summary>
 /// <remarks>
-/// Consulted only after the blocklist has already matched, so a normal accept pays nothing for it. An entry
-/// is evidence rather than a licence: enough strikes inside the window revokes it. It cannot bootstrap, so
-/// it does not replace <see cref="ManualAllowlist"/>. Both dictionaries are game-loop state; only the file
+/// Consulted only when the blocklist has matched or the login limit is full, so a normal accept pays nothing for
+/// it. An entry is evidence rather than a licence: enough strikes inside the window revokes it. It cannot
+/// bootstrap, so it does not replace <see cref="ManualAllowlist"/>. Both dictionaries are game-loop state; only the file
 /// write runs off-loop, over a snapshot taken on the loop.
 /// See <c>dev-docs/ip-bans-and-allowlists.md</c>.
 /// </remarks>

@@ -61,6 +61,8 @@ public static class PacketTestUtilities
             }
         }
 
+        var existing = new HashSet<NetState>(NetState.Instances);
+
         // Queue an accept operation
         ring.PrepareAccept(_testListener, 0, 0, IORingUserData.EncodeAccept());
         ring.Submit();
@@ -80,10 +82,10 @@ public static class PacketTestUtilities
         {
             NetState.Slice();
 
-            // Get the latest instance connected.
+            // The accepted connection is the only one that was not there before
             foreach (var ns in NetState.Instances)
             {
-                if (ns.ConnectedOn == Core._now)
+                if (!existing.Contains(ns))
                 {
                     return ns;
                 }

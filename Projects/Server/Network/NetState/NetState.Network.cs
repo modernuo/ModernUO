@@ -28,7 +28,6 @@ namespace Server.Network;
 /// </summary>
 public partial class NetState
 {
-    // Buffer sizes
     internal const int RecvBufferSize = 1024 * 64;    // 64KB recv buffers
     private const int DefaultSendBufferSize = 1024 * 256;  // 256KB send buffers
     private const int MinSendBufferSize = 1024 * 64;       // Platform allocation granularity
@@ -36,12 +35,16 @@ public partial class NetState
     private const long DefaultSendBufferGrowthBudget = 1024L * 1024 * 256; // 256 MB
     private const int DefaultMemoryCeilingPercent = 80;
     private const int DefaultInitialBufferSlabs = 1;   // one slab of each base pool warm at boot
-    internal const int DefaultMaxBufferSlabs = 128;    // 32 connections per slab at MaxConnections
+    internal const int DefaultMaxBufferSlabs = 256;    // 32 connections per slab at DefaultMaxConnections
 
     // Transport ceiling; larger values overflow its tier enumeration
     private const int TransportMaxSendBufferSize = 1024 * 1024 * 256; // 256 MB
-    private const int MaxConnections = 4096;         // Max concurrent connections
+    internal const int DefaultMaxConnections = 8192;
+    internal const int MinMaxConnections = 64;
+    internal const int MaxMaxConnections = 16000;      // Windows identifies buffers with 16 bits, four per connection
+    private const int DirectSendBudgetUs = 500; // loop time per submit before send workers help
 
+    internal static int MaxConnections { get; set; } = DefaultMaxConnections;
     internal static int SendBufferSize { get; private set; }
     internal static int MaxSendBufferSize { get; private set; }
 
@@ -59,20 +62,16 @@ public partial class NetState
     private static SendBufferSweep _lastSweep;
 
     private static readonly Queue<NetState> _disposed = [];
-    private static readonly TimeSpan ConnectingSocketIdleLimit = TimeSpan.FromMilliseconds(5000); // 5 seconds
+    internal const long ConnectingSocketIdleLimit = 5000;
 
-    // Socket manager handles buffer pools, socket lifecycle, and I/O operations
     private static RingSocketManager _socketManager;
 
     // NetState storage indexed by RingSocket.Id
-    private static readonly NetState[] _netStates = new NetState[MaxConnections];
+    private static NetState[] _netStates = [];
 
-    // Events buffer for ProcessCompletions. Bounded by one event per peeked completion
-    // (maxSockets), doubled for headroom. Undersizing drops DataReceived events whose bytes were
-    // already committed, leaving them unparsed until the next recv completes.
-    private static readonly RingSocketEvent[] _events = new RingSocketEvent[MaxConnections * 2];
+    // One event per completion (maxSockets), doubled: undersizing strands data that was already received
+    private static RingSocketEvent[] _events = [];
 
-    // Listener management
     private static nint[] _listeners = Array.Empty<nint>();
     private static int[] _pendingAccepts = Array.Empty<int>();
     private const int PendingAcceptsPerListener = 32;
@@ -109,11 +108,10 @@ public partial class NetState
     }
 
     /// <summary>
-    /// True when no queued network work remains for the loop to drain. <see cref="Slice"/> defers
-    /// work in several places, so an empty completion queue alone is not enough.
+    /// True when no queued network work remains. Throttled connections do not count: idle waits are short,
+    /// and every pass retries them.
     /// </summary>
     internal static bool IsIdle =>
-        _throttled.Count == 0 && _throttledPending.Count == 0 &&
         _flushPending.Count == 0 && _pendingDisconnects.Count == 0 && _disposed.Count == 0;
 
     /// <summary>
@@ -128,7 +126,6 @@ public partial class NetState
     /// </summary>
     private static void ConfigureNetwork()
     {
-        // Skip if already configured
         if (_socketManager != null)
         {
             return;
@@ -136,17 +133,25 @@ public partial class NetState
 
         // Seed from a real tick; a zero default suppresses the sweep when ticks start negative
         _nextAliveCheck = Core.TickCount;
+        _socketsReadAt = Core.TickCount;
 
-        // Initialize IP rate limiter
         _ipRateLimiter = new IPRateLimiter(10, 10000, 1000, 2.0, 3_600_000);
 
-        // Sends in flight per connection; honoured by RIO only (see IIORingGroup). Costs a
-        // request-queue and completion-queue slot per send, not another buffer. Worst-case added
-        // latency is roughly completion RTT / this value.
+        ConfigureMaxConnections();
+
+        // 0 never disconnects
+        _throttleTimeout = Math.Max(0, ServerConfiguration.GetOrUpdateSetting("network.maxThrottledSeconds", 15)) * 1000L;
+
+        // Per connection and RIO only. Each costs a queue slot, not a buffer.
         var maxOutstandingSends = ServerConfiguration.GetOrUpdateSetting("network.maxOutstandingSends", 32);
 
-        // Per-connection send buffer: the lever for "send buffer exhausted" disconnects, and the
-        // per-connection memory ceiling.
+        // Windows only. Most threads that may send what the loop has no time for. They never touch game state.
+        var sendWorkers = GetSendWorkers(
+            ServerConfiguration.GetOrUpdateSetting("network.sendWorkers", -1),
+            Environment.ProcessorCount
+        );
+
+        // Too small disconnects slow clients as "send buffer exhausted"; also the memory ceiling per connection
         SendBufferSize = GetSendBufferSize();
         MaxSendBufferSize = GetPowerOfTwoSetting("network.sendBufferMaxSize", DefaultMaxSendBufferSize, SendBufferSize);
         _sendBufferGrowthBudget = CoerceSendBufferGrowthBudget(
@@ -170,10 +175,9 @@ public partial class NetState
         _memoryCeilingPercent = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("network.memoryCeilingPercent", DefaultMemoryCeilingPercent), 0, 100);
         _availableMemoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
 
-        // Divides MaxConnections into base-pool slabs; both pools still reach MaxConnections, so
-        // this sets slab granularity, not a connection or memory ceiling.
+        // Sets slab granularity only; both pools still reach MaxConnections
         var maxBufferSlabs = CoerceMaxBufferSlabs(
-            ServerConfiguration.GetOrUpdateSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
+            ServerConfiguration.GetSetting("network.maxBufferSlabs", DefaultMaxBufferSlabs)
         );
 
         // Slabs of each base pool held from boot; the pools grow and trim from here
@@ -182,26 +186,25 @@ public partial class NetState
             BasePoolSlabCount(maxBufferSlabs)
         );
 
-        // Until the game server verifies credentials a connection holds the smallest buffers the
-        // platform can map; a flood can fill these pools but never reaches the base pools. This is a
-        // request: the manager raises it to the platform floor and turns the pool off if that leaves
-        // no room below the base size (the Windows legacy mapping path floors at 64 KiB, which can
-        // equal RecvBufferSize). The effective sizes are read back below once the manager knows them.
+        // Unverified connections get the smallest buffers the platform can map, so a flood never reaches the
+        // base pools. The manager may raise the size or turn the pool off; the result is read back below.
         var initialBufferSize = IORingBuffer.MinimumSize;
 
-        // Both calls take the same slab count; the manager throws if the table is smaller. Sized by
-        // the request, not the effective size the manager may coerce down to - conservative, never small.
+        MaxConnections = FitRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize);
+        ConfigureMaxUnauthenticatedConnections();
+        _netStates = new NetState[MaxConnections];
+        _events = new RingSocketEvent[MaxConnections * 2];
+
+        // Same slab count as the manager, which throws if the table is smaller. The requested size is never too small.
         var ring = IORingGroup.Create(
-            queueSize: MaxConnections * 2,
+            queueSize: GetRingQueueSize(MaxConnections),
             maxConnections: MaxConnections,
             maxOutstandingSends: maxOutstandingSends,
-            maxRegisteredBuffers: RingSocketManager.RequiredRegisteredBuffers(
-                MaxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
-                initialBufferSize, initialBufferSize
-            )
+            maxRegisteredBuffers: RequiredRegisteredBuffers(MaxConnections, maxBufferSlabs, initialBufferSize),
+            sendWorkers: sendWorkers,
+            directSendBudgetUs: DirectSendBudgetUs
         );
 
-        // Create socket manager which handles buffer pools and socket lifecycle
         _socketManager = new RingSocketManager(
             ring,
             maxSockets: MaxConnections,
@@ -230,6 +233,54 @@ public partial class NetState
 
         _maintenanceTimer = Timer.DelayCall(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), MaintainSendBuffers);
     }
+
+    // Two entries per connection; every ring except RIO throws unless the size is a power of two
+    internal static int GetRingQueueSize(int maxConnections) =>
+        (int)BitOperations.RoundUpToPowerOf2((uint)maxConnections * 2);
+
+    private static int RequiredRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize) =>
+        RingSocketManager.RequiredRegisteredBuffers(
+            maxConnections, SendBufferSize, MaxSendBufferSize, _sendBufferGrowthBudget, maxBufferSlabs,
+            initialBufferSize, initialBufferSize
+        );
+
+    // Small send buffers with a large growth budget can use up the buffer ids Windows has
+    private static int FitRegisteredBuffers(int maxConnections, int maxBufferSlabs, int initialBufferSize)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return maxConnections;
+        }
+
+        var fitted = maxConnections;
+        while (fitted > MinMaxConnections && RequiredRegisteredBuffers(fitted, maxBufferSlabs, initialBufferSize) >
+               System.Network.Windows.WindowsManagedRIOGroup.MaxRegisteredBufferCeiling)
+        {
+            fitted = Math.Max(MinMaxConnections, fitted - 256);
+        }
+
+        if (fitted != maxConnections)
+        {
+            logger.Warning(
+                "network.maxConnections {Configured} needs more buffers than Windows allows with these send buffer settings; using {Adjusted}",
+                maxConnections,
+                fitted
+            );
+        }
+
+        return fitted;
+    }
+
+    // Negative is automatic: none where they would compete with the loop for a core
+    internal static int GetSendWorkers(int configured, int processors) =>
+        configured >= 0
+            ? Math.Min(configured, Math.Min(16, processors - 1))
+            : processors switch
+            {
+                < 4 => 0,
+                < 8 => 2,
+                _   => 4
+            };
 
     internal static void MaintainSendBuffers()
     {
@@ -499,7 +550,6 @@ public partial class NetState
 
         ListeningAddresses = listeningAddresses.ToArray();
 
-        // Register listeners to start accepting connections
         RegisterListeners(listeners.ToArray());
     }
 
@@ -529,7 +579,6 @@ public partial class NetState
         _listeners = listeners;
         _pendingAccepts = new int[listeners.Length];
 
-        // Queue initial accept operations for each listener
         for (var i = 0; i < _listeners.Length; i++)
         {
             ReplenishAccepts(i);
@@ -562,7 +611,7 @@ public partial class NetState
     {
         var ring = _socketManager.Ring;
 
-        // EAGAIN (-11) means no connection pending - just re-queue
+        // EAGAIN: no connection pending
         if (result == -11)
         {
             goto ReplenishAccepts;
@@ -581,25 +630,29 @@ public partial class NetState
 
                     if (Bans.BanConfiguration.Settings.ReportRateLimitTrips)
                     {
-                        // Enqueue-only contribution; NOT added to the local firewall set (the limiter already
-                        // gates it here and the OS bouncer drops it at the kernel).
+                        // Not added to the local firewall set: the limiter already gates it here
                         Bans.BanChannel.Report(remoteIP, Bans.BanConfiguration.Settings.AutoBanDuration, Bans.BanReasons.RateLimit);
                     }
                 }
                 else if (ConnectionFilters.ShouldDeny(remoteIP, out var deniedBy))
                 {
-                    // Whatever a hit implies (persisting, promoting to an OS bouncer, contributing to the
-                    // ban channel) is the filter's own business; the accept path just drops the socket.
+                    // Acting on a hit is up to the filter; the accept path just drops the socket
                     logger.Debug("{Address} denied by connection filter '{Filter}'", remoteIP, deniedBy);
                 }
                 else
                 {
-                    // Allow event handlers to reject the connection
                     var args = new SocketConnectEventArgs(remoteIP);
                     EventSink.InvokeSocketConnect(args);
 
                     if (args.AllowConnection)
                     {
+                        // Last, so an address refused above never costs another connection its slot
+                        if (!TryMakeRoomForConnection(remoteIP))
+                        {
+                            ring.CloseSocket(clientSocket);
+                            goto ReplenishAccepts;
+                        }
+
                         ring.ConfigureSocket(clientSocket);
                         CreateFromSocket(clientSocket, remoteIP);
                         goto ReplenishAccepts;
@@ -655,7 +708,6 @@ public partial class NetState
     /// </summary>
     internal static NetState CreateFromSocket(nint socketHandle, IPAddress address)
     {
-        // Use socket manager to create managed socket (handles buffers, registration, recv posting)
         var socket = _socketManager.CreateSocket(socketHandle);
         if (socket == null)
         {
@@ -664,40 +716,34 @@ public partial class NetState
             return null;
         }
 
-        // Create NetState and map by socket ID
         var ns = new NetState(socket, address);
         return _netStates[socket.Id] = ns;
     }
 
     private static void DisconnectUnattachedSockets()
     {
-        var now = Core.Now;
+        PruneClosingLogins();
 
-        // Process connecting queue with lazy removal - O(1) operations
         while (_connectingQueue.TryPeek(out var ns))
         {
-            // Lazy removal: skip already-authenticated or disconnected connections
             if (!ns.Running || ns.Account != null)
             {
                 _connectingQueue.Dequeue();
                 continue;
             }
 
-            // If the socket has been connected for less than the limit, we can stop
-            // (queue is ordered by connection time, so remaining entries are newer)
-            if (now - ns.ConnectedOn < ConnectingSocketIdleLimit)
+            // Ordered by connection time, so the rest are newer
+            if (_socketsReadAt - ns._connectedAt < ConnectingSocketIdleLimit)
             {
                 break;
             }
 
             _connectingQueue.Dequeue();
 
-            // Socket must have finished the entire authentication process or be forcibly disconnected
             if (!ns.SentFirstPacket || !ns.Seeded)
             {
-                // Only the totally silent ones are evidence. A connection that sent SOME data and ran out of
-                // time is far more likely a slow link, and banning those makes the player retry, trip the
-                // rate limiter, and compound it into an hours-long ban.
+                // Only silent connections are evidence. One that sent something is more likely a slow link, and
+                // banning it would turn into an hours-long ban as the player retries.
                 if (!ns._receivedData && Bans.BanConfiguration.Settings.ReportBadConnects)
                 {
                     Bans.BanChannel.Report(
@@ -709,8 +755,7 @@ public partial class NetState
 
                 ns.Disconnect(null);
 
-                // Force immediate cleanup - these are unauthenticated connections
-                // where graceful disconnect can get stuck with pending sends.
+                // Unauthenticated, and a graceful disconnect can get stuck on pending sends
                 if (ns._socket is { DisconnectPending: true })
                 {
                     _socketManager.DisconnectImmediate(ns._socket);
@@ -728,7 +773,6 @@ public partial class NetState
                 continue;
             }
 
-            // Reset flag to allow re-queueing if more data is added later
             ns._flushQueued = false;
 
             if (ns.Running)
@@ -737,16 +781,29 @@ public partial class NetState
             }
         }
 
-        // Submit any pending operations
+        // Post the sends now; the next slice may be a whole world save away
+        _socketManager?.ProcessSendQueue();
         _socketManager?.Submit();
+    }
+
+    /// <summary>
+    /// Starts every queued send before the loop stops for a while, leaving the send workers idle.
+    /// </summary>
+    public static void DrainSends()
+    {
+        FlushAll();
+
+        // Normally a few milliseconds. On a host with no core free, the rest goes out after the save.
+        _socketManager?.DrainSendQueue(50);
     }
 
     public static void Slice()
     {
         var curTicks = Core.TickCount;
-        DisconnectUnattachedSockets();
 
-        // Process throttled states
+        // _socketsReadAt is still the previous pass
+        _throttleClock += Math.Clamp(curTicks - _socketsReadAt, 0, MaxThrottlePass);
+
         while (_throttled.Count > 0)
         {
             var ns = _throttled.Dequeue();
@@ -758,77 +815,28 @@ public partial class NetState
             }
         }
 
-        // This is enqueued by HandleReceive if already throttled and still throttled
+        // Still throttled: HandleReceive queued these for the next slice
         while (_throttledPending.Count > 0)
         {
             _throttled.Enqueue(_throttledPending.Dequeue());
         }
 
-        // Process queued movements at proper intervals
         MovementThrottle.ProcessAllQueues();
 
-        // Process all completions through the manager FIRST
-        // This ensures DataReceived events are processed and HandleReceive runs,
-        // which may call Send() and add to _flushPending
-        var eventCount = _socketManager.ProcessCompletions(_events);
-
-        for (var i = 0; i < eventCount; i++)
+        // Before the flush, since handling a packet may send
+        if (ProcessSocketEvents(curTicks))
         {
-            ref var evt = ref _events[i];
-
-            switch (evt.Type)
-            {
-                case RingSocketEventType.Accept:
-                    {
-                        // Handle accept - AcceptedSocketHandle contains the result
-                        HandleAcceptCompletion((int)evt.AcceptedSocketHandle, evt.ListenerIndex);
-                        break;
-                    }
-
-                case RingSocketEventType.DataReceived:
-                    {
-                        var nsRecv = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity to avoid stale completion issues
-                        if (nsRecv != null && nsRecv._socket == evt.Socket)
-                        {
-                            nsRecv.NextActivityCheck = curTicks + 30000;
-                            HandleDataReceived(nsRecv, evt.BytesTransferred);
-                        }
-                        break;
-                    }
-
-                case RingSocketEventType.DataSent:
-                    {
-                        var nsSend = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity
-                        if (nsSend != null && nsSend._socket == evt.Socket)
-                        {
-                            // Update activity check on successful send
-                            nsSend.NextActivityCheck = curTicks + 30000;
-                            nsSend.TryShrinkSendBuffer(curTicks);
-                        }
-                        break;
-                    }
-
-                case RingSocketEventType.Disconnected:
-                    {
-                        var nsDisc = _netStates[evt.Socket.Id];
-                        // Verify generation via object identity
-                        if (nsDisc != null && nsDisc._socket == evt.Socket)
-                        {
-                            HandleDisconnected(nsDisc);
-                        }
-                        break;
-                    }
-            }
+            // Data that arrived behind a completed receive is ready once that receive is re-armed
+            ProcessSocketEvents(curTicks);
         }
 
-        // Process flush queue AFTER event processing
-        // This ensures sends triggered by HandleReceive (via packet handlers like SendPlayServerAck)
-        // are queued in the SAME Slice, not the next one
+        // After the socket events: following a stall, logins that are already waiting must be read first
+        _socketsReadAt = curTicks;
+        DisconnectUnattachedSockets();
+
+        // After the socket events, so replies go out in the same slice
         while (_flushPending.TryDequeue(out var ns))
         {
-            // Reset flag to allow re-queueing if more data is added later
             ns._flushQueued = false;
 
             if (ns.Running)
@@ -837,25 +845,17 @@ public partial class NetState
             }
         }
 
-        // CRITICAL: Process send queue NOW to post pending sends
-        // This ensures PostSend() runs and sets SendPending=true BEFORE disconnect checks
-        // Without this, Disconnect() would see SendPending=false even though data is queued
+        // Before the disconnects, which rely on the SendPending this sets
         _socketManager.ProcessSendQueue();
 
-        // Process pending disconnects AFTER flush queue AND send queue processing
-        // This ensures the traditional order: Game Logic (Sends/Disconnects) → Receives → Flush → Disconnect
-        // Any Send() calls made after Disconnect() in the same tick are flushed before disconnect
+        // After the flush, so sends made before it, even after Disconnect(), still go out
         while (_pendingDisconnects.TryDequeue(out var ns))
         {
-            // Reset flag to allow re-queueing if reconnect happens
             ns._disconnectQueued = false;
 
             if (ns.Running && ns._socket != null)
             {
-                // RingSocket.Disconnect() handles graceful disconnect:
-                // - Waits for pending sends to flush (if SendBuffer.ReadableBytes > 0)
-                // - Waits for in-flight I/O to complete
-                // - Ensures buffers aren't released while kernel is still using them
+                // Graceful: the buffers stay until pending sends and in-flight I/O are done
                 ns._socket.Disconnect();
 
                 if (ns._socket.DisconnectPending)
@@ -865,23 +865,76 @@ public partial class NetState
             }
         }
 
-        // Submit any queued operations
         _socketManager.Submit();
 
-        // Process disposes
         while (_disposed.TryDequeue(out var ns))
         {
             ns.DisposeInternal();
         }
 
-        // Check for dead connections AFTER processing all completions.
-        // Recv completions reset NextActivityCheck, so after a server stall,
-        // buffered client pings update timestamps before this check fires.
+        // After the completions: following a stall, buffered pings must refresh NextActivityCheck first
         if (curTicks - _nextAliveCheck >= 0)
         {
             _nextAliveCheck = curTicks + AliveCheckIntervalMs;
             CheckAllAlive();
         }
+    }
+
+    // Returns whether any connection received data
+    private static bool ProcessSocketEvents(long curTicks)
+    {
+        var eventCount = _socketManager.ProcessCompletions(_events);
+        var receivedData = false;
+
+        for (var i = 0; i < eventCount; i++)
+        {
+            ref var evt = ref _events[i];
+
+            switch (evt.Type)
+            {
+                case RingSocketEventType.Accept:
+                    {
+                        HandleAcceptCompletion((int)evt.AcceptedSocketHandle, evt.ListenerIndex);
+                        break;
+                    }
+
+                case RingSocketEventType.DataReceived:
+                    {
+                        var nsRecv = _netStates[evt.Socket.Id];
+                        // The slot may belong to another connection by now
+                        if (nsRecv != null && nsRecv._socket == evt.Socket)
+                        {
+                            receivedData = true;
+                            nsRecv.NextActivityCheck = curTicks + 30000;
+                            HandleDataReceived(nsRecv, evt.BytesTransferred);
+                        }
+                        break;
+                    }
+
+                case RingSocketEventType.DataSent:
+                    {
+                        var nsSend = _netStates[evt.Socket.Id];
+                        if (nsSend != null && nsSend._socket == evt.Socket)
+                        {
+                            nsSend.NextActivityCheck = curTicks + 30000;
+                            nsSend.TryShrinkSendBuffer(curTicks);
+                        }
+                        break;
+                    }
+
+                case RingSocketEventType.Disconnected:
+                    {
+                        var nsDisc = _netStates[evt.Socket.Id];
+                        if (nsDisc != null && nsDisc._socket == evt.Socket)
+                        {
+                            HandleDisconnected(nsDisc);
+                        }
+                        break;
+                    }
+            }
+        }
+
+        return receivedData;
     }
 
     private static void HandleDataReceived(NetState ns, int bytesReceived)
@@ -896,11 +949,8 @@ public partial class NetState
             ns._receivedData = true;
         }
 
-        // Data is already committed to buffer by RingSocketManager
-        // Decode if encryption is enabled
         ns.DecryptRecvBuffer(bytesReceived);
 
-        // Process packets
         ns.HandleReceive();
     }
 
@@ -908,22 +958,17 @@ public partial class NetState
     {
         var slotId = ns._socket.Id;
 
-        // IMPORTANT: Check if the slot still points to this NetState
-        // During quick reconnect, the slot might have been reused for a new connection
+        // After a quick reconnect the slot may already belong to a new connection
         var currentNs = _netStates[slotId];
         if (currentNs != ns)
         {
-            // Slot was already reused - don't clear it!
-            // Just mark this NetState as not running and queue for dispose
             ns._running = false;
             _disposed.Enqueue(ns);
             return;
         }
 
-        // Clear the NetState slot
         _netStates[slotId] = null;
 
-        // Mark as not running and queue for dispose
         ns._running = false;
         _disposed.Enqueue(ns);
     }

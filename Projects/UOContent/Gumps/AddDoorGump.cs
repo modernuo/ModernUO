@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Server.Items;
 using Server.Network;
 
@@ -17,43 +18,16 @@ public class AddDoorGump : DynamicGump
         e.Mobile.SendGump(new AddDoorGump());
     }
 
-    private static readonly (Type Type, int BaseID)[][] _types =
-    [
-        // Standard
-        [
-            (typeof(MetalDoor), 0x675),
-            (typeof(RattanDoor), 0x695),
-            (typeof(DarkWoodDoor), 0x6A5),
-            (typeof(LightWoodDoor), 0x6D5),
-            (typeof(StrongWoodDoor), 0x6E5),
-            (typeof(BarredMetalDoor2), 0x1FED),
-        ],
-        // Tall
-        [
-            (typeof(BarredMetalDoor), 0x685),
-            (typeof(MediumWoodDoor), 0x6B5),
-            (typeof(MetalDoor2), 0x6C5),
-        ],
-        // Short
-        [
-            (typeof(IronGate), 0x824),
-            (typeof(IronGateShort), 0x84C),
-            (typeof(LightWoodGate), 0x839),
-            (typeof(DarkWoodGate), 0x866),
-        ],
-        // Secret
-        [
-            (typeof(SecretStoneDoor1), 0xE8),
-            (typeof(SecretDungeonDoor), 0x314),
-            (typeof(SecretStoneDoor2), 0x324),
-            (typeof(SecretWoodenDoor), 0x334),
-            (typeof(SecretLightWoodDoor), 0x344),
-            (typeof(SecretStoneDoor3), 0x354)
-        ]
-    ];
+    private const int DoorsPerPage = 6;
+
+    private static readonly Type[][] _pages =
+        DoorGraphics.Types.Where(type => !type.IsSubclassOf(typeof(BaseHouseDoor))).Chunk(DoorsPerPage).ToArray();
+
+    private const int TypeButton = 10;
+    private const int FacingButton = 10;
+    private const int LinkButton = 30;
 
     private Type _type;
-    private int _baseId;
     private int _page;
 
     public AddDoorGump() : base(50, 40)
@@ -70,24 +44,17 @@ public class AddDoorGump : DynamicGump
         {
             AddBlueBack(ref builder, 155, 174);
 
-            builder.AddItem(25, 24, _baseId);
-            builder.AddButton(26, 37, 0x5782, 0x5782, 10);
+            // Each side of the doorway, with the facings that hang a door there, preferred first
+            AddDoor(ref builder, 25, 24, 26, 37, 0x5782, DoorFacing.WestCW, DoorFacing.WestCCW, DoorFacing.SouthSW);
+            AddDoor(ref builder, 47, 45, 43, 57, 0x5783, DoorFacing.EastCCW, DoorFacing.EastCW, DoorFacing.SouthSE);
+            AddDoor(ref builder, 87, 22, 116, 35, 0x5785, DoorFacing.NorthCCW, DoorFacing.NorthCW, DoorFacing.WestSN);
+            AddDoor(ref builder, 65, 45, 96, 55, 0x5784, DoorFacing.SouthCW, DoorFacing.SouthCCW, DoorFacing.WestSS);
 
-            builder.AddItem(47, 45, _baseId + 2);
-            builder.AddButton(43, 57, 0x5783, 0x5783, 11);
-
-            builder.AddItem(87, 22, _baseId + 10);
-            builder.AddButton(116, 35, 0x5785, 0x5785, 15);
-
-            builder.AddItem(65, 45, _baseId + 8);
-            builder.AddButton(96, 55, 0x5784, 0x5784, 14);
-
-            builder.AddButton(73, 36, 0x2716, 0x2716, 18);
+            builder.AddButton(73, 36, 0x2716, 0x2716, LinkButton);
         }
         else
         {
-            var pages = _types.Length;
-            var types = _types[_page];
+            var types = _pages[_page];
 
             AddBlueBack(ref builder, 20 + (types.Length + 1) * 50, 165);
 
@@ -101,8 +68,24 @@ public class AddDoorGump : DynamicGump
             {
                 var x = (i + 1) * 50;
 
-                builder.AddButton(30 + x, 20, 0x2624, 0x2625, _page * types.Length + i + 10);
-                builder.AddItem(15 + x, 30, types[i].BaseID);
+                builder.AddButton(30 + x, 20, 0x2624, 0x2625, TypeButton + i);
+                builder.AddItem(15 + x, 30, DoorGraphics.GetAll(types[i])[0].ClosedId);
+            }
+        }
+    }
+
+    private void AddDoor(
+        ref DynamicGumpBuilder builder, int x, int y, int buttonX, int buttonY, int buttonId,
+        params ReadOnlySpan<DoorFacing> facings
+    )
+    {
+        for (var i = 0; i < facings.Length; i++)
+        {
+            if (DoorGraphics.TryGet(_type, facings[i], out var graphic))
+            {
+                builder.AddItem(x, y, graphic.ClosedId);
+                builder.AddButton(buttonX, buttonY, buttonId, buttonId, FacingButton + (int)facings[i]);
+                return;
             }
         }
     }
@@ -125,7 +108,6 @@ public class AddDoorGump : DynamicGump
             if (_type != null)
             {
                 _type = null;
-                _baseId = 0;
             }
             else
             {
@@ -135,7 +117,7 @@ public class AddDoorGump : DynamicGump
         else if (button == 1) // Next
         {
             _page++;
-            if (_page >= _types.Length)
+            if (_page >= _pages.Length)
             {
                 _page = 0;
             }
@@ -145,36 +127,32 @@ public class AddDoorGump : DynamicGump
             _page--;
             if (_page < 0)
             {
-                _page = _types.Length - 1;
+                _page = _pages.Length - 1;
             }
+        }
+        else if (_type == null)
+        {
+            var types = _pages[_page];
+            var index = button - TypeButton;
+
+            if (index < 0 || index >= types.Length)
+            {
+                return;
+            }
+
+            _type = types[index];
+        }
+        else if (button == LinkButton)
+        {
+            CommandSystem.Handle(from, $"{CommandSystem.Prefix}Link");
         }
         else
         {
-            button -= 10;
-            if (_type == null)
-            {
-                var types = _types[_page];
-                var page = Math.DivRem(button, types.Length, out var pos);
+            var facing = (DoorFacing)(button - FacingButton);
 
-                if (page < 0 || pos >= types.Length)
-                {
-                    return;
-                }
-
-                var door = types[pos];
-                _type = door.Type;
-                _baseId = door.BaseID;
-            }
-            else if (button is >= 0 and < 8)
+            if (DoorGraphics.TryGet(_type, facing, out _))
             {
-                CommandSystem.Handle(
-                    from,
-                    $"{CommandSystem.Prefix}Add {_type.Name} {(DoorFacing)button}"
-                );
-            }
-            else if (button == 8)
-            {
-                CommandSystem.Handle(from, $"{CommandSystem.Prefix}Link");
+                CommandSystem.Handle(from, $"{CommandSystem.Prefix}Add {_type.Name} {facing}");
             }
         }
 
