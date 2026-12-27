@@ -1,6 +1,9 @@
+using System;
 using Server;
 using Server.Engines.Spawners;
 using Server.Items;
+using Server.Mobiles;
+using Server.Multis;
 using Xunit;
 
 namespace UOContent.Tests;
@@ -132,6 +135,164 @@ public class BaseDoorTests
         {
             door.Delete();
             spawner.Delete();
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, true)]
+    public void Use_OpensLockedPair_OnlyWithTheKeysOfBoth(bool firstKey, bool secondKey, bool opens)
+    {
+        var (from, a, b) = CreatePair(new MetalDoor(DoorFacing.WestCW), new MetalDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            a.KeyValue = 1;
+            b.KeyValue = 2;
+            a.Locked = true;
+            b.Locked = true;
+
+            if (firstKey)
+            {
+                from.Backpack.DropItem(new Key(KeyType.Iron, 1));
+            }
+
+            if (secondKey)
+            {
+                from.Backpack.DropItem(new Key(KeyType.Iron, 2));
+            }
+
+            a.Use(from);
+
+            Assert.Equal((opens, opens), (a.Open, b.Open));
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    [Fact]
+    public void Use_LeavesPairShut_WhenOnlyThePartnerIsLocked()
+    {
+        var (from, a, b) = CreatePair(new MetalDoor(DoorFacing.WestCW), new MetalDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            b.KeyValue = 2;
+            b.Locked = true;
+            Assert.False(a.Locked);
+
+            a.Use(from);
+
+            Assert.Equal((false, false), (a.Open, b.Open));
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    [Fact]
+    public void Use_LeavesPairShut_WhenThePartnerDeniesAccess()
+    {
+        // A house door that stands in no house denies everyone.
+        var (from, a, b) = CreatePair(new MetalDoor(DoorFacing.WestCW), new MetalHouseDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            a.Use(from);
+
+            Assert.Equal((false, false), (a.Open, b.Open));
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    [Fact]
+    public void Use_OpensBothDoors_WhenBothAllowIt()
+    {
+        var (from, a, b) = CreatePair(new MetalDoor(DoorFacing.WestCW), new MetalDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            a.Use(from);
+
+            Assert.Equal((true, true), (a.Open, b.Open));
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    [Theory]
+    [InlineData(1u, 1u, true)]
+    [InlineData(1u, 2u, false)]
+    public void Locked_IsShared_OnlyWhenTheSameKeyFitsBoth(uint firstKey, uint secondKey, bool shared)
+    {
+        var (from, a, b) = CreatePair(new MetalDoor(DoorFacing.WestCW), new MetalDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            a.KeyValue = firstKey;
+            b.KeyValue = secondKey;
+
+            a.Locked = true;
+            Assert.Equal(shared, b.Locked);
+
+            b.Locked = true;
+            a.Locked = false;
+            Assert.Equal(!shared, b.Locked);
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    [Fact]
+    public void Level_IsShared_ByLinkedHouseDoors()
+    {
+        var (from, a, b) = CreatePair(new MetalHouseDoor(DoorFacing.WestCW), new MetalHouseDoor(DoorFacing.EastCCW));
+
+        try
+        {
+            ((BaseHouseDoor)a).Level = SecureLevel.CoOwners;
+            Assert.Equal(SecureLevel.CoOwners, ((BaseHouseDoor)b).Level);
+
+            ((BaseHouseDoor)b).Level = SecureLevel.Friends;
+            Assert.Equal(SecureLevel.Friends, ((BaseHouseDoor)a).Level);
+        }
+        finally
+        {
+            Delete(from, a, b);
+        }
+    }
+
+    private static (PlayerMobile, BaseDoor, BaseDoor) CreatePair(BaseDoor a, BaseDoor b)
+    {
+        var from = new PlayerMobile(World.NewMobile);
+        from.DefaultMobileInit();
+        from.AddItem(new Backpack());
+
+        a.MoveToWorld(_spot, Map.Felucca);
+        b.MoveToWorld(new Point3D(_spot.X + 1, _spot.Y, _spot.Z), Map.Felucca);
+        a.Link = b;
+        b.Link = a;
+
+        return (from, a, b);
+    }
+
+    private static void Delete(params ReadOnlySpan<IEntity> entities)
+    {
+        foreach (var entity in entities)
+        {
+            entity.Delete();
         }
     }
 }

@@ -123,6 +123,37 @@ public class HouseDoorGraphicsTests
         }
     }
 
+    [Fact]
+    public void CustomHouse_LinksDoubleDoors()
+    {
+        var (from, house) = CreateHouse();
+
+        try
+        {
+            house.ClearFixtures(from);
+            house.AddFixtures(
+                from,
+                [
+                    new MultiTileEntry(0x675, 1, 2, 7, TileFlag.None),
+                    new MultiTileEntry(0x677, 2, 2, 7, TileFlag.None),
+                    new MultiTileEntry(0x675, 5, 2, 7, TileFlag.None)
+                ]
+            );
+
+            var west = (BaseDoor)house.Fixtures[0];
+            var east = (BaseDoor)house.Fixtures[1];
+
+            Assert.Equal(east, west.Link);
+            Assert.Equal(west, east.Link);
+            Assert.Null(((BaseDoor)house.Fixtures[2]).Link);
+        }
+        finally
+        {
+            house.Delete();
+            from.Delete();
+        }
+    }
+
     private static int Parse(string hex) => int.Parse(hex, NumberStyles.HexNumber);
 
     private static (Mobile, HouseFoundation) CreateHouse()

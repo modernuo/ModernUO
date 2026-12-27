@@ -476,7 +476,7 @@ namespace Server.Multis
 
                     for (var j = i + 1; j < Fixtures.Count; ++j)
                     {
-                        if (Fixtures[j] is BaseHouseDoor check && check.Link?.Deleted == false && check.Facing == linkFacing &&
+                        if (Fixtures[j] is BaseHouseDoor check && check.Link?.Deleted != false && check.Facing == linkFacing &&
                             check.X - door.X == xOffset && check.Y - door.Y == yOffset && check.Z == door.Z)
                         {
                             check.Link = door;
