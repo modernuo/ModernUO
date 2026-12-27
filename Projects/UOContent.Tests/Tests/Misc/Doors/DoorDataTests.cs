@@ -130,6 +130,23 @@ public class DoorDataTests : IDisposable
         Assert.Contains("doors[0]", ex.Message);
     }
 
+    [Theory]
+    [InlineData("""{ "doors": [null] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [[1, 2, "3"]] }] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [[1, 2]] }] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [[1, 2, 3, 4]] }] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [null] }] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [[99999, 2, 3]] }] }""")]
+    [InlineData("""{ "doors": [{ "type": "MetalDoor", "at": [[1, -2, 3]] }] }""")]
+    public void Load_BadRecordOrPoint_ThrowsWithPathAndIndex(string json)
+    {
+        var path = Write("malas.json", json);
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains(path, ex.Message);
+        Assert.Contains("doors[0]", ex.Message);
+    }
+
     [Fact]
     public void Load_ScanNotAList_ThrowsWithPath()
     {

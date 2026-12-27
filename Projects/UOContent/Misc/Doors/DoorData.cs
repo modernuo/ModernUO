@@ -148,6 +148,11 @@ public static class DoorData
         for (var i = 0; i < records.Length; i++)
         {
             var record = records[i];
+            if (record == null)
+            {
+                throw new JsonException($"{path}: doors[{i}] is null.");
+            }
+
             var type = record.Type;
             if (type == null || type.IsAbstract || !type.IsSubclassOf(typeof(BaseDoor)))
             {
@@ -172,7 +177,21 @@ public static class DoorData
 
             for (var j = 0; j < record.At.Length; j++)
             {
-                doors.Add(new DoorOverride(type, facing, record.Props?.Hue ?? 0, record.At[j]));
+                var at = record.At[j];
+                if (at is not { Length: 3 })
+                {
+                    throw new JsonException($"{path}: doors[{i}].at[{j}] is not an [x, y, z] point.");
+                }
+
+                for (var m = 0; m < maps.Length; m++)
+                {
+                    if (at[0] < 0 || at[1] < 0 || at[0] >= maps[m].Width || at[1] >= maps[m].Height)
+                    {
+                        throw new JsonException($"{path}: doors[{i}].at[{j}] is outside {maps[m]}.");
+                    }
+                }
+
+                doors.Add(new DoorOverride(type, facing, record.Props?.Hue ?? 0, new Point3D(at[0], at[1], at[2])));
             }
         }
 
@@ -195,7 +214,7 @@ public static class DoorData
     private sealed record DoorRecord(
         [property: JsonPropertyName("type")] Type Type,
         [property: JsonPropertyName("props")] DoorProps Props,
-        [property: JsonPropertyName("at")] Point3D[] At
+        [property: JsonPropertyName("at")] int[][] At
     );
 
     private sealed record DoorProps(DoorFacing Facing = DoorFacing.WestCW, int Hue = 0);
