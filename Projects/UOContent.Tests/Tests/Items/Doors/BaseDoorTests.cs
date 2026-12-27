@@ -1,4 +1,5 @@
 using Server;
+using Server.Engines.Spawners;
 using Server.Items;
 using Xunit;
 
@@ -110,6 +111,27 @@ public class BaseDoorTests
             a.Delete();
             b.Delete();
             copy.Delete();
+        }
+    }
+
+    [Fact]
+    public void Delete_ReleasesSpawner()
+    {
+        var spawner = new Spawner();
+        var door = new MetalDoor(DoorFacing.WestCW);
+
+        try
+        {
+            door.Spawner = spawner;
+
+            door.Delete();
+
+            Assert.Null(door.Spawner);
+        }
+        finally
+        {
+            door.Delete();
+            spawner.Delete();
         }
     }
 }
