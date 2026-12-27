@@ -17,13 +17,13 @@ For each map, `[DoorGen`:
 4. **Places** the result. A door standing exactly where a planned door belongs (an open door counts at its closed
    position) with the same type and facing is kept. Any other door at that spot (same x, y, less than 16 Z apart) is
    replaced, so a spot keeps one door. A scanned door never replaces a door of another type, and is not placed where it
-   does not fit (`CanFit`).
+   does not fit (`CanFit`) or where an earlier planned door stands: the scan finds many doorways more than once.
 5. **Removes** the `DarkWoodDoor` a scan placed at an excluded spot.
 
 Running `[DoorGen` again changes nothing unless the data or the map changed.
 
 Override doors link to an adjacent unlinked door of the same type at the same Z, so a pair of override doors opens
-together. Scanned double doors link to each other.
+together. Scanned double doors link to each other, unless one already links to some other door.
 
 ## Data: `Data/Doors/<facet>.json`
 
@@ -53,7 +53,7 @@ scan from placing a door at that spot on Trammel.
 | `doors[].type` | A `BaseDoor` type name. |
 | `doors[].props.Facing` | A `DoorFacing` name. Default `WestCW`. |
 | `doors[].props.Hue` | Default 0: the door's own hue. |
-| `doors[].at` | `[x, y, z]` points; one door at each. |
+| `doors[].at` | `[x, y, z]` points on the map, three whole numbers each; one door at each. |
 
 The files are read with `JsonConfig`, so `//` and `/* */` comments are allowed, and a rectangle may take any
 `Rectangle2D` form, such as `[x, y, w, h]` or `{"x": 0, "y": 0, "w": 10, "h": 10}`; the stock files use
@@ -85,7 +85,8 @@ Trammel 1320 1620 0 DarkWoodDoor WestCW scan excluded
 
 | Reason | Meaning |
 |---|---|
-| `place` | The door would be placed. |
+| `place` | The door would be placed, or already stands there. |
+| `no-room` | A scanned door that does not fit: most frame pairs are plain walls or windows. |
 | `excluded` | A scanned door inside an `exclude` rectangle. |
 | `override` | A scanned door an override door replaces. |
 | `redundant-override` | An override identical to the scanned door it replaces; it can be deleted from the data. |

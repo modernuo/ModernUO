@@ -14,6 +14,9 @@ public static class DoorPlacer
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(DoorPlacer));
 
+    // Tiledata height of the DarkWoodDoor the scan places.
+    private const int DoorHeight = 20;
+
     private enum Outcome
     {
         None,
@@ -81,8 +84,14 @@ public static class DoorPlacer
 
                 counts[(int)aOutcome]++;
                 counts[(int)bOutcome]++;
-                a.Link = b;
-                b.Link = a;
+
+                // A kept door that staff linked to some other door keeps that link.
+                if ((!IsLinked(a) || a.Link == b) && (!IsLinked(b) || b.Link == a))
+                {
+                    a.Link = b;
+                    b.Link = a;
+                }
+
                 continue;
             }
 
@@ -99,8 +108,32 @@ public static class DoorPlacer
     }
 
     /// <summary>
+    /// True when a planned door has a place in the world: an override always does; a scanned door needs a door already
+    /// at its spot or room for one.
+    /// </summary>
+    public static bool HasRoom(PlannedDoor planned, Map map)
+    {
+        var location = planned.Location;
+        if (planned.Source == PlannedDoorSource.Override)
+        {
+            return true;
+        }
+
+        foreach (var door in map.GetItemsInRange<BaseDoor>(location, 1))
+        {
+            if (IsAtSpot(door, location))
+            {
+                return true;
+            }
+        }
+
+        return map.CanFit(location.X, location.Y, location.Z, 16, false, false);
+    }
+
+    /// <summary>
     /// Deletes the scanned doors standing exactly where <paramref name="doors"/> say: a <c>DarkWoodDoor</c> of that
-    /// facing at that spot. Any other door there is left alone. Returns how many were deleted.
+    /// facing at that spot, however many are stacked there. Any other door there is left alone. Returns how many were
+    /// deleted.
     /// </summary>
     public static int Remove(IReadOnlyList<PlannedDoor> doors, Map map)
     {
@@ -109,8 +142,7 @@ public static class DoorPlacer
         Dictionary<(Type, DoorFacing), int> closedIds = [];
         for (var i = 0; i < doors.Count; i++)
         {
-            var door = FindExact(doors[i], map, none, closedIds);
-            if (door != null)
+            while (FindExact(doors[i], map, none, closedIds) is { } door)
             {
                 Delete(door);
                 removed++;
@@ -125,16 +157,27 @@ public static class DoorPlacer
     )
     {
         var closedId = ClosedIdFor(closedIds, planned.Type, planned.Facing);
+        BaseDoor match = null;
         foreach (var door in map.GetItemsInRange<BaseDoor>(planned.Location, 1))
         {
-            if (door.GetType() == planned.Type && door.ClosedId == closedId &&
-                ClosedLocation(door) == planned.Location && !claimed.Contains(door))
+            if (claimed.Contains(door))
             {
-                return door;
+                if (planned.Source == PlannedDoorSource.Scan && Blocks(door, planned.Location))
+                {
+                    return null;
+                }
+
+                continue;
+            }
+
+            if (match == null && door.GetType() == planned.Type && door.ClosedId == closedId &&
+                ClosedLocation(door) == planned.Location)
+            {
+                match = door;
             }
         }
 
-        return null;
+        return match;
     }
 
     private static (BaseDoor Door, Outcome Outcome) Resolve(
@@ -146,10 +189,21 @@ public static class DoorPlacer
 
         // An open door stands one tile off its closed spot.
         existing.Clear();
-        var foreign = false;
+        var blocked = false;
         foreach (var door in map.GetItemsInRange<BaseDoor>(location, 1))
         {
-            if (door == claim || claimed.Contains(door) || !IsAtSpot(door, location))
+            if (door == claim)
+            {
+                continue;
+            }
+
+            if (claimed.Contains(door))
+            {
+                blocked |= scanned && Blocks(door, location);
+                continue;
+            }
+
+            if (!IsAtSpot(door, location))
             {
                 continue;
             }
@@ -157,7 +211,7 @@ public static class DoorPlacer
             // The scan places DarkWoodDoors and never removes another kind of door, as it never could before.
             if (scanned && door.GetType() != typeof(DarkWoodDoor))
             {
-                foreign = true;
+                blocked = true;
                 continue;
             }
 
@@ -180,7 +234,7 @@ public static class DoorPlacer
             return (claim, Outcome.Kept);
         }
 
-        if (foreign)
+        if (blocked)
         {
             return (null, Outcome.None);
         }
@@ -240,12 +294,32 @@ public static class DoorPlacer
         return p.X == location.X && p.Y == location.Y && Math.Abs(p.Z - location.Z) < DoorPlanner.SameSpotZ;
     }
 
+    /// <summary>
+    /// True when a scanned door at <paramref name="location"/> would overlap <paramref name="door"/> closed. The scan
+    /// finds many doorways more than once, and <c>CanFit</c> does not see a door standing open off its spot.
+    /// </summary>
+    private static bool Blocks(BaseDoor door, Point3D location)
+    {
+        var p = ClosedLocation(door);
+        return p.X == location.X && p.Y == location.Y && p.Z + DoorHeight > location.Z &&
+               location.Z + DoorPlanner.SameSpotZ > p.Z;
+    }
+
     private static void LinkToNeighbor(BaseDoor door, Map map)
     {
         var type = door.GetType();
-        foreach (var other in map.GetItemsInRange<BaseDoor>(door.Location, 1))
+        var location = ClosedLocation(door);
+
+        // Two tiles, because an open neighbor stands one tile off its closed spot.
+        foreach (var other in map.GetItemsInRange<BaseDoor>(location, 2))
         {
-            if (other != door && !IsLinked(other) && other.Z == door.Z && other.GetType() == type)
+            if (other == door || IsLinked(other) || other.GetType() != type)
+            {
+                continue;
+            }
+
+            var p = ClosedLocation(other);
+            if (p.Z == location.Z && Math.Abs(p.X - location.X) <= 1 && Math.Abs(p.Y - location.Y) <= 1)
             {
                 door.Link = other;
                 other.Link = door;

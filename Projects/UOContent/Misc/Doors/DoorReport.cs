@@ -5,7 +5,7 @@ namespace Server.Items;
 
 /// <summary>
 /// Writes what <c>[DoorGen</c> would do, one line per door: <c>map x y z type facing source reason</c>. Reasons:
-/// <c>place</c>, <c>excluded</c> and <c>override</c> (a scanned door skipped), and <c>redundant-override</c> (an
+/// <c>place</c>, <c>no-room</c> (a scanned door that does not fit), <c>excluded</c> and <c>override</c> (a scanned door skipped), and <c>redundant-override</c> (an
 /// override identical to the scanned door it replaces, which can be deleted).
 /// </summary>
 public static class DoorReport
@@ -23,7 +23,8 @@ public static class DoorReport
             {
                 var door = doors[i];
                 var redundant = door.Source == PlannedDoorSource.Override && door.Hue == 0 && Matches(door, skipped);
-                WriteLine(writer, map, door, redundant ? "redundant-override" : "place");
+                var reason = redundant ? "redundant-override" : DoorPlacer.HasRoom(door, map) ? "place" : "no-room";
+                WriteLine(writer, map, door, reason);
             }
 
             for (var i = 0; i < skipped.Count; i++)

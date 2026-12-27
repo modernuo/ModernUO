@@ -256,6 +256,146 @@ public class DoorPlacerTests : IDisposable
         Assert.Same(doors[0], doors[1].Link);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Place_ScannedSpotPlannedTwice_OneDoorEvenWhenOpen(bool open)
+    {
+        // The scan finds a doorway once per frame static, so many doors are planned twice.
+        var scanned = Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan);
+        DoorPlacer.Place([scanned, scanned], Map);
+        var door = Assert.Single(DoorsNear());
+        door.Open = open;
+
+        var second = DoorPlacer.Place([scanned, scanned], Map);
+
+        Assert.Equal((0, 1, 0), second);
+        Assert.Same(door, Assert.Single(DoorsNear()));
+    }
+
+    [Fact]
+    public void Place_ScannedSpotPlannedTwiceWithTwoDoors_KeepsOne()
+    {
+        var scanned = Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan);
+        new DarkWoodDoor(DoorFacing.WestCW).MoveToWorld(new Point3D(X, Y, 0), Map);
+        new DarkWoodDoor(DoorFacing.WestCW).MoveToWorld(new Point3D(X, Y, 0), Map);
+
+        var result = DoorPlacer.Place([scanned, scanned], Map);
+
+        Assert.Equal((0, 1, 0), result);
+        Assert.Single(DoorsNear());
+    }
+
+    [Fact]
+    public void Place_DifferentScannedDoorsAtOneSpot_FirstWinsThenStable()
+    {
+        PlannedDoor[] plan =
+        [
+            Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan),
+            Door(typeof(DarkWoodDoor), DoorFacing.SouthCW, X, Y, 1, PlannedDoorSource.Scan)
+        ];
+
+        DoorPlacer.Place(plan, Map);
+        var door = Assert.Single(DoorsNear());
+        door.Open = true;
+        DoorPlacer.Place(plan, Map);
+
+        Assert.Same(door, Assert.Single(DoorsNear()));
+    }
+
+    [Fact]
+    public void Place_ScannedPairPlannedTwice_OneLinkedPair()
+    {
+        PlannedDoor[] plan =
+        [
+            Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan, pairId: 1),
+            Door(typeof(DarkWoodDoor), DoorFacing.EastCCW, X + 1, Y, source: PlannedDoorSource.Scan, pairId: 1),
+            Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan, pairId: 2),
+            Door(typeof(DarkWoodDoor), DoorFacing.EastCCW, X + 1, Y, source: PlannedDoorSource.Scan, pairId: 2)
+        ];
+
+        DoorPlacer.Place(plan, Map);
+        DoorsNear()[0].Open = true;
+        var second = DoorPlacer.Place(plan, Map);
+
+        Assert.Equal((0, 2, 0), second);
+        var doors = DoorsNear();
+        Assert.Equal(2, doors.Count);
+        Assert.Same(doors[1], doors[0].Link);
+        Assert.Same(doors[0], doors[1].Link);
+    }
+
+    [Fact]
+    public void Place_OpenHalfOfReplacedPair_Relinks()
+    {
+        var left = new MetalDoor(DoorFacing.WestCW);
+        left.MoveToWorld(new Point3D(X, Y, 0), Map);
+        var right = new MetalDoor(DoorFacing.EastCCW);
+        right.MoveToWorld(new Point3D(X + 1, Y, 0), Map);
+        left.Link = right;
+        right.Link = left;
+        left.Open = true;
+
+        DoorPlacer.Place(
+            [Door(typeof(MetalDoor), DoorFacing.WestCW, X, Y), Door(typeof(MetalDoor), DoorFacing.EastCW, X + 1, Y)],
+            Map
+        );
+
+        Assert.False(left.Deleted);
+        Assert.NotNull(left.Link);
+        Assert.Same(left, left.Link.Link);
+    }
+
+    [Fact]
+    public void Place_ScannedPairHalfLinkedByStaff_LinkKept()
+    {
+        var left = new DarkWoodDoor(DoorFacing.WestCW);
+        left.MoveToWorld(new Point3D(X, Y, 0), Map);
+        new DarkWoodDoor(DoorFacing.EastCCW).MoveToWorld(new Point3D(X + 1, Y, 0), Map);
+        var far = new DarkWoodDoor(DoorFacing.WestCW);
+        far.MoveToWorld(new Point3D(X + 7, Y, 0), Map);
+        left.Link = far;
+        far.Link = left;
+
+        DoorPlacer.Place(
+            [
+                Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan, pairId: 1),
+                Door(typeof(DarkWoodDoor), DoorFacing.EastCCW, X + 1, Y, source: PlannedDoorSource.Scan, pairId: 1)
+            ],
+            Map
+        );
+
+        Assert.Same(far, left.Link);
+        Assert.Same(left, far.Link);
+    }
+
+    [Fact]
+    public void Remove_StackedScannedDoors_DeletesAll()
+    {
+        new DarkWoodDoor(DoorFacing.WestCW).MoveToWorld(new Point3D(X, Y, 0), Map);
+        new DarkWoodDoor(DoorFacing.WestCW).MoveToWorld(new Point3D(X, Y, 0), Map);
+
+        var removed = DoorPlacer.Remove(
+            [Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, source: PlannedDoorSource.Scan)],
+            Map
+        );
+
+        Assert.Equal(2, removed);
+        Assert.Empty(DoorsNear());
+    }
+
+    [Fact]
+    public void HasRoom_ScannedDoorInMidAir_FalseUntilADoorStandsThere()
+    {
+        var planned = Door(typeof(DarkWoodDoor), DoorFacing.WestCW, X, Y, 60, PlannedDoorSource.Scan);
+
+        Assert.False(DoorPlacer.HasRoom(planned, Map));
+
+        new DarkWoodDoor(DoorFacing.WestCW).MoveToWorld(new Point3D(X, Y, 60), Map);
+
+        Assert.True(DoorPlacer.HasRoom(planned, Map));
+    }
+
     [Fact]
     public void Place_Hue_Applied()
     {

@@ -375,7 +375,7 @@ public static class DoorGenerator
         }
 
         List<(Map, List<PlannedDoor>, List<SkippedDoor>)> plans = [];
-        int planned = 0, excluded = 0, overridden = 0;
+        int planned = 0, noRoom = 0, excluded = 0, overridden = 0;
 
         var maps = DoorData.MapsIn(files);
         for (var i = 0; i < maps.Count; i++)
@@ -388,7 +388,18 @@ public static class DoorGenerator
 
             var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
             plans.Add((map, doors, skipped));
-            planned += doors.Count;
+
+            for (var d = 0; d < doors.Count; d++)
+            {
+                if (DoorPlacer.HasRoom(doors[d], map))
+                {
+                    planned++;
+                }
+                else
+                {
+                    noRoom++;
+                }
+            }
 
             for (var s = 0; s < skipped.Count; s++)
             {
@@ -405,8 +416,8 @@ public static class DoorGenerator
 
         var path = DoorReport.Write(plans, Path.Join(Core.BaseDirectory, "Logs", "doorgen-report.txt"));
         from.SendMessage(
-            $"Door report: {planned} doors would be placed, {excluded} scanned doors excluded, " +
-            $"{overridden} replaced by overrides. See {path}."
+            $"Door report: {planned} doors would be placed, {noRoom} scanned doors have no room, " +
+            $"{excluded} excluded, {overridden} replaced by overrides. See {path}."
         );
     }
 

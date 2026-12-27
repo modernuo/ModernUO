@@ -89,19 +89,24 @@ public class DoorDataFilesTests
             0,
             3
         );
+        var noRoom = placed with { Location = new Point3D(7, 8, 60) };
         var excluded = placed with { Location = new Point3D(4, 5, 6) };
+        var standing = new DarkWoodDoor(DoorFacing.WestCW);
+        standing.MoveToWorld(placed.Location, Map.Malas);
 
         try
         {
-            DoorReport.Write([(Map.Malas, [placed], [new SkippedDoor(excluded, DoorSkipReason.Excluded)])], path);
+            DoorReport.Write([(Map.Malas, [placed, noRoom], [new SkippedDoor(excluded, DoorSkipReason.Excluded)])], path);
 
             var lines = File.ReadAllLines(path);
-            Assert.Equal(2, lines.Length);
+            Assert.Equal(3, lines.Length);
             Assert.Equal("Malas 1 2 3 DarkWoodDoor WestCW scan place", lines[0]);
-            Assert.Equal("Malas 4 5 6 DarkWoodDoor WestCW scan excluded", lines[1]);
+            Assert.Equal("Malas 7 8 60 DarkWoodDoor WestCW scan no-room", lines[1]);
+            Assert.Equal("Malas 4 5 6 DarkWoodDoor WestCW scan excluded", lines[2]);
         }
         finally
         {
+            standing.Delete();
             File.Delete(path);
         }
     }
