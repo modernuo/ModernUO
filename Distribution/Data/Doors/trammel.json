@@ -1,4 +1,5 @@
 {
+  "scan": [{"x1": 1478, "y1": 1390, "x2": 1562, "y2": 1476}],
   "doors": [
     {
       "type": "IronGateShort",
