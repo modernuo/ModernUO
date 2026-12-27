@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using Server;
 using Server.Items;
@@ -83,6 +84,37 @@ public class HouseDoorGraphicsTests
             }
 
             Assert.Equal(262, count);
+        }
+        finally
+        {
+            house.Delete();
+            from.Delete();
+        }
+    }
+
+    [Fact]
+    public void CustomHouse_BuildsSomething_ForEveryFixtureGraphic()
+    {
+        var (from, house) = CreateHouse();
+
+        try
+        {
+            List<string> lost = [];
+            for (var itemId = 0; itemId <= ushort.MaxValue; itemId++)
+            {
+                if (!DesignState.IsFixture(itemId))
+                {
+                    continue;
+                }
+
+                var fixture = Build(from, house, itemId);
+                if (fixture is not HouseTeleporter && !(fixture is BaseDoor door && (door.ClosedId == itemId || door.OpenedId == itemId)))
+                {
+                    lost.Add($"0x{itemId:X}");
+                }
+            }
+
+            Assert.Empty(lost);
         }
         finally
         {

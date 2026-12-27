@@ -347,207 +347,17 @@ namespace Server.Multis
 
                     AddFixture(tp, mte);
                 }
-                else
+                else if (HouseDoorGraphics.TryGet(itemID, out var graphic))
                 {
-                    BaseDoor door = null;
-
-                    if (itemID >= 0x675 && itemID < 0x6F5)
+                    if (keyValue == 0)
                     {
-                        var type = (itemID - 0x675) / 16;
-                        var facing = (DoorFacing)((itemID - 0x675) / 2 % 8);
-
-                        door = type switch
-                        {
-                            0 => new GenericHouseDoor(facing, 0x675, 0xEC, 0xF3),
-                            1 => new GenericHouseDoor(facing, 0x685, 0xEC, 0xF3),
-                            2 => new GenericHouseDoor(facing, 0x695, 0xEB, 0xF2),
-                            3 => new GenericHouseDoor(facing, 0x6A5, 0xEA, 0xF1),
-                            4 => new GenericHouseDoor(facing, 0x6B5, 0xEA, 0xF1),
-                            5 => new GenericHouseDoor(facing, 0x6C5, 0xEC, 0xF3),
-                            6 => new GenericHouseDoor(facing, 0x6D5, 0xEA, 0xF1),
-                            _ => new GenericHouseDoor(facing, 0x6E5, 0xEA, 0xF1),
-                        };
-                    }
-                    else if (itemID >= 0x314 && itemID < 0x364)
-                    {
-                        var type = (itemID - 0x314) / 16;
-                        var facing = (DoorFacing)((itemID - 0x314) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x314 + type * 16, 0xED, 0xF4);
-                    }
-                    else if (itemID >= 0x824 && itemID < 0x834)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x824) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x824, 0xEC, 0xF3);
-                    }
-                    else if (itemID >= 0x839 && itemID < 0x849)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x839) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x839, 0xEB, 0xF2);
-                    }
-                    else if (itemID >= 0x84C && itemID < 0x85C)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x84C) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x84C, 0xEC, 0xF3);
-                    }
-                    else if (itemID >= 0x866 && itemID < 0x876)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x866) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x866, 0xEB, 0xF2);
-                    }
-                    else if (itemID >= 0xE8 && itemID < 0xF8)
-                    {
-                        var facing = (DoorFacing)((itemID - 0xE8) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0xE8, 0xED, 0xF4);
-                    }
-                    else if (itemID >= 0x1FED && itemID < 0x1FFD)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x1FED) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x1FED, 0xEC, 0xF3);
-                    }
-                    else if (itemID >= 0x241F && itemID < 0x2421)
-                    {
-                        // DoorFacing facing = (DoorFacing)(((itemID - 0x241F) / 2) % 8);
-                        door = new GenericHouseDoor(DoorFacing.NorthCCW, 0x2415, -1, -1);
-                    }
-                    else if (itemID >= 0x2423 && itemID < 0x2425)
-                    {
-                        // DoorFacing facing = (DoorFacing)(((itemID - 0x241F) / 2) % 8);
-                        // This one and the above one are 'special' cases, ie: OSI had the ItemID pattern discombobulated for these
-                        door = new GenericHouseDoor(DoorFacing.WestCW, 0x2423, -1, -1);
-                    }
-                    else if (itemID >= 0x2A05 && itemID < 0x2A1D)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x2A05) / 2 % 4 + 8);
-
-                        var sound = itemID >= 0x2A0D && itemID < 0x2a15 ? 0x539 : -1;
-
-                        door = new GenericHouseDoor(facing, 0x29F5 + 8 * ((itemID - 0x2A05) / 8), sound, sound);
-                    }
-                    else if (itemID == 0x2D46)
-                    {
-                        door = new GenericHouseDoor(DoorFacing.NorthCW, 0x2D46, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID is 0x2D48 or 0x2FE2)
-                    {
-                        door = new GenericHouseDoor(DoorFacing.SouthCCW, itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x2D63 && itemID < 0x2D70)
-                    {
-                        var mod = (itemID - 0x2D63) / 2 % 2;
-                        var facing = mod == 0 ? DoorFacing.SouthCCW : DoorFacing.WestCCW;
-
-                        var type = (itemID - 0x2D63) / 4;
-
-                        door = new GenericHouseDoor(facing, 0x2D63 + 4 * type + mod * 2, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID is 0x2FE4 or 0x31AE)
-                    {
-                        door = new GenericHouseDoor(DoorFacing.WestCCW, itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x319C && itemID < 0x31AE)
-                    {
-                        // special case for 0x31aa <-> 0x31a8 (a9)
-
-                        var mod = (itemID - 0x319C) / 2 % 2;
-
-                        var specialCase = itemID is 0x31AA or 0x31A8;
-
-                        DoorFacing facing;
-
-                        if (itemID is 0x31AA or 0x31A8)
-                        {
-                            facing = mod == 0 ? DoorFacing.NorthCW : DoorFacing.EastCW;
-                        }
-                        else
-                        {
-                            facing = mod == 0 ? DoorFacing.EastCW : DoorFacing.NorthCW;
-                        }
-
-                        var type = (itemID - 0x319C) / 4;
-
-                        door = new GenericHouseDoor(facing, 0x319C + 4 * type + mod * 2, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x367B && itemID < 0x369B)
-                    {
-                        var type = (itemID - 0x367B) / 16;
-                        var facing = (DoorFacing)((itemID - 0x367B) / 2 % 8);
-
-                        door = type switch
-                        {
-                            0 => new GenericHouseDoor(facing, 0x367B, 0xED, 0xF4),
-                            _ => new GenericHouseDoor(facing, 0x368B, 0xEC, 0x3E7),
-                        };
-                    }
-                    else if (itemID >= 0x409B && itemID < 0x40A3)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x409B), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x410C && itemID < 0x4114)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x410C), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x41C2 && itemID < 0x41CA)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x41C2), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x41CF && itemID < 0x41D7)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x41CF), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x436E && itemID < 0x437E)
-                    {
-                        /* These ones had to be different...
-                         * Offset 0 2 4 6 8 10 12 14
-                         * DoorFacing 2 3 2 3 6 7 6 7
-                         */
-                        var offset = itemID - 0x436E;
-                        var facing = (DoorFacing)((offset / 2 + 2 * ((1 + offset / 4) % 2)) % 8);
-                        door = new GenericHouseDoor(facing, itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x46DD && itemID < 0x46E5)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x46DD), itemID, 0xEB, 0xF2, false);
-                    }
-                    else if (itemID >= 0x4D22 && itemID < 0x4D2A)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x4D22), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x50C8 && itemID < 0x50D0)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x50C8), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x50D0 && itemID < 0x50D8)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x50D0), itemID, 0xEA, 0xF1, false);
-                    }
-                    else if (itemID >= 0x5142 && itemID < 0x514A)
-                    {
-                        door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x5142), itemID, 0xF0, 0xEF, false);
-                    }
-                    else if (itemID >= 0x9AD7 && itemID < 0x9AE7)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x9AD7) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x9AD7, 0xED, 0xF4);
-                    }
-                    else if (itemID >= 0x9B3C && itemID < 0x9B4C)
-                    {
-                        var facing = (DoorFacing)((itemID - 0x9B3C) / 2 % 8);
-                        door = new GenericHouseDoor(facing, 0x9B3C, 0xED, 0xF4);
+                        keyValue = CreateKeys(from);
                     }
 
-                    if (door != null)
-                    {
-                        if (keyValue == 0)
-                        {
-                            keyValue = CreateKeys(from);
-                        }
+                    var door = new GenericHouseDoor(graphic) { Locked = true, KeyValue = keyValue };
 
-                        door.Locked = true;
-                        door.KeyValue = keyValue;
-
-                        AddDoor(door, mte.OffsetX, mte.OffsetY, mte.OffsetZ);
-                        Fixtures.Add(door);
-                    }
+                    AddDoor(door, mte.OffsetX, mte.OffsetY, mte.OffsetZ);
+                    Fixtures.Add(door);
                 }
             }
 
@@ -677,8 +487,6 @@ namespace Server.Multis
                 }
             }
         }
-
-        private static DoorFacing GetSADoorFacing(int offset) => (DoorFacing)((offset / 2 + 2 * (1 + offset / 4)) % 8);
 
         public void AddFixture(Item item, MultiTileEntry mte)
         {
@@ -2075,40 +1883,7 @@ namespace Server.Multis
         }
 
         public static bool IsFixture(int itemID) =>
-            itemID switch
-            {
-                >= 0x675 and < 0x6F5   => true,
-                >= 0x314 and < 0x364   => true,
-                >= 0x824 and < 0x834   => true,
-                >= 0x839 and < 0x849   => true,
-                >= 0x84C and < 0x85C   => true,
-                >= 0x866 and < 0x876   => true,
-                >= 0x0E8 and < 0x0F8   => true,
-                >= 0x1FED and < 0x1FFD => true,
-                >= 0x181D and < 0x1829 => true,
-                >= 0x241F and < 0x2421 => true,
-                >= 0x2423 and < 0x2425 => true,
-                >= 0x2A05 and < 0x2A1D => true,
-                >= 0x319C and < 0x31B0 => true,
-                // ML doors
-                0x2D46 or 0x2D48 or 0x2FE2 or 0x2FE4 => true,
-                >= 0x2D63 and < 0x2D70               => true,
-                >= 0x367B and < 0x369B               => true,
-                // SA doors
-                >= 0x409B and < 0x40A3 => true,
-                >= 0x410C and < 0x4114 => true,
-                >= 0x41C2 and < 0x41CA => true,
-                >= 0x41CF and < 0x41D7 => true,
-                >= 0x436E and < 0x437E => true,
-                >= 0x46DD and < 0x46E5 => true,
-                >= 0x4D22 and < 0x4D2A => true,
-                >= 0x50C8 and < 0x50D8 => true,
-                >= 0x5142 and < 0x514A => true,
-                // TOL doors
-                >= 0x9AD7 and < 0x9AE7 => true,
-                >= 0x9B3C and < 0x9B4C => true,
-                _                      => false
-            };
+            itemID is >= 0x181D and < 0x1829 || HouseDoorGraphics.TryGet(itemID, out _);
     }
 
     public class ConfirmCommitGump : DynamicGump
