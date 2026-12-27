@@ -10,8 +10,8 @@ namespace Server.Items;
 [SerializationGenerator(0, false)]
 public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 {
-    private static readonly Point3D[] m_Offsets =
-    {
+    private static readonly Point3D[] _offsets =
+    [
         new(-1, 1, 0),
         new(1, 1, 0),
         new(-1, 0, 0),
@@ -25,7 +25,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         new(0, 0, 0),
         new(0, 0, 0),
         new(0, 0, 0)
-    };
+    ];
 
     private Timer _timer;
 
@@ -69,10 +69,19 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         _closedSound = closedSound;
         _offset = offset;
 
-        _timer = new InternalTimer(this);
-
         Movable = false;
     }
+
+    protected BaseDoor(DoorGraphic graphic)
+        : this(graphic.ClosedId, graphic.OpenedId, graphic.OpenedSound, graphic.ClosedSound, graphic.Offset)
+    {
+    }
+
+    /// <summary>
+    /// Where the door stands when closed, even while it is open.
+    /// </summary>
+    public Point3D ClosedLocation =>
+        _open ? new Point3D(X - _offset.X, Y - _offset.Y, Z - _offset.Z) : Location;
 
     [SerializableField(1, fieldChanged: nameof(OnOpenChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -92,14 +101,24 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         Effects.PlaySound(this, _open ? OpenedSound : ClosedSound);
         if (_open)
         {
-            _timer ??= new InternalTimer(this);
-            _timer.Start();
+            StartTimer();
         }
         else
         {
-            _timer.Stop();
-            _timer = null;
+            StopTimer();
         }
+    }
+
+    private void StartTimer()
+    {
+        _timer ??= new InternalTimer(this);
+        _timer.Start();
+    }
+
+    private void StopTimer()
+    {
+        _timer?.Stop();
+        _timer = null;
     }
 
     public virtual bool UseChainedFunctionality => false;
@@ -157,7 +176,8 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     [Usage("ChainLink"), Description("Chain-links two or more targeted doors together.")]
     private static void ChainLink_OnCommand(CommandEventArgs e)
     {
-        e.Mobile.BeginTarget(-1, false, TargetFlags.None, ChainLink_OnTarget, new List<BaseDoor>());
+        List<BaseDoor> doors = [];
+        e.Mobile.BeginTarget(-1, false, TargetFlags.None, ChainLink_OnTarget, doors);
         e.Mobile.SendMessage("Target the first of a sequence of doors to link.");
     }
 
@@ -237,7 +257,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         }
     }
 
-    public static Point3D GetOffset(DoorFacing facing) => m_Offsets[(int)facing];
+    public static Point3D GetOffset(DoorFacing facing) => _offsets[(int)facing];
 
     public bool CanClose()
     {
@@ -253,9 +273,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
             return false;
         }
 
-        var p = new Point3D(X - Offset.X, Y - Offset.Y, Z - Offset.Z);
-
-        return CheckFit(map, p, 16);
+        return CheckFit(map, ClosedLocation, 16);
     }
 
     private static bool CheckFit(Map map, Point3D p, int height)
@@ -413,8 +431,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 
     public override void OnDelete()
     {
-        _timer?.Stop();
-        _timer = null;
+        StopTimer();
         Link = null;
     }
 
@@ -423,8 +440,7 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     {
         if (_open)
         {
-            _timer = new InternalTimer(this);
-            _timer.Start();
+            StartTimer();
         }
     }
 

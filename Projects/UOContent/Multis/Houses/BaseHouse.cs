@@ -2058,12 +2058,7 @@ namespace Server.Multis
             for (var i = 0; i < Doors?.Count; ++i)
             {
                 var door = Doors[i];
-                var p = door.Location;
-
-                if (door.Open)
-                {
-                    p = new Point3D(p.X - door.Offset.X, p.Y - door.Offset.Y, p.Z - door.Offset.Z);
-                }
+                var p = door.ClosedLocation;
 
                 if (from.Z + 16 >= p.Z && p.Z + 16 >= from.Z)
                 {
@@ -2607,12 +2602,7 @@ namespace Server.Multis
             for (var i = 0; i < Doors?.Count; ++i)
             {
                 var door = Doors[i];
-                var p = door.Location;
-
-                if (door.Open)
-                {
-                    p = new Point3D(p.X - door.Offset.X, p.Y - door.Offset.Y, p.Z - door.Offset.Z);
-                }
+                var p = door.ClosedLocation;
 
                 if (from.Z + 16 >= p.Z && p.Z + 16 >= from.Z)
                 {
