@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Server;
-using Server.Gumps;
 using Server.Items;
 using Xunit;
 
@@ -111,21 +109,6 @@ public class DoorGraphicsTests
         }
     }
 
-    [Fact]
-    public void DerivedDoor_UsesTheGraphicsOfItsBaseType()
-    {
-        var door = new DerivedDoor(DoorFacing.EastCW);
-
-        try
-        {
-            Assert.Equal((0x67B, 0x67C), (door.ClosedId, door.OpenedId));
-        }
-        finally
-        {
-            door.Delete();
-        }
-    }
-
     [Theory]
     [InlineData(typeof(JapaneseDoor), DoorFacing.EastCW, 0x6AB)]
     [InlineData(typeof(ElvenMoonDoor), DoorFacing.WestCW, 0x6A5)]
@@ -149,23 +132,6 @@ public class DoorGraphicsTests
         {
             door.Delete();
         }
-    }
-
-    private class DerivedDoor(DoorFacing facing) : MetalDoor(facing);
-
-    [Fact]
-    public void AddDoorGump_ListsEveryDoorOnce()
-    {
-        List<Type> listed = [];
-        foreach (var page in AddDoorGump.Pages)
-        {
-            listed.AddRange(page);
-        }
-
-        var expected = GetTypesBuiltFromOnlyAFacing();
-        expected.RemoveAll(type => type.IsSubclassOf(typeof(BaseHouseDoor)));
-
-        Assert.Equal(expected.OrderBy(type => type.Name), listed.OrderBy(type => type.Name));
     }
 
     [Theory]

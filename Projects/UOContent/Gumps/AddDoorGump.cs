@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Server.Items;
 using Server.Network;
 
@@ -17,79 +18,10 @@ public class AddDoorGump : DynamicGump
         e.Mobile.SendGump(new AddDoorGump());
     }
 
-    internal static readonly Type[][] Pages =
-    [
-        // Standard
-        [
-            typeof(MetalDoor),
-            typeof(RattanDoor),
-            typeof(DarkWoodDoor),
-            typeof(LightWoodDoor),
-            typeof(StrongWoodDoor),
-            typeof(BarredMetalDoor2)
-        ],
-        // Tall
-        [
-            typeof(BarredMetalDoor),
-            typeof(MediumWoodDoor),
-            typeof(MetalDoor2)
-        ],
-        // Short
-        [
-            typeof(IronGate),
-            typeof(IronGateShort),
-            typeof(LightWoodGate),
-            typeof(DarkWoodGate)
-        ],
-        // Secret
-        [
-            typeof(SecretStoneDoor1),
-            typeof(SecretDungeonDoor),
-            typeof(SecretStoneDoor2),
-            typeof(SecretWoodenDoor),
-            typeof(SecretLightWoodDoor),
-            typeof(SecretStoneDoor3)
-        ],
-        // Japanese and sliding
-        [
-            typeof(JapaneseDoor),
-            typeof(PaperSlidingDoor),
-            typeof(ClothSlidingDoor),
-            typeof(WoodenSlidingDoor)
-        ],
-        // Elven
-        [
-            typeof(ElvenWoodDoor),
-            typeof(ElvenWhiteWoodDoor),
-            typeof(ElvenOrnateDoor),
-            typeof(ElvenKiaWoodDoor),
-            typeof(ElvenMoonDoor)
-        ],
-        // Gargish
-        [
-            typeof(GargishSetDoor),
-            typeof(GargishSetDoor2),
-            typeof(GargishRedDoor),
-            typeof(GargishRedDoor2),
-            typeof(GargishBlueDoor),
-            typeof(GargishPrisonDoor)
-        ],
-        // More gargish
-        [
-            typeof(GargishCarvedGreenDoor),
-            typeof(GargishBrownDoor),
-            typeof(GargishGreyDoor),
-            typeof(SunDoor),
-            typeof(RuinedDoor)
-        ],
-        // Crystal, shadow and Time of Legends
-        [
-            typeof(CrystalDoor),
-            typeof(ShadowDoor),
-            typeof(JungleDoor),
-            typeof(ShadowguardDoor)
-        ]
-    ];
+    private const int DoorsPerPage = 6;
+
+    private static readonly Type[][] _pages =
+        DoorGraphics.Types.Where(type => !type.IsSubclassOf(typeof(BaseHouseDoor))).Chunk(DoorsPerPage).ToArray();
 
     private const int TypeButton = 10;
     private const int FacingButton = 10;
@@ -122,7 +54,7 @@ public class AddDoorGump : DynamicGump
         }
         else
         {
-            var types = Pages[_page];
+            var types = _pages[_page];
 
             AddBlueBack(ref builder, 20 + (types.Length + 1) * 50, 165);
 
@@ -185,7 +117,7 @@ public class AddDoorGump : DynamicGump
         else if (button == 1) // Next
         {
             _page++;
-            if (_page >= Pages.Length)
+            if (_page >= _pages.Length)
             {
                 _page = 0;
             }
@@ -195,12 +127,12 @@ public class AddDoorGump : DynamicGump
             _page--;
             if (_page < 0)
             {
-                _page = Pages.Length - 1;
+                _page = _pages.Length - 1;
             }
         }
         else if (_type == null)
         {
-            var types = Pages[_page];
+            var types = _pages[_page];
             var index = button - TypeButton;
 
             if (index < 0 || index >= types.Length)

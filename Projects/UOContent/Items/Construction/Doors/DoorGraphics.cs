@@ -22,29 +22,28 @@ public readonly record struct DoorGraphic(
 /// </summary>
 public static class DoorGraphics
 {
+    // The [AddDoor gump lists the doors in this order
     private static readonly Dictionary<Type, DoorGraphic[]> _graphics = new()
     {
+        [typeof(MetalDoor)] = Swinging(0x675, 0xEC, 0xF3),
+        [typeof(RattanDoor)] = Swinging(0x695, 0xEB, 0xF2),
+        [typeof(DarkWoodDoor)] = Swinging(0x6A5, 0xEA, 0xF1),
+        [typeof(LightWoodDoor)] = Swinging(0x6D5, 0xEA, 0xF1),
+        [typeof(StrongWoodDoor)] = Swinging(0x6E5, 0xEA, 0xF1),
+        [typeof(BarredMetalDoor2)] = Swinging(0x1FED, 0xEC, 0xF3),
+        [typeof(BarredMetalDoor)] = Swinging(0x685, 0xEC, 0xF3),
+        [typeof(MediumWoodDoor)] = Swinging(0x6B5, 0xEA, 0xF1),
+        [typeof(MetalDoor2)] = Swinging(0x6C5, 0xEC, 0xF3),
+        [typeof(IronGate)] = Swinging(0x824, 0xEC, 0xF3),
+        [typeof(IronGateShort)] = Swinging(0x84C, 0xEC, 0xF3),
+        [typeof(LightWoodGate)] = Swinging(0x839, 0xEB, 0xF2),
+        [typeof(DarkWoodGate)] = Swinging(0x866, 0xEB, 0xF2),
         [typeof(SecretStoneDoor1)] = Swinging(0xE8, 0xED, 0xF4),
         [typeof(SecretDungeonDoor)] = Swinging(0x314, 0xED, 0xF4),
         [typeof(SecretStoneDoor2)] = Swinging(0x324, 0xED, 0xF4),
         [typeof(SecretWoodenDoor)] = Swinging(0x334, 0xED, 0xF4),
         [typeof(SecretLightWoodDoor)] = Swinging(0x344, 0xED, 0xF4),
         [typeof(SecretStoneDoor3)] = Swinging(0x354, 0xED, 0xF4),
-        [typeof(MetalDoor)] = Swinging(0x675, 0xEC, 0xF3),
-        [typeof(MetalHouseDoor)] = Swinging(0x675, 0xEC, 0xF3),
-        [typeof(BarredMetalDoor)] = Swinging(0x685, 0xEC, 0xF3),
-        [typeof(RattanDoor)] = Swinging(0x695, 0xEB, 0xF2),
-        [typeof(DarkWoodDoor)] = Swinging(0x6A5, 0xEA, 0xF1),
-        [typeof(DarkWoodHouseDoor)] = Swinging(0x6A5, 0xEA, 0xF1),
-        [typeof(MediumWoodDoor)] = Swinging(0x6B5, 0xEA, 0xF1),
-        [typeof(MetalDoor2)] = Swinging(0x6C5, 0xEC, 0xF3),
-        [typeof(LightWoodDoor)] = Swinging(0x6D5, 0xEA, 0xF1),
-        [typeof(StrongWoodDoor)] = Swinging(0x6E5, 0xEA, 0xF1),
-        [typeof(IronGate)] = Swinging(0x824, 0xEC, 0xF3),
-        [typeof(LightWoodGate)] = Swinging(0x839, 0xEB, 0xF2),
-        [typeof(IronGateShort)] = Swinging(0x84C, 0xEC, 0xF3),
-        [typeof(DarkWoodGate)] = Swinging(0x866, 0xEB, 0xF2),
-        [typeof(BarredMetalDoor2)] = Swinging(0x1FED, 0xEC, 0xF3),
         [typeof(JapaneseDoor)] =
         [
             Pair(0x2423, DoorFacing.WestCW, -1, -1),
@@ -114,7 +113,9 @@ public static class DoorGraphics
         [typeof(GargishRedDoor2)] = Gargish(0x50D0, 0xEA, 0xF1),
         [typeof(GargishPrisonDoor)] = Gargish(0x5142, 0xF0, 0xEF),
         [typeof(JungleDoor)] = Swinging(0x9AD7, 0xED, 0xF4),
-        [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4)
+        [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4),
+        [typeof(MetalHouseDoor)] = Swinging(0x675, 0xEC, 0xF3),
+        [typeof(DarkWoodHouseDoor)] = Swinging(0x6A5, 0xEA, 0xF1)
     };
 
     // Reads _graphics, so it must stay below it
@@ -155,20 +156,11 @@ public static class DoorGraphics
     public static bool TryGet(int itemId, out DoorGraphic graphic) => _byItemId.TryGetValue(itemId, out graphic);
 
     /// <summary>
-    /// Every facing a door type has graphics for. A type that is not listed has those of its nearest listed base type.
+    /// Every facing a door type has graphics for. Empty when the type is not listed.
     /// </summary>
-    public static ReadOnlySpan<DoorGraphic> GetAll(Type type)
-    {
-        for (; type != null; type = type.BaseType)
-        {
-            if (_graphics.TryGetValue(type, out var graphics))
-            {
-                return graphics;
-            }
-        }
+    public static ReadOnlySpan<DoorGraphic> GetAll(Type type) => _graphics.GetValueOrDefault(type);
 
-        return default;
-    }
+    internal static IEnumerable<Type> Types => _graphics.Keys;
 
     private static Dictionary<int, DoorGraphic> IndexByItemId()
     {
