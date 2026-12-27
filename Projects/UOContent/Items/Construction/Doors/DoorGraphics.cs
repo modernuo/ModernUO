@@ -102,9 +102,17 @@ public static class DoorGraphics
             Pair(0x4376, DoorFacing.SouthCCW, 0xEA, 0xF1),
             Pair(0x4378, DoorFacing.NorthCW, 0xEA, 0xF1)
         ],
+        [typeof(GargishSetDoor2)] =
+        [
+            Pair(0x4372, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x4374, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x437A, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x437C, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
         [typeof(RuinedDoor)] = Gargish(0x46DD, 0xEB, 0xF2),
         [typeof(GargishBlueDoor)] = Gargish(0x4D22, 0xEA, 0xF1),
         [typeof(GargishRedDoor)] = Gargish(0x50C8, 0xEA, 0xF1),
+        [typeof(GargishRedDoor2)] = Gargish(0x50D0, 0xEA, 0xF1),
         [typeof(GargishPrisonDoor)] = Gargish(0x5142, 0xF0, 0xEF),
         [typeof(JungleDoor)] = Swinging(0x9AD7, 0xED, 0xF4),
         [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4)

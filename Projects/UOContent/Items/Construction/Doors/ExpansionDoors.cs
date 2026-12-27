@@ -147,6 +147,15 @@ public partial class GargishSetDoor : BaseDoor
 }
 
 [SerializationGenerator(0)]
+public partial class GargishSetDoor2 : BaseDoor
+{
+    [Constructible]
+    public GargishSetDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishSetDoor2), facing))
+    {
+    }
+}
+
+[SerializationGenerator(0)]
 public partial class RuinedDoor : BaseDoor
 {
     [Constructible]
@@ -169,6 +178,15 @@ public partial class GargishRedDoor : BaseDoor
 {
     [Constructible]
     public GargishRedDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishRedDoor), facing))
+    {
+    }
+}
+
+[SerializationGenerator(0)]
+public partial class GargishRedDoor2 : BaseDoor
+{
+    [Constructible]
+    public GargishRedDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishRedDoor2), facing))
     {
     }
 }

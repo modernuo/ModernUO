@@ -56,9 +56,11 @@ public static class HouseDoorGraphics
             typeof(SunDoor),
             typeof(GargishGreyDoor),
             typeof(GargishSetDoor),
+            typeof(GargishSetDoor2),
             typeof(RuinedDoor),
             typeof(GargishBlueDoor),
             typeof(GargishRedDoor),
+            typeof(GargishRedDoor2),
             typeof(GargishPrisonDoor),
             typeof(JungleDoor),
             typeof(ShadowguardDoor)
@@ -68,12 +70,6 @@ public static class HouseDoorGraphics
         {
             Add(byGraphic, DoorGraphics.GetAll(types[i]));
         }
-
-        // These share the facings of the other half of their set, so GargishSetDoor and GargishRedDoor cannot list them.
-        Add(byGraphic, DoorGraphics.Pairs(0x4372, 0xEA, 0xF1, DoorFacing.WestCCW, DoorFacing.EastCW));
-        Add(byGraphic, DoorGraphics.Pairs(0x437A, 0xEA, 0xF1, DoorFacing.SouthCCW, DoorFacing.NorthCW));
-        Add(byGraphic, DoorGraphics.Pairs(0x50D0, 0xEA, 0xF1, DoorFacing.WestCCW, DoorFacing.EastCW));
-        Add(byGraphic, DoorGraphics.Pairs(0x50D4, 0xEA, 0xF1, DoorFacing.SouthCCW, DoorFacing.NorthCW));
 
         return byGraphic;
     }

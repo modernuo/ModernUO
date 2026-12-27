@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Server;
+using Server.Gumps;
 using Server.Items;
 using Xunit;
 
@@ -99,6 +101,21 @@ public class DoorGraphicsTests
                 }
             }
         }
+    }
+
+    [Fact]
+    public void AddDoorGump_ListsEveryDoorOnce()
+    {
+        List<Type> listed = [];
+        foreach (var page in AddDoorGump.Pages)
+        {
+            listed.AddRange(page);
+        }
+
+        var expected = GetTypesBuiltFromOnlyAFacing();
+        expected.RemoveAll(type => type.IsSubclassOf(typeof(BaseHouseDoor)));
+
+        Assert.Equal(expected.OrderBy(type => type.Name), listed.OrderBy(type => type.Name));
     }
 
     [Theory]
