@@ -225,10 +225,11 @@ Both the **current** region and the **destination** region are checked by `Spell
 Regions are defined in `Distribution/Data/ContentPacks/<pack>/regions/*.json` and loaded at startup by
 `RegionJsonSerializer.LoadRegions()`. It reads each selected content pack in `ContentPacks.Selected` order (`base`
 first), and the files within a pack in ordinal file-name order. Stock regions live in
-`Distribution/Data/ContentPacks/base/regions/`. Parents are found by
-name once every file is read, so a file may name a parent from any file; parents register before their children. When
-two regions on a map share a name, a child's parent is the first one in that order. A missing parent or a parent cycle
-stops startup before any region registers. A shard can add its own regions in a new file instead of editing
+`Distribution/Data/ContentPacks/base/regions/`. Where two regions of equal `Priority` and depth overlap, the one loaded
+first wins, so `_regions.json` (towns, dungeons, moongates) is named to sort before the building files. Parents are
+found by name once every file is read, so a file may name a parent from any file; parents register before their
+children. When two regions on a map share a name, a child's parent is the first one in that order. A missing parent or a
+parent cycle stops startup before any region registers. A shard can add its own regions in a new file instead of editing
 the stock files.
 
 ### JSON Schema

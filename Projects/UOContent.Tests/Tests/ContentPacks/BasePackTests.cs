@@ -54,6 +54,33 @@ public class BasePackTests
         Assert.Equal((count, hash), Fingerprint(expansion, files));
     }
 
+    // Overlapping regions of equal priority: the one registered first wins, so file order decides these.
+    [Theory]
+    [InlineData("Felucca", 1504, 3770)]
+    [InlineData("Trammel", 1504, 3770)]
+    [InlineData("Tokuno", 802, 1204)]
+    public void BasePack_MoongateInsideTown_IsMoongateRegion(string map, int x, int y)
+    {
+        var before = new HashSet<Region>(Region.Regions, ReferenceEqualityComparer.Instance);
+
+        try
+        {
+            RegionJsonSerializer.LoadRegionFiles(
+                ContentPacks.GetFiles(ContentPacks.RootDirectory, ["base"], "regions", "*.json")
+            );
+
+            Assert.Equal("Moongates", Region.Find(new Point3D(x, y, 0), Map.Parse(map)).Name);
+        }
+        finally
+        {
+            var added = Region.Regions.Where(r => !before.Contains(r)).ToList();
+            for (var i = added.Count - 1; i >= 0; i--)
+            {
+                added[i].Unregister();
+            }
+        }
+    }
+
     [Fact]
     public void Packs_AllPackJsonParse()
     {
