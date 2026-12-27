@@ -21,19 +21,20 @@ using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using Server.Buffers;
+using Server.ClientPacks;
 using Server.Compression;
 using Server.Logging;
 
 namespace Server;
 
 /// <summary>
-/// Multi component lists by multi id. The components of every multi are loaded into one table (from
-/// MultiCollection.uop or multi.idx/multi.mul); a <see cref="MultiComponentList"/> is built for an id the
+/// Multi component lists by multi id. The components of every multi are loaded into one table (from a client pack's
+/// multis.bin, MultiCollection.uop or multi.idx/multi.mul); a <see cref="MultiComponentList"/> is built for an id the
 /// first time it is asked for, so a shard pays only for the multis it uses.
 /// </summary>
 public static class MultiData
 {
-    private const int MaxMultis = 0x4000;
+    internal const int MaxMultis = 0x4000;
 
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(MultiData));
 
@@ -49,6 +50,17 @@ public static class MultiData
     public static void Configure()
     {
         var multiUOPPath = Core.FindDataFile("MultiCollection.uop", false);
+
+        if (PackMultis.TryLoad(out var entries, out var index))
+        {
+            SetEntries(entries, index);
+            if (multiUOPPath != null)
+            {
+                LoadHousingEntry(multiUOPPath);
+            }
+
+            return;
+        }
 
         if (multiUOPPath != null)
         {
@@ -105,6 +117,16 @@ public static class MultiData
         var entries = UOPFiles.ReadUOPIndexes(stream, ".bin", 0x10000, 4, 6, additionalHashes);
         housing = additionalHashes[housingHash];
         return entries;
+    }
+
+    private static void LoadHousingEntry(string path)
+    {
+        ReadUOPIndexes(path, out var housing);
+        if (housing.Size > 0)
+        {
+            HousingUOPPath = path;
+            HousingEntry = housing;
+        }
     }
 
     private static void LoadUOP(string path)

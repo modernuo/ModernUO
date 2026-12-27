@@ -21,10 +21,11 @@ namespace Server.Engines.Pathing.Cache;
 ///     u32   Magic           = 0x42575300 ('SWB\0')
 ///     u32   Version         = FormatVersion
 ///     u32   MapId
-///     u64   Fingerprint     XxHash3 over tiledata.mul and the map's own .mul / .uop files.
-///                           Detects both a client patch that shifts tile flags and a map edit
-///                           that rewrites the terrain; see ComputeFingerprint. The .mul format
-///                           carries no CRC of its own, so hashing is the only way to catch either.
+///     u64   Fingerprint     XxHash3 over the tiledata file and the map's own files (.mul / .uop,
+///                           or a client pack's manifest hashes for the facet). Detects both a
+///                           client patch that shifts tile flags and a map edit that rewrites the
+///                           terrain; see ComputeFingerprint. The .mul format carries no CRC of
+///                           its own, so hashing is the only way to catch either.
 ///     u64   BakeTimestamp   DateTime.UtcNow.Ticks at write time. Informational.
 ///     u32   ChunkCount
 ///     u64   IndexOffset     Where the index trailer begins.

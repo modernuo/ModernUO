@@ -30,8 +30,14 @@ public class TileMatrixPatch
 
     /// <param name="matrix">The matrix the patches are written to.</param>
     /// <param name="index">The map file index the diff files are named for.</param>
-    public TileMatrixPatch(TileMatrix matrix, int index)
+    /// <param name="mulFiles">The map reads MUL/UOP files; a client pack has its diffs applied already.</param>
+    public TileMatrixPatch(TileMatrix matrix, int index, bool mulFiles = true)
     {
+        if (!mulFiles)
+        {
+            return;
+        }
+
         if (PatchLandEnabled)
         {
             var mapDataPath = Core.FindDataFile($"mapdif{index}.mul", false);

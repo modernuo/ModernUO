@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Server.ClientPacks;
 using Server.Text;
 
 namespace Server;
@@ -303,14 +304,21 @@ public static class TileData
         Load();
     }
 
-    /// <summary>The tiledata.mul the tables were loaded from, or null.</summary>
+    /// <summary>The file the tables were loaded from (a client pack's tiledata.bin or tiledata.mul), or null.</summary>
     public static string SourcePath { get; private set; }
 
     internal static void Load()
     {
-        var filePath = Core.FindDataFile("tiledata.mul");
-        LoadMul(File.ReadAllBytes(filePath));
-        SourcePath = filePath;
+        if (PackTileData.TryLoad(LandTable, ItemTable, out var packPath))
+        {
+            SourcePath = packPath;
+        }
+        else
+        {
+            var filePath = Core.FindDataFile("tiledata.mul");
+            LoadMul(File.ReadAllBytes(filePath));
+            SourcePath = filePath;
+        }
 
         MaxLandValue = LandTable.Length - 1;
         MaxItemValue = ItemTable.Length - 1;
@@ -393,7 +401,7 @@ public static class TileData
     }
 
     // Tile names repeat heavily; one string per distinct name.
-    private sealed class NameCache
+    internal sealed class NameCache
     {
         private readonly Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> _lookup =
             new Dictionary<string, string>(4096).GetAlternateLookup<ReadOnlySpan<char>>();

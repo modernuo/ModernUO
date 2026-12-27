@@ -19,7 +19,7 @@ using System.Collections.Generic;
 namespace Server;
 
 /// <summary>
-/// The land and statics of one facet's data files. Read-only and shared by every map that
+/// The land and statics of one facet's data files (MUL/UOP or a client pack). Read-only and shared by every map that
 /// uses the same files. Statics load a region (64x64 blocks) at a time on first use and stay loaded.
 /// </summary>
 internal abstract class MapSource
