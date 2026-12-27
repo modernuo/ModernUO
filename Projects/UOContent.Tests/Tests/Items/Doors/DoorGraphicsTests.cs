@@ -100,6 +100,48 @@ public class DoorGraphicsTests
     }
 
     [Fact]
+    public void ItemIdLookup_FindsOneDoor_ForEveryListedGraphic()
+    {
+        foreach (var type in GetTypesBuiltFromOnlyAFacing())
+        {
+            foreach (var graphic in DoorGraphics.GetAll(type))
+            {
+                Assert.True(DoorGraphics.TryGet(graphic.ClosedId, out var byClosed));
+                Assert.Equal(graphic, byClosed);
+                Assert.True(DoorGraphics.TryGet(graphic.OpenedId, out var byOpened));
+                Assert.Equal(graphic, byOpened);
+            }
+        }
+    }
+
+    [Fact]
+    public void DerivedDoor_UsesTheGraphicsOfItsBaseType()
+    {
+        var door = new DerivedDoor(DoorFacing.EastCW);
+
+        try
+        {
+            Assert.Equal((0x67B, 0x67C), (door.ClosedId, door.OpenedId));
+        }
+        finally
+        {
+            door.Delete();
+        }
+    }
+
+    [Fact]
+    public void UnsupportedFacing_LeavesNoDoorBehind()
+    {
+        var count = World.Items.Count;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new JapaneseDoor(DoorFacing.EastCW));
+
+        Assert.Equal(count, World.Items.Count);
+    }
+
+    private class DerivedDoor(DoorFacing facing) : MetalDoor(facing);
+
+    [Fact]
     public void AddDoorGump_ListsEveryDoorOnce()
     {
         List<Type> listed = [];

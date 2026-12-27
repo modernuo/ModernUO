@@ -6,7 +6,7 @@ namespace Server.Items;
 public partial class JapaneseDoor : BaseDoor
 {
     [Constructible]
-    public JapaneseDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(JapaneseDoor), facing))
+    public JapaneseDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -15,7 +15,7 @@ public partial class JapaneseDoor : BaseDoor
 public partial class PaperSlidingDoor : BaseDoor
 {
     [Constructible]
-    public PaperSlidingDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(PaperSlidingDoor), facing))
+    public PaperSlidingDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -24,7 +24,7 @@ public partial class PaperSlidingDoor : BaseDoor
 public partial class ClothSlidingDoor : BaseDoor
 {
     [Constructible]
-    public ClothSlidingDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ClothSlidingDoor), facing))
+    public ClothSlidingDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -33,7 +33,7 @@ public partial class ClothSlidingDoor : BaseDoor
 public partial class WoodenSlidingDoor : BaseDoor
 {
     [Constructible]
-    public WoodenSlidingDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(WoodenSlidingDoor), facing))
+    public WoodenSlidingDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -42,7 +42,7 @@ public partial class WoodenSlidingDoor : BaseDoor
 public partial class ElvenWoodDoor : BaseDoor
 {
     [Constructible]
-    public ElvenWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ElvenWoodDoor), facing))
+    public ElvenWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -51,7 +51,7 @@ public partial class ElvenWoodDoor : BaseDoor
 public partial class ElvenWhiteWoodDoor : BaseDoor
 {
     [Constructible]
-    public ElvenWhiteWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ElvenWhiteWoodDoor), facing))
+    public ElvenWhiteWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -60,7 +60,7 @@ public partial class ElvenWhiteWoodDoor : BaseDoor
 public partial class ElvenOrnateDoor : BaseDoor
 {
     [Constructible]
-    public ElvenOrnateDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ElvenOrnateDoor), facing))
+    public ElvenOrnateDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -69,7 +69,7 @@ public partial class ElvenOrnateDoor : BaseDoor
 public partial class ElvenKiaWoodDoor : BaseDoor
 {
     [Constructible]
-    public ElvenKiaWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ElvenKiaWoodDoor), facing))
+    public ElvenKiaWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -78,7 +78,7 @@ public partial class ElvenKiaWoodDoor : BaseDoor
 public partial class ElvenMoonDoor : BaseDoor
 {
     [Constructible]
-    public ElvenMoonDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ElvenMoonDoor), facing))
+    public ElvenMoonDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -87,7 +87,7 @@ public partial class ElvenMoonDoor : BaseDoor
 public partial class CrystalDoor : BaseDoor
 {
     [Constructible]
-    public CrystalDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(CrystalDoor), facing))
+    public CrystalDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -96,7 +96,7 @@ public partial class CrystalDoor : BaseDoor
 public partial class ShadowDoor : BaseDoor
 {
     [Constructible]
-    public ShadowDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ShadowDoor), facing))
+    public ShadowDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -105,7 +105,7 @@ public partial class ShadowDoor : BaseDoor
 public partial class GargishCarvedGreenDoor : BaseDoor
 {
     [Constructible]
-    public GargishCarvedGreenDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishCarvedGreenDoor), facing))
+    public GargishCarvedGreenDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -114,7 +114,7 @@ public partial class GargishCarvedGreenDoor : BaseDoor
 public partial class GargishBrownDoor : BaseDoor
 {
     [Constructible]
-    public GargishBrownDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishBrownDoor), facing))
+    public GargishBrownDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -123,7 +123,7 @@ public partial class GargishBrownDoor : BaseDoor
 public partial class SunDoor : BaseDoor
 {
     [Constructible]
-    public SunDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(SunDoor), facing))
+    public SunDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -132,7 +132,7 @@ public partial class SunDoor : BaseDoor
 public partial class GargishGreyDoor : BaseDoor
 {
     [Constructible]
-    public GargishGreyDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishGreyDoor), facing))
+    public GargishGreyDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -141,7 +141,7 @@ public partial class GargishGreyDoor : BaseDoor
 public partial class GargishSetDoor : BaseDoor
 {
     [Constructible]
-    public GargishSetDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishSetDoor), facing))
+    public GargishSetDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -150,7 +150,7 @@ public partial class GargishSetDoor : BaseDoor
 public partial class GargishSetDoor2 : BaseDoor
 {
     [Constructible]
-    public GargishSetDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishSetDoor2), facing))
+    public GargishSetDoor2(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -159,7 +159,7 @@ public partial class GargishSetDoor2 : BaseDoor
 public partial class RuinedDoor : BaseDoor
 {
     [Constructible]
-    public RuinedDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(RuinedDoor), facing))
+    public RuinedDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -168,7 +168,7 @@ public partial class RuinedDoor : BaseDoor
 public partial class GargishBlueDoor : BaseDoor
 {
     [Constructible]
-    public GargishBlueDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishBlueDoor), facing))
+    public GargishBlueDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -177,7 +177,7 @@ public partial class GargishBlueDoor : BaseDoor
 public partial class GargishRedDoor : BaseDoor
 {
     [Constructible]
-    public GargishRedDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishRedDoor), facing))
+    public GargishRedDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -186,7 +186,7 @@ public partial class GargishRedDoor : BaseDoor
 public partial class GargishRedDoor2 : BaseDoor
 {
     [Constructible]
-    public GargishRedDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishRedDoor2), facing))
+    public GargishRedDoor2(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -195,7 +195,7 @@ public partial class GargishRedDoor2 : BaseDoor
 public partial class GargishPrisonDoor : BaseDoor
 {
     [Constructible]
-    public GargishPrisonDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(GargishPrisonDoor), facing))
+    public GargishPrisonDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -204,7 +204,7 @@ public partial class GargishPrisonDoor : BaseDoor
 public partial class JungleDoor : BaseDoor
 {
     [Constructible]
-    public JungleDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(JungleDoor), facing))
+    public JungleDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -213,7 +213,7 @@ public partial class JungleDoor : BaseDoor
 public partial class ShadowguardDoor : BaseDoor
 {
     [Constructible]
-    public ShadowguardDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(ShadowguardDoor), facing))
+    public ShadowguardDoor(DoorFacing facing) : base(facing)
     {
     }
 }

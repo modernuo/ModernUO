@@ -1783,7 +1783,7 @@ namespace Server.Multis
 
         protected BaseDoor AddDoor(Mobile from, int itemID, int xOffset, int yOffset, int zOffset)
         {
-            BaseDoor door = HouseDoorGraphics.TryGet(itemID, out var graphic) ? new GenericHouseDoor(graphic) : null;
+            BaseDoor door = DoorGraphics.TryGet(itemID, out var graphic) ? new GenericHouseDoor(graphic) : null;
 
             if (door != null)
             {

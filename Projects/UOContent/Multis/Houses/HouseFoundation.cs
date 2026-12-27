@@ -347,7 +347,7 @@ namespace Server.Multis
 
                     AddFixture(tp, mte);
                 }
-                else if (HouseDoorGraphics.TryGet(itemID, out var graphic))
+                else if (DoorGraphics.TryGet(itemID, out var graphic))
                 {
                     if (keyValue == 0)
                     {
@@ -1883,7 +1883,7 @@ namespace Server.Multis
         }
 
         public static bool IsFixture(int itemID) =>
-            itemID is >= 0x181D and < 0x1829 || HouseDoorGraphics.TryGet(itemID, out _);
+            itemID is >= 0x181D and < 0x1829 || DoorGraphics.TryGet(itemID, out _);
     }
 
     public class ConfirmCommitGump : DynamicGump

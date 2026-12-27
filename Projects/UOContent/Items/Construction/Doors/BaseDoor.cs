@@ -72,9 +72,28 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         Movable = false;
     }
 
-    protected BaseDoor(DoorGraphic graphic)
-        : this(graphic.ClosedId, graphic.OpenedId, graphic.OpenedSound, graphic.ClosedSound, graphic.Offset)
+    /// <summary>
+    /// Creates a door with the graphics <see cref="DoorGraphics"/> lists for its type.
+    /// </summary>
+    protected BaseDoor(DoorFacing facing)
     {
+        if (!DoorGraphics.TryGet(GetType(), facing, out var graphic))
+        {
+            // The item is already in the world by now
+            Delete();
+            throw new ArgumentOutOfRangeException(
+                nameof(facing), facing, $"{GetType().Name} has no graphics for this facing."
+            );
+        }
+
+        ItemID = graphic.ClosedId;
+        _openedId = graphic.OpenedId;
+        _closedId = graphic.ClosedId;
+        _openedSound = graphic.OpenedSound;
+        _closedSound = graphic.ClosedSound;
+        _offset = graphic.Offset;
+
+        Movable = false;
     }
 
     /// <summary>

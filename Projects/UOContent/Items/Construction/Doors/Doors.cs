@@ -24,7 +24,7 @@ public enum DoorFacing
 public partial class IronGateShort : BaseDoor
 {
     [Constructible]
-    public IronGateShort(DoorFacing facing) : base(DoorGraphics.Get(typeof(IronGateShort), facing))
+    public IronGateShort(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -33,7 +33,7 @@ public partial class IronGateShort : BaseDoor
 public partial class IronGate : BaseDoor
 {
     [Constructible]
-    public IronGate(DoorFacing facing) : base(DoorGraphics.Get(typeof(IronGate), facing))
+    public IronGate(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -42,7 +42,7 @@ public partial class IronGate : BaseDoor
 public partial class LightWoodGate : BaseDoor
 {
     [Constructible]
-    public LightWoodGate(DoorFacing facing) : base(DoorGraphics.Get(typeof(LightWoodGate), facing))
+    public LightWoodGate(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -51,7 +51,7 @@ public partial class LightWoodGate : BaseDoor
 public partial class DarkWoodGate : BaseDoor
 {
     [Constructible]
-    public DarkWoodGate(DoorFacing facing) : base(DoorGraphics.Get(typeof(DarkWoodGate), facing))
+    public DarkWoodGate(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -60,7 +60,7 @@ public partial class DarkWoodGate : BaseDoor
 public partial class MetalDoor : BaseDoor
 {
     [Constructible]
-    public MetalDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(MetalDoor), facing))
+    public MetalDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -69,7 +69,7 @@ public partial class MetalDoor : BaseDoor
 public partial class BarredMetalDoor : BaseDoor
 {
     [Constructible]
-    public BarredMetalDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(BarredMetalDoor), facing))
+    public BarredMetalDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -78,7 +78,7 @@ public partial class BarredMetalDoor : BaseDoor
 public partial class BarredMetalDoor2 : BaseDoor
 {
     [Constructible]
-    public BarredMetalDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(BarredMetalDoor2), facing))
+    public BarredMetalDoor2(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -87,7 +87,7 @@ public partial class BarredMetalDoor2 : BaseDoor
 public partial class RattanDoor : BaseDoor
 {
     [Constructible]
-    public RattanDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(RattanDoor), facing))
+    public RattanDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -96,7 +96,7 @@ public partial class RattanDoor : BaseDoor
 public partial class DarkWoodDoor : BaseDoor
 {
     [Constructible]
-    public DarkWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(DarkWoodDoor), facing))
+    public DarkWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -105,7 +105,7 @@ public partial class DarkWoodDoor : BaseDoor
 public partial class MediumWoodDoor : BaseDoor
 {
     [Constructible]
-    public MediumWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(MediumWoodDoor), facing))
+    public MediumWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -114,7 +114,7 @@ public partial class MediumWoodDoor : BaseDoor
 public partial class MetalDoor2 : BaseDoor
 {
     [Constructible]
-    public MetalDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(MetalDoor2), facing))
+    public MetalDoor2(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -123,7 +123,7 @@ public partial class MetalDoor2 : BaseDoor
 public partial class LightWoodDoor : BaseDoor
 {
     [Constructible]
-    public LightWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(LightWoodDoor), facing))
+    public LightWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -132,7 +132,7 @@ public partial class LightWoodDoor : BaseDoor
 public partial class StrongWoodDoor : BaseDoor
 {
     [Constructible]
-    public StrongWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(StrongWoodDoor), facing))
+    public StrongWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }

@@ -18,7 +18,7 @@ public readonly record struct DoorGraphic(
 
 /// <summary>
 /// The graphics of each door type for each facing, for constructing doors and for reading them without constructing one.
-/// Lookups match the exact type. Types with no facing, or whose graphics are chosen per door, are not listed.
+/// Types with no facing, or whose graphics are chosen per door, are not listed.
 /// </summary>
 public static class DoorGraphics
 {
@@ -117,6 +117,9 @@ public static class DoorGraphics
         [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4)
     };
 
+    // Reads _graphics, so it must stay below it
+    private static readonly Dictionary<int, DoorGraphic> _byItemId = IndexByItemId();
+
     /// <summary>
     /// Finds the graphics of a door type for a facing. Returns false when the type is not listed or lacks that facing.
     /// </summary>
@@ -137,14 +140,42 @@ public static class DoorGraphics
     }
 
     /// <summary>
-    /// Every facing a door type has graphics for. Empty when the type is not listed.
+    /// Finds the graphics that a closed or open graphic belongs to. Returns false when no listed door uses it.
     /// </summary>
-    public static ReadOnlySpan<DoorGraphic> GetAll(Type type) => _graphics.GetValueOrDefault(type);
+    public static bool TryGet(int itemId, out DoorGraphic graphic) => _byItemId.TryGetValue(itemId, out graphic);
 
-    internal static DoorGraphic Get(Type type, DoorFacing facing) =>
-        TryGet(type, facing, out var graphic)
-            ? graphic
-            : throw new ArgumentOutOfRangeException(nameof(facing), facing, $"{type.Name} has no graphics for this facing.");
+    /// <summary>
+    /// Every facing a door type has graphics for. A type that is not listed has those of its nearest listed base type.
+    /// </summary>
+    public static ReadOnlySpan<DoorGraphic> GetAll(Type type)
+    {
+        for (; type != null; type = type.BaseType)
+        {
+            if (_graphics.TryGetValue(type, out var graphics))
+            {
+                return graphics;
+            }
+        }
+
+        return default;
+    }
+
+    private static Dictionary<int, DoorGraphic> IndexByItemId()
+    {
+        Dictionary<int, DoorGraphic> byItemId = [];
+
+        foreach (var graphics in _graphics.Values)
+        {
+            for (var i = 0; i < graphics.Length; i++)
+            {
+                // House door types repeat the graphics of the plain ones
+                byItemId.TryAdd(graphics[i].ClosedId, graphics[i]);
+                byItemId.TryAdd(graphics[i].OpenedId, graphics[i]);
+            }
+        }
+
+        return byItemId;
+    }
 
     internal static DoorGraphic Pair(int closedId, DoorFacing facing, int openedSound, int closedSound) =>
         new(closedId, closedId + 1, facing, BaseDoor.GetOffset(facing), openedSound, closedSound);
@@ -152,7 +183,7 @@ public static class DoorGraphics
     /// <summary>
     /// Consecutive closed and open graphics, one pair for each of <paramref name="facings"/> in order.
     /// </summary>
-    internal static DoorGraphic[] Pairs(
+    private static DoorGraphic[] Pairs(
         int firstClosedId, int openedSound, int closedSound, params ReadOnlySpan<DoorFacing> facings
     )
     {
@@ -168,7 +199,7 @@ public static class DoorGraphics
     /// <summary>
     /// The layout of the original doors: a pair for each swinging facing, in <see cref="DoorFacing"/> order.
     /// </summary>
-    internal static DoorGraphic[] Swinging(int firstClosedId, int openedSound, int closedSound) =>
+    private static DoorGraphic[] Swinging(int firstClosedId, int openedSound, int closedSound) =>
         Pairs(
             firstClosedId,
             openedSound,

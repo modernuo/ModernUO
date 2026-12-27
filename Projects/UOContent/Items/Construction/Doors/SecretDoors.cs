@@ -6,7 +6,7 @@ namespace Server.Items;
 public partial class SecretStoneDoor1 : BaseDoor
 {
     [Constructible]
-    public SecretStoneDoor1(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretStoneDoor1), facing))
+    public SecretStoneDoor1(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -15,7 +15,7 @@ public partial class SecretStoneDoor1 : BaseDoor
 public partial class SecretDungeonDoor : BaseDoor
 {
     [Constructible]
-    public SecretDungeonDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretDungeonDoor), facing))
+    public SecretDungeonDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -24,7 +24,7 @@ public partial class SecretDungeonDoor : BaseDoor
 public partial class SecretStoneDoor2 : BaseDoor
 {
     [Constructible]
-    public SecretStoneDoor2(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretStoneDoor2), facing))
+    public SecretStoneDoor2(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -33,7 +33,7 @@ public partial class SecretStoneDoor2 : BaseDoor
 public partial class SecretWoodenDoor : BaseDoor
 {
     [Constructible]
-    public SecretWoodenDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretWoodenDoor), facing))
+    public SecretWoodenDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -42,7 +42,7 @@ public partial class SecretWoodenDoor : BaseDoor
 public partial class SecretLightWoodDoor : BaseDoor
 {
     [Constructible]
-    public SecretLightWoodDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretLightWoodDoor), facing))
+    public SecretLightWoodDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -51,7 +51,7 @@ public partial class SecretLightWoodDoor : BaseDoor
 public partial class SecretStoneDoor3 : BaseDoor
 {
     [Constructible]
-    public SecretStoneDoor3(DoorFacing facing) : base(DoorGraphics.Get(typeof(SecretStoneDoor3), facing))
+    public SecretStoneDoor3(DoorFacing facing) : base(facing)
     {
     }
 }

@@ -10,7 +10,7 @@ namespace Server.Items;
 public partial class MetalHouseDoor : BaseHouseDoor
 {
     [Constructible]
-    public MetalHouseDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(MetalHouseDoor), facing))
+    public MetalHouseDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -19,7 +19,7 @@ public partial class MetalHouseDoor : BaseHouseDoor
 public partial class DarkWoodHouseDoor : BaseHouseDoor
 {
     [Constructible]
-    public DarkWoodHouseDoor(DoorFacing facing) : base(DoorGraphics.Get(typeof(DarkWoodHouseDoor), facing))
+    public DarkWoodHouseDoor(DoorFacing facing) : base(facing)
     {
     }
 }
@@ -54,6 +54,12 @@ public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
 
     public BaseHouseDoor(DoorFacing facing, int closedID, int openedID, int openedSound, int closedSound, Point3D offset)
         : base(closedID, openedID, openedSound, closedSound, offset)
+    {
+        _facing = facing;
+        _level = SecureLevel.Anyone;
+    }
+
+    protected BaseHouseDoor(DoorFacing facing) : base(facing)
     {
         _facing = facing;
         _level = SecureLevel.Anyone;
