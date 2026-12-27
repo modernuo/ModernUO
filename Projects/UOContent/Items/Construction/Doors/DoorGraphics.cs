@@ -45,7 +45,69 @@ public static class DoorGraphics
         [typeof(LightWoodGate)] = Swinging(0x839, 0xEB, 0xF2),
         [typeof(IronGateShort)] = Swinging(0x84C, 0xEC, 0xF3),
         [typeof(DarkWoodGate)] = Swinging(0x866, 0xEB, 0xF2),
-        [typeof(BarredMetalDoor2)] = Swinging(0x1FED, 0xEC, 0xF3)
+        [typeof(BarredMetalDoor2)] = Swinging(0x1FED, 0xEC, 0xF3),
+        [typeof(JapaneseDoor)] =
+        [
+            Pair(0x2423, DoorFacing.WestCW, -1, -1),
+            Pair(0x241F, DoorFacing.NorthCCW, -1, -1)
+        ],
+        [typeof(PaperSlidingDoor)] = Sliding(0x2A05, -1, -1),
+        [typeof(ClothSlidingDoor)] = Sliding(0x2A0D, 0x539, 0x539),
+        [typeof(WoodenSlidingDoor)] = Sliding(0x2A15, -1, -1),
+        [typeof(ElvenWoodDoor)] =
+        [
+            Pair(0x31AE, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x31AC, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x2D48, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x2D46, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(ElvenWhiteWoodDoor)] =
+        [
+            Pair(0x2D65, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x31A0, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x2D63, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x31A2, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(ElvenOrnateDoor)] =
+        [
+            Pair(0x2D69, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x31A4, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x2D67, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x31A6, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(ElvenKiaWoodDoor)] =
+        [
+            Pair(0x2D6D, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x31AA, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x2D6B, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x31A8, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(ElvenMoonDoor)] =
+        [
+            Pair(0x2FE4, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x319C, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x2FE2, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x319E, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(CrystalDoor)] = Swinging(0x367B, 0xED, 0xF4),
+        [typeof(ShadowDoor)] = Swinging(0x368B, 0xEC, 0x3E7),
+        [typeof(GargishCarvedGreenDoor)] = Gargish(0x409B, 0xEA, 0xF1),
+        [typeof(GargishBrownDoor)] = Gargish(0x410C, 0xEA, 0xF1),
+        [typeof(SunDoor)] = Gargish(0x41C2, 0xEA, 0xF1),
+        [typeof(GargishGreyDoor)] = Gargish(0x41CF, 0xEA, 0xF1),
+        [typeof(GargishSetDoor)] =
+        [
+            Pair(0x436E, DoorFacing.WestCCW, 0xEA, 0xF1),
+            Pair(0x4370, DoorFacing.EastCW, 0xEA, 0xF1),
+            Pair(0x4376, DoorFacing.SouthCCW, 0xEA, 0xF1),
+            Pair(0x4378, DoorFacing.NorthCW, 0xEA, 0xF1)
+        ],
+        [typeof(RuinedDoor)] = Gargish(0x46DD, 0xEB, 0xF2),
+        [typeof(GargishBlueDoor)] = Gargish(0x4D22, 0xEA, 0xF1),
+        [typeof(GargishRedDoor)] = Gargish(0x50C8, 0xEA, 0xF1),
+        [typeof(GargishPrisonDoor)] = Gargish(0x5142, 0xF0, 0xEF),
+        [typeof(JungleDoor)] = Swinging(0x9AD7, 0xED, 0xF4),
+        [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4)
     };
 
     /// <summary>
@@ -130,6 +192,28 @@ public static class DoorGraphics
             DoorFacing.EastCW,
             DoorFacing.SouthCW,
             DoorFacing.NorthCCW,
+            DoorFacing.SouthCCW,
+            DoorFacing.NorthCW
+        );
+
+    private static DoorGraphic[] Sliding(int firstClosedId, int openedSound, int closedSound) =>
+        Pairs(
+            firstClosedId,
+            openedSound,
+            closedSound,
+            DoorFacing.SouthSW,
+            DoorFacing.SouthSE,
+            DoorFacing.WestSS,
+            DoorFacing.WestSN
+        );
+
+    private static DoorGraphic[] Gargish(int firstClosedId, int openedSound, int closedSound) =>
+        Pairs(
+            firstClosedId,
+            openedSound,
+            closedSound,
+            DoorFacing.WestCCW,
+            DoorFacing.EastCW,
             DoorFacing.SouthCCW,
             DoorFacing.NorthCW
         );
