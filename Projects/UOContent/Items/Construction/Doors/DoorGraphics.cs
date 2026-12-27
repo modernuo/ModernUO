@@ -22,17 +22,21 @@ public readonly record struct DoorGraphic(
 /// </summary>
 public static class DoorGraphics
 {
+    // Most doors sound like wood, so entries only give their sounds when they differ
+    private const int WoodOpenedSound = 0xEA;
+    private const int WoodClosedSound = 0xF1;
+
     // The [AddDoor gump lists the doors in this order
     private static readonly Dictionary<Type, DoorGraphic[]> _graphics = new()
     {
         [typeof(MetalDoor)] = Swinging(0x675, 0xEC, 0xF3),
         [typeof(RattanDoor)] = Swinging(0x695, 0xEB, 0xF2),
-        [typeof(DarkWoodDoor)] = Swinging(0x6A5, 0xEA, 0xF1),
-        [typeof(LightWoodDoor)] = Swinging(0x6D5, 0xEA, 0xF1),
-        [typeof(StrongWoodDoor)] = Swinging(0x6E5, 0xEA, 0xF1),
+        [typeof(DarkWoodDoor)] = Swinging(0x6A5),
+        [typeof(LightWoodDoor)] = Swinging(0x6D5),
+        [typeof(StrongWoodDoor)] = Swinging(0x6E5),
         [typeof(BarredMetalDoor2)] = Swinging(0x1FED, 0xEC, 0xF3),
         [typeof(BarredMetalDoor)] = Swinging(0x685, 0xEC, 0xF3),
-        [typeof(MediumWoodDoor)] = Swinging(0x6B5, 0xEA, 0xF1),
+        [typeof(MediumWoodDoor)] = Swinging(0x6B5),
         [typeof(MetalDoor2)] = Swinging(0x6C5, 0xEC, 0xF3),
         [typeof(IronGate)] = Swinging(0x824, 0xEC, 0xF3),
         [typeof(IronGateShort)] = Swinging(0x84C, 0xEC, 0xF3),
@@ -54,68 +58,68 @@ public static class DoorGraphics
         [typeof(WoodenSlidingDoor)] = Sliding(0x2A15, -1, -1),
         [typeof(ElvenWoodDoor)] =
         [
-            Pair(0x31AE, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x31AC, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x2D48, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x2D46, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x31AE, DoorFacing.WestCCW),
+            Pair(0x31AC, DoorFacing.EastCW),
+            Pair(0x2D48, DoorFacing.SouthCCW),
+            Pair(0x2D46, DoorFacing.NorthCW)
         ],
         [typeof(ElvenWhiteWoodDoor)] =
         [
-            Pair(0x2D65, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x31A0, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x2D63, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x31A2, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x2D65, DoorFacing.WestCCW),
+            Pair(0x31A0, DoorFacing.EastCW),
+            Pair(0x2D63, DoorFacing.SouthCCW),
+            Pair(0x31A2, DoorFacing.NorthCW)
         ],
         [typeof(ElvenOrnateDoor)] =
         [
-            Pair(0x2D69, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x31A4, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x2D67, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x31A6, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x2D69, DoorFacing.WestCCW),
+            Pair(0x31A4, DoorFacing.EastCW),
+            Pair(0x2D67, DoorFacing.SouthCCW),
+            Pair(0x31A6, DoorFacing.NorthCW)
         ],
         [typeof(ElvenKiaWoodDoor)] =
         [
-            Pair(0x2D6D, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x31AA, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x2D6B, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x31A8, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x2D6D, DoorFacing.WestCCW),
+            Pair(0x31AA, DoorFacing.EastCW),
+            Pair(0x2D6B, DoorFacing.SouthCCW),
+            Pair(0x31A8, DoorFacing.NorthCW)
         ],
         [typeof(ElvenMoonDoor)] =
         [
-            Pair(0x2FE4, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x319C, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x2FE2, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x319E, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x2FE4, DoorFacing.WestCCW),
+            Pair(0x319C, DoorFacing.EastCW),
+            Pair(0x2FE2, DoorFacing.SouthCCW),
+            Pair(0x319E, DoorFacing.NorthCW)
         ],
         [typeof(CrystalDoor)] = Swinging(0x367B, 0xED, 0xF4),
         [typeof(ShadowDoor)] = Swinging(0x368B, 0xEC, 0x3E7),
-        [typeof(GargishCarvedGreenDoor)] = Gargish(0x409B, 0xEA, 0xF1),
-        [typeof(GargishBrownDoor)] = Gargish(0x410C, 0xEA, 0xF1),
-        [typeof(SunDoor)] = Gargish(0x41C2, 0xEA, 0xF1),
-        [typeof(GargishGreyDoor)] = Gargish(0x41CF, 0xEA, 0xF1),
+        [typeof(GargishCarvedGreenDoor)] = Gargish(0x409B),
+        [typeof(GargishBrownDoor)] = Gargish(0x410C),
+        [typeof(SunDoor)] = Gargish(0x41C2),
+        [typeof(GargishGreyDoor)] = Gargish(0x41CF),
         [typeof(GargishSetDoor)] =
         [
-            Pair(0x436E, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x4370, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x4376, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x4378, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x436E, DoorFacing.WestCCW),
+            Pair(0x4370, DoorFacing.EastCW),
+            Pair(0x4376, DoorFacing.SouthCCW),
+            Pair(0x4378, DoorFacing.NorthCW)
         ],
         [typeof(GargishSetDoor2)] =
         [
-            Pair(0x4372, DoorFacing.WestCCW, 0xEA, 0xF1),
-            Pair(0x4374, DoorFacing.EastCW, 0xEA, 0xF1),
-            Pair(0x437A, DoorFacing.SouthCCW, 0xEA, 0xF1),
-            Pair(0x437C, DoorFacing.NorthCW, 0xEA, 0xF1)
+            Pair(0x4372, DoorFacing.WestCCW),
+            Pair(0x4374, DoorFacing.EastCW),
+            Pair(0x437A, DoorFacing.SouthCCW),
+            Pair(0x437C, DoorFacing.NorthCW)
         ],
         [typeof(RuinedDoor)] = Gargish(0x46DD, 0xEB, 0xF2),
-        [typeof(GargishBlueDoor)] = Gargish(0x4D22, 0xEA, 0xF1),
-        [typeof(GargishRedDoor)] = Gargish(0x50C8, 0xEA, 0xF1),
-        [typeof(GargishRedDoor2)] = Gargish(0x50D0, 0xEA, 0xF1),
+        [typeof(GargishBlueDoor)] = Gargish(0x4D22),
+        [typeof(GargishRedDoor)] = Gargish(0x50C8),
+        [typeof(GargishRedDoor2)] = Gargish(0x50D0),
         [typeof(GargishPrisonDoor)] = Gargish(0x5142, 0xF0, 0xEF),
         [typeof(JungleDoor)] = Swinging(0x9AD7, 0xED, 0xF4),
         [typeof(ShadowguardDoor)] = Swinging(0x9B3C, 0xED, 0xF4),
         [typeof(MetalHouseDoor)] = Swinging(0x675, 0xEC, 0xF3),
-        [typeof(DarkWoodHouseDoor)] = Swinging(0x6A5, 0xEA, 0xF1)
+        [typeof(DarkWoodHouseDoor)] = Swinging(0x6A5)
     };
 
     // Reads _graphics, so it must stay below it
@@ -179,7 +183,9 @@ public static class DoorGraphics
         return byItemId;
     }
 
-    internal static DoorGraphic Pair(int closedId, DoorFacing facing, int openedSound, int closedSound) =>
+    internal static DoorGraphic Pair(
+        int closedId, DoorFacing facing, int openedSound = WoodOpenedSound, int closedSound = WoodClosedSound
+    ) =>
         new(closedId, closedId + 1, facing, BaseDoor.GetOffset(facing), openedSound, closedSound);
 
     /// <summary>
@@ -201,7 +207,9 @@ public static class DoorGraphics
     /// <summary>
     /// The layout of the original doors: a pair for each swinging facing, in <see cref="DoorFacing"/> order.
     /// </summary>
-    private static DoorGraphic[] Swinging(int firstClosedId, int openedSound, int closedSound) =>
+    private static DoorGraphic[] Swinging(
+        int firstClosedId, int openedSound = WoodOpenedSound, int closedSound = WoodClosedSound
+    ) =>
         Pairs(
             firstClosedId,
             openedSound,
@@ -227,7 +235,9 @@ public static class DoorGraphics
             DoorFacing.WestSN
         );
 
-    private static DoorGraphic[] Gargish(int firstClosedId, int openedSound, int closedSound) =>
+    private static DoorGraphic[] Gargish(
+        int firstClosedId, int openedSound = WoodOpenedSound, int closedSound = WoodClosedSound
+    ) =>
         Pairs(
             firstClosedId,
             openedSound,
