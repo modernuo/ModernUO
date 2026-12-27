@@ -524,6 +524,16 @@ namespace Server.Multis
                     {
                         door = new GenericHouseDoor(GetSADoorFacing(itemID - 0x5142), itemID, 0xF0, 0xEF, false);
                     }
+                    else if (itemID >= 0x9AD7 && itemID < 0x9AE7)
+                    {
+                        var facing = (DoorFacing)((itemID - 0x9AD7) / 2 % 8);
+                        door = new GenericHouseDoor(facing, 0x9AD7, 0xED, 0xF4);
+                    }
+                    else if (itemID >= 0x9B3C && itemID < 0x9B4C)
+                    {
+                        var facing = (DoorFacing)((itemID - 0x9B3C) / 2 % 8);
+                        door = new GenericHouseDoor(facing, 0x9B3C, 0xED, 0xF4);
+                    }
 
                     if (door != null)
                     {
