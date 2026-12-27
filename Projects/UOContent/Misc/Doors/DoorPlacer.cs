@@ -31,15 +31,13 @@ public static class DoorPlacer
         Span<int> counts = stackalloc int[4];
         counts.Clear();
 
-        Dictionary<(Type, DoorFacing), int> closedIds = [];
-
         // Each planned door first claims the door already standing exactly where it belongs, so no other planned door
         // at a nearby Z deletes it.
         var claims = new BaseDoor[doors.Count];
         HashSet<BaseDoor> claimed = [];
         for (var i = 0; i < doors.Count; i++)
         {
-            var match = FindExact(doors[i], map, claimed, closedIds);
+            var match = FindExact(doors[i], map, claimed);
             if (match != null)
             {
                 claims[i] = match;
@@ -63,7 +61,7 @@ public static class DoorPlacer
                     // A double door is placed whole or not at all.
                     if (aOutcome is Outcome.Placed or Outcome.Replaced)
                     {
-                        Delete(a);
+                        a.Delete();
                     }
                     else
                     {
@@ -72,7 +70,7 @@ public static class DoorPlacer
 
                     if (bOutcome is Outcome.Placed or Outcome.Replaced)
                     {
-                        Delete(b);
+                        b.Delete();
                     }
                     else
                     {
@@ -139,12 +137,11 @@ public static class DoorPlacer
     {
         var removed = 0;
         HashSet<BaseDoor> none = [];
-        Dictionary<(Type, DoorFacing), int> closedIds = [];
         for (var i = 0; i < doors.Count; i++)
         {
-            while (FindExact(doors[i], map, none, closedIds) is { } door)
+            while (FindExact(doors[i], map, none) is { } door)
             {
-                Delete(door);
+                door.Delete();
                 removed++;
             }
         }
@@ -152,11 +149,9 @@ public static class DoorPlacer
         return removed;
     }
 
-    private static BaseDoor FindExact(
-        PlannedDoor planned, Map map, HashSet<BaseDoor> claimed, Dictionary<(Type, DoorFacing), int> closedIds
-    )
+    private static BaseDoor FindExact(PlannedDoor planned, Map map, HashSet<BaseDoor> claimed)
     {
-        var closedId = ClosedIdFor(closedIds, planned.Type, planned.Facing);
+        var closedId = DoorGraphics.GetOrDefault(planned.Type, planned.Facing).ClosedId;
         BaseDoor match = null;
         foreach (var door in map.GetItemsInRange<BaseDoor>(planned.Location, 1))
         {
@@ -171,7 +166,7 @@ public static class DoorPlacer
             }
 
             if (match == null && door.GetType() == planned.Type && door.ClosedId == closedId &&
-                ClosedLocation(door) == planned.Location)
+                door.ClosedLocation == planned.Location)
             {
                 match = door;
             }
@@ -221,7 +216,7 @@ public static class DoorPlacer
         // One door per spot: worlds where DoorGen and Decorate both ran have two doors on some tiles.
         for (var i = 0; i < existing.Count; i++)
         {
-            Delete(existing[i]);
+            existing[i].Delete();
         }
 
         if (claim != null)
@@ -270,27 +265,11 @@ public static class DoorPlacer
         return (newDoor, existing.Count > 0 ? Outcome.Replaced : Outcome.Placed);
     }
 
-    // BaseDoor.OnDelete clears only its own link; the partner would keep pointing at the deleted door.
-    private static void Delete(BaseDoor door)
-    {
-        if (door.Link?.Link == door)
-        {
-            door.Link.Link = null;
-        }
-
-        door.Delete();
-    }
-
     private static bool IsLinked(BaseDoor door) => door.Link is { Deleted: false };
-
-    private static Point3D ClosedLocation(BaseDoor door) =>
-        door.Open
-            ? new Point3D(door.X - door.Offset.X, door.Y - door.Offset.Y, door.Z - door.Offset.Z)
-            : door.Location;
 
     private static bool IsAtSpot(BaseDoor door, Point3D location)
     {
-        var p = ClosedLocation(door);
+        var p = door.ClosedLocation;
         return p.X == location.X && p.Y == location.Y && Math.Abs(p.Z - location.Z) < DoorPlanner.SameSpotZ;
     }
 
@@ -300,7 +279,7 @@ public static class DoorPlacer
     /// </summary>
     private static bool Blocks(BaseDoor door, Point3D location)
     {
-        var p = ClosedLocation(door);
+        var p = door.ClosedLocation;
         return p.X == location.X && p.Y == location.Y && p.Z + DoorHeight > location.Z &&
                location.Z + DoorPlanner.SameSpotZ > p.Z;
     }
@@ -308,7 +287,7 @@ public static class DoorPlacer
     private static void LinkToNeighbor(BaseDoor door, Map map)
     {
         var type = door.GetType();
-        var location = ClosedLocation(door);
+        var location = door.ClosedLocation;
 
         // Two tiles, because an open neighbor stands one tile off its closed spot.
         foreach (var other in map.GetItemsInRange<BaseDoor>(location, 2))
@@ -318,7 +297,7 @@ public static class DoorPlacer
                 continue;
             }
 
-            var p = ClosedLocation(other);
+            var p = other.ClosedLocation;
             if (p.Z == location.Z && Math.Abs(p.X - location.X) <= 1 && Math.Abs(p.Y - location.Y) <= 1)
             {
                 door.Link = other;
@@ -326,19 +305,5 @@ public static class DoorPlacer
                 return;
             }
         }
-    }
-
-    // BaseDoor does not keep its facing, but each facing has its own closed ID, so build a door to read it.
-    private static int ClosedIdFor(Dictionary<(Type, DoorFacing), int> closedIds, Type type, DoorFacing facing)
-    {
-        if (!closedIds.TryGetValue((type, facing), out var closedId))
-        {
-            var probe = type.CreateInstance<BaseDoor>(facing);
-            closedId = probe.ClosedId;
-            probe.Delete();
-            closedIds[(type, facing)] = closedId;
-        }
-
-        return closedId;
     }
 }

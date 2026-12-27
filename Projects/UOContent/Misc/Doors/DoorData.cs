@@ -159,15 +159,20 @@ public static class DoorData
                 throw new JsonException($"{path}: doors[{i}] type is not a door type.");
             }
 
-            if (type.GetConstructor([typeof(DoorFacing)]) == null)
+            if (DoorGraphics.GetAll(type).IsEmpty)
             {
-                throw new JsonException($"{path}: doors[{i}] type '{type.Name}' cannot be built from a facing.");
+                throw new JsonException($"{path}: doors[{i}] type '{type.Name}' has no entry in DoorGraphics.");
             }
 
             var facing = record.Props?.Facing ?? DoorFacing.WestCW;
             if (!Enum.IsDefined(facing))
             {
                 throw new JsonException($"{path}: doors[{i}] Facing '{(int)facing}' is not a door facing.");
+            }
+
+            if (!DoorGraphics.TryGet(type, facing, out _))
+            {
+                throw new JsonException($"{path}: doors[{i}] type '{type.Name}' has no graphics for Facing '{facing}'.");
             }
 
             if (record.At == null)

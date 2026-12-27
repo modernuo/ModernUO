@@ -157,12 +157,23 @@ public class DoorDataTests : IDisposable
     }
 
     [Fact]
-    public void Load_TypeWithoutFacingConstructor_Throws()
+    public void Load_TypeWithoutDoorGraphics_Throws()
     {
         var path = Write("malas.json", """{ "doors": [{ "type": "PortcullisNS", "at": [[1, 2, 3]] }] }""");
 
         var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
         Assert.Contains("PortcullisNS", ex.Message);
+    }
+
+    [Fact]
+    public void Load_FacingWithoutGraphics_Throws()
+    {
+        // No facing given means WestCW, which this door has no graphics for.
+        var path = Write("malas.json", """{ "doors": [{ "type": "SunDoor", "at": [[1, 2, 3]] }] }""");
+
+        var ex = Assert.Throws<JsonException>(() => DoorData.Load(path));
+        Assert.Contains("SunDoor", ex.Message);
+        Assert.Contains("WestCW", ex.Message);
     }
 
     [Fact]

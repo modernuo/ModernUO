@@ -50,8 +50,8 @@ scan from placing a door at that spot on Trammel.
 |---|---|
 | `scan` | Rectangles the frame scan covers. `x2`, `y2` are exclusive. |
 | `exclude` | Rectangles where the scan places nothing. `x2`, `y2` are exclusive. |
-| `doors[].type` | A `BaseDoor` type name. |
-| `doors[].props.Facing` | A `DoorFacing` name. Default `WestCW`. |
+| `doors[].type` | A door type listed in `DoorGraphics`. |
+| `doors[].props.Facing` | A `DoorFacing` name the type has graphics for. Default `WestCW`. |
 | `doors[].props.Hue` | Default 0: the door's own hue. |
 | `doors[].at` | `[x, y, z]` points on the map, three whole numbers each; one door at each. |
 
