@@ -33,9 +33,18 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private uint _keyValue;
 
-    [SerializableField(2)]
+    [SerializableField(2, fieldChanged: nameof(OnLockedChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private bool _locked;
+
+    private void OnLockedChanged(bool oldValue, bool newValue)
+    {
+        // A key must not work a lock it does not fit
+        if (_link is { Deleted: false } link && link.KeyValue == _keyValue)
+        {
+            link.Locked = newValue;
+        }
+    }
 
     [SerializableField(3)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -353,36 +362,11 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
 
     public virtual void Use(Mobile from)
     {
-        if (Locked && !_open && UseLocks())
-        {
-            if (from.AccessLevel >= AccessLevel.GameMaster)
-            {
-                // That is locked, but you open it with your godly powers.
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502502);
-            }
-            else if (Key.ContainsKey(from.Backpack, KeyValue))
-            {
-                // You quickly unlock, open, and relock the door
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 501282);
-            }
-            else if (IsInside(from))
-            {
-                // That is locked, but is usable from the inside.
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 501280);
-            }
-            else
-            {
-                if (Hue == 0x44E && Map == Map.Malas) // doom door into healer room in doom
-                {
-                    SendLocalizedMessageTo(from, 1060014); // Only the dead may pass.
-                }
-                else
-                {
-                    from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502503); // That is locked.
-                }
+        var partner = Link is { Deleted: false, Open: false } closedLink ? closedLink : null;
 
-                return;
-            }
+        if (!_open && (!CheckOpen(from, this) || partner?.CheckOpen(from, this) == false))
+        {
+            return;
         }
 
         if (_open && !IsFreeToClose())
@@ -412,13 +396,60 @@ public abstract partial class BaseDoor : Item, ILockable, ITelekinesisable
         {
             Open = !_open;
 
-            var link = Link;
-
-            if (_open && link is { Deleted: false, Open: false })
+            if (_open && partner != null)
             {
-                link.Open = true;
+                partner.Open = true;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether the mobile may open this door. Linked doors open together, so both must allow it.
+    /// </summary>
+    /// <param name="from">The mobile opening the door.</param>
+    /// <param name="used">The door being used: this one, or the one linked to it.</param>
+    protected virtual bool CheckOpen(Mobile from, BaseDoor used)
+    {
+        if (!Locked || !UseLocks())
+        {
+            return true;
+        }
+
+        int message;
+
+        if (from.AccessLevel >= AccessLevel.GameMaster)
+        {
+            message = 502502; // That is locked, but you open it with your godly powers.
+        }
+        else if (Key.ContainsKey(from.Backpack, KeyValue))
+        {
+            message = 501282; // You quickly unlock, open, and relock the door
+        }
+        // Someone inside at the used door can be out of range of this one
+        else if (IsInside(from) || used.IsInside(from))
+        {
+            message = 501280; // That is locked, but is usable from the inside.
+        }
+        else
+        {
+            if (Hue == 0x44E && Map == Map.Malas) // doom door into healer room in doom
+            {
+                SendLocalizedMessageTo(from, 1060014); // Only the dead may pass.
+            }
+            else
+            {
+                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502503); // That is locked.
+            }
+
+            return false;
+        }
+
+        if (used == this)
+        {
+            from.LocalOverheadMessage(MessageType.Regular, 0x3B2, message);
+        }
+
+        return true;
     }
 
     public virtual void OnOpened(Mobile from)

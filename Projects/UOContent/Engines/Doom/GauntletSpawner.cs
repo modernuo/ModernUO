@@ -136,7 +136,7 @@ public partial class GauntletSpawner : Item
                 if (lockDoors)
                 {
                     Door.Link.KeyValue = Key.RandomValue();
-                    Door.Open = false;
+                    Door.Link.Open = false;
                 }
             }
         }

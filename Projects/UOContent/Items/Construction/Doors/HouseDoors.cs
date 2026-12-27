@@ -44,9 +44,17 @@ public partial class GenericHouseDoor : BaseHouseDoor
 public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
 {
     [SerializedIgnoreDupe]
-    [SerializableField(0)]
+    [SerializableField(0, fieldChanged: nameof(OnLevelChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private SecureLevel _level;
+
+    private void OnLevelChanged(SecureLevel oldValue, SecureLevel newValue)
+    {
+        if (Link is BaseHouseDoor { Deleted: false } link)
+        {
+            link.Level = newValue;
+        }
+    }
 
     [SerializableField(1)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -133,6 +141,18 @@ public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
         {
             base.Use(from);
         }
+    }
+
+    protected override bool CheckOpen(Mobile from, BaseDoor used)
+    {
+        // Use has already checked the access of the used door
+        if (used != this && !CheckAccess(from))
+        {
+            from.SendLocalizedMessage(1061637); // You are not allowed to access this.
+            return false;
+        }
+
+        return base.CheckOpen(from, used);
     }
 
     private void Deserialize(IGenericReader reader, int version)
