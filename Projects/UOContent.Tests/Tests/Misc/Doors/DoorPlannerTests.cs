@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Server;
 using Server.Items;
+using Server.Tests.Terrain;
 using Xunit;
 
 namespace UOContent.Tests.Doors;
 
+[Collection("Sequential UOContent Tests")]
 public class DoorPlannerTests
 {
     private static DoorFacetData Data(Rectangle2D[] exclude = null, DoorOverride[] doors = null) =>
@@ -116,5 +118,86 @@ public class DoorPlannerTests
         var doors = DoorPlanner.Resolve(Data(doors: [metal]), Single()).Doors;
 
         Assert.Equal([PlannedDoorSource.Override, PlannedDoorSource.Scan], doors.Select(d => d.Source));
+    }
+
+    private static List<PlannedDoor> ScanAt(int x, int y)
+    {
+        var area = new Rectangle2D(new Point2D(x, y), new Point2D(x + 1, y + 1));
+        var data = new DoorFacetData { Maps = [Map.Felucca], Scan = [area], Exclude = [], Doors = [] };
+        return DoorPlanner.Plan(data, Map.Felucca).Doors;
+    }
+
+    [Fact]
+    public void Plan_PatternDoubleDoor_BothHalvesPaired()
+    {
+        using var terrain = TestTerrain.Scope();
+        TestTerrain.AddStatic(1300, 1300, 0x00F9, 0);
+        TestTerrain.AddStatic(1303, 1300, 0x00F9, 1);
+
+        var doors = ScanAt(1300, 1300);
+
+        Assert.Equal(2, doors.Count);
+        Assert.All(doors, d => Assert.Equal(typeof(MetalDoor), d.Type));
+        Assert.Equal([DoorFacing.WestCW, DoorFacing.EastCCW], doors.Select(d => d.Facing));
+        Assert.Equal([new Point3D(1301, 1300, 0), new Point3D(1302, 1300, 0)], doors.Select(d => d.Location));
+        Assert.NotEqual(0, doors[0].PairId);
+        Assert.Equal(doors[0].PairId, doors[1].PairId);
+    }
+
+    [Fact]
+    public void Plan_PatternSingleDoorNorthSouth()
+    {
+        using var terrain = TestTerrain.Scope();
+        TestTerrain.AddStatic(1300, 1300, 0x0837, 0);
+        TestTerrain.AddStatic(1300, 1302, 0x0835, 0);
+
+        var door = Assert.Single(ScanAt(1300, 1300));
+
+        Assert.Equal((typeof(LightWoodGate), DoorFacing.SouthCW, 0), (door.Type, door.Facing, door.PairId));
+        Assert.Equal(new Point3D(1300, 1301, 0), door.Location);
+    }
+
+    [Fact]
+    public void Plan_FramesWithoutPattern_DarkWoodDoor()
+    {
+        using var terrain = TestTerrain.Scope();
+        TestTerrain.AddStatic(1300, 1300, 0x0007, 0);
+        TestTerrain.AddStatic(1302, 1300, 0x0007, 0);
+
+        var door = Assert.Single(ScanAt(1300, 1300));
+
+        Assert.Equal((typeof(DarkWoodDoor), DoorFacing.WestCW), (door.Type, door.Facing));
+    }
+
+    [Fact]
+    public void Patterns_HaveGraphicsAndAreUnique()
+    {
+        HashSet<(bool, int, int, int)> seen = [];
+        foreach (var p in DoorFramePattern.All)
+        {
+            Assert.True(seen.Add((p.EastWest, p.From, p.To, p.Width)), p.ToString());
+            Assert.True(DoorGraphics.TryGet(p.Type, p.Facing, out _), p.ToString());
+            Assert.True(p.SecondFacing is not { } second || DoorGraphics.TryGet(p.Type, second, out _), p.ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData(9, 0, true)]   // too few to judge
+    [InlineData(10, 4, false)]
+    [InlineData(10, 5, true)]
+    public void MatchesMap_HalfTheOverridesNextToWalls(int count, int walls, bool expected)
+    {
+        using var terrain = TestTerrain.Scope();
+        var doors = new DoorOverride[count];
+        for (var i = 0; i < count; i++)
+        {
+            doors[i] = new DoorOverride(typeof(MetalDoor), DoorFacing.WestCW, 0, new Point3D(1300 + i * 4, 1300, 0));
+            if (i < walls)
+            {
+                TestTerrain.AddStatic(1301 + i * 4, 1300, TestTiles.Wall, 0);
+            }
+        }
+
+        Assert.Equal(expected, DoorPlanner.MatchesMap(Data(doors: doors), Map.Felucca));
     }
 }

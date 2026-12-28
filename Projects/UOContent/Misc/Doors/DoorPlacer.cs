@@ -7,14 +7,14 @@ namespace Server.Items;
 /// <summary>
 /// Places planned doors so a re-run changes nothing: a door already standing at a spot (same x, y, within
 /// <see cref="DoorPlanner.SameSpotZ"/> in Z, compared closed) is kept when it is the same type and facing, and replaced
-/// otherwise; a scanned door never replaces a door of another type. A spot keeps one door; any other door on it is
+/// otherwise; a scanned door only ever replaces a <c>DarkWoodDoor</c>. A spot keeps one door; any other door on it is
 /// removed.
 /// </summary>
 public static class DoorPlacer
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(DoorPlacer));
 
-    // Tiledata height of the DarkWoodDoor the scan places.
+    // Tiledata height of a door.
     private const int DoorHeight = 20;
 
     private enum Outcome
@@ -129,8 +129,8 @@ public static class DoorPlacer
     }
 
     /// <summary>
-    /// Deletes the scanned doors standing exactly where <paramref name="doors"/> say: a <c>DarkWoodDoor</c> of that
-    /// facing at that spot, however many are stacked there. Any other door there is left alone. Returns how many were
+    /// Deletes the scanned doors standing exactly where <paramref name="doors"/> say: a door of that type
+    /// and facing at that spot, however many are stacked there. Any other door there is left alone. Returns how many were
     /// deleted.
     /// </summary>
     public static int Remove(IReadOnlyList<PlannedDoor> doors, Map map)
@@ -203,7 +203,7 @@ public static class DoorPlacer
                 continue;
             }
 
-            // The scan places DarkWoodDoors and never removes another kind of door, as it never could before.
+            // A scanned door is a guess, so it only ever replaces the DarkWoodDoor an earlier scan guessed.
             if (scanned && door.GetType() != typeof(DarkWoodDoor))
             {
                 blocked = true;

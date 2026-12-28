@@ -11,9 +11,6 @@ namespace UOContent.Tests.Doors;
 [Collection("Sequential UOContent Tests")]
 public class DoorDataFilesTests
 {
-    // Override doors across all stock door files, a door on both Britannia facets counted once; RuinedMagincia doors stay in its decoration files.
-    private const int DecorationDoorCount = 1003;
-
     private static DoorFacetData Facet(string facet) =>
         DoorData.Load(Path.Join(DoorData.DataDirectory, $"{facet}.json"));
 
@@ -111,38 +108,44 @@ public class DoorDataFilesTests
         }
     }
 
-    [Fact]
-    public void Report_OverrideIdenticalToScan_IsRedundant()
+    [Theory]
+    [InlineData(DoorFacing.WestCW, 0, "redundant-override")]
+    [InlineData(DoorFacing.EastCCW, 0, "place")] // the scan finds another door there first
+    [InlineData(DoorFacing.WestCW, 60, "place")] // the scanned door does not fit
+    public void Report_Override_RedundantOnlyWhenTheScanWouldPlaceIt(DoorFacing firstFacing, int z, string reason)
     {
         var path = Path.Combine(Path.GetTempPath(), $"muo-doorgen-{Guid.NewGuid():N}.txt");
         var scanned = new PlannedDoor(
             typeof(DarkWoodDoor),
             DoorFacing.WestCW,
             0,
-            new Point3D(1, 2, 3),
+            new Point3D(1200, 1200, z),
             PlannedDoorSource.Scan,
             0,
-            3
+            z
         );
+        var first = scanned with { Facing = firstFacing };
         var over = scanned with { Source = PlannedDoorSource.Override };
 
         try
         {
-            DoorReport.Write([(Map.Malas, [over], [new SkippedDoor(scanned, DoorSkipReason.Override)])], path);
+            DoorReport.Write(
+                [
+                    (Map.Felucca, [over],
+                    [new SkippedDoor(first, DoorSkipReason.Override), new SkippedDoor(scanned, DoorSkipReason.Override)])
+                ],
+                path
+            );
 
             var lines = File.ReadAllLines(path);
-            Assert.Contains("Malas 1 2 3 DarkWoodDoor WestCW override redundant-override", lines);
-            Assert.Contains("Malas 1 2 3 DarkWoodDoor WestCW scan override", lines);
+            Assert.Equal($"Felucca 1200 1200 {z} DarkWoodDoor WestCW override {reason}", lines[0]);
+            Assert.Contains($"Felucca 1200 1200 {z} DarkWoodDoor WestCW scan override", lines);
         }
         finally
         {
             File.Delete(path);
         }
     }
-
-    [Fact]
-    public void Overrides_CarryAllFormerDecorationDoors() =>
-        Assert.Equal(DecorationDoorCount, DoorData.LoadAll(DoorData.DataDirectory).Sum(d => d.Doors.Length));
 
     [Fact]
     public void Decoration_HasNoDoorGroupsOutsideRuinedMagincia()

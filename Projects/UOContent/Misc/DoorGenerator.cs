@@ -337,8 +337,7 @@ public static class DoorGenerator
         for (var i = 0; i < Map.AllMaps.Count; i++)
         {
             var map = Map.AllMaps[i];
-            var data = DoorData.ForMap(files, map);
-            if (data == null)
+            if (!TryGetData(null, files, map, out var data))
             {
                 continue;
             }
@@ -380,8 +379,7 @@ public static class DoorGenerator
         for (var i = 0; i < Map.AllMaps.Count; i++)
         {
             var map = Map.AllMaps[i];
-            var data = DoorData.ForMap(files, map);
-            if (data == null)
+            if (!TryGetData(from, files, map, out var data))
             {
                 continue;
             }
@@ -419,6 +417,23 @@ public static class DoorGenerator
             $"Door report: {planned} doors would be placed, {noRoom} scanned doors have no room, " +
             $"{excluded} excluded, {overridden} replaced by overrides. See {path}."
         );
+    }
+
+    private static bool TryGetData(Mobile from, List<DoorFacetData> files, Map map, out DoorFacetData data)
+    {
+        data = DoorData.ForMap(files, map);
+        if (data == null)
+        {
+            return false;
+        }
+
+        if (!DoorPlanner.MatchesMap(data, map))
+        {
+            Notify(from, $"{map}: skipped, its walls do not match the door data. Is it a custom map?");
+            return false;
+        }
+
+        return true;
     }
 
     private static bool TryLoad(Mobile from, out List<DoorFacetData> files)

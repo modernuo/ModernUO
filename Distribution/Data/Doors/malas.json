@@ -4,23 +4,13 @@
   "doors": [
     {
       "type": "DarkWoodDoor",
-      "props": {"Facing": "SouthCW"},
-      "at": [[989, 519, -30], [999, 527, -50]]
-    },
-    {
-      "type": "DarkWoodDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[999, 512, -50], [989, 518, -30]]
+      "at": [[999, 512, -50], [355, 14, -1]]
     },
     {
       "type": "DarkWoodDoor",
       "props": {"Facing": "EastCCW"},
-      "at": [
-        [991, 522, -30],
-        [978, 522, -50],
-        [1002, 522, -50],
-        [1002, 522, -30]
-      ]
+      "at": [[991, 522, -30], [978, 522, -50], [1002, 522, -50], [1002, 522, -30], [86, 1647, 20]]
     },
     {
       "type": "DarkWoodDoor",
@@ -59,28 +49,28 @@
     },
     {
       "type": "StrongWoodDoor",
-      "props": {"Hue": 1175, "Facing": "EastCW"},
+      "props": {"Facing": "EastCW", "Hue": 1175},
       "at": [[2038, 1320, -85], [2041, 1321, -85]]
     },
     {
       "type": "StrongWoodDoor",
-      "props": {"Hue": 1175, "Facing": "NorthCCW"},
+      "props": {"Facing": "NorthCCW", "Hue": 1175},
       "at": [[2036, 1317, -85], [2036, 1323, -65]]
     },
     {
       "type": "StrongWoodDoor",
-      "props": {"Hue": 1175, "Facing": "WestCW"},
+      "props": {"Facing": "WestCW", "Hue": 1175},
       "at": [[2035, 1315, -65], [2040, 1315, -65]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "SouthCW"},
-      "at": [[269, 74, -1], [278, 96, -1], [334, 15, -1], [344, 15, -1]]
+      "at": [[269, 74, -1], [278, 96, -1]]
     },
     {
       "type": "MetalDoor",
       "props": {"Facing": "NorthCCW"},
-      "at": [[269, 73, -1], [278, 95, -1], [334, 14, -1], [344, 14, -1]]
+      "at": [[269, 73, -1], [278, 95, -1]]
     },
     {
       "type": "MetalDoor",
@@ -94,12 +84,12 @@
     },
     {
       "type": "MetalDoor",
-      "props": {"Hue": 1109, "Facing": "SouthCCW"},
+      "props": {"Facing": "SouthCCW", "Hue": 1109},
       "at": [[2333, 1269, -110]]
     },
     {
       "type": "MetalDoor",
-      "props": {"Hue": 1109, "Facing": "NorthCW"},
+      "props": {"Facing": "NorthCW", "Hue": 1109},
       "at": [[2333, 1268, -110]]
     },
     {
@@ -111,6 +101,16 @@
       "type": "IronGateShort",
       "props": {"Facing": "WestCW"},
       "at": [[391, 29, -1]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[355, 15, -1]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[85, 1647, 20]]
     }
   ]
 }

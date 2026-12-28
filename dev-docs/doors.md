@@ -9,16 +9,17 @@ For each map, `[DoorGen`:
 
 1. **Scans** the map's `scan` areas for door frames. A west frame with an east frame two tiles east gets one door
    between them; three tiles east, a double door. North and south frames work the same way along y. Frames match within
-   1 Z. A scanned door is a `DarkWoodDoor` at the lower frame's Z.
+   1 Z. The door goes at the lower frame's Z. It is the door `DoorFramePattern` lists for that exact pair of wall tiles
+   (rattan doors between rattan walls, gates between fences), and a `DarkWoodDoor` for every other pair.
 2. **Drops** scanned doors inside an `exclude` rectangle and scanned doors where an override door stands (same x, y,
    less than 16 Z apart). A double door with an excluded half is dropped whole; when one half is under an override, the
    other half is kept as a single door.
 3. **Adds** the override doors from `doors`.
 4. **Places** the result. A door standing exactly where a planned door belongs (an open door counts at its closed
    position) with the same type and facing is kept. Any other door at that spot (same x, y, less than 16 Z apart) is
-   replaced, so a spot keeps one door. A scanned door never replaces a door of another type, and is not placed where it
+   replaced, so a spot keeps one door. A scanned door only ever replaces a `DarkWoodDoor`, and is not placed where it
    does not fit (`CanFit`) or where an earlier planned door stands: the scan finds many doorways more than once.
-5. **Removes** the `DarkWoodDoor` a scan placed at an excluded spot.
+5. **Removes** the door a scan placed at an excluded spot.
 
 Running `[DoorGen` again changes nothing unless the data or the map changed.
 
@@ -67,6 +68,12 @@ A file that fails to load (bad JSON, missing or unknown map, unknown type or fac
 
 Tokuno and Ter Mur have no scan areas yet.
 
+## Custom maps
+
+The stock data only makes sense on the stock maps. Before planning a map, `[DoorGen` checks how many of its override
+doors stand next to a wall. If fewer than half do, the map is not the one the data was made for: `[DoorGen` says so and
+skips it. A map with fewer than 10 override doors is not checked.
+
 ## Fixing a door
 
 - **Missing, wrong type, wrong facing or wrong Z** (a frame that sits off the ground, a door the scan cannot recognize):
@@ -74,6 +81,10 @@ Tokuno and Ter Mur have no scan areas yet.
 - **A door where there should be none:** add a one-tile `exclude` rectangle, `[x, y, 1, 1]`.
 
 Then run `[DoorGen` again: only the changed spots change.
+
+A pair of wall tiles that holds the same door everywhere can go in `DoorFramePattern` instead of one override per door.
+A pattern applies to the scan areas of every map, so check `[DoorGen report` on all of them before adding one: it should
+save far more overrides than the exclusions and overrides it needs elsewhere.
 
 ## `[DoorGen report`
 
@@ -92,7 +103,7 @@ Trammel 1320 1620 0 DarkWoodDoor WestCW scan excluded
 | `no-room` | A scanned door that does not fit: most frame pairs are plain walls or windows. |
 | `excluded` | A scanned door inside an `exclude` rectangle. |
 | `override` | A scanned door an override door replaces. |
-| `redundant-override` | An override identical to the scanned door it replaces; it can be deleted from the data. |
+| `redundant-override` | An override for the door the scan would place anyway; it can be deleted from the data. |
 
 The caller also gets the counts.
 

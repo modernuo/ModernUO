@@ -42,6 +42,9 @@ public static class DoorPlanner
     /// <summary>Doors closer than this in Z at the same x, y are the same door spot.</summary>
     public const int SameSpotZ = 16;
 
+    // Fewer override doors than this say nothing about whether the map is the stock one.
+    private const int MinDoorsToMatch = 10;
+
     /// <summary>
     /// The doors a map's door data places (see <see cref="DoorData.ForMap"/>): its override doors, then what the frame
     /// scan finds in its scan areas, filtered by <see cref="Resolve"/>.
@@ -85,9 +88,53 @@ public static class DoorPlanner
         return (doors, skipped);
     }
 
+    /// <summary>
+    /// False when the map is not the one the data was made for: fewer than half of its override doors stand next to a
+    /// wall. Too few overrides to judge by count as a match.
+    /// </summary>
+    public static bool MatchesMap(DoorFacetData data, Map map)
+    {
+        var doors = data.Doors;
+        if (doors.Length < MinDoorsToMatch)
+        {
+            return true;
+        }
+
+        var matched = 0;
+        for (var i = 0; i < doors.Length; i++)
+        {
+            var p = doors[i].Location;
+            if (HasWall(map, p.X - 1, p.Y, p.Z) || HasWall(map, p.X + 1, p.Y, p.Z) ||
+                HasWall(map, p.X, p.Y - 1, p.Z) || HasWall(map, p.X, p.Y + 1, p.Z))
+            {
+                matched++;
+            }
+        }
+
+        return matched * 2 >= doors.Length;
+    }
+
+    private static bool HasWall(Map map, int x, int y, int z)
+    {
+        foreach (var tile in map.Tiles.GetStaticTiles(x, y))
+        {
+            if (Math.Abs(tile.Z - z) <= 2 && TileData.ItemTable[tile.ID & TileData.MaxItemValue].Wall)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The doors between wall frames: those a <see cref="DoorFramePattern"/> names first, so they win the spot, then a
+    /// <c>DarkWoodDoor</c> in every other opening.
+    /// </summary>
     private static List<PlannedDoor> Scan(Map map, Rectangle2D[] areas)
     {
-        List<PlannedDoor> scanned = [];
+        List<PlannedDoor> matched = [];
+        List<PlannedDoor> plain = [];
         var nextPairId = 1;
 
         for (var r = 0; r < areas.Length; r++)
@@ -102,46 +149,75 @@ public static class DoorPlanner
 
                     foreach (var tile in map.Tiles.GetStaticTiles(vx, vy))
                     {
-                        var z = tile.Z;
-                        int newZ;
-
-                        if (DoorGenerator.IsWestFrame(tile.ID))
-                        {
-                            if (FindFrame(map, vx + 2, vy, z, east: true, out newZ))
-                            {
-                                scanned.Add(Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, 0));
-                            }
-                            else if (FindFrame(map, vx + 3, vy, z, east: true, out newZ))
-                            {
-                                var pairId = nextPairId++;
-                                scanned.Add(Scanned(vx + 1, vy, z, newZ, DoorFacing.WestCW, pairId));
-                                scanned.Add(Scanned(vx + 2, vy, z, newZ, DoorFacing.EastCCW, pairId));
-                            }
-                        }
-                        else if (DoorGenerator.IsNorthFrame(tile.ID))
-                        {
-                            if (FindFrame(map, vx, vy + 2, z, east: false, out newZ))
-                            {
-                                scanned.Add(Scanned(vx, vy + 1, z, newZ, DoorFacing.SouthCW, 0));
-                            }
-                            else if (FindFrame(map, vx, vy + 3, z, east: false, out newZ))
-                            {
-                                var pairId = nextPairId++;
-                                scanned.Add(Scanned(vx, vy + 1, z, newZ, DoorFacing.NorthCCW, pairId));
-                                scanned.Add(Scanned(vx, vy + 2, z, newZ, DoorFacing.SouthCW, pairId));
-                            }
-                        }
+                        var isWest = DoorGenerator.IsWestFrame(tile.ID);
+                        var isNorth = !isWest && DoorGenerator.IsNorthFrame(tile.ID);
+                        ScanOpening(map, vx, vy, tile, true, isWest, matched, plain, ref nextPairId);
+                        ScanOpening(map, vx, vy, tile, false, isNorth, matched, plain, ref nextPairId);
                     }
                 }
             }
         }
 
-        return scanned;
+        matched.AddRange(plain);
+        return matched;
     }
 
-    private static PlannedDoor Scanned(int x, int y, int z, int newZ, DoorFacing facing, int pairId) =>
+    /// <summary>Adds the door between <paramref name="tile"/> and the nearest wall that frames one with it.</summary>
+    private static void ScanOpening(
+        Map map, int x, int y, StaticTile tile, bool eastWest, bool isFrame,
+        List<PlannedDoor> matched, List<PlannedDoor> plain, ref int nextPairId
+    )
+    {
+        for (var width = 2; width <= 3; width++)
+        {
+            var toX = eastWest ? x + width : x;
+            var toY = eastWest ? y : y + width;
+
+            if (FindPattern(map, toX, toY, tile, eastWest, width, out var newZ) is { } pattern)
+            {
+                AddOpening(
+                    matched, pattern.Type, pattern.Facing, pattern.SecondFacing, x, y, tile.Z, newZ, eastWest,
+                    ref nextPairId
+                );
+                return;
+            }
+
+            if (isFrame && FindFrame(map, toX, toY, tile.Z, eastWest, out newZ))
+            {
+                var (first, second) = (eastWest, width) switch
+                {
+                    (true, 2)  => (DoorFacing.WestCW, (DoorFacing?)null),
+                    (true, _)  => (DoorFacing.WestCW, DoorFacing.EastCCW),
+                    (false, 2) => (DoorFacing.SouthCW, null),
+                    (false, _) => (DoorFacing.NorthCCW, DoorFacing.SouthCW)
+                };
+
+                AddOpening(
+                    plain, typeof(DarkWoodDoor), first, second, x, y, tile.Z, newZ, eastWest, ref nextPairId
+                );
+                return;
+            }
+        }
+    }
+
+    private static void AddOpening(
+        List<PlannedDoor> doors, Type type, DoorFacing facing, DoorFacing? secondFacing, int x, int y, int z, int newZ,
+        bool eastWest, ref int nextPairId
+    )
+    {
+        var pairId = secondFacing == null ? 0 : nextPairId++;
+        var (dx, dy) = eastWest ? (1, 0) : (0, 1);
+
+        doors.Add(Scanned(type, x + dx, y + dy, z, newZ, facing, pairId));
+        if (secondFacing is { } second)
+        {
+            doors.Add(Scanned(type, x + dx * 2, y + dy * 2, z, newZ, second, pairId));
+        }
+    }
+
+    private static PlannedDoor Scanned(Type type, int x, int y, int z, int newZ, DoorFacing facing, int pairId) =>
         new(
-            typeof(DarkWoodDoor),
+            type,
             facing,
             0,
             new Point3D(x, y, Math.Min(z, newZ)),
@@ -149,6 +225,33 @@ public static class DoorPlanner
             pairId,
             Math.Max(z, newZ)
         );
+
+    private static DoorFramePattern FindPattern(
+        Map map, int x, int y, StaticTile from, bool eastWest, int width, out int newZ
+    )
+    {
+        var patterns = DoorFramePattern.All;
+        for (var i = 0; i < patterns.Length; i++)
+        {
+            var pattern = patterns[i];
+            if (pattern.From != from.ID || pattern.EastWest != eastWest || pattern.Width != width)
+            {
+                continue;
+            }
+
+            foreach (var tile in map.Tiles.GetStaticTiles(x, y))
+            {
+                if (tile.ID == pattern.To && Math.Abs(tile.Z - from.Z) <= 1)
+                {
+                    newZ = tile.Z;
+                    return pattern;
+                }
+            }
+        }
+
+        newZ = -1;
+        return null;
+    }
 
     private static bool FindFrame(Map map, int x, int y, int z, bool east, out int newZ)
     {
