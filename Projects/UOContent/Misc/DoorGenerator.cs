@@ -334,16 +334,16 @@ public static class DoorGenerator
             return;
         }
 
-        var maps = DoorData.MapsIn(files);
-        for (var i = 0; i < maps.Count; i++)
+        for (var i = 0; i < Map.AllMaps.Count; i++)
         {
-            var map = maps[i];
-            if (map == null || map == Map.Internal)
+            var map = Map.AllMaps[i];
+            var data = DoorData.ForMap(files, map);
+            if (data == null)
             {
                 continue;
             }
 
-            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
+            var (doors, skipped) = DoorPlanner.Plan(data, map);
             var (placed, kept, replaced) = DoorPlacer.Place(doors, map);
 
             List<PlannedDoor> excluded = [];
@@ -377,16 +377,16 @@ public static class DoorGenerator
         List<(Map, List<PlannedDoor>, List<SkippedDoor>)> plans = [];
         int planned = 0, noRoom = 0, excluded = 0, overridden = 0;
 
-        var maps = DoorData.MapsIn(files);
-        for (var i = 0; i < maps.Count; i++)
+        for (var i = 0; i < Map.AllMaps.Count; i++)
         {
-            var map = maps[i];
-            if (map == null || map == Map.Internal)
+            var map = Map.AllMaps[i];
+            var data = DoorData.ForMap(files, map);
+            if (data == null)
             {
                 continue;
             }
 
-            var (doors, skipped) = DoorPlanner.Plan(DoorData.ForMap(files, map), map);
+            var (doors, skipped) = DoorPlanner.Plan(data, map);
             plans.Add((map, doors, skipped));
 
             for (var d = 0; d < doors.Count; d++)

@@ -25,15 +25,17 @@ Running `[DoorGen` again changes nothing unless the data or the map changed.
 Override doors link to an adjacent unlinked door of the same type at the same Z, so a pair of override doors opens
 together. Scanned double doors link to each other, unless one already links to some other door.
 
-## Data: `Data/Doors/<facet>.json`
+## Data: `Data/Doors/*.json`
 
-One file per facet. `britannia.json` applies to both Felucca and Trammel; `felucca.json` and `trammel.json` apply to one
-each. The others are `ilshenar`, `malas`, `tokuno` and `termur`. Every file, and every list in it, is optional. Everything
-the files say about a map is merged before planning, so an override in `trammel.json` also stops the `britannia.json`
-scan from placing a door at that spot on Trammel.
+Each file names the maps it applies to in `maps`; the file name is only a label. In the stock data `britannia.json`
+applies to both Trammel and Felucca, and `felucca.json`, `trammel.json`, `ilshenar.json` and `malas.json` apply to one
+map each. `maps` is required; every other list is optional. Everything the files say about a map is merged before
+planning, so an override in `trammel.json` also stops the `britannia.json` scan from placing a door at that spot on
+Trammel.
 
 ```json
 {
+  "maps": ["Trammel", "Felucca"],
   "scan": [{"x1": 250, "y1": 750, "x2": 775, "y2": 1330}],
   "exclude": [{"x1": 1343, "y1": 1743, "x2": 1345, "y2": 1744}],
   "doors": [
@@ -48,6 +50,7 @@ scan from placing a door at that spot on Trammel.
 
 | Field | Meaning |
 |---|---|
+| `maps` | Names of the maps the file applies to, at least one. |
 | `scan` | Rectangles the frame scan covers. `x2`, `y2` are exclusive. |
 | `exclude` | Rectangles where the scan places nothing. `x2`, `y2` are exclusive. |
 | `doors[].type` | A door type listed in `DoorGraphics`. |
@@ -59,8 +62,8 @@ The files are read with `JsonConfig`, so `//` and `/* */` comments are allowed, 
 `Rectangle2D` form, such as `[x, y, w, h]` or `{"x": 0, "y": 0, "w": 10, "h": 10}`; the stock files use
 `x1`/`y1`/`x2`/`y2`.
 
-A file that fails to load (bad JSON, unknown type or facing, malformed rectangle or point) stops `[DoorGen` before it
-places anything, and the message names the file and the record.
+A file that fails to load (bad JSON, missing or unknown map, unknown type or facing, malformed rectangle or point) stops
+`[DoorGen` before it places anything, and the message names the file and the record.
 
 Tokuno and Ter Mur have no scan areas yet.
 

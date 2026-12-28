@@ -11,13 +11,11 @@ namespace Server.Items;
 public sealed record DoorOverride(Type Type, DoorFacing Facing, int Hue, Point3D Location);
 
 /// <summary>
-/// One <c>Data/Doors/&lt;facet&gt;.json</c> file: where the frame scan runs, where it places nothing, and the doors
-/// placed from data.
+/// One <c>Data/Doors/*.json</c> file: the maps it applies to, where the frame scan runs, where it places nothing, and
+/// the doors placed from data.
 /// </summary>
 public sealed class DoorFacetData
 {
-    public string Facet { get; init; }
-
     public Map[] Maps { get; init; }
 
     public Rectangle2D[] Scan { get; init; }
@@ -30,20 +28,6 @@ public sealed class DoorFacetData
 public static class DoorData
 {
     public static string DataDirectory => Path.Join(Core.BaseDirectory, "Data", "Doors");
-
-    /// <summary>The maps a facet file applies to. <c>britannia</c> is both Britannia facets, Trammel first.</summary>
-    public static Map[] MapsFor(string facet) =>
-        facet switch
-        {
-            "britannia" => [Map.Trammel, Map.Felucca],
-            "felucca"   => [Map.Felucca],
-            "trammel"   => [Map.Trammel],
-            "ilshenar"  => [Map.Ilshenar],
-            "malas"     => [Map.Malas],
-            "tokuno"    => [Map.Tokuno],
-            "termur"    => [Map.TerMur],
-            _           => throw new ArgumentException($"Unknown door facet '{facet}'.", nameof(facet))
-        };
 
     /// <summary>
     /// Every <c>*.json</c> in <paramref name="directory"/>, by ordinal file name; empty when it does not exist.
@@ -66,34 +50,17 @@ public static class DoorData
         return result;
     }
 
-    /// <summary>The maps <paramref name="files"/> apply to, in order of first appearance.</summary>
-    public static List<Map> MapsIn(List<DoorFacetData> files)
-    {
-        List<Map> maps = [];
-        for (var i = 0; i < files.Count; i++)
-        {
-            var fileMaps = files[i].Maps;
-            for (var m = 0; m < fileMaps.Length; m++)
-            {
-                if (!maps.Contains(fileMaps[m]))
-                {
-                    maps.Add(fileMaps[m]);
-                }
-            }
-        }
-
-        return maps;
-    }
-
     /// <summary>
     /// Everything <paramref name="files"/> say about one map, as a single file: an override or exclusion in
-    /// <c>trammel.json</c> must also apply to the doors the <c>britannia.json</c> scan finds on Trammel.
+    /// <c>trammel.json</c> must also apply to the doors the <c>britannia.json</c> scan finds on Trammel. Null when no file
+    /// names the map.
     /// </summary>
     public static DoorFacetData ForMap(List<DoorFacetData> files, Map map)
     {
         List<Rectangle2D> scan = [];
         List<Rectangle2D> exclude = [];
         List<DoorOverride> doors = [];
+        var found = false;
 
         for (var i = 0; i < files.Count; i++)
         {
@@ -103,14 +70,19 @@ public static class DoorData
                 continue;
             }
 
+            found = true;
             scan.AddRange(file.Scan);
             exclude.AddRange(file.Exclude);
             doors.AddRange(file.Doors);
         }
 
+        if (!found)
+        {
+            return null;
+        }
+
         return new DoorFacetData
         {
-            Facet = map.Name,
             Maps = [map],
             Scan = scan.ToArray(),
             Exclude = exclude.ToArray(),
@@ -120,18 +92,6 @@ public static class DoorData
 
     public static DoorFacetData Load(string path)
     {
-        var facet = Path.GetFileNameWithoutExtension(path);
-
-        Map[] maps;
-        try
-        {
-            maps = MapsFor(facet);
-        }
-        catch (ArgumentException e)
-        {
-            throw new JsonException($"{path}: {e.Message}");
-        }
-
         DoorFile file;
         try
         {
@@ -143,6 +103,7 @@ public static class DoorData
             throw new JsonException($"{path}: {e.Message}", e);
         }
 
+        var maps = ParseMaps(path, file?.Maps);
         var records = file?.Doors ?? [];
         List<DoorOverride> doors = [];
         for (var i = 0; i < records.Length; i++)
@@ -202,7 +163,6 @@ public static class DoorData
 
         return new DoorFacetData
         {
-            Facet = facet,
             Maps = maps,
             Scan = file?.Scan ?? [],
             Exclude = file?.Exclude ?? [],
@@ -210,7 +170,29 @@ public static class DoorData
         };
     }
 
+    private static Map[] ParseMaps(string path, string[] names)
+    {
+        if (names is not { Length: > 0 })
+        {
+            throw new JsonException($"{path}: has no 'maps' list.");
+        }
+
+        var maps = new Map[names.Length];
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (!Map.TryParse(names[i], null, out var map) || map == null || map == Map.Internal)
+            {
+                throw new JsonException($"{path}: maps[{i}] '{names[i]}' is not a map.");
+            }
+
+            maps[i] = map;
+        }
+
+        return maps;
+    }
+
     private sealed record DoorFile(
+        [property: JsonPropertyName("maps")] string[] Maps,
         [property: JsonPropertyName("scan")] Rectangle2D[] Scan,
         [property: JsonPropertyName("exclude")] Rectangle2D[] Exclude,
         [property: JsonPropertyName("doors")] DoorRecord[] Doors

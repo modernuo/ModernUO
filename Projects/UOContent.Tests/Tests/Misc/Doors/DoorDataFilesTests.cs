@@ -11,22 +11,22 @@ namespace UOContent.Tests.Doors;
 [Collection("Sequential UOContent Tests")]
 public class DoorDataFilesTests
 {
-    // Override doors across all stock door files; RuinedMagincia doors stay in its decoration files.
-    private const int DecorationDoorCount = 1086;
+    // Override doors across all stock door files, a door on both Britannia facets counted once; RuinedMagincia doors stay in its decoration files.
+    private const int DecorationDoorCount = 1003;
 
     private static DoorFacetData Facet(string facet) =>
-        DoorData.LoadAll(DoorData.DataDirectory).Single(d => d.Facet == facet);
+        DoorData.Load(Path.Join(DoorData.DataDirectory, $"{facet}.json"));
 
     private static bool Excluded(DoorFacetData data, int x, int y) => data.Exclude.Any(r => r.Contains(x, y));
 
     [Fact]
-    public void StockFiles_AllLoad()
+    public void StockFiles_NameTheirMaps()
     {
-        var facets = DoorData.LoadAll(DoorData.DataDirectory).Select(d => d.Facet).ToList();
-
-        Assert.Contains("britannia", facets);
-        Assert.Contains("ilshenar", facets);
-        Assert.Contains("malas", facets);
+        Assert.Equal([Map.Trammel, Map.Felucca], Facet("britannia").Maps);
+        Assert.Equal([Map.Felucca], Facet("felucca").Maps);
+        Assert.Equal([Map.Trammel], Facet("trammel").Maps);
+        Assert.Equal([Map.Ilshenar], Facet("ilshenar").Maps);
+        Assert.Equal([Map.Malas], Facet("malas").Maps);
     }
 
     [Fact]

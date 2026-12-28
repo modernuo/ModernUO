@@ -11,7 +11,6 @@ public class DoorPlannerTests
     private static DoorFacetData Data(Rectangle2D[] exclude = null, DoorOverride[] doors = null) =>
         new()
         {
-            Facet = "malas",
             Maps = [Map.Malas],
             Scan = [],
             Exclude = exclude ?? [],
