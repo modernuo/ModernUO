@@ -119,7 +119,6 @@
     "$type": "GuildHallRegion",
     "Kind": "Thieves",
     "RuneName": "The Haven Thieves' Guild",
-    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "The Haven Thieves' Guild",
@@ -134,7 +133,6 @@
     "$type": "GuildHallRegion",
     "Kind": "Bardic",
     "RuneName": "the Bardic Guild in Haven",
-    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "the Bardic Guild in Haven",
@@ -301,20 +299,6 @@
       {"x1": 4679, "y1": 1415, "x2": 4688, "y2": 1423}
     ],
     "GoLocation": {"x": 4684, "y": 1420, "z": 0}
-  },
-  {
-    "$type": "GuildHallRegion",
-    "Kind": "Warriors",
-    "MinExpansion": "ML",
-    "Map": "Trammel",
-    "Parent": {"Name": "New Haven", "Map": "Trammel"},
-    "Name": "Warriors Guild Hall",
-    "Priority": 50,
-    "Area": [
-      {"x1": 3519, "y1": 2528, "x2": 3544, "y2": 2552},
-      {"x1": 3519, "y1": 2552, "x2": 3541, "y2": 2565}
-    ],
-    "GoLocation": {"x": 3521, "y": 2552, "z": 20}
   },
   {
     "$type": "GuildHallRegion",
