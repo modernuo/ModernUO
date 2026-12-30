@@ -30,6 +30,12 @@ public static class GoLocations
 
         if (map == Map.TerMur)
         {
+            // Ter Mur does not exist pre-6.0.0
+            if (TileMatrix.Pre6000ClientSupport || TileMatrix.Pre6000MapData)
+            {
+                return _terMur ??= new LocationTree(map, [], null);
+            }
+
             return _terMur ??= LoadLocations("termur", Map.TerMur);
         }
 
