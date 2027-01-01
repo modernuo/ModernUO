@@ -151,7 +151,7 @@ update). A fresh cache is a no-op, so only the first boot (or a post-update boot
 several-minutes cost. Wiring:
 
 - The prompt runs in a dedicated `AssemblyHandler.Invoke("ConfigurePrompts")` startup phase —
-  after assemblies load (so content can register prompts) but **before Serilog starts**, so the
+  after assemblies load (so content can register prompts) but **before logging starts**, so the
   console prompt is not interleaved with the async console sink. Any class can participate by
   defining `public static void ConfigurePrompts()` and self-gating on first-boot state.
 - Both the reader open and the bake run in `Invoke("Initialize")`, after the tile matrix and world
