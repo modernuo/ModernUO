@@ -8,9 +8,15 @@
         <Configurations>Debug;Release;Analyze</Configurations>
     </PropertyGroup>
     <ItemGroup>
+      <PackageReference Include="ZLogger" Version="2.6.2" />
       <PackageReference Update="Serilog" Version="4.4.2" />
       <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
       <PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
+    </ItemGroup>
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+            <_Parameter1>Server.Tests</_Parameter1>
+        </AssemblyAttribute>
     </ItemGroup>
     <Target Name="CleanPub" AfterTargets="Clean">
         <Message Text="Logger: Removing distribution assemblies..."/>

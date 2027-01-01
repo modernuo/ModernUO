@@ -593,6 +593,18 @@ public static class Core
     // Raised on the finalizer thread for every exit, the loop's own Environment.Exit included.
     private static void CurrentDomain_ProcessExit(object sender, EventArgs e)
     {
+        try
+        {
+            FinishBeforeExit();
+        }
+        finally
+        {
+            LogFactory.CloseAndFlush();
+        }
+    }
+
+    private static void FinishBeforeExit()
+    {
         // After a crash the crash handling owns the exit. Otherwise this exit is not the loop's: claiming
         // it parks the loop at its own exit rather than letting it override this exit code with 0.
         if (Closing || _crashed || !TryClaimExit())
@@ -922,7 +934,7 @@ public static class Core
         AssemblyHandler.LoadAssemblies(assemblyFiles);
 
         // First-boot interactive setup. After assemblies load so content can register prompts,
-        // before any Serilog output so prompts are not interleaved with the async console sink.
+        // before any log output so prompts are not interleaved with the async console sink.
         AssemblyHandler.Invoke("ConfigurePrompts");
 
         logger.Information("Running on {Framework}", RuntimeInformation.FrameworkDescription);
