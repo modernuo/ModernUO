@@ -246,7 +246,7 @@ public static class ServerConfiguration
     }
 
     // First-boot interactive configuration, discovered + run by AssemblyHandler.Invoke(
-    // "ConfigurePrompts") after assemblies load but before Serilog's first log line, so the
+    // "ConfigurePrompts") after assemblies load but before the first log line, so the
     // console prompts are not interleaved with the async console sink (see
     // dev-docs/server-lifecycle.md). CallPriority(0) so the engine's own prompts (data dirs,
     // listeners, server name, expansion + map selection) run before any content ConfigurePrompts

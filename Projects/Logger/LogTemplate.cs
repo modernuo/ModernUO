@@ -29,6 +29,7 @@ internal sealed class LogHole
     public readonly string Format;
     public readonly byte[] Utf8Name;
     public readonly JsonEncodedText JsonName;
+    public readonly string RawText;
     public readonly byte[] Raw;
 
     public LogHole(string name, string format, string raw)
@@ -37,6 +38,7 @@ internal sealed class LogHole
         Format = format;
         Utf8Name = Encoding.UTF8.GetBytes(name);
         JsonName = JsonEncodedText.Encode(name);
+        RawText = raw;
         Raw = Encoding.UTF8.GetBytes(raw);
     }
 }
@@ -58,13 +60,14 @@ internal sealed class LogTemplate
 
     // Literals[i] comes before Holes[i]; the last one ends the message
     public readonly byte[][] Literals;
+    public readonly string[] TextLiterals;
 
     private LogTemplate(string text)
     {
         Text = text;
 
         var holes = new List<LogHole>();
-        var literals = new List<byte[]>();
+        var literals = new List<string>();
         var literal = new StringBuilder();
 
         for (var i = 0; i < text.Length; i++)
@@ -77,7 +80,7 @@ internal sealed class LogTemplate
             }
             else if (c == '{' && TryParseHole(text, i, out var hole, out var end))
             {
-                literals.Add(Encoding.UTF8.GetBytes(literal.ToString()));
+                literals.Add(literal.ToString());
                 literal.Clear();
                 holes.Add(hole);
                 i = end;
@@ -88,9 +91,10 @@ internal sealed class LogTemplate
             }
         }
 
-        literals.Add(Encoding.UTF8.GetBytes(literal.ToString()));
+        literals.Add(literal.ToString());
         Holes = [..holes];
-        Literals = [..literals];
+        TextLiterals = [..literals];
+        Literals = Array.ConvertAll(TextLiterals, Encoding.UTF8.GetBytes);
     }
 
     public static LogTemplate Get(string text)
@@ -127,7 +131,7 @@ internal sealed class LogTemplate
             body = body[..colon];
         }
 
-        // Serilog's destructuring hints; every value is logged as a scalar here
+        // Structured-logging hints (@ and $); every value is logged as a scalar here
         if (body.Length > 0 && (body[0] is '@' or '$'))
         {
             body = body[1..];
