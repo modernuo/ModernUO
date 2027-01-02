@@ -115,6 +115,7 @@ public enum CharacterListFlags
     Unk4 = 0x00002000,
     NewMovementSystem = 0x00004000, // Doesn't seem to be used on OSI
     NewFeluccaAreas = 0x00008000,
+    NewSeasonArt = 0x00010000, // Newer trees in spring, fall and winter. Clients 7.0.103 and older ignore it
 
     ExpansionNone = ContextMenus,
     ExpansionT2A = ContextMenus,
