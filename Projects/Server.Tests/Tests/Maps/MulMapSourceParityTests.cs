@@ -100,7 +100,7 @@ public class MulMapSourceParityTests
                         {
                             var t = tiles[start + i];
                             var e = expected[i];
-                            var id = SeasonalStatics.Shown(SeasonalStatics.GetSwaps(source.Season, bx * 8), e.m_ID);
+                            var id = SeasonalStatics.Shown(SeasonalStatics.GetSwaps(source.Season, bx * 8), e.m_ID, source.Season, bx * 8 + cx, by * 8 + cy);
                             if (t.m_ID != id || t.m_Z != e.m_Z || t.m_Hue != e.m_Hue || t.m_X != e.m_X || t.m_Y != e.m_Y)
                             {
                                 mismatches++;

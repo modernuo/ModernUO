@@ -238,7 +238,7 @@ public static class OutgoingPlayerPackets
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void SendSeasonChange(this NetState ns, byte season, bool playSound) =>
-        ns?.Send(stackalloc byte[]{ 0xBC, season, *(byte*)&playSound });
+        ns?.Send(stackalloc byte[]{ 0xBC, (byte)SeasonalStatics.ForClient(season, ns.Version), *(byte*)&playSound });
 
     public static void SendDisplayPaperdoll(this NetState ns, Serial m, string title, bool warmode, bool canLift)
     {

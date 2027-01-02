@@ -121,9 +121,9 @@ public class SeasonalMapSourceTests : IDisposable
     {
         var fall = SeasonalStatics.Fall(version == null ? null : new ClientVersion(version));
 
-        Assert.Equal(swapped ? 0x0CCF : 0x0CCE, SeasonalStatics.Shown(fall, 0x0CCE));
-        Assert.Equal(swapped ? 0x1B22 : 0x0C84, SeasonalStatics.Shown(fall, 0x0C84));
-        Assert.Equal(0x0D3F, SeasonalStatics.Shown(fall, 0x0CE9));
+        Assert.Equal(swapped ? 0x0CCF : 0x0CCE, SeasonalStatics.Shown(fall, 0x0CCE, 2, 0, 0));
+        Assert.Equal(swapped ? 0x1B22 : 0x0C84, SeasonalStatics.Shown(fall, 0x0C84, 2, 0, 0));
+        Assert.Equal(0x0D3F, SeasonalStatics.Shown(fall, 0x0CE9, 2, 0, 0));
         Assert.Equal(swapped ? 27 : 16, Changed(fall));
     }
 
@@ -139,5 +139,133 @@ public class SeasonalMapSourceTests : IDisposable
         }
 
         return count;
+    }
+
+    private sealed class Options : IDisposable
+    {
+        public Options(string version, bool newArt = false, bool classicUOWinter = false) =>
+            SeasonalStatics.Use(version == null ? null : new ClientVersion(version), newArt, classicUOWinter);
+
+        public void Dispose() => SeasonalStatics.Use(UOClient.ServerClientVersion, false, false);
+    }
+
+    private static int At(int id, int season, int x = 3200, int y = 100) =>
+        SeasonalStatics.Shown(SeasonalStatics.GetSwaps(season, x), (ushort)id, season, x, y);
+
+    [Theory]
+    [InlineData(0, 38)]
+    [InlineData(1, 0)]
+    [InlineData(2, 37)]
+    [InlineData(3, 122)]
+    [InlineData(4, 72)]
+    [InlineData(5, 86)]
+    public void NewArtHasItsOwnLists(int season, int swaps)
+    {
+        using var _ = new Options("7.0.118.46", newArt: true);
+        Assert.Equal(swaps, SeasonalStatics.GetSwaps(season, 0) is { } shown ? Changed(shown) : 0);
+    }
+
+    [Fact]
+    public void NewArtLeavesSomeAreas()
+    {
+        using var _ = new Options("7.0.118.46", newArt: true);
+        Assert.Equal(0xA674, At(0x0C99, 3));
+        Assert.Equal(0xA674, At(0x0C99, 3, 3459, 1020));
+        Assert.Equal(0x0C99, At(0x0C99, 3, 3460, 1020));
+        Assert.Equal(0x0C99, At(0x0C99, 3, 3840, 1440));
+        Assert.Equal(0xA674, At(0x0C99, 3, 3841, 1440));
+        Assert.Equal(0x0CE9, At(0x0CE9, 4, 3460, 1020));
+        Assert.Equal(0x0ED7, At(0x0CE9, 5, 3460, 1020)); // not the burnt season
+    }
+
+    [Theory]
+    [InlineData(null, 0x0CCD, 0x0ED7)]
+    [InlineData("7.0.103.0", 0x0CCD, 0x0ED7)] // as desolation
+    [InlineData("7.0.114.0", 0xA70B, 0x0ED7)]
+    public void BurntNeedsClient70114(string version, int tree, int sapling)
+    {
+        using var _ = new Options(version);
+        Assert.Equal(tree, At(0x0CCD, SeasonalStatics.Burnt));
+        Assert.Equal(sapling, At(0x0CE9, SeasonalStatics.Burnt));
+    }
+
+    [Fact]
+    public void OlderClientsGetDesolationForBurnt()
+    {
+        Assert.Equal(4, SeasonalStatics.ForClient(5, new ClientVersion("7.0.103.0")));
+        Assert.Equal(5, SeasonalStatics.ForClient(5, new ClientVersion("7.0.114.0")));
+        Assert.Equal(3, SeasonalStatics.ForClient(3, new ClientVersion("7.0.103.0")));
+    }
+
+    [Fact]
+    public void ClassicUOWinterLeavesWhatItWalksByTheMap()
+    {
+        Assert.False(SeasonalStatics.ChangesStatics(3));
+        Assert.False(SeasonalLand.Changes(3));
+
+        using var _ = new Options(null, classicUOWinter: true);
+        Assert.Equal(67, Changed(SeasonalStatics.GetSwaps(3, 0)));
+        Assert.Equal(0x0CE9, At(0x0CE9, 3));
+        Assert.Equal(0x0C99, At(0x0C99, 3));
+        Assert.Equal(0x0CAC, At(0x0CAC, 3));
+        Assert.True(SeasonalLand.Changes(3));
+
+        SeasonalStatics.Use(new ClientVersion("7.0.118.46"), true, true);
+        Assert.Equal(122, Changed(SeasonalStatics.GetSwaps(3, 0))); // the newer art has a winter of its own
+    }
+
+    [Fact]
+    public void WinterLandFollowsTheSeasonAndItsNeighbors()
+    {
+        var map = Map.Felucca;
+        var tiles = map.Tiles;
+        var season = map.Season;
+        const int bx = 300, by = 20; // outside the areas that stay
+        using var options = new Options("7.0.118.46", newArt: true);
+
+        var grass = new LandTile[64];
+        Array.Fill(grass, new LandTile(3, 5));
+        var road = new LandTile[64];
+        Array.Fill(road, new LandTile(0x71A0 & 0x3FFF, 0));
+
+        try
+        {
+            for (var x = bx - 1; x <= bx + 1; x++)
+            {
+                for (var y = by - 1; y <= by + 1; y++)
+                {
+                    tiles.SetLandBlock(x, y, grass);
+                }
+            }
+
+            map.Season = 1;
+            Assert.Equal(3, tiles.GetLandTile(bx * 8, by * 8).ID);
+
+            map.Season = 3;
+            Assert.Equal(0x011A, tiles.GetLandTile(bx * 8, by * 8).ID);
+            Assert.Equal(5, tiles.GetLandTile(bx * 8, by * 8).Z);
+            Assert.Equal(0x011A, tiles.GetLandBlock(bx, by)[0].ID);
+            Assert.Equal(3, tiles.GetMapLandBlock(bx, by)[0].ID);
+
+            // Another block next to it gives the snow an edge
+            tiles.SetLandBlock(bx - 1, by, road);
+            Assert.NotEqual(0x011A, tiles.GetLandTile(bx * 8, by * 8 + 3).ID);
+            Assert.Equal(0x011A, tiles.GetLandTile(bx * 8 + 4, by * 8 + 3).ID);
+
+            map.Season = 1;
+            Assert.Equal(3, tiles.GetLandTile(bx * 8, by * 8 + 3).ID);
+        }
+        finally
+        {
+            for (var x = bx - 1; x <= bx + 1; x++)
+            {
+                for (var y = by - 1; y <= by + 1; y++)
+                {
+                    tiles.SetLandBlock(x, y, null);
+                }
+            }
+
+            map.Season = season;
+        }
     }
 }

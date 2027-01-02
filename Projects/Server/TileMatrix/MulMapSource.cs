@@ -280,10 +280,9 @@ internal sealed unsafe class MulMapSource : MapSource
     {
         for (var bx = x0; bx < x1; bx++)
         {
-            var shown = SeasonalStatics.GetSwaps(Season, bx << 3);
             for (var by = y0; by < y1; by++)
             {
-                region.Refill(LocalBlock(bx, by), BlockStatics(bx, by), shown);
+                region.Refill(LocalBlock(bx, by), BlockStatics(bx, by), Season, bx << 3, by << 3);
             }
         }
     }

@@ -160,8 +160,9 @@ several-minutes cost. Wiring:
   `TileMatrix` ahead of `TileMatrixLoader` — possibly before `TileMatrix.Configure()` settles
   `Pre6000ClientSupport`, since both sit at the default call priority and the phase sort is
   unstable. `PathCacheCommands.Configure` is limited to settings and command registration.
-- In spring, fall and desolation some statics block by the graphic the season shows, as in the EA client
-  (`SeasonalStatics`). So on those maps the season is part of the fingerprint, and changing `Map.Season` while running
+- Except in summer, some statics block by the graphic the season shows, as in the EA client (in winter only with
+  `NewSeasonArt` or `maps.classicUOWinter`, and then land too)
+  (`SeasonalStatics`, `SeasonalLand`). So on those maps the season is part of the fingerprint, and changing `Map.Season` while running
   clears the cache. For the map's own graphics use `Tiles.GetMapStaticTiles`.
 - Staleness is decided by the `.swb` fingerprint, which `StepCacheFile.OpenForLazy` validates at
   open time (hash of `tiledata.mul` + the per-map `.mul`/`.uop` files — never the in-memory

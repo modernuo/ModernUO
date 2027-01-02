@@ -222,9 +222,10 @@ internal static class StepCacheFile
             hasher.Append(mapHashBytes);
 
             // The season decides what some statics block. Only where it does, so other maps keep their files.
-            if (SeasonalStatics.ChangesStatics(map.Season))
+            var season = SeasonalStatics.Fingerprint(map.Season);
+            if (season != 0)
             {
-                hasher.Append([(byte)map.Season]);
+                hasher.Append([(byte)season]);
             }
         }
 
