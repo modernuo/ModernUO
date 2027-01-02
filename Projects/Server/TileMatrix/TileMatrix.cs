@@ -238,8 +238,8 @@ public class TileMatrix
     private StaticTile[] ShowSeason(StaticOverride block, int x, int y)
     {
         var cell = block.Tiles[x & 7][y & 7];
-        var blocking = cell.Length == 0 ? null : SeasonalStatics.GetBlocking(_map.Season, x);
-        if (blocking == null)
+        var swaps = cell.Length == 0 ? null : SeasonalStatics.GetSwaps(_map.Season, x);
+        if (swaps == null)
         {
             return cell;
         }
@@ -250,7 +250,7 @@ public class TileMatrix
             var shown = (StaticTile[])cell.Clone();
             for (var i = 0; i < shown.Length; i++)
             {
-                shown[i].m_ID = SeasonalStatics.Shown(blocking, shown[i].m_ID);
+                shown[i].m_ID = SeasonalStatics.Shown(swaps, shown[i].m_ID);
             }
 
             seasonal = (cell, shown);
@@ -260,7 +260,7 @@ public class TileMatrix
     }
 
     /// <summary>
-    /// Statics with their own graphic, whatever the season shows. Makes an array: for targeting and tools, not for hot paths.
+    /// Statics with their own graphic, whatever the season shows. Makes an array: for tools, not for hot paths.
     /// </summary>
     public StaticTile[] GetMapStaticTiles(int x, int y)
     {
@@ -301,18 +301,6 @@ public class TileMatrix
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetStaticAndMultiTiles(int x, int y) => new(_map, new Point2D(x, y));
-
-    /// <summary><see cref="GetMapStaticTiles"/> and multis.</summary>
-    public StaticTile[] GetMapStaticAndMultiTiles(int x, int y)
-    {
-        List<StaticTile> tiles = [..GetMapStaticTiles(x, y)];
-        foreach (var tile in GetMultiTiles(x, y))
-        {
-            tiles.Add(tile);
-        }
-
-        return tiles.ToArray();
-    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetMultiTiles(int x, int y) => new(_map, new Point2D(x, y), false);

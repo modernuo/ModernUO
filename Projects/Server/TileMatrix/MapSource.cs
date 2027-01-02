@@ -121,7 +121,7 @@ internal abstract class MapSource
     }
 
     private static string Key(string files, int season) =>
-        SeasonalStatics.ChangesBlocking(season) ? $"{files}:season{season}" : files;
+        SeasonalStatics.ChangesStatics(season) ? $"{files}:season{season}" : files;
 
     private void SetSeason(int season)
     {

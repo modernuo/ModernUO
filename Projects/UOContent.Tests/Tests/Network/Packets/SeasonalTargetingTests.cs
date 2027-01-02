@@ -24,12 +24,13 @@ public class SeasonalTargetingTests
     }
 
     [Theory]
-    [InlineData(2, 0x0CCE, 0x0CCF, 0x0CCE)] // leaves, sent as fall shows them
-    [InlineData(2, 0x0CCE, 0x0CCE, 0x0CCE)] // the map's own graphic is always accepted
-    [InlineData(4, 0x0CE9, 0x0ED7, 0x0CE9)] // a sapling shown as a gravestone
-    [InlineData(1, 0x0CCE, 0x0CCF, 0)]      // summer shows no other graphic
-    [InlineData(2, 0x0CCE, 0x0CCD, 0)]      // not what fall shows
-    public void TargetIsTheMapsStatic(int season, int onMap, int sent, int expected)
+    [InlineData(4, 0x0CE9, 0x0ED7, true)]  // a sapling shown as a gravestone
+    [InlineData(4, 0x0CE9, 0x0CE9, false)] // not what the client shows
+    [InlineData(1, 0x0CE9, 0x0CE9, true)]
+    [InlineData(1, 0x0CE9, 0x0ED7, false)]
+    [InlineData(2, 0x0CCE, 0x0CCE, true)] // the EA client keeps these leaves in fall
+    [InlineData(3, 0x0CE9, 0x0CE9, true)]
+    public void TargetIsTheGraphicTheSeasonShows(int season, int onMap, int sent, bool valid)
     {
         using var terrain = TestTerrain.Scope();
         TestTerrain.ClearStatics(X, Y);
@@ -37,19 +38,8 @@ public class SeasonalTargetingTests
 
         var hit = Send(season, sent, out var canceled);
 
-        Assert.Equal(expected, hit?.ItemID ?? 0);
-        Assert.Equal(expected == 0, canceled);
-    }
-
-    [Fact]
-    public void ExactGraphicWinsOverTheSeasons()
-    {
-        using var terrain = TestTerrain.Scope();
-        TestTerrain.ClearStatics(X, Y);
-        TestTerrain.AddStatic(X, Y, 0x0CCE, 0); // shown as 0x0CCF in fall
-        TestTerrain.AddStatic(X, Y, 0x0CCF, 0);
-
-        Assert.Equal(0x0CCF, Send(2, 0x0CCF, out _).ItemID);
+        Assert.Equal(valid ? sent : 0, hit?.ItemID ?? 0);
+        Assert.Equal(!valid, canceled);
     }
 
     private static StaticTarget Send(int season, int graphic, out bool canceled)

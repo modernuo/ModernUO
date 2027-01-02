@@ -27,7 +27,6 @@ public class SeasonalBlockingTests
         Assert.Equal(expected, Only(tiles.GetStaticTiles(x, Y)));
         Assert.Equal(expected, Only(tiles.GetStaticAndMultiTiles(x, Y)));
         Assert.Equal(onMap, Assert.Single(tiles.GetMapStaticTiles(x, Y)).ID);
-        Assert.Equal(onMap, Assert.Single(tiles.GetMapStaticAndMultiTiles(x, Y)).ID);
     }
 
     [Theory]
@@ -70,7 +69,7 @@ public class SeasonalBlockingTests
     }
 
     [Fact]
-    public void SeasonIsPartOfTheCacheFingerprintWhereItChangesBlocking()
+    public void SeasonIsPartOfTheCacheFingerprintWhereItChangesStatics()
     {
         var map = Map.Felucca;
         ulong summer, winter, fall, desolation;
