@@ -8,6 +8,7 @@
         <Configurations>Debug;Release;Analyze</Configurations>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
       <PackageReference Include="ZLogger" Version="2.6.2" />
     </ItemGroup>
     <ItemGroup>
