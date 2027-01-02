@@ -134,12 +134,11 @@ public class SeasonalMapSourceTests : IDisposable
     private static List<int> MapIds(Map map, int x, int y)
     {
         var ids = new List<int>();
-        foreach (var tile in new Map.MapStaticTileEnumerable(map, new Point2D(x, y), includeMultis: false))
+        foreach (var tile in map.Tiles.GetMapStaticTiles(x, y))
         {
             ids.Add(tile.ID);
         }
 
-        Assert.Equal(ids, Array.ConvertAll(map.Tiles.GetMapStaticTiles(x, y), t => t.ID));
         return ids;
     }
 

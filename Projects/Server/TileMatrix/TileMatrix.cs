@@ -269,18 +269,9 @@ public class TileMatrix
     }
 
     /// <summary>
-    /// Statics with their own graphic, whatever the season shows. Makes an array: for tools, not for hot paths.
+    /// Statics with their own graphic, whatever the season shows. Slower than <see cref="GetStaticTiles"/>.
     /// </summary>
-    public StaticTile[] GetMapStaticTiles(int x, int y)
-    {
-        var tiles = new List<StaticTile>();
-        foreach (var tile in new Map.MapStaticTileEnumerable(_map, new Point2D(x, y), includeMultis: false))
-        {
-            tiles.Add(tile);
-        }
-
-        return tiles.ToArray();
-    }
+    public Map.MapStaticTileEnumerable GetMapStaticTiles(int x, int y) => new(_map, new Point2D(x, y), includeMultis: false);
 
     /// <summary>
     /// Statics with their own graphic, whatever the season shows, and the tiles of multis. For rules whose answer must not
