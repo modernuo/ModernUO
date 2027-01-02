@@ -180,7 +180,6 @@
   {
     "$type": "BuildingRegion",
     "RuneName": "the Woodsman in Haven",
-    "MaxExpansion": "SE",
     "Map": "Trammel",
     "Parent": {"Name": "Haven", "Map": "Trammel"},
     "Name": "the Woodsman in Haven",

@@ -30,6 +30,12 @@ public static class GoLocations
 
         if (map == Map.TerMur)
         {
+            // Ter Mur does not exist pre-6.0.0
+            if (TileMatrix.Pre6000ClientSupport || TileMatrix.Pre6000MapData)
+            {
+                return _terMur ??= new LocationTree(map, [], null);
+            }
+
             return _terMur ??= LoadLocations("termur", Map.TerMur);
         }
 
@@ -54,6 +60,14 @@ public static class GoLocations
     private static LocationTree LoadLocations(string fileName, Map map)
     {
         var lastBranch = new Dictionary<Mobile, GoCategory>();
+
+        // Pre6000 map shards get their own location set: locations whose point only exists on the
+        // post-6.0.0 map rework (e.g. New Haven) do not apply there. Shared locations must be
+        // kept in both files in sync.
+        if (TileMatrix.Pre6000MapData && File.Exists(Path.Combine($"Data/Locations/{fileName}-pre6000.json")))
+        {
+            fileName += "-pre6000";
+        }
 
         var path = Path.Combine($"Data/Locations/{fileName}.json");
 
