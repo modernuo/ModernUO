@@ -143,7 +143,8 @@ namespace Server.Multis
                         return HousePlacementResult.BadRegion;
                     }
 
-                    var landTile = map.Tiles.GetLandTile(tileX, tileY);
+                    // The map's own tiles here and at the border: a plot must not become valid or invalid with the season
+                    var landTile = map.Tiles.GetMapLandTile(tileX, tileY);
                     var landID = landTile.ID & TileData.MaxLandValue;
 
                     items.Clear();
@@ -209,7 +210,7 @@ namespace Server.Multis
                             hasSurface = true;
                         }
 
-                        foreach (var tile in map.Tiles.GetStaticAndMultiTiles(tileX, tileY))
+                        foreach (var tile in map.Tiles.GetMapStaticAndMultiTiles(tileX, tileY))
                         {
                             var id = TileData.ItemTable[tile.ID & TileData.MaxItemValue];
 
@@ -325,7 +326,7 @@ namespace Server.Multis
             {
                 var borderPoint = borders[i];
 
-                var landTile = map.Tiles.GetLandTile(borderPoint.X, borderPoint.Y);
+                var landTile = map.Tiles.GetMapLandTile(borderPoint.X, borderPoint.Y);
                 var landID = landTile.ID & TileData.MaxLandValue;
 
                 if ((TileData.LandTable[landID].Flags & TileFlag.Impassable) != 0)
@@ -341,7 +342,7 @@ namespace Server.Multis
                     }
                 }
 
-                foreach (var tile in map.Tiles.GetStaticAndMultiTiles(borderPoint.X, borderPoint.Y))
+                foreach (var tile in map.Tiles.GetMapStaticAndMultiTiles(borderPoint.X, borderPoint.Y))
                 {
                     var id = TileData.ItemTable[tile.ID & TileData.MaxItemValue];
 

@@ -176,6 +176,8 @@ Full expansion metadata is in `Distribution/Data/expansions.json`, containing:
 
 The client draws some statics with another graphic in each season, walks by it and sends it as a target. The server follows the EA client (`SeasonalStatics`, `SeasonalLand`): what blocks, and what can be gathered, is what the season shows. One rule holds for every client, by the server's own client version: 7.0.114 and newer swap 11 fewer leaves and flowers in fall.
 
+Where a house or boat fits is asked of the map's own tiles (`Tiles.GetMapLandTile`, `GetMapStaticAndMultiTiles`), so that the answer never changes with the season.
+
 ### Newer season art
 
 `NewSeasonArt` in `CharacterListFlags` makes clients from 7.0.114 draw newer trees in spring, fall and winter, and snow on the ground in winter. Off for every expansion. To turn it on, set `"NewSeasonArt": true` under `CharacterListFlags` in `Distribution/Configuration/expansion.json` and restart. The server needs the files of 7.0.114 or newer; with older ones it logs a warning and leaves the flag off. Clients 7.0.103 and older ignore the flag and are pulled back where the lists differ. The flag also switches other parts of the EA client: character creation skips the profession page, and some skills are missing from its skill list.

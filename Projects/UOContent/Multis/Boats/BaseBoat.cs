@@ -1434,7 +1434,8 @@ namespace Server.Multis
                         continue;
                     }
 
-                    var landTile = map.Tiles.GetLandTile(tx, ty);
+                    // The map's own tiles: a boat must not get stuck when the season changes
+                    var landTile = map.Tiles.GetMapLandTile(tx, ty);
 
                     var hasWater = landTile.Z == p.Z &&
                                    landTile.ID is >= 168 and <= 171 or >= 310 and <= 311;
@@ -1448,7 +1449,7 @@ namespace Server.Multis
                     // if (!landTile.Ignored && top > landZ && landTop > z)
                     // return false;
 
-                    foreach (var tile in map.Tiles.GetStaticAndMultiTiles(tx, ty))
+                    foreach (var tile in map.Tiles.GetMapStaticAndMultiTiles(tx, ty))
                     {
                         var isWater = tile.ID >= 0x1796 && tile.ID <= 0x17B2;
 
