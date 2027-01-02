@@ -269,11 +269,24 @@ public class TileMatrix
     }
 
     /// <summary>
-    /// Statics with their own graphic, whatever the season shows. Makes an array: for tools, not for hot paths.
+    /// Statics with their own graphic, whatever the season shows. Slower than <see cref="GetStaticTiles"/>.
     /// </summary>
-    public StaticTile[] GetMapStaticTiles(int x, int y)
+    public Map.MapStaticTileEnumerable GetMapStaticTiles(int x, int y) => new(_map, new Point2D(x, y), includeMultis: false);
+
+    /// <summary>
+    /// Statics with their own graphic, whatever the season shows, and the tiles of multis. For rules whose answer must not
+    /// change with the season, such as where a house may stand. Slower than <see cref="GetStaticAndMultiTiles"/>.
+    /// </summary>
+    public Map.MapStaticTileEnumerable GetMapStaticAndMultiTiles(int x, int y) => new(_map, new Point2D(x, y));
+
+    /// <summary>
+    /// The cell's statics with their own graphic. When <paramref name="wholeBlock"/> is set they are those of its whole block,
+    /// and the caller picks the cell's.
+    /// </summary>
+    internal ReadOnlySpan<StaticTile> GetMapStatics(int x, int y, out bool wholeBlock)
     {
         int bx = x >> SectorShift, by = y >> SectorShift;
+        wholeBlock = false;
         if (!InBounds(bx, by))
         {
             return [];
@@ -289,16 +302,8 @@ public class TileMatrix
             return [];
         }
 
-        var tiles = new List<StaticTile>();
-        foreach (var tile in _source.GetBlockStatics(bx, by))
-        {
-            if ((tile.m_X & 7) == (x & 7) && (tile.m_Y & 7) == (y & 7))
-            {
-                tiles.Add(tile);
-            }
-        }
-
-        return tiles.ToArray();
+        wholeBlock = true;
+        return _source.GetBlockStatics(bx, by);
     }
 
     /// <summary>
@@ -437,6 +442,14 @@ public class TileMatrix
         var index = ((y & 0x7) << 3) + (x & 0x7);
         var seasonal = _seasonalLand?[bx * BlockHeight + by];
         return seasonal != null ? seasonal[index] : GetLandBlock(bx, by)[index];
+    }
+
+    /// <summary>The land tile with its own graphic, whatever the season shows.</summary>
+    public LandTile GetMapLandTile(int x, int y)
+    {
+        int bx = x >> SectorShift, by = y >> SectorShift;
+
+        return InBounds(bx, by) ? GetMapLandBlock(bx, by)[((y & 0x7) << 3) + (x & 0x7)] : default;
     }
 
     public static void Force()

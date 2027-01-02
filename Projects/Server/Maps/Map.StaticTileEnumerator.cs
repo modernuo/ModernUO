@@ -13,6 +13,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>. *
  *************************************************************************/
 
+using System;
 using System.Runtime.CompilerServices;
 using Server.Items;
 
@@ -140,5 +141,58 @@ public partial class Map
                 };
             }
         }
+    }
+
+    /// <summary>Statics of a tile with their own graphic, whatever the season shows, and then the tiles of multis.</summary>
+    public readonly ref struct MapStaticTileEnumerable
+    {
+        private readonly Map _map;
+        private readonly Point2D _location;
+        private readonly bool _includeMultis;
+
+        public MapStaticTileEnumerable(Map map, Point2D loc, bool includeMultis = true)
+        {
+            _map = map;
+            _location = loc;
+            _includeMultis = includeMultis;
+        }
+
+        public MapStaticTileEnumerator GetEnumerator() => new(_map, _location, _includeMultis);
+    }
+
+    public ref struct MapStaticTileEnumerator
+    {
+        private readonly ReadOnlySpan<StaticTile> _statics;
+        private readonly bool _wholeBlock;
+        private readonly int _cellX;
+        private readonly int _cellY;
+
+        private StaticTileEnumerator _multis;
+        private int _index;
+
+        public MapStaticTileEnumerator(Map map, Point2D p, bool includeMultis)
+        {
+            _statics = map.Tiles.GetMapStatics(p.X, p.Y, out _wholeBlock);
+            _cellX = p.X & 7;
+            _cellY = p.Y & 7;
+            _index = -1;
+            _multis = new StaticTileEnumerator(map, p, false, includeMultis);
+        }
+
+        public bool MoveNext()
+        {
+            while (_index < _statics.Length && ++_index < _statics.Length)
+            {
+                ref readonly var tile = ref _statics[_index];
+                if (!_wholeBlock || (tile.m_X & 7) == _cellX && (tile.m_Y & 7) == _cellY)
+                {
+                    return true;
+                }
+            }
+
+            return _multis.MoveNext();
+        }
+
+        public StaticTile Current => _index < _statics.Length ? _statics[_index] : _multis.Current;
     }
 }

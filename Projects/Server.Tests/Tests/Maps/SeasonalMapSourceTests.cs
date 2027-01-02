@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using Xunit;
@@ -109,6 +110,36 @@ public class SeasonalMapSourceTests : IDisposable
 
         Assert.Equal(0x0CE9, source.GetBlockStatics(0, 0)[0].ID);
         Assert.Equal(6, source.GetBlockStatics(0, 0).Length);
+    }
+
+    [Fact]
+    public void AMapGivesTheFilesStaticsOfEachTile()
+    {
+        var map = new Map(0x70, 0x70, FileIndex, Blocks * 8, Blocks * 8, 4, "Files", MapRules.FeluccaRules);
+        try
+        {
+            Assert.Equal([0x0CE9, 0x0CBA], MapIds(map, 5, 3));
+            Assert.Equal([0x0C99, 0x1B8D, 0x0001], MapIds(map, 1, 2));
+            Assert.Equal([0x0C9E], MapIds(map, 0, 0));
+            Assert.Empty(MapIds(map, 2, 2));
+            Assert.Empty(MapIds(map, 9, 9));
+            Assert.Empty(MapIds(map, -1, 3));
+        }
+        finally
+        {
+            map.Tiles.Dispose();
+        }
+    }
+
+    private static List<int> MapIds(Map map, int x, int y)
+    {
+        var ids = new List<int>();
+        foreach (var tile in map.Tiles.GetMapStaticTiles(x, y))
+        {
+            ids.Add(tile.ID);
+        }
+
+        return ids;
     }
 
     [Theory]

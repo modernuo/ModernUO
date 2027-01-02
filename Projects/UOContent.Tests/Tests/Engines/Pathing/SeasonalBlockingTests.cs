@@ -26,7 +26,15 @@ public class SeasonalBlockingTests
         var tiles = Map.Felucca.Tiles;
         Assert.Equal(expected, Only(tiles.GetStaticTiles(x, Y)));
         Assert.Equal(expected, Only(tiles.GetStaticAndMultiTiles(x, Y)));
-        Assert.Equal(onMap, Assert.Single(tiles.GetMapStaticTiles(x, Y)).ID);
+
+        var count = 0;
+        foreach (var tile in tiles.GetMapStaticTiles(x, Y))
+        {
+            Assert.Equal(onMap, tile.ID);
+            count++;
+        }
+
+        Assert.Equal(1, count);
     }
 
     [Theory]
