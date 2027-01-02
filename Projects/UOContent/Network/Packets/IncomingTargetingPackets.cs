@@ -93,13 +93,30 @@ public static class IncomingTargetingPackets
                             ? map.Tiles.GetStaticTiles(x, y)
                             : map.Tiles.GetStaticAndMultiTiles(x, y);
 
+                        var season = from.GetSeason();
+                        var mapGraphic = graphic;
+
                         foreach (var tile in eable)
                         {
-                            if (tile.Z == z && tile.ID == graphic)
+                            if (tile.Z != z)
+                            {
+                                continue;
+                            }
+
+                            if (tile.ID == graphic)
                             {
                                 valid = true;
+                                mapGraphic = graphic;
                                 hue = tile.Hue;
                                 break;
+                            }
+
+                            // Clients send the graphic the season shows, so use the map's own; an exact match still wins
+                            if (!valid && SeasonalStatics.IsShownAs(season, tile.ID, graphic))
+                            {
+                                valid = true;
+                                mapGraphic = tile.ID;
+                                hue = tile.Hue;
                             }
                         }
 
@@ -109,7 +126,7 @@ public static class IncomingTargetingPackets
                             return;
                         }
 
-                        toTarget = new StaticTarget(new Point3D(x, y, z), graphic, hue);
+                        toTarget = new StaticTarget(new Point3D(x, y, z), mapGraphic, hue);
                     }
                 }
             }
