@@ -17,7 +17,7 @@ public static partial class CharacterCreation
 
     /// <summary>
     /// The server places characters whose client skipped city selection, following the era
-    /// chosen by <c>maps.enablePre6000Trammel</c> (Old Haven before Publish 44, New Haven after).
+    /// chosen by <c>maps.enablePre6000MapData</c> (Old Haven before Publish 44, New Haven after).
     /// Off: the city the client sent.
     /// </summary>
     public static bool EraStartLocations { get; private set; }
@@ -124,7 +124,9 @@ public static partial class CharacterCreation
         }
 
         // Publish 44: "All new players, regardless of what they select, will now start in New Haven"
-        if (!TileMatrix.Pre6000ClientSupport)
+        // The start era follows the map data (see ConstructAvailableStartingCities), not the client's
+        // capability flags, so an old-map shard keeps the old-Haven start regardless of client version.
+        if (!TileMatrix.Pre6000MapData)
         {
             return chosen ?? cities[0];
         }
