@@ -28,7 +28,7 @@ public class SeasonalTargetingTests
     [InlineData(4, 0x0CE9, 0x0CE9, false)] // not what the client shows
     [InlineData(1, 0x0CE9, 0x0CE9, true)]
     [InlineData(1, 0x0CE9, 0x0ED7, false)]
-    [InlineData(2, 0x0CCE, 0x0CCE, true)] // the EA client keeps these leaves in fall
+    [InlineData(2, 0x0CCE, 0x0CCF, true)]  // leaves; the tests have no client version, so the list before 7.0.114
     [InlineData(3, 0x0CE9, 0x0CE9, true)]
     public void TargetIsTheGraphicTheSeasonShows(int season, int onMap, int sent, bool valid)
     {

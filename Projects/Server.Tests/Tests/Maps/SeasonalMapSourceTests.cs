@@ -110,4 +110,34 @@ public class SeasonalMapSourceTests : IDisposable
         Assert.Equal(0x0CE9, source.GetBlockStatics(0, 0)[0].ID);
         Assert.Equal(6, source.GetBlockStatics(0, 0).Length);
     }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("4.0.11.2", true)]
+    [InlineData("7.0.103.0", true)]
+    [InlineData("7.0.114.0", false)]
+    [InlineData("7.0.118.46", false)]
+    public void FallLeavesChangeOnlyBefore70114(string version, bool swapped)
+    {
+        var fall = SeasonalStatics.Fall(version == null ? null : new ClientVersion(version));
+
+        Assert.Equal(swapped ? 0x0CCF : 0x0CCE, SeasonalStatics.Shown(fall, 0x0CCE));
+        Assert.Equal(swapped ? 0x1B22 : 0x0C84, SeasonalStatics.Shown(fall, 0x0C84));
+        Assert.Equal(0x0D3F, SeasonalStatics.Shown(fall, 0x0CE9));
+        Assert.Equal(swapped ? 27 : 16, Changed(fall));
+    }
+
+    private static int Changed(ushort[] shown)
+    {
+        var count = 0;
+        for (var i = 0; i < shown.Length; i++)
+        {
+            if (shown[i] != i)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }

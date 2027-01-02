@@ -41,6 +41,7 @@ public class ClientVersion : IComparable<ClientVersion>, IComparer<ClientVersion
     public static readonly ClientVersion Version704565 = new("7.0.45.65");
     public static readonly ClientVersion Version70500 = new("7.0.50.0");
     public static readonly ClientVersion Version70610 = new("7.0.61.0");
+    public static readonly ClientVersion Version701140 = new("7.0.114.0");
     public static readonly ClientVersion Version70654 = new("7.0.65.4"); // Insufficient mana change
 
     public ClientVersion(int maj, int min, int rev, int pat, ClientType type = ClientType.Classic)

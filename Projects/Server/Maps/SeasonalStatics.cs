@@ -39,6 +39,14 @@ public static class SeasonalStatics
         (0x0D99, 0x0D9B)
     ];
 
+    // Leaves and flowers that only clients before 7.0.114 swap in fall, with the newer season art on or off
+    private static readonly (ushort Map, ushort Shown)[] _fallBefore701140 =
+    [
+        (0x0CCE, 0x0CCF), (0x0CD1, 0x0CD2), (0x0CD4, 0x0CD5), (0x0CDB, 0x0CDC), (0x0CDE, 0x0CDF),
+        (0x0CE1, 0x0CE2), (0x0CE4, 0x0CE5), (0x0CE7, 0x0CE8), (0x0C84, 0x1B22), (0x0C8B, 0x0CC6),
+        (0x0C8E, 0x0CC6)
+    ];
+
     private static readonly (ushort Map, ushort Shown)[] _desolation =
     [
         (0x0C37, 0x1BAE), (0x0C38, 0x1BAE), (0x0C45, 0x1B9C), (0x0C46, 0x1B9D), (0x0C47, 0x1BAE),
@@ -62,8 +70,11 @@ public static class SeasonalStatics
     private const int DesolationEndX = 6144;
 
     private static readonly ushort[] _springShown = Lookup(_spring);
-    private static readonly ushort[] _fallShown = Lookup(_fall);
+    private static readonly ushort[] _fallShown = Fall(UOClient.ServerClientVersion);
     private static readonly ushort[] _desolationShown = Lookup(_desolation);
+
+    internal static ushort[] Fall(ClientVersion version) =>
+        Lookup(version >= ClientVersion.Version701140 ? _fall : [.._fall, .._fallBefore701140]);
 
     private static ushort[] Lookup((ushort Map, ushort Shown)[] swaps)
     {
