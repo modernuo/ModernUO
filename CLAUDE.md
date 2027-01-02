@@ -64,6 +64,7 @@ Apply these in every session, in this repository and in any fork or custom proje
 | Networking & packets | `dev-docs/networking-packets.md` |
 | IP bans, blocklists & allowlists (incl. unblocking a player) | `dev-docs/ip-bans-and-allowlists.md` |
 | Region system | `dev-docs/regions.md` |
+| Content packs (base-world data by era/theme: `Data/ContentPacks/<pack>/`, `Configuration/content-packs.json`) | `dev-docs/content-packs.md` |
 | String handling & ValueStringBuilder | `dev-docs/string-handling.md` |
 | Reporting bugs upstream from a fork (classification, verification, dedup, disclosure, issue form, importing fixes) | `dev-docs/bug-reporting.md` |
 | RunUO migration (overview) | `dev-docs/runuo-migration-docs/00-overview.md` |

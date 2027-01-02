@@ -39,7 +39,7 @@ description: >
 
 ### Static Region (JSON-Defined)
 
-Add to `Distribution/Data/regions.json`:
+Add to a file in `Distribution/Data/ContentPacks/base/regions/` (a new file keeps it apart from the stock ones):
 ```json
 {
   "$type": "NoTravelSpellsAllowedRegion",
