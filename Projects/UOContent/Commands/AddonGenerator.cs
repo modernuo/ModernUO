@@ -209,7 +209,7 @@ public class AddonGenerator
 
                     if (statics)
                     {
-                        foreach (var staticTile in tileMatrix.GetStaticTiles(x, y))
+                        foreach (var staticTile in tileMatrix.GetMapStaticTiles(x, y))
                         {
                             if (!range || staticTile.Z >= min && staticTile.Z <= max)
                             {

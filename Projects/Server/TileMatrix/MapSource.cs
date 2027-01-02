@@ -51,16 +51,84 @@ internal abstract class MapSource
     /// <summary>The 64 land tiles of a block inside the source, row-major (y * 8 + x).</summary>
     public abstract ReadOnlySpan<LandTile> GetLandBlock(int bx, int by);
 
-    /// <summary>The statics of cell (<paramref name="x"/>, <paramref name="y"/>): tiles[start..end).</summary>
+    /// <summary>
+    /// The statics of cell (<paramref name="x"/>, <paramref name="y"/>) as the season shows them: tiles[start..end).
+    /// </summary>
     public abstract StaticTile[] GetStatics(int x, int y, out int start, out int end);
 
-    /// <summary>Every static of a block inside the source, sorted by cell.</summary>
+    /// <summary>Every static of a block inside the source, in file order and with the file's own graphics.</summary>
     public abstract ReadOnlySpan<StaticTile> GetBlockStatics(int bx, int by);
 
     /// <summary>Bytes of statics loaded so far (diagnostics).</summary>
     public abstract long LoadedStaticBytes { get; }
 
     /// <summary>The source registered under <paramref name="key"/>, made by <paramref name="create"/> on first use.</summary>
+    /// <summary>The season that decides what the statics block. Loaded regions follow it when they are next used.</summary>
+    public int Season { get; private set; }
+
+    protected abstract void OnSeasonChanged();
+
+    private int _users;
+
+    /// <summary>
+    /// The source for <paramref name="files"/> in <paramref name="season"/>. Maps share one while they have the same files and
+    /// their seasons block alike.
+    /// </summary>
+    public static MapSource Acquire(string files, int season, Func<MapSource> open)
+    {
+        var source = GetOrCreate(
+            Key(files, season),
+            () =>
+            {
+                var created = open();
+                created?.SetSeason(season);
+                return created;
+            }
+        );
+
+        if (source != null)
+        {
+            source._users++;
+        }
+
+        return source;
+    }
+
+    /// <summary>Moves one map from <paramref name="source"/> to a source for <paramref name="season"/>; often the same one.</summary>
+    public static MapSource ChangeSeason(MapSource source, string files, int season, Func<MapSource> open)
+    {
+        var oldKey = Key(files, source.Season);
+        var newKey = Key(files, season);
+        if (oldKey == newKey)
+        {
+            return source;
+        }
+
+        if (source._users == 1 && !_sources.ContainsKey(newKey))
+        {
+            _sources.Remove(oldKey);
+            _sources[newKey] = source;
+            source.SetSeason(season);
+            return source;
+        }
+
+        if (--source._users == 0)
+        {
+            _sources.Remove(oldKey);
+        }
+
+        return Acquire(files, season, open);
+    }
+
+    private static string Key(string files, int season) =>
+        SeasonalStatics.ChangesStatics(season) ? $"{files}:season{season}" : files;
+
+    private void SetSeason(int season)
+    {
+        Season = season;
+        OnSeasonChanged();
+    }
+
     public static MapSource GetOrCreate(string key, Func<MapSource> create)
     {
         if (!_sources.TryGetValue(key, out var source))

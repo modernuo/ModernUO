@@ -39,6 +39,9 @@ public static class PathCacheCommands
             8192
         );
 
+        // Cached steps were built with what blocked in the old season
+        Map.SeasonChanged += _ => StepCache.Instance.Clear();
+
         CommandSystem.Register("PathCacheStats", AccessLevel.Administrator, OnPathCacheStats);
         CommandSystem.Register("PathCacheClear", AccessLevel.Administrator, OnPathCacheClear);
         CommandSystem.Register("PathBake",       AccessLevel.Administrator, OnPathBake);

@@ -38,6 +38,15 @@ public class MulMapSourceParityTests
             if (source != null && File.Exists(Path.Combine(Data, $"staidx{index}.mul")))
             {
                 CheckMulAgainstRaw(index, source);
+
+                // Loaded regions are refilled for a season, and for the next one
+                var files = $"parity:{index}";
+                var seasonal = MapSource.Acquire(files, 1, () => source);
+                foreach (var season in new[] { 4, 2, 0, 1 })
+                {
+                    seasonal = MapSource.ChangeSeason(seasonal, files, season, () => null);
+                    CheckMulAgainstRaw(index, (MulMapSource)seasonal);
+                }
             }
         }
     }
@@ -91,7 +100,8 @@ public class MulMapSourceParityTests
                         {
                             var t = tiles[start + i];
                             var e = expected[i];
-                            if (t.m_ID != e.m_ID || t.m_Z != e.m_Z || t.m_Hue != e.m_Hue || t.m_X != e.m_X || t.m_Y != e.m_Y)
+                            var id = SeasonalStatics.Shown(SeasonalStatics.GetSwaps(source.Season, bx * 8), e.m_ID, source.Season, bx * 8 + cx, by * 8 + cy);
+                            if (t.m_ID != id || t.m_Z != e.m_Z || t.m_Hue != e.m_Hue || t.m_X != e.m_X || t.m_Y != e.m_Y)
                             {
                                 mismatches++;
                                 break;
@@ -102,7 +112,7 @@ public class MulMapSourceParityTests
             }
         }
 
-        _out.WriteLine($"facet {index}: MUL source vs raw: {statics} statics, {mismatches} mismatched cells");
+        _out.WriteLine($"facet {index} season {source.Season}: MUL source vs raw: {statics} statics, {mismatches} mismatched cells");
         Assert.Equal(0, mismatches);
     }
 }

@@ -31,10 +31,12 @@ public class TileMatrix
 
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(TileMatrix));
 
-    private readonly MapSource _source;
+    private MapSource _source;
+    private readonly string _files;
+    private readonly Func<MapSource> _open;
 
     // The same source when it is MUL/UOP, so the hot lookups call the sealed type directly.
-    private readonly MulMapSource _mul;
+    private MulMapSource _mul;
 
     // The blocks the source covers, clamped to the map; 0 without a source.
     private readonly int _sourceBlocksX;
@@ -44,9 +46,22 @@ public class TileMatrix
 
     // Overrides, keyed by block (x * BlockHeight + y), with a bit per block so a lookup without one costs a bit test.
     private Dictionary<int, LandTile[]> _landOverrides;
-    private Dictionary<int, StaticTile[][][]> _staticOverrides;
-    private ulong[] _landOverridden;
+    private Dictionary<int, StaticOverride> _staticOverrides;
+    // Blocks that are not simply the source's: overrides, and where the season changes land, blocks it changes or that nothing
+    // read yet
+    private ulong[] _landIndirect;
+
+    // By block, the ones the season changes. Null where it changes no land.
+    private LandTile[][] _seasonalLand;
     private ulong[] _staticOverridden;
+
+    private sealed class StaticOverride(StaticTile[][][] tiles)
+    {
+        public readonly StaticTile[][][] Tiles = tiles;
+
+        // The cells as the season shows them, made when read. From tells whether the slot in Tiles was written since.
+        public (StaticTile[] From, StaticTile[] Shown)[] Seasonal;
+    }
 
     public TileMatrixPatch Patch { get; }
     public int BlockWidth { get; }
@@ -92,7 +107,9 @@ public class TileMatrix
         if (fileIndex != 0x7F)
         {
             var mapFileIndex = Pre6000ClientSupport && mapID == 1 ? 0 : fileIndex;
-            _source = OpenSource(mapFileIndex, BlockWidth, BlockHeight);
+            _files = $"mul:{mapFileIndex}:{BlockWidth}x{BlockHeight}";
+            _open = () => MulMapSource.Open(mapFileIndex, BlockWidth, BlockHeight);
+            _source = MapSource.Acquire(_files, owner.Season, _open);
             _mul = _source as MulMapSource;
             if (_source != null)
             {
@@ -101,21 +118,35 @@ public class TileMatrix
             }
         }
 
+        MarkSeasonalLand();
+
         Patch = new TileMatrixPatch(this, fileIndex);
     }
 
-    private static MapSource OpenSource(int fileIndex, int blockWidth, int blockHeight)
+    /// <summary>The map's season changed, and with it the graphics that <see cref="GetStaticTiles"/> returns.</summary>
+    internal void OnSeasonChanged()
     {
-        return MapSource.GetOrCreate(
-            $"mul:{fileIndex}:{blockWidth}x{blockHeight}",
-            () => MulMapSource.Open(fileIndex, blockWidth, blockHeight)
-        );
+        if (_staticOverrides != null)
+        {
+            foreach (var block in _staticOverrides.Values)
+            {
+                block.Seasonal = null;
+            }
+        }
+
+        MarkSeasonalLand();
+
+        if (_source != null)
+        {
+            _source = MapSource.ChangeSeason(_source, _files, _map.Season, _open);
+            _mul = _source as MulMapSource;
+        }
     }
 
     public StaticTile[][][] EmptyStaticBlock => _emptyStaticBlock;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private bool InBounds(int bx, int by) => (uint)bx < (uint)BlockWidth && (uint)by < (uint)BlockHeight;
+    internal bool InBounds(int bx, int by) => (uint)bx < (uint)BlockWidth && (uint)by < (uint)BlockHeight;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsSet(ulong[] bits, int block) => bits != null && (bits[block >> 6] & (1UL << block)) != 0;
@@ -151,14 +182,14 @@ public class TileMatrix
         }
         else
         {
-            (_staticOverrides ??= [])[block] = value;
+            (_staticOverrides ??= [])[block] = new StaticOverride(value);
         }
 
         Mark(ref _staticOverridden, block, value != null);
     }
 
     /// <summary>
-    /// A block's statics as [x][y] cell arrays. Allocates a new block unless it is an override; for tools and tests,
+    /// A block's statics as [x][y] cell arrays, with their own graphics. Allocates a new block unless it is an override; for tools and tests,
     /// not for hot paths (use <see cref="GetStaticTiles"/>).
     /// </summary>
     public StaticTile[][][] GetStaticBlock(int x, int y)
@@ -171,7 +202,7 @@ public class TileMatrix
         var block = x * BlockHeight + y;
         if (IsSet(_staticOverridden, block))
         {
-            return _staticOverrides[block];
+            return _staticOverrides[block].Tiles;
         }
 
         if (_source == null || x >= _source.BlockWidth || y >= _source.BlockHeight)
@@ -197,7 +228,7 @@ public class TileMatrix
         {
             if (IsSet(_staticOverridden, bx * BlockHeight + by))
             {
-                var cell = _staticOverrides[bx * BlockHeight + by][x & 7][y & 7];
+                var cell = ShowSeason(_staticOverrides[bx * BlockHeight + by], x, y);
                 start = 0;
                 end = cell.Length;
                 return cell;
@@ -213,6 +244,67 @@ public class TileMatrix
         return [];
     }
 
+    private StaticTile[] ShowSeason(StaticOverride block, int x, int y)
+    {
+        var cell = block.Tiles[x & 7][y & 7];
+        var swaps = cell.Length == 0 ? null : SeasonalStatics.GetSwaps(_map.Season, x);
+        if (swaps == null)
+        {
+            return cell;
+        }
+
+        ref var seasonal = ref (block.Seasonal ??= new (StaticTile[], StaticTile[])[64])[((x & 7) << 3) | (y & 7)];
+        if (seasonal.From != cell)
+        {
+            var shown = (StaticTile[])cell.Clone();
+            for (var i = 0; i < shown.Length; i++)
+            {
+                shown[i].m_ID = SeasonalStatics.Shown(swaps, shown[i].m_ID, _map.Season, x, y);
+            }
+
+            seasonal = (cell, shown);
+        }
+
+        return seasonal.Shown;
+    }
+
+    /// <summary>
+    /// Statics with their own graphic, whatever the season shows. Makes an array: for tools, not for hot paths.
+    /// </summary>
+    public StaticTile[] GetMapStaticTiles(int x, int y)
+    {
+        int bx = x >> SectorShift, by = y >> SectorShift;
+        if (!InBounds(bx, by))
+        {
+            return [];
+        }
+
+        if (IsSet(_staticOverridden, bx * BlockHeight + by))
+        {
+            return _staticOverrides[bx * BlockHeight + by].Tiles[x & 7][y & 7];
+        }
+
+        if (_source == null || bx >= _source.BlockWidth || by >= _source.BlockHeight)
+        {
+            return [];
+        }
+
+        var tiles = new List<StaticTile>();
+        foreach (var tile in _source.GetBlockStatics(bx, by))
+        {
+            if ((tile.m_X & 7) == (x & 7) && (tile.m_Y & 7) == (y & 7))
+            {
+                tiles.Add(tile);
+            }
+        }
+
+        return tiles.ToArray();
+    }
+
+    /// <summary>
+    /// Statics with the graphic the map's season shows, which decides what blocks. For the map's own graphics use
+    /// <see cref="GetMapStaticTiles"/>.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetStaticTiles(int x, int y) => new(_map, new Point2D(x, y), includeMultis: false);
 
@@ -224,7 +316,7 @@ public class TileMatrix
 
     /// <summary>
     /// Replaces a block's land with <paramref name="value"/> (64 tiles, y * 8 + x), held by reference: later writes
-    /// into it show. Null puts back the block from the files.
+    /// into it show, except in a winter that changes land: set the block again there. Null puts back the block from the files.
     /// </summary>
     public void SetLandBlock(int x, int y, LandTile[] value)
     {
@@ -243,10 +335,66 @@ public class TileMatrix
             (_landOverrides ??= [])[block] = value;
         }
 
-        Mark(ref _landOverridden, block, value != null);
+        Mark(ref _landIndirect, block, value != null);
+
+        // Snow depends on the tiles around it
+        if (_seasonalLand != null)
+        {
+            for (var bx = Math.Max(x - 1, 0); bx <= Math.Min(x + 1, BlockWidth - 1); bx++)
+            {
+                for (var by = Math.Max(y - 1, 0); by <= Math.Min(y + 1, BlockHeight - 1); by++)
+                {
+                    _seasonalLand[bx * BlockHeight + by] = null;
+                    Mark(ref _landIndirect, bx * BlockHeight + by, true);
+                }
+            }
+        }
     }
 
-    /// <summary>A block's 64 land tiles (y * 8 + x); all zero outside the map or the files.</summary>
+    // Every block is worked out when it is first read, so a season change has no pause
+    private void MarkSeasonalLand()
+    {
+        _seasonalLand = null;
+        _landIndirect = null;
+
+        if (SeasonalLand.Changes(_map.Season))
+        {
+            _seasonalLand = new LandTile[BlockWidth * BlockHeight][];
+            _landIndirect = new ulong[(BlockWidth * BlockHeight + 63) >> 6];
+            Array.Fill(_landIndirect, ulong.MaxValue);
+        }
+        else if (_landOverrides != null)
+        {
+            foreach (var block in _landOverrides.Keys)
+            {
+                Mark(ref _landIndirect, block, true);
+            }
+        }
+    }
+
+    private ReadOnlySpan<LandTile> GetIndirectLandBlock(int bx, int by)
+    {
+        if (_seasonalLand == null)
+        {
+            return GetMapLandBlock(bx, by);
+        }
+
+        var block = bx * BlockHeight + by;
+        var shown = _seasonalLand[block] ??= SeasonalLand.Show(this, bx, by);
+        if (shown != null)
+        {
+            return shown;
+        }
+
+        if (_landOverrides == null || !_landOverrides.ContainsKey(block))
+        {
+            Mark(ref _landIndirect, block, false);
+        }
+
+        return GetMapLandBlock(bx, by);
+    }
+
+    /// <summary>A block's 64 land tiles (y * 8 + x) as the season shows them; all zero outside the map or the files.</summary>
     public ReadOnlySpan<LandTile> GetLandBlock(int x, int y)
     {
         if (!InBounds(x, y))
@@ -254,9 +402,15 @@ public class TileMatrix
             return MulMapSource.InvalidLandBlock;
         }
 
-        if (IsSet(_landOverridden, x * BlockHeight + y))
+        return IsSet(_landIndirect, x * BlockHeight + y) ? GetIndirectLandBlock(x, y) : GetMapLandBlock(x, y);
+    }
+
+    /// <summary>A block inside the map with its own land, whatever the season shows.</summary>
+    internal ReadOnlySpan<LandTile> GetMapLandBlock(int x, int y)
+    {
+        if (_landOverrides != null && _landOverrides.TryGetValue(x * BlockHeight + y, out var block))
         {
-            return _landOverrides[x * BlockHeight + y];
+            return block;
         }
 
         if (_source == null || x >= _source.BlockWidth || y >= _source.BlockHeight)
@@ -270,7 +424,7 @@ public class TileMatrix
     public LandTile GetLandTile(int x, int y)
     {
         int bx = x >> SectorShift, by = y >> SectorShift;
-        if ((uint)bx < (uint)_sourceBlocksX && (uint)by < (uint)_sourceBlocksY && !IsSet(_landOverridden, bx * BlockHeight + by))
+        if ((uint)bx < (uint)_sourceBlocksX && (uint)by < (uint)_sourceBlocksY && !IsSet(_landIndirect, bx * BlockHeight + by))
         {
             return _mul != null ? _mul.GetLandTile(x, y) : _source.GetLandTile(x, y);
         }
@@ -280,17 +434,9 @@ public class TileMatrix
             return default;
         }
 
-        if (IsSet(_landOverridden, bx * BlockHeight + by))
-        {
-            return _landOverrides[bx * BlockHeight + by][((y & 0x7) << 3) + (x & 0x7)];
-        }
-
-        if (_source == null || bx >= _source.BlockWidth || by >= _source.BlockHeight)
-        {
-            return default;
-        }
-
-        return _source.GetLandTile(x, y);
+        var index = ((y & 0x7) << 3) + (x & 0x7);
+        var seasonal = _seasonalLand?[bx * BlockHeight + by];
+        return seasonal != null ? seasonal[index] : GetLandBlock(bx, by)[index];
     }
 
     public static void Force()

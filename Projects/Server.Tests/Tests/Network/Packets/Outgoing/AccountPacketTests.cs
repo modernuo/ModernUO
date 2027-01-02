@@ -1,5 +1,7 @@
 using System;
 using System.Net;
+using System.Text.Json;
+using Server.Json;
 using Server.Network;
 using Xunit;
 
@@ -183,6 +185,39 @@ public class AccountPacketTests
                 ns.SendCharacterList();
             }
         );
+    }
+
+    [Fact]
+    public void TestCharacterListNewSeasonArt()
+    {
+        var info = new[] { new CityInfo("Test City", "Test Building", 50, 100, 10, -10) };
+        var expansion = ExpansionInfo.CoreExpansion;
+        var flags = expansion.CharacterListFlags;
+        expansion.CharacterListFlags = JsonSerializer.Deserialize<CharacterListFlags>(
+            """{ "ContextMenus": true, "NewSeasonArt": true }""",
+            new JsonSerializerOptions { Converters = { new FlagsConverter<CharacterListFlags>() } }
+        );
+
+        try
+        {
+            Assert.Equal(0x10008, (int)expansion.CharacterListFlags);
+
+            var account = new MockAccount();
+            PacketAssert.Sends(
+                new CharacterList(account, info),
+                ns =>
+                {
+                    ns.CityInfo = info;
+                    ns.Account = account;
+                    ns.SendCharacterList();
+                },
+                ProtocolChanges.Version70130
+            );
+        }
+        finally
+        {
+            expansion.CharacterListFlags = flags;
+        }
     }
 
     [Fact]

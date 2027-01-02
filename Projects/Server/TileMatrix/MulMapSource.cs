@@ -49,6 +49,9 @@ internal sealed unsafe class MulMapSource : MapSource
     private readonly LandChunk[] _landChunks;
     private readonly int _regionsY;
     private readonly StaticRegion[] _regions;
+
+    // Regions of an earlier season. They are not in _regions, so the next use refills their arrays instead of making new ones.
+    private readonly StaticRegion[] _staleRegions;
     private ulong _fingerprint;
     private bool _fingerprinted;
     private long _loadedStaticBytes;
@@ -62,6 +65,7 @@ internal sealed unsafe class MulMapSource : MapSource
         _statics = statics;
         _regionsY = (blockHeight + RegionBlocks - 1) >> RegionShift;
         _regions = new StaticRegion[((blockWidth + RegionBlocks - 1) >> RegionShift) * _regionsY];
+        _staleRegions = new StaticRegion[_regions.Length];
     }
 
     private static LandChunk[] BuildLandChunks(ReadOnlyMappedFile map, UOPEntry[] uopChunks, int blocks)
@@ -202,7 +206,19 @@ internal sealed unsafe class MulMapSource : MapSource
     }
 
     public override ReadOnlySpan<StaticTile> GetBlockStatics(int bx, int by) =>
-        Region(bx >> RegionShift, by >> RegionShift).GetBlock(LocalBlock(bx, by));
+        HasStatics ? BlockStatics(bx, by) : default;
+
+    protected override void OnSeasonChanged()
+    {
+        for (var i = 0; i < _regions.Length; i++)
+        {
+            if (_regions[i] != null)
+            {
+                _staleRegions[i] = _regions[i];
+                _regions[i] = null;
+            }
+        }
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int LocalBlock(int bx, int by) => ((bx & (RegionBlocks - 1)) << RegionShift) | (by & (RegionBlocks - 1));
@@ -221,6 +237,14 @@ internal sealed unsafe class MulMapSource : MapSource
         {
             int x0 = rx << RegionShift, y0 = ry << RegionShift;
             int x1 = Math.Min(x0 + RegionBlocks, BlockWidth), y1 = Math.Min(y0 + RegionBlocks, BlockHeight);
+
+            region = _staleRegions[rx * _regionsY + ry];
+            if (region != null)
+            {
+                _staleRegions[rx * _regionsY + ry] = null;
+                FillSeason(region, x0, y0, x1, y1);
+                return _regions[rx * _regionsY + ry] = region;
+            }
 
             var total = 0;
             for (var bx = x0; bx < x1; bx++)
@@ -242,9 +266,25 @@ internal sealed unsafe class MulMapSource : MapSource
 
             region = builder.Build();
             _loadedStaticBytes += region.MemoryBytes;
+
+            if (SeasonalStatics.ChangesStatics(Season))
+            {
+                FillSeason(region, x0, y0, x1, y1);
+            }
         }
 
         return _regions[rx * _regionsY + ry] = region;
+    }
+
+    private void FillSeason(StaticRegion region, int x0, int y0, int x1, int y1)
+    {
+        for (var bx = x0; bx < x1; bx++)
+        {
+            for (var by = y0; by < y1; by++)
+            {
+                region.Refill(LocalBlock(bx, by), BlockStatics(bx, by), Season, bx << 3, by << 3);
+            }
+        }
     }
 
     // A block's statics in the mapped statics file, as staidx locates them; empty when the entry is out of the file.

@@ -170,6 +170,20 @@ Full expansion metadata is in `Distribution/Data/expansions.json`, containing:
 - Mobile status version
 - Map selection flags
 
+### Seasons
+
+`season` per map in `Distribution/Data/map-definitions.json`: 0 spring, 1 summer, 2 fall, 3 winter, 4 desolation, 5 burnt (desolation with burnt trees; EA has no name for it). Clients before 7.0.114 do not know 5 and are sent 4.
+
+The client draws some statics with another graphic in each season, walks by it and sends it as a target. The server follows the EA client (`SeasonalStatics`, `SeasonalLand`): what blocks, and what can be gathered, is what the season shows. One rule holds for every client, by the server's own client version: 7.0.114 and newer swap 11 fewer leaves and flowers in fall.
+
+### Newer season art
+
+`NewSeasonArt` in `CharacterListFlags` makes clients from 7.0.114 draw newer trees in spring, fall and winter, and snow on the ground in winter. Off for every expansion. To turn it on, set `"NewSeasonArt": true` under `CharacterListFlags` in `Distribution/Configuration/expansion.json` and restart. The server needs the files of 7.0.114 or newer; with older ones it logs a warning and leaves the flag off. Clients 7.0.103 and older ignore the flag and are pulled back where the lists differ. The flag also switches other parts of the EA client: character creation skips the profession page, and some skills are missing from its skill list.
+
+### ClassicUO's winter
+
+Without the newer art the EA client swaps no statics in winter. ClassicUO does, and also draws snow. `maps.classicUOWinter` (default `false`) makes the server follow it, so its players can target those statics and walk where it shows snow. Left out are the sapling, the small palm and the fallen branch, which ClassicUO itself walks by the map's graphic. The newer art overrides the setting.
+
 ## Best Practices
 
 1. **Always ask the user** which expansion to target if not specified

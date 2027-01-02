@@ -87,6 +87,32 @@ internal sealed class StaticRegion
         return _tiles;
     }
 
+    /// <summary>
+    /// Writes <paramref name="block"/>, whose first tile is (<paramref name="x"/>, <paramref name="y"/>), again from its
+    /// statics in the file, as <paramref name="season"/> shows them. The file never changes, so every static has its place already and nothing is allocated.
+    /// </summary>
+    public void Refill(int block, ReadOnlySpan<StaticTile> statics, int season, int x, int y)
+    {
+        if (statics.Length == 0)
+        {
+            return;
+        }
+
+        var swaps = SeasonalStatics.GetSwaps(season, x);
+        Span<int> next = stackalloc int[64];
+        for (var c = 0; c < next.Length; c++)
+        {
+            GetCell(block, c >> 3, c, out next[c], out _);
+        }
+
+        for (var i = 0; i < statics.Length; i++)
+        {
+            var tile = statics[i];
+            tile.m_ID = SeasonalStatics.Shown(swaps, tile.m_ID, season, x + (tile.m_X & 7), y + (tile.m_Y & 7));
+            _tiles[next[((tile.m_X & 7) << 3) | (tile.m_Y & 7)]++] = tile;
+        }
+    }
+
     /// <summary>Every static of <paramref name="block"/>, sorted by cell.</summary>
     public ReadOnlySpan<StaticTile> GetBlock(int block)
     {
