@@ -116,6 +116,7 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
             }
 
             _season = value;
+            m_Tiles?.OnSeasonChanged();
             SeasonChanged?.Invoke(this);
 
             // Clients walk by the season too

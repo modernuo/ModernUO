@@ -119,6 +119,10 @@ public static class SeasonalStatics
         _ => null
     };
 
+    /// <summary>What <paramref name="blocking"/> (null: nothing) makes of a map graphic.</summary>
+    internal static ushort Shown(ushort[] blocking, ushort mapId) =>
+        blocking != null && mapId < blocking.Length ? blocking[mapId] : mapId;
+
     /// <summary>Whether what blocks depends on this season.</summary>
     public static bool ChangesBlocking(int season) => GetBlocking(season, 0) != null;
 
