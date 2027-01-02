@@ -172,7 +172,7 @@ Full expansion metadata is in `Distribution/Data/expansions.json`, containing:
 
 ### Newer season art
 
-`NewSeasonArt` in `CharacterListFlags` makes the client draw newer trees in spring, fall and winter. It is off for every expansion. To turn it on, set `"NewSeasonArt": true` under `CharacterListFlags` in `Distribution/Configuration/expansion.json` and restart. Clients 7.0.103 and older ignore it; 7.0.114 and newer have the art. It changes only the look: the season itself is set per map in `Distribution/Data/map-definitions.json`.
+`NewSeasonArt` in `CharacterListFlags` makes the client draw newer trees in spring, fall and winter. It is off for every expansion. To turn it on, set `"NewSeasonArt": true` under `CharacterListFlags` in `Distribution/Configuration/expansion.json` and restart. Clients 7.0.103 and older ignore it; 7.0.114 and newer have the art. The season itself is set per map in `Distribution/Data/map-definitions.json`. The flag is more than art: the EA client walks by the graphic the season shows, so some tiles block for the client and not for the server, or the other way round (in winter, small palms become snow that can be walked on). It also switches other parts of the EA client (character creation, the skill list, macros) that have not been traced.
 
 ## Best Practices
 
