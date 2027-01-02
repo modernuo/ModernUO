@@ -27,6 +27,10 @@
         <Delete Files="..\..\Distribution\Serilog.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Serilog.Sinks.Async.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Serilog.Sinks.Console.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\ZLogger.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Utf8StringInterpolation.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Microsoft.Extensions.Logging.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Microsoft.Extensions.DependencyInjection.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\IGzip.Bindings.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\isa-l.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\libisal.dylib" ContinueOnError="true" />

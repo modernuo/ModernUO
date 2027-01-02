@@ -15,7 +15,7 @@
 
 namespace Server.Logging;
 
-/// <summary>Severity of a log entry. Values match Serilog's <c>LogEventLevel</c>.</summary>
+/// <summary>Severity of a log entry.</summary>
 public enum LogLevel
 {
     Verbose,

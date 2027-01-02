@@ -582,7 +582,37 @@ logger.Fatal(exception, "Unrecoverable error in {System}", system);
 - `Error` - Failures that affect specific operations
 - `Fatal` - Unrecoverable errors
 
-Reference: `Projects/Logger/ILogger.cs`
+`Debug` is off in release builds. The call stays, and its arguments are still evaluated, so check
+`logger.IsEnabled(LogLevel.Debug)` before computing something costly for it.
+
+### Cost
+- Name every value with a placeholder; never build the message with `$"..."`. Sinks group and search by
+  the template and the names, and a built string allocates even when its level is off.
+- Numbers, other plain values and strings allocate nothing, for up to six values. More go through a
+  `params` array.
+- An object is turned into text during the call, so the writer never reads game state. That allocates
+  its `ToString()`.
+
+### Structured sinks
+Entries go to the console. A shard adds any Microsoft logging provider (Seq, OpenTelemetry, ...) once,
+at startup:
+```csharp
+LogFactory.AddProvider(provider);
+```
+The provider gets the named values, the template and the exception. It runs on its own thread behind a
+bounded queue: a slow or stuck sink loses entries and never holds up the game loop.
+
+For an event that a sink should recognise by a fixed ID, use a source-generated method. The server's
+`ILogger` is also Microsoft's, so it can be passed directly:
+```csharp
+[ZLoggerMessage(1001, LogLevel.Information, "{account} logged in from {address}")]
+public static partial void LoggedIn(this Microsoft.Extensions.Logging.ILogger logger, string account, string address);
+```
+The project that declares it needs its own reference to the `ZLogger` package, which brings the generator.
+
+Packet and network logs (`FileLog`) are separate files and do not reach these sinks.
+
+Reference: `Projects/Logger/ILogger.cs`, `Projects/Logger/LogFactory.cs`
 
 ---
 

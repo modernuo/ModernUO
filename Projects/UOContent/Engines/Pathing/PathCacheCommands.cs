@@ -53,7 +53,7 @@ public static class PathCacheCommands
     /// is redirected — a headless or CI boot sets <see cref="PrebakeSetting"/> directly instead.
     ///
     /// Runs in the ConfigurePrompts phase because that's the one window where content can prompt:
-    /// assemblies are loaded, but Serilog hasn't started, so console output won't interleave with
+    /// assemblies are loaded, but logging hasn't started, so console output won't interleave with
     /// async log writes.
     /// </summary>
     public static void ConfigurePrompts()

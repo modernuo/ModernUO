@@ -21,6 +21,12 @@
         <Delete Files="..\..\Distribution\Assemblies\Serilog.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Assemblies\Serilog.Sinks.Async.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Assemblies\Serilog.Sinks.Console.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\Serilog.Sinks.File.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\Serilog.Sinks.Map.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\ZLogger.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\Utf8StringInterpolation.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\Microsoft.Extensions.Logging.dll" ContinueOnError="true" />
+        <Delete Files="..\..\Distribution\Assemblies\Microsoft.Extensions.DependencyInjection.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Assemblies\System.Security.Cryptography.Pkcs.dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Assemblies\$(AssemblyName).dll" ContinueOnError="true" />
         <Delete Files="..\..\Distribution\Assemblies\ref\$(AssemblyName).dll" ContinueOnError="true" />

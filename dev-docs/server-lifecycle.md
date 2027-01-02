@@ -16,16 +16,16 @@ content assemblies and calls them — no registration required.
 1. **Console banner + setup** — direct synchronous `Console.*` writes (no logging yet).
 2. **`ServerConfiguration.Load()`** — reads/creates `modernuo.json`. On **first boot** (file
    absent) it runs the engine's own interactive console prompts: data directories, listeners,
-   server name, expansion + map selection. **Pre-Serilog** — nothing has logged yet, so the
+   server name, expansion + map selection. **Before logging** — nothing has logged yet, so the
    console is clean for prompts. (`Load(mocked: true)` skips all prompts; that's what tests use.)
 3. **`AssemblyHandler.LoadAssemblies(...)`** — loads `UOContent.dll` (and friends) from
    `AssemblyDirectories` (default `./Assemblies`). Note: this depends on `AssemblyDirectories`,
    **not** `DataDirectories`, so it does not need the data-dir prompt to have run.
 4. **`AssemblyHandler.Invoke("ConfigurePrompts")`** — first-boot interactive prompts contributed
    by *any* assembly (engine or content). Runs **after** assemblies load (so content can
-   participate) but **before the first Serilog line** (so prompts aren't interleaved with the
+   participate) but **before the first log line** (so prompts aren't interleaved with the
    async console sink). Each handler self-gates on first-boot state.
-5. **First `logger.Information(...)`** — Serilog goes live. From here on, log via the logger;
+5. **First `logger.Information(...)`** — logging goes live. From here on, log via the logger;
    the console sink is async, so anything you write with `Console.*` after this can interleave
    with log output.
 6. **`VerifySerialization()`** → **`Timer.Init(...)`**.
@@ -54,9 +54,9 @@ assembly. Within a phase, order is controlled by **`[CallPriority(n)]`** (lower 
 default `50`). **Same-priority order is unspecified**, so never rely on one class's `Configure`
 running before another's at the same priority — use `EventSink`/explicit calls for ordering.
 
-## Pre-Serilog vs post-Serilog — why `ConfigurePrompts` exists
+## Before and after logging starts — why `ConfigurePrompts` exists
 
-Logging uses an **async** Serilog console sink (`Serilog.Sinks.Async` → `LogFactory`). Once the
+Logging uses an **async** console sink (ZLogger, set up in `LogFactory`). Once the
 first `logger.*` call fires (right after the `ConfigurePrompts` phase), log lines are pumped to
 the console from a background thread and will **interleave** with anything written via
 `Console.*`. Interactive prompts therefore have to run *before* that point. `ConfigurePrompts`
