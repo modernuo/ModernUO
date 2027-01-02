@@ -170,6 +170,10 @@ Full expansion metadata is in `Distribution/Data/expansions.json`, containing:
 - Mobile status version
 - Map selection flags
 
+### Newer season art
+
+`NewSeasonArt` in `CharacterListFlags` makes the client draw newer trees in spring, fall and winter. It is off for every expansion. To turn it on, set `"NewSeasonArt": true` under `CharacterListFlags` in `Distribution/Configuration/expansion.json` and restart. Clients 7.0.103 and older ignore it; 7.0.114 and newer have the art. It changes only the look: the season itself is set per map in `Distribution/Data/map-definitions.json`.
+
 ## Best Practices
 
 1. **Always ask the user** which expansion to target if not specified
