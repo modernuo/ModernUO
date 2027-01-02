@@ -1,0 +1,10 @@
+{
+  "maps": ["Felucca"],
+  "doors": [
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3690, 2508, 0]]
+    }
+  ]
+}

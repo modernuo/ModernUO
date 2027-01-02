@@ -1,0 +1,116 @@
+{
+  "maps": ["Malas"],
+  "scan": [{"x1": 0, "y1": 0, "x2": 2560, "y2": 2048}],
+  "doors": [
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[999, 512, -50], [355, 14, -1]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[991, 522, -30], [978, 522, -50], [1002, 522, -50], [1002, 522, -30], [86, 1647, 20]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "EastCW"},
+      "at": [[978, 517, -50], [994, 516, -30]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[980, 527, -50]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[980, 512, -50]]
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[926, 642, -90]]
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[927, 642, -90]]
+    },
+    {
+      "type": "LightWoodGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[952, 637, -90]]
+    },
+    {
+      "type": "LightWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[928, 637, -90]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "EastCW", "Hue": 1175},
+      "at": [[2038, 1320, -85], [2041, 1321, -85]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW", "Hue": 1175},
+      "at": [[2036, 1317, -85], [2036, 1323, -65]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW", "Hue": 1175},
+      "at": [[2035, 1315, -65], [2040, 1315, -65]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[269, 74, -1], [278, 96, -1]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[269, 73, -1], [278, 95, -1]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[308, 88, -1]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[309, 88, -1]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCCW", "Hue": 1109},
+      "at": [[2333, 1269, -110]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCW", "Hue": 1109},
+      "at": [[2333, 1268, -110]]
+    },
+    {
+      "type": "IronGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [[351, 40, -1]]
+    },
+    {
+      "type": "IronGateShort",
+      "props": {"Facing": "WestCW"},
+      "at": [[391, 29, -1]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[355, 15, -1]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[85, 1647, 20]]
+    }
+  ]
+}

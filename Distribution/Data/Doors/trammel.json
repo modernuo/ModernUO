@@ -1,0 +1,96 @@
+{
+  "maps": ["Trammel"],
+  "scan": [{"x1": 1478, "y1": 1390, "x2": 1562, "y2": 1476}],
+  "doors": [
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "SouthCCW"},
+      "at": [[3626, 2621, 0]]
+    },
+    {
+      "type": "BarredMetalDoor",
+      "props": {"Facing": "NorthCW"},
+      "at": [[3626, 2620, 0]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "WestCCW"},
+      "at": [[3676, 2591, 0]]
+    },
+    {
+      "type": "DarkWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3607, 2507, 0], [3639, 2499, 0]]
+    },
+    {
+      "type": "IronGate",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3423, 2651, 47]]
+    },
+    {
+      "type": "IronGate",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3423, 2650, 47]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3599, 2575, 20], [3592, 2590, 20]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3593, 2590, 20]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3586, 2588, 0], [3594, 2581, 20], [3597, 2594, 20], [3612, 2588, 0]]
+    },
+    {
+      "type": "MetalDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3586, 2587, 0], [3594, 2580, 20], [3597, 2593, 20], [3612, 2587, 0]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "WestCW"},
+      "at": [[3522, 2993, 9]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "EastCCW"},
+      "at": [[3523, 2993, 9]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "WestCCW"},
+      "at": [[3430, 2990, 5]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "EastCW"},
+      "at": [[3431, 2990, 5]]
+    },
+    {
+      "type": "SecretStoneDoor2",
+      "props": {"Facing": "NorthCW"},
+      "at": [[3371, 2861, 7]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "WestCW"},
+      "at": [[3606, 2573, 0], [3595, 2567, 0], [3601, 2573, 0], [3596, 2573, 0], [3592, 2580, 0]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "SouthCW"},
+      "at": [[3692, 2506, 0]]
+    },
+    {
+      "type": "StrongWoodDoor",
+      "props": {"Facing": "NorthCCW"},
+      "at": [[3692, 2505, 0]]
+    }
+  ]
+}
