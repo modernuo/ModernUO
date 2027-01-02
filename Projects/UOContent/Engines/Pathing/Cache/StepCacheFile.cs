@@ -220,6 +220,12 @@ internal static class StepCacheFile
             Span<byte> mapHashBytes = stackalloc byte[sizeof(ulong)];
             BinaryPrimitives.WriteUInt64LittleEndian(mapHashBytes, map.Tiles.MapFilesFingerprint);
             hasher.Append(mapHashBytes);
+
+            // The season decides what some statics block. Only where it does, so other maps keep their files.
+            if (SeasonalStatics.ChangesBlocking(map.Season))
+            {
+                hasher.Append([(byte)map.Season]);
+            }
         }
 
         return hasher.GetCurrentHashAsUInt64();

@@ -13,11 +13,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>. *
  *************************************************************************/
 
-namespace Server.Network;
+using System;
+
+namespace Server;
 
 /// <summary>
-/// The statics a client draws with another graphic in each season. The client swaps them on its own; the server's map
-/// never changes.
+/// The statics a client draws with another graphic in each season. The EA client also walks by that graphic, so the
+/// server blocks by it too. The map itself never changes.
 /// </summary>
 public static class SeasonalStatics
 {
@@ -75,6 +77,50 @@ public static class SeasonalStatics
         (0x0D10, 0x1BAE), (0x0D12, 0x1BAE), (0x0D13, 0x1BAE), (0x0D18, 0x1BAE), (0x0D19, 0x1BAE),
         (0x0D2D, 0x1BAE), (0x0D2F, 0x1BAE)
     ];
+
+    // The EA client swaps desolation only west of this
+    private const int DesolationEndX = 6144;
+
+    private static readonly ushort[] _springBlocking = Lookup(_spring);
+    private static readonly ushort[] _fallBlocking = Lookup(_fall);
+    private static readonly ushort[] _desolationBlocking = Lookup(_desolation);
+
+    private static ushort[] Lookup((ushort Map, ushort Shown)[] swaps)
+    {
+        var last = 0;
+        foreach (var (map, _) in swaps)
+        {
+            last = Math.Max(last, map);
+        }
+
+        var lookup = new ushort[last + 1];
+        for (var i = 0; i < lookup.Length; i++)
+        {
+            lookup[i] = (ushort)i;
+        }
+
+        foreach (var (map, shown) in swaps)
+        {
+            lookup[map] = shown;
+        }
+
+        return lookup;
+    }
+
+    /// <summary>
+    /// The graphic that decides what blocks, by map graphic, or null where the season changes nothing. Winter is ClassicUO's
+    /// alone: the EA client swaps no statics in it, so it only counts for <see cref="IsShownAs"/>.
+    /// </summary>
+    internal static ushort[] GetBlocking(int season, int x) => season switch
+    {
+        0 => _springBlocking,
+        2 => _fallBlocking,
+        4 when x < DesolationEndX => _desolationBlocking,
+        _ => null
+    };
+
+    /// <summary>Whether what blocks depends on this season.</summary>
+    public static bool ChangesBlocking(int season) => GetBlocking(season, 0) != null;
 
     /// <summary>Whether a static that is <paramref name="mapId"/> on the map is drawn as <paramref name="shownId"/>.</summary>
     public static bool IsShownAs(int season, int mapId, int shownId)

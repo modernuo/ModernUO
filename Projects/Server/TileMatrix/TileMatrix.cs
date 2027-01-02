@@ -213,11 +213,25 @@ public class TileMatrix
         return [];
     }
 
+    /// <summary>
+    /// Statics with the graphic the map's season shows, which decides what blocks. For the map's own graphics use
+    /// <see cref="GetMapStaticTiles"/>.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetStaticTiles(int x, int y) => new(_map, new Point2D(x, y), includeMultis: false);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetStaticAndMultiTiles(int x, int y) => new(_map, new Point2D(x, y));
+
+    /// <summary>Statics with their own graphic, whatever the season shows.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Map.StaticTileEnumerable GetMapStaticTiles(int x, int y) =>
+        new(_map, new Point2D(x, y), includeMultis: false, seasonal: false);
+
+    /// <summary><see cref="GetMapStaticTiles"/> and multis.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Map.StaticTileEnumerable GetMapStaticAndMultiTiles(int x, int y) =>
+        new(_map, new Point2D(x, y), seasonal: false);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Map.StaticTileEnumerable GetMultiTiles(int x, int y) => new(_map, new Point2D(x, y), false);

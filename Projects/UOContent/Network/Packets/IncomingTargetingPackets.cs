@@ -90,8 +90,8 @@ public static class IncomingTargetingPackets
                         var valid = false;
 
                         var eable = t.DisallowMultis
-                            ? map.Tiles.GetStaticTiles(x, y)
-                            : map.Tiles.GetStaticAndMultiTiles(x, y);
+                            ? map.Tiles.GetMapStaticTiles(x, y)
+                            : map.Tiles.GetMapStaticAndMultiTiles(x, y);
 
                         var season = from.GetSeason();
                         var mapGraphic = graphic;

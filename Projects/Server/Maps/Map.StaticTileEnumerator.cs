@@ -32,9 +32,14 @@ public partial class Map
         private readonly Point2D _location;
         private readonly bool _includeStatics;
         private readonly bool _includeMultis;
+        private readonly bool _seasonal;
 
-        public StaticTileEnumerable(Map map, Point2D loc, bool includeStatics = true, bool includeMultis = true)
+        /// <param name="seasonal">Map statics have the graphic the season shows, which decides what blocks; false: the map's.</param>
+        public StaticTileEnumerable(
+            Map map, Point2D loc, bool includeStatics = true, bool includeMultis = true, bool seasonal = true
+        )
         {
+            _seasonal = seasonal;
             _map = map;
             _location = loc;
             _includeStatics = includeStatics;
@@ -42,7 +47,8 @@ public partial class Map
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public StaticTileEnumerator GetEnumerator() => new(_map, _location, _includeStatics, _includeMultis);
+        public StaticTileEnumerator GetEnumerator() =>
+            new(_map, _location, _includeStatics, _includeMultis, _seasonal);
     }
 
     public ref struct StaticTileEnumerator
@@ -53,12 +59,13 @@ public partial class Map
         private StaticTile[] _tiles;
         private MultiSectorEnumerator<BaseMulti> _multis;
         private BaseMulti _currentMulti;
+        private readonly ushort[] _blocking;
 
         private int _index;
         private int _end;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public StaticTileEnumerator(Map map, Point2D p, bool includeStatics, bool includeMultis)
+        public StaticTileEnumerator(Map map, Point2D p, bool includeStatics, bool includeMultis, bool seasonal = true)
         {
             _map = map;
             _point = p;
@@ -72,6 +79,7 @@ public partial class Map
             {
                 _tiles = map.Tiles.GetStaticCell(p.X, p.Y, out var start, out _end);
                 _index = start - 1;
+                _blocking = seasonal ? SeasonalStatics.GetBlocking(map.Season, p.X) : null;
             }
 
             _multis = includeMultis
@@ -125,7 +133,13 @@ public partial class Map
             {
                 if (_currentMulti == null)
                 {
-                    return _tiles[_index];
+                    var current = _tiles[_index];
+                    if (_blocking != null && current.m_ID < _blocking.Length)
+                    {
+                        current.m_ID = _blocking[current.m_ID];
+                    }
+
+                    return current;
                 }
 
                 var location = _currentMulti.Location;

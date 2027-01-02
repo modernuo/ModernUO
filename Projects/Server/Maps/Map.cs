@@ -78,7 +78,7 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
         m_FileIndex = fileIndex;
         Width = width;
         Height = height;
-        Season = season;
+        _season = season;
         m_Name = name;
         Rules = rules;
         Regions = new Dictionary<string, Region>(StringComparer.OrdinalIgnoreCase);
@@ -100,7 +100,34 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
 
     public static List<Map> AllMaps { get; } = new();
 
-    public int Season { get; set; }
+    private int _season;
+
+    /// <summary>A map's season changed after it was made, and with it what blocks.</summary>
+    public static event Action<Map> SeasonChanged;
+
+    public int Season
+    {
+        get => _season;
+        set
+        {
+            if (_season == value)
+            {
+                return;
+            }
+
+            _season = value;
+            SeasonChanged?.Invoke(this);
+
+            // Clients walk by the season too
+            foreach (var ns in NetState.Instances)
+            {
+                if (ns.Mobile?.Map == this)
+                {
+                    ns.SendSeasonChange((byte)ns.Mobile.GetSeason(), true);
+                }
+            }
+        }
+    }
 
     public TileMatrix Tiles => m_Tiles ??= new TileMatrix(this, m_FileIndex, MapID, Width, Height);
 
